@@ -88,3 +88,10 @@ Scores are sent from the browser, so a real backend should validate them on the 
 | Z | Dimension Rift (Void Sword) |
 | H / J | Class skills |
 | Esc / P | Pause |
+
+### Ruined City HD
+- 512px facades (brick, stucco, panel, stone) with lit windows, storefronts with neon signs, awnings
+- Fire escapes, balconies, AC units, roof water tanks, antennas, billboards
+- Blinking traffic signals, street lamps, bus stops, hydrants, benches, trees, dumpsters, cones
+- Road decals (manholes, cracks, puddles, litter), curbs, HD sidewalk and asphalt, lit skyline
+- Building decor disappears when its building is destroyed
