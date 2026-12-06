@@ -8,7 +8,7 @@ Open `index.html` in a modern browser. If GitHub Pages is turned on for this rep
 
 ## Features
 
-- **Two maps:** Desert Dusk and Ruined City. Most buildings can be destroyed.
+- **Three maps:** Desert Dusk, Ruined City and the Abandoned Hospital (dark wards, flickering lights, ambulances). Most buildings and walls can be destroyed.
 - **Difficulty:** Easy, Medium, Hard and Extreme. Zombies get stronger every wave.
 - **Random class:** every run rolls a class (No class 50%, Tank 30%, Assassin 10%, Vampire 5%, Demon 3%, Fighter 2%).
 - **Training mode:** gives you every weapon and skill, and you pick the starting round and class.
@@ -26,6 +26,8 @@ Open `index.html` in a modern browser. If GitHub Pages is turned on for this rep
 - **Weather and night waves:** dense fog, dark nights with a flashlight (and more zombies), and meteor showers with telegraphed impacts.
 - **Progress screen:** 3 daily missions, 19 achievements and lifetime stats. Everything is stored on the device.
 - **Credits and skins:** missions, achievements and finished runs earn credits. Spend them on six skins that recolour every weapon and glove.
+- **Dynamic music:** a generated score that gets faster and heavier as zombies close in, your health drops or a boss appears. Toggle with **M** or in the setup screen.
+- **Class auras:** each class has its own screen glow and particles, stronger while a class skill is active.
 - **Damage numbers** pop up on every hit.
 - **Physics:** bullet holes, zombie wounds, rigid-body props, explosions and building slicing.
 - **Controls:** keyboard and mouse on desktop, touch controls on phones and tablets.
@@ -74,6 +76,7 @@ Scores are sent from the browser, so a real backend should validate them on the 
 | Space | Jump |
 | R | Reload |
 | E | Open chest |
+| M | Music on/off |
 | U | Weapon upgrades |
 | 1–8 / scroll | Switch weapon |
 | F | Grenade |
