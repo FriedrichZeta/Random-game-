@@ -18,6 +18,11 @@ Open `index.html` in a modern browser. If GitHub Pages is turned on for this rep
   - Walk into the rift to fight in the **Void realm**.
 - **Melee:** Void Sword, the two-handed Titan Greatsword (Fighter) and dual-wielded Shadow Twin Blades (Assassin), with 3-hit combos. Slash direction follows your mouse flick or WASD.
 - **Leaderboard:** enter a player name in the setup screen. Every Survival run is saved per difficulty on your device. Training runs are not saved.
+- **Perks:** after every second wave and after each boss, pick 1 of 3 run-long perks (speed, reload, fire rate, damage, defense, health, life steal, coins, piercing, Second Wind).
+- **Weapon upgrades:** spend coins on Damage, Capacity and Fire rate for each weapon you own (press **U**).
+- **New zombies:** Bloater (explodes), Medic (heals others), Gunner (burst fire) and Leaper (pounces).
+- **Bosses:** every 5th wave brings a boss with ground slams, projectile volleys and summons, plus a boss health bar.
+- **Damage numbers** pop up on every hit.
 - **Physics:** bullet holes, zombie wounds, rigid-body props, explosions and building slicing.
 - **Controls:** keyboard and mouse on desktop, touch controls on phones and tablets.
 
@@ -65,6 +70,7 @@ Scores are sent from the browser, so a real backend should validate them on the 
 | Space | Jump |
 | R | Reload |
 | E | Open chest |
+| U | Weapon upgrades |
 | 1–8 / scroll | Switch weapon |
 | F | Grenade |
 | G | Shockwave |
