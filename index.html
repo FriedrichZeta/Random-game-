@@ -2459,7 +2459,7 @@ const WXT={fog:{n:'Dense fog',fc:C_(0x8e9096),st:C_(0x5a5e6a),sm:C_(0x8e9096),sb
  night:{n:'Night wave',fc:C_(0x0a0e1c),st:C_(0x02040a),sm:C_(0x0b1226),sb:C_(0x0a0e1c),fnm:.5,ffm:.58,hi:.3,si:.1,hc:C_(0x6a7ab0),sc:C_(0x7a90d0)},
  meteor:{n:'Meteor shower',fc:C_(0x6a2a18),st:C_(0x1a0a0a),sm:C_(0xb03a14),sb:C_(0x6a2a18),fnm:.75,ffm:.8,hi:.9,si:.8,hc:C_(0xffa070),sc:C_(0xff7a40)}};
 const WX={type:null,k:0,tg:0,b:null,mt:2,age:0,last:null};
-const wxLight=new THREE.SpotLight(0xfff0d0,0,52,.55,.65,1.2);wxLight.position.set(.25,-.15,0);wxLight.target.position.set(0,0,-12);camera.add(wxLight);camera.add(wxLight.target);
+const wxLight=new THREE.SpotLight(0xfff0d0,0,52,.55,.65,1.2);wxLight.visible=false;wxLight.position.set(.25,-.15,0);wxLight.target.position.set(0,0,-12);camera.add(wxLight);camera.add(wxLight.target);
 const mets=[],metGeo=new THREE.SphereGeometry(.55,10,8),metMat=new THREE.MeshBasicMaterial({color:0xff7a2a}),metRG=new THREE.RingGeometry(.88,1,40);
 function wxBase(){WX.b={fc:scene.fog.color.clone(),fn:scene.fog.near,ff:scene.fog.far,st:skyU.top.value.clone(),sm:skyU.mid.value.clone(),sb:skyU.bot.value.clone(),hi:hemi.intensity,si:sunL.intensity,hc:hemi.color.clone(),sc:sunL.color.clone()}}
 function rollWeather(){if(inVoid)return'';if(WX.type&&WX.tg===1){if(++WX.age>=3||MD()!=='horde'){endWeather()}return''}
@@ -2470,14 +2470,14 @@ function applyWx(){const b=WX.b,t=WX.type&&WXT[WX.type];if(!b||!t)return;const k
  scene.fog.color.lerpColors(b.fc,t.fc,k);scene.fog.near=b.fn*(1+(t.fnm-1)*k);scene.fog.far=b.ff*(1+(t.ffm-1)*k);
  skyU.top.value.lerpColors(b.st,t.st,k);skyU.mid.value.lerpColors(b.sm,t.sm,k);skyU.bot.value.lerpColors(b.sb,t.sb,k);
  hemi.intensity=b.hi*(1+(t.hi-1)*k);sunL.intensity=b.si*(1+(t.si-1)*k);hemi.color.lerpColors(b.hc,t.hc,k);sunL.color.lerpColors(b.sc,t.sc,k);
- wxLight.intensity=WX.type==='night'?2.4*k:0}
+ wxLight.intensity=WX.type==='night'?2.4*k:0;wxLight.visible=WX.type==='night'&&k>.001}
 function spawnMeteor(){const a=Math.random()*6.28,r=Math.random()<.4?rand(0,4):rand(5,22);let x=P.pos.x+Math.cos(a)*r+(Math.random()<.4?P.vel.x*1.1:0),z=P.pos.z+Math.sin(a)*r;
  const to=new V3(x,groundAt(x,z,.3,60),z),from=to.clone().add(new V3(16,52,-12)),m=new THREE.Group();m.add(new THREE.Mesh(metGeo,metMat));
  const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:flashT,color:0xff9a40,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));gl.scale.setScalar(4.5);m.add(gl);m.position.copy(from);scene.add(m);
  const ring=new THREE.Mesh(metRG,new THREE.MeshBasicMaterial({color:0xff4a1a,transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(x,to.y+.08,z);ring.scale.setScalar(5.5);scene.add(ring);
  mets.push({m,ring,from,to,t:0,dur:1.4})}
 function updWeather(dt){if(inVoid)return;
- if(WX.type){const d=WX.tg-WX.k;if(Math.abs(d)>1e-4){WX.k+=Math.sign(d)*Math.min(Math.abs(d),dt/3);applyWx()}else if(WX.tg===0){WX.type=null;WX.b=null;WX.k=0}}
+ if(WX.type){const d=WX.tg-WX.k;if(Math.abs(d)>1e-4){WX.k+=Math.sign(d)*Math.min(Math.abs(d),dt/3);applyWx()}else if(WX.tg===0){WX.type=null;WX.b=null;WX.k=0;wxLight.visible=false}}
  const tag=$('wxTag'),on=WX.type&&WX.tg===1;if(!!on!==tag.classList.contains('on')||(on&&tag.textContent!==WXT[WX.type].n)){tag.classList.toggle('on',!!on);if(on)tag.textContent=WXT[WX.type].n}
  if(WX.type==='meteor'&&WX.tg===1&&WX.k>.8&&state==='play'){if((WX.mt-=dt)<=0){spawnMeteor();WX.mt=rand(1.3,2.4)/Math.min(1.8,1+wave*.04)}}
  for(let i=mets.length-1;i>=0;i--){const q=mets[i];if(state!=='play')continue;q.t+=dt;const k=Math.min(1,q.t/q.dur);q.m.position.lerpVectors(q.from,q.to,k*k);q.ring.material.opacity=.25+.55*k;q.ring.scale.setScalar(5.5*(1+Math.sin(q.t*14)*.04));burst(q.m.position,0xff7a2a,1,1.5,.4);
@@ -2490,26 +2490,26 @@ function musInit(){if(MUS.nodes||!ac)return;const g=ac.createGain();g.gain.value
  const mk=(type,f,v)=>{const o=ac.createOscillator(),gg=ac.createGain();o.type=type;o.frequency.value=f;gg.gain.value=v;o.connect(gg);gg.connect(lp);o.start();return gg};
  mk('sawtooth',55,.35);mk('sawtooth',55.35,.35);const d3=mk('triangle',82.4,.0);const d4=mk('sawtooth',110.6,0);
  const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=.11;lg.gain.value=70;lfo.connect(lg);lg.connect(lp.frequency);lfo.start();
- const bus=ac.createGain();bus.connect(g);MUS.nodes={g,lp,d3,d4,bus};MUS.next=ac.currentTime+.2}
+ const bf=ac.createBiquadFilter();bf.type='lowpass';bf.frequency.value=2600;bf.connect(g);const bus=ac.createGain();bus.connect(bf);const hf=ac.createBiquadFilter();hf.type='highpass';hf.frequency.value=7000;hf.connect(g);const nbus=ac.createGain();nbus.connect(hf);MUS.nodes={g,lp,d3,d4,bus,nbus};MUS.next=ac.currentTime+.2}
 function mnote(t,f,dur,type,vol,lpf,att){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);const a=att||.005;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
- let n=o;if(lpf){const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lpf;o.connect(fl);n=fl}n.connect(g);g.connect(MUS.nodes.bus);o.start(t);o.stop(t+dur+.05)}
-function mnoise(t,dur,f,vol){const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nbuf;fl.type='highpass';fl.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl);fl.connect(g);g.connect(MUS.nodes.bus);s.start(t);s.stop(t+dur+.02)}
+ o.connect(g);g.connect(MUS.nodes.bus);o.start(t);o.stop(t+dur+.05)}
+function mnoise(t,dur,f,vol){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=nbuf;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(g);g.connect(MUS.nodes.nbus);s.start(t);s.stop(t+dur+.02)}
 const MROOT=[0,-4,-2,-5],MARP=[0,3,7,12,7,3,10,5],MSC=[0,2,3,5,7,8,10,12];
 function mstep(i,t){const tn=MUS.tens,root=55*Math.pow(2,MROOT[(i>>5)&3]/12),bar=i&15;
  if(bar===0||(tn>.3&&bar===6)||(tn>.65&&(bar===10||bar===14))){const v=.55*(.35+tn*.65);const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(38,t+.2);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.3);o.connect(g);g.connect(MUS.nodes.bus);o.start(t);o.stop(t+.35)}
- if(tn>.3&&(bar%2===0||tn>.6))mnoise(t,.05,7000,.05*tn);
- if(tn>.28){const n=MARP[i%8];mnote(t,root*4*Math.pow(2,n/12),.2,'sawtooth',.035+tn*.04,900+tn*2200)}
- if(tn>.68&&bar===0)for(const k of[0,6]){const f=root*8*Math.pow(2,k/12);mnote(t,f,1.8,'sawtooth',.03,1800,.5)}
- if(MUS.boss&&(bar===0||bar===6||bar===10))mnote(t,root*.75,.4,'sawtooth',.13,320);
+ if(tn>.4&&(bar%2===0||tn>.7))mnoise(t,.05,7000,.07*tn);
+ if(tn>.28&&(bar%2===0||tn>.6)){const n=MARP[i%8];mnote(t,root*4*Math.pow(2,n/12),.2,'triangle',.05+tn*.05,0)}
+ if(tn>.68&&bar===0)for(const k of[0,6]){const f=root*8*Math.pow(2,k/12);mnote(t,f,1.8,'triangle',.04,0,.5)}
+ if(MUS.boss&&(bar===0||bar===6||bar===10))mnote(t,root*.75,.4,'triangle',.18,0);
  if(tn<.35&&bar===4&&Math.random()<.5)mnote(t,root*4*Math.pow(2,MSC[(Math.random()*8)|0]/12),2.6,'sine',.04,0,.02);
  if(mapId==='hospital'&&bar%8===0&&tn<.75)mnote(t+.02,1040,.09,'sine',.025,0,.002)}
-function musTick(){if(!ac||ac.state==='closed')return;if(!MUS.nodes)musInit();if(!MUS.nodes)return;const st=state;let tv=0;MUS.boss=false;
+function musTick(){if(!ac||ac.state==='closed')return;if(ac.state!=='running'){if(Date.now()-(MUS.rs||0)>1500){MUS.rs=Date.now();try{const r=ac.resume();r&&r.catch&&r.catch(()=>{})}catch(e){}}MUS.next=0;return}if(!MUS.nodes)musInit();if(!MUS.nodes)return;const st=state;let tv=0;MUS.boss=false;
  if(st==='play'){let near=0;for(const z of zombies){if(!z.dead&&Math.hypot(z.p.x-P.pos.x,z.p.z-P.pos.z)<20)near++}
-  MUS.boss=!!(bossZ&&!bossZ.dead);let raw=.08+Math.min(8,near)*.06+(1-P.hp/P.mhp)*.35+(MUS.boss?.4:0)+((zombies.length+toSpawn.length)>0?.08:0)+Math.min(.2,wave*.012);if(waveBreak>0&&!zombies.length)raw=.05;tv=Math.min(1,raw)}
+  MUS.boss=!!(bossZ&&!bossZ.dead);let raw=.08+Math.min(8,near)*.06+clamp(1-P.hp/P.mhp,0,1)*.35+(MUS.boss?.4:0)+((zombies.length+toSpawn.length)>0?.08:0)+Math.min(.2,wave*.012);if(waveBreak>0&&!zombies.length)raw=.05;tv=clamp(raw,0,1)}
  MUS.tens+=(tv-MUS.tens)*(tv>MUS.tens?.25:.05);const tn=MUS.tens,now=ac.currentTime;
  const vol=!MUS.on?0:st==='play'?1:(st==='pause'||st==='perk'||st==='upg'||st==='gacha')?.3:st==='over'?.2:0;
- MUS.nodes.g.gain.setTargetAtTime(vol*.55,now,.5);MUS.nodes.lp.frequency.setTargetAtTime(150+tn*700,now,.4);MUS.nodes.d3.gain.setTargetAtTime(.1+tn*.35,now,.5);MUS.nodes.d4.gain.setTargetAtTime(tn>.6?(tn-.6)*.5:0,now,.5);
- if(vol<=0)return;const len=60/(66+tn*64)/2;if(MUS.next<now-1)MUS.next=now+.1;while(MUS.next<now+.3){mstep(MUS.step++,MUS.next);MUS.next+=len}}
+ if(now-(MUS.au||0)>.3){MUS.au=now;MUS.nodes.g.gain.setTargetAtTime(vol*.55,now,.5);MUS.nodes.lp.frequency.setTargetAtTime(150+tn*700,now,.4);MUS.nodes.d3.gain.setTargetAtTime(.1+tn*.35,now,.5);MUS.nodes.d4.gain.setTargetAtTime(tn>.6?(tn-.6)*.5:0,now,.5)}
+ if(vol<=0)return;const len=60/(66+clamp(tn,0,1)*64)/2;if(MUS.next<now-1||!MUS.next)MUS.next=now+.1;while(MUS.next<now+.3){mstep(MUS.step++,MUS.next);MUS.next+=len}}
 setInterval(()=>{try{musTick()}catch(e){}},100);
 function toggleMusic(){MUS.on=!MUS.on;try{localStorage.setItem('duskMusic',MUS.on?'1':'0')}catch(e){}const c=$('tMus');if(c)c.checked=MUS.on;toast('Music',MUS.on?'On':'Off','#ffd23f')}
 {const c=$('tMus');c.checked=MUS.on;c.addEventListener('change',()=>{MUS.on=c.checked;try{localStorage.setItem('duskMusic',MUS.on?'1':'0')}catch(e){}})}
