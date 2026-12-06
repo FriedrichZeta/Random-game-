@@ -17,6 +17,7 @@ Open `index.html` in a modern browser. If GitHub Pages is turned on for this rep
 - **Skills:** Grenade, Shockwave, Heal, Rage, Black Hole, Summon Dragon, and the Void Sword ultimate **Dimension Rift**.
   - Walk into the rift to fight in the **Void realm**.
 - **Melee:** Void Sword, the two-handed Titan Greatsword (Fighter) and dual-wielded Shadow Twin Blades (Assassin), with 3-hit combos. Slash direction follows your mouse flick or WASD.
+- **Leaderboard:** enter a player name in the setup screen. Every Survival run is saved per difficulty on your device. Training runs are not saved.
 - **Physics:** bullet holes, zombie wounds, rigid-body props, explosions and building slicing.
 - **Controls:** keyboard and mouse on desktop, touch controls on phones and tablets.
 
@@ -30,6 +31,26 @@ Open `index.html` in a modern browser. If GitHub Pages is turned on for this rep
 | Vampire | 300 | +30% attack, +20% speed, each kill heals 20% | H: Red Orb for 30s (cannot be hit, drains nearby zombies) |
 | Demon | 800 | +10 max HP per kill (up to 10,000) | H: summon a 1000 HP demon that turns its kills into allies |
 | No class | 100 | None | None |
+
+## Online leaderboard
+
+Out of the box, scores are stored in the browser (`localStorage`). To make the **Online** tab work on your own site, define this before the game script runs:
+
+```html
+<script>
+window.DUSK_LB_API = {
+  // diff: 'easy' | 'medium' | 'hard' | 'extreme'
+  // entry: { n: name, s: score, w: wave, k: kills, c: class id, m: map id, t: timestamp }
+  submit: (diff, entry) => fetch('/api/scores/' + diff, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry)
+  }),
+  // return an array of entries, best first
+  top: (diff, n) => fetch('/api/scores/' + diff + '?limit=' + n).then(r => r.json())
+};
+</script>
+```
+
+Scores are sent from the browser, so a real backend should validate them on the server.
 
 ## Controls (desktop)
 
