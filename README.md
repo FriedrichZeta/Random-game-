@@ -16,7 +16,7 @@ Open `index.html` in a modern browser. If GitHub Pages is turned on for this rep
   - Includes the Mythic **Dragon Rifle** and the Secret **Void Sword**.
 - **Skills:** Grenade, Shockwave, Heal, Rage, Black Hole, Summon Dragon, and the Void Sword ultimate **Dimension Rift**.
   - Walk into the rift to fight in the **Void realm**.
-- **Melee:** Void Sword, the two-handed Titan Greatsword (Fighter) and dual-wielded Shadow Twin Blades (Assassin), with 3-hit combos.
+- **Melee:** Void Sword, the two-handed Titan Greatsword (Fighter) and dual-wielded Shadow Twin Blades (Assassin), with 3-hit combos. Slash direction follows your mouse flick or WASD.
 - **Physics:** bullet holes, zombie wounds, rigid-body props, explosions and building slicing.
 - **Controls:** keyboard and mouse on desktop, touch controls on phones and tablets.
 
