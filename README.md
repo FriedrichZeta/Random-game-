@@ -22,6 +22,10 @@ Open `index.html` in a modern browser. If GitHub Pages is turned on for this rep
 - **Weapon upgrades:** spend coins on Damage, Capacity and Fire rate for each weapon you own (press **U**).
 - **New zombies:** Bloater (explodes), Medic (heals others), Gunner (burst fire) and Leaper (pounces).
 - **Bosses:** every 5th wave brings a boss with ground slams, projectile volleys and summons, plus a boss health bar.
+- **Game modes:** Survival, Training, **Horde** (no breaks, a new stage every 26 seconds) and **Boss Rush** (a boss every wave). Horde and Boss Rush keep their own best scores and are not posted to the leaderboard.
+- **Weather and night waves:** dense fog, dark nights with a flashlight (and more zombies), and meteor showers with telegraphed impacts.
+- **Progress screen:** 3 daily missions, 19 achievements and lifetime stats. Everything is stored on the device.
+- **Credits and skins:** missions, achievements and finished runs earn credits. Spend them on six skins that recolour every weapon and glove.
 - **Damage numbers** pop up on every hit.
 - **Physics:** bullet holes, zombie wounds, rigid-body props, explosions and building slicing.
 - **Controls:** keyboard and mouse on desktop, touch controls on phones and tablets.
