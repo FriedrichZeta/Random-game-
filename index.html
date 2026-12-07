@@ -412,6 +412,7 @@ body:not(.playing) #aura{display:none}
 .mc svg{grid-row:span 2;width:34px;height:34px;fill:var(--c)}
 .mc b{font:17px "Russo One",sans-serif;color:#fff;letter-spacing:.06em;text-transform:uppercase}.mc small{font-size:12.5px;line-height:1.3;opacity:.85}
 .mc[aria-checked=true]{border-color:var(--c);background:radial-gradient(circle at 0% 50%,color-mix(in srgb,var(--c) 30%,transparent),transparent 70%),rgba(27,21,32,.7);box-shadow:0 0 0 1px var(--c),0 10px 30px color-mix(in srgb,var(--c) 30%,transparent)}
+#swBox{margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.25);text-align:left;display:grid;gap:6px}#swNote:empty{display:none}#swNote{color:#ffd23f}
 #trOpts{display:none;margin-top:12px;padding:14px;border-radius:12px;background:rgba(95,240,255,.06);border:1px dashed rgba(95,240,255,.45);text-align:left}
 #menu.tr #trOpts{display:grid;gap:12px}
 .trw{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -429,7 +430,7 @@ body:not(.playing) #aura{display:none}
 .tgl input:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .trn{font-size:12.5px;opacity:.8}
 @media (max-height:520px){#pSetup .acts{position:sticky;bottom:-4px;z-index:2;margin:0 -14px -12px;padding:12px 14px 10px;background:linear-gradient(180deg,rgba(27,21,32,0),rgba(27,21,32,.96) 35%);border-radius:0 0 18px 18px}#pSetup .acts .btn{min-height:46px;padding:8px 26px}}
-@media (max-height:440px){.mc small{display:none}.mc{padding:8px 10px}.mc svg{width:26px;height:26px}#trOpts{padding:10px;gap:8px}}
+@media (max-height:440px){#swBox{padding:8px 10px;margin-top:8px}.mc small{display:none}.mc{padding:8px 10px}.mc svg{width:26px;height:26px}#trOpts{padding:10px;gap:8px}}
 #dInfo{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px;margin-top:12px}
 #dInfo span{font:700 13px "Chakra Petch",sans-serif;padding:3px 10px;border-radius:999px;background:rgba(243,192,138,.1);border:1px solid rgba(243,192,138,.28);color:var(--sand);white-space:nowrap}
 #dInfo span b{color:#fff}#dInfo span.up b{color:#8fe36b}#dInfo span.dn b{color:#ff7a5a}
@@ -481,13 +482,13 @@ body.touch #hpBox{padding:6px 10px 8px}body.touch #ammoBox{padding:4px 10px 5px;
       <div class="sec">
         <h2 class="sh"><i>1</i>Mode</h2>
         <div id="modes" role="radiogroup" aria-label="Game mode">
-          <button type="button" class="mc" data-mode="survival" role="radio" style="--c:#ff6a2b"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C7 2 3.5 5.6 3.5 10.2c0 2.8 1.4 4.8 3.3 6V20h2.6v-2h1.4v2h2.6v-2h1.4v2h2.6v-3.8c1.9-1.2 3.3-3.2 3.3-6C20.5 5.6 17 2 12 2zM8.5 8a2 2 0 100 4 2 2 0 000-4zm7 0a2 2 0 100 4 2 2 0 000-4z"/></svg><b>Survival</b><small>Start at wave 1 with a pistol. Scores count.</small></button>
+          <button type="button" class="mc" data-mode="survival" role="radio" style="--c:#ff6a2b"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C7 2 3.5 5.6 3.5 10.2c0 2.8 1.4 4.8 3.3 6V20h2.6v-2h1.4v2h2.6v-2h1.4v2h2.6v-3.8c1.9-1.2 3.3-3.2 3.3-6C20.5 5.6 17 2 12 2zM8.5 8a2 2 0 100 4 2 2 0 000-4zm7 0a2 2 0 100 4 2 2 0 000-4z"/></svg><b>Survival</b><small>Start with a pistol. Scores count when you start at round 1.</small></button>
           <button type="button" class="mc" data-mode="training" role="radio" style="--c:#5ff0ff"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 3a7 7 0 110 14 7 7 0 010-14zm0 3a4 4 0 100 8 4 4 0 000-8zm0 2.5a1.5 1.5 0 110 3 1.5 1.5 0 010-3z"/></svg><b>Training</b><small>Every weapon &amp; skill unlocked. Pick your round.</small></button>
           <button type="button" class="mc" data-mode="horde" role="radio" style="--c:#ffd23f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><circle cx="12" cy="13" r="3.4"/><path d="M1.5 20c0-3 2.5-5 5.5-5M22.5 20c0-3-2.5-5-5.5-5M6.5 21c0-2.8 2.4-4.6 5.5-4.6s5.5 1.8 5.5 4.6z"/></svg><b>Horde</b><small>No breaks. A new stage every 26 seconds.</small></button>
           <button type="button" class="mc" data-mode="bossrush" role="radio" style="--c:#ff4a6a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 3l5 5h9l5-5-1.2 9c0 3-2.2 5.2-4.8 6.2V21h-2.5v-2h-3v2H8.5v-2.8C5.9 17.2 3.7 15 3.7 12zM8.8 11a1.6 1.6 0 100 3.2 1.6 1.6 0 000-3.2zm6.4 0a1.6 1.6 0 100 3.2 1.6 1.6 0 000-3.2z"/></svg><b>Boss Rush</b><small>A boss every wave. Pick perks between fights.</small></button>
         </div>
+        <div id="swBox"><div class="trw"><span>Starting round</span><div class="stp"><button type="button" id="wMinus" aria-label="Previous round">−</button><input type="range" id="wRange" min="1" max="100" value="1" aria-label="Starting round"><button type="button" id="wPlus" aria-label="Next round">+</button><output id="wVal">1</output></div></div><div class="trn" id="swNote"></div></div>
         <div id="trOpts">
-          <div class="trw"><span>Starting round</span><div class="stp"><button type="button" id="wMinus" aria-label="Previous round">−</button><input type="range" id="wRange" min="1" max="50" value="1" aria-label="Starting round"><button type="button" id="wPlus" aria-label="Next round">+</button><output id="wVal">1</output></div></div>
           <div class="trw"><span>Class</span><select id="trCls" class="sel" aria-label="Class"></select></div>
           <div class="tgs"><label class="tgl"><input type="checkbox" id="tAmmo">Infinite ammo</label><label class="tgl"><input type="checkbox" id="tGod">God mode</label><label class="tgl"><input type="checkbox" id="tCd">No cooldowns</label></div>
           <div class="trn">Training scores aren't saved. Press <kbd>N</kbd> in game (or Pause → Skip wave) to jump to the next round.</div>
@@ -2305,7 +2306,7 @@ const ELE={
 ELK=['fire','wind','water','earth'],ELMAXL=100,eleCost=L=>5+L;
 const eleLv=id=>ELS.own[id]||0,eleSave=()=>{try{localStorage.setItem('duskEle',JSON.stringify(ELS))}catch(e){}};
 function eleB(id,per){return ELS.eq===id&&ELS.own[id]?per*ELS.own[id]:0}
-function eleDrop(){if(TR.on||wave%10!==0)return;const id=ELK.find(k=>ELE[k].map===mapId);if(!id||Math.random()>=.1)return;
+function eleDrop(){if(TR.on||CUS||wave%10!==0)return;const id=ELK.find(k=>ELE[k].map===mapId);if(!id||Math.random()>=.1)return;
  const had=eleLv(id)>0;if(!had)ELS.own[id]=1;else{credit(300)}eleSave();RUN.ele=(RUN.ele||[]).concat(id);
  setTimeout(()=>{if(state==='play'){sfx.fanfare(5);msg(ELE[id].n.toUpperCase()+' ELEMENT',had?'Already owned · +300 credits':'Found! Equip it from the main menu',3.4)}},2800)}
 /* ---------- fire element skills ---------- */
@@ -2958,14 +2959,14 @@ function reset(){BRW.speed=BRW.iron=BRW.fury=BRW.rev=BRW.rb=0;fireReset();clearW
 function lockOn(){if(TOUCH)return;try{const r=cvs.requestPointerLock();r&&r.catch&&r.catch(()=>{})}catch(e){}}
 function play(){initAudio();if(state!=='pause')reset();state='play';document.body.classList.add('playing');lockOn();
  if(TOUCH){try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();r&&r.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}}}
-const TR={on:false,wave:1,ammo:true,god:false,nocd:true,cls:'random'};
-try{const o=JSON.parse(localStorage.getItem('duskArenaTR')||'{}');for(const k of['on','wave','ammo','god','nocd','cls'])if(k in o)TR[k]=o[k];if(TR.cls!=='random'&&!['none','tank','assassin','vampire','demon','fighter'].includes(TR.cls))TR.cls='random';TR.wave=clamp(TR.wave|0,1,50)}catch(e){}
+let CUS=false;const TR={on:false,wave:1,ammo:true,god:false,nocd:true,cls:'random'};
+try{const o=JSON.parse(localStorage.getItem('duskArenaTR')||'{}');for(const k of['on','wave','ammo','god','nocd','cls'])if(k in o)TR[k]=o[k];if(TR.cls!=='random'&&!['none','tank','assassin','vampire','demon','fighter'].includes(TR.cls))TR.cls='random';TR.wave=clamp(TR.wave|0,1,100)}catch(e){}
 const saveTR=()=>{try{localStorage.setItem('duskArenaTR',JSON.stringify(TR))}catch(e){}};
 let MODE='survival';try{const m=localStorage.getItem('duskMode');if(m==='horde'||m==='bossrush')MODE=m}catch(e){}
 const MD=()=>TR.on?'survival':MODE,MLB={survival:'Survival',horde:'Horde',bossrush:'Boss Rush'};
-function updTag(){const t=$('dTag');t.textContent=TR.on?'Training':(MODE==='survival'?'':MLB[MODE]+' · ')+DF.n;t.style.setProperty('--dc',TR.on?'#5ff0ff':DF.c);$('bPlay').textContent=TR.on?'Start training':'Deploy'}
+function updTag(){const t=$('dTag');$('swNote').textContent=!TR.on&&TR.wave>1?'Custom start: scores, credits, stats, element drops and the leaderboard are off for this run. You get '+(TR.wave-1)*50+' bonus coins.':'';t.textContent=TR.on?'Training':(MODE==='survival'?'':MLB[MODE]+' · ')+DF.n;t.style.setProperty('--dc',TR.on?'#5ff0ff':DF.c);$('bPlay').textContent=TR.on?'Start training':'Deploy'}
 function setMode(m){TR.on=m==='training';if(!TR.on){MODE=m==='horde'||m==='bossrush'?m:'survival';try{localStorage.setItem('duskMode',MODE)}catch(e){}}document.querySelectorAll('.mc').forEach(b=>b.setAttribute('aria-checked',b.dataset.mode===(TR.on?'training':MODE)));$('menu').classList.toggle('tr',TR.on);saveTR();updTag();loadBest();showBest()}
-function setRound(v){TR.wave=clamp(Math.round(v)||1,1,50);$('wRange').value=TR.wave;$('wVal').textContent=TR.wave;saveTR();updTag()}
+function setRound(v){TR.wave=clamp(Math.round(v)||1,1,100);$('wRange').value=TR.wave;$('wVal').textContent=TR.wave;saveTR();updTag()}
 function applyTraining(){inv=Object.keys(W);lv={};ammoOf={};resOf={};for(const id of inv){lv[id]=1;ammoOf[id]=W[id].mag;resOf[id]=W[id].mx}
  coins=999;wave=TR.wave-1;waveBreak=2;bhCharges=3;equip('ar');
  msg('Training',`Round ${TR.wave} · every weapon & skill unlocked${TR.god?' · god mode':''}`,3)}
@@ -3022,7 +3023,7 @@ const lbOnline={uid:null,db:null,canWrite:false,
 const lbBoard=(md,d)=>md==='survival'?d:md+'_'+d;
 let lbMd='survival',lbDiff='medium',lbScope='',lbFrom='title',lbTok=0,lbLast=0;
 function lbAdd(diff,e){const all=lbLocal.get(),a=(all[diff]||[]).map(lbRow);a.push(e);a.sort((x,y)=>y.s-x.s||x.t-y.t);const i=a.findIndex(r=>r.t===e.t&&r.s===e.s);all[diff]=a.slice(0,LB_MAX);lbLocal.set(all);return i<LB_MAX?i+1:0}
-function lbSubmitRun(){if(TR.on||score<=0)return null;const e={n:cleanName(pName)||'Player',s:score,w:wave,k:kills,c:pCls,m:selMap,t:Date.now()},bd=lbBoard(MODE,selDiff);lbLast=e.t;const rank=lbAdd(bd,e);
+function lbSubmitRun(){if(TR.on||CUS||score<=0)return null;const e={n:cleanName(pName)||'Player',s:score,w:wave,k:kills,c:pCls,m:selMap,t:Date.now()},bd=lbBoard(MODE,selDiff);lbLast=e.t;const rank=lbAdd(bd,e);
  const say=t=>{if(t&&state==='over')$('eSub').textContent+=' '+t};
  lbOnline.submit(bd,e).then(r=>say(r==='ok'?'Posted to the online leaderboard.':r==='low'?'Online board keeps your best run only.':r==='nowrite'?'This account cannot post online scores.':'')).catch(err=>say('Could not post to the online leaderboard'+(err&&err.code?' ('+err.code+')':'')+'.'));return rank}
 const lbTabs=$('lbTabs');Object.keys(DIFF).forEach(id=>{const b=document.createElement('button');b.type='button';b.className='lbt';b.dataset.d=id;b.setAttribute('role','tab');b.style.setProperty('--c',DIFF[id].c);b.textContent=DIFF[id].n;lbTabs.appendChild(b)});
@@ -3196,15 +3197,16 @@ const ACH=[
  {id:'rush',n:'Boss Rush Champion',d:'Defeat 5 bosses in one Boss Rush run',ok:()=>STAT.bestRush>=5,r:60}];
 function checkAch(){for(const a of ACH){if(ACHV[a.id]||!a.ok())continue;ACHV[a.id]=Date.now();credit(a.r);toast('Achievement unlocked',a.n+' · +'+a.r+' credits','#7affc0');sfx.fanfare(3)}}
 function flushProg(){if(!progDirty)return;progDirty=false;LSput('duskStats',STAT);LSput('duskMis',MS);LSput('duskAch',ACHV);LSput('duskCred',CRED);LSput('duskSkins',SKOWN);LSput('duskSkin',SKIN)}
-function updProg(dt){if(state!=='play'||TR.on)return;STAT.time+=dt;const md=MD();
+function updProg(dt){if(state!=='play'||TR.on||CUS)return;STAT.time+=dt;const md=MD();
  if(!RUN.cl){RUN.cl=true;if(pCls!=='none'&&!STAT.cls.includes(pCls)){STAT.cls.push(pCls);progDirty=true}}
  if(coinTotal>lastCT){const d=coinTotal-lastCT;mAdd('coins',d);STAT.coins+=d;RUN.coins=coinTotal}lastCT=coinTotal;
  if(wave>RUN.wave){RUN.wave=wave;if(md!=='horde')mAdd('wave',wave,true)}
  if(md==='survival'&&wave>STAT.bestWave){STAT.bestWave=wave;progDirty=true}else if(md==='horde'&&wave>STAT.bestHorde){STAT.bestHorde=wave;progDirty=true}else if(md==='bossrush'&&RUN.bosses>STAT.bestRush){STAT.bestRush=RUN.bosses;progDirty=true}
  if((achT-=dt)<=0){achT=.7;checkAch()}if((saveT-=dt)<=0){saveT=3;flushProg()}}
-function finishRun(){endWeather(true);auraHide();if(TR.on)return;STAT.runs++;credit(Math.floor(score/500)+wave*2+RUN.bosses*10);checkAch();progDirty=true;flushProg()}
+function finishRun(){endWeather(true);auraHide();if(TR.on||CUS)return;STAT.runs++;credit(Math.floor(score/500)+wave*2+RUN.bosses*10);checkAch();progDirty=true;flushProg()}
 function hordeStage(){const c=8+wave*4;coins+=c;coinTotal+=c;score+=wave*100;P.hp=Math.min(P.mhp,P.hp+P.mhp*.1);if(wave%3===0)perkQ++}
-function modeStart(){resetRun();hordeT=26;const md=MD();if(md==='bossrush'){coins=PRICE*5;msg('Boss Rush','A boss every wave · perks after each kill · start with '+coins+' coins',3.4)}else if(md==='horde')msg('Horde','No breaks · a new stage every 26 seconds · survive!',3.4)}
+function modeStart(){resetRun();hordeT=26;CUS=!TR.on&&TR.wave>1;const md=MD();if(md==='bossrush'){coins=PRICE*5;msg('Boss Rush','A boss every wave · perks after each kill · start with '+coins+' coins',3.4)}else if(md==='horde')msg('Horde','No breaks · a new stage every 26 seconds · survive!',3.4);
+ if(CUS){const n=TR.wave;wave=n-1;waveBreak=2.5;coins+=(n-1)*50;bossN=md==='bossrush'?n-1:Math.floor((n-1)/5);msg('Round '+n,'Custom start · '+(n-1)*50+' bonus coins · scores, credits and leaderboard are off for this run',3.6)}}
 const bossWave=()=>MD()==='bossrush'||wave%5===0;
 /* skins (shared gun materials are recoloured in place) */
 const GMB={};for(const k of['metal','dark','steel','poly','brass','glove','white','sleeve','cuff'])GMB[k]={c:GM[k].color.getHex(),m:GM[k].metalness,e:GM[k].emissive.getHex()};

@@ -149,3 +149,6 @@ Equip the **Wind** element to unlock energy (max 400 at Lv1, +10 per level, rege
 | O | Wind Pressure | 80 energy/s | Toggle. Slows all zombies' movement, animation and attack speed by 80% |
 
 Touch: three round buttons under the health bar.
+
+### Starting round (1-100, any mode)
+The **Starting round** slider in the setup screen works in Survival, Horde, Boss Rush and Training. Starting above round 1 gives 50 bonus coins per skipped round. Custom starts do not count for scores, credits, stats, element drops or the leaderboard.
