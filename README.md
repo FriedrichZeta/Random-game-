@@ -124,3 +124,15 @@ Four vending machines stand on every map (placed automatically in reachable open
 - **Phoenix Brandy** (250, +100 per charge held): revive when you fall, up to 4 charges.
 
 Drinks last until the run ends. Owned drinks show as badges above the health bar.
+
+### Fire element skills (mana)
+Equip the **Fire** element in the main menu to unlock mana and four skills. Mana starts at 100 on Lv1 and grows +10 per element level (Lv100 = 1090); it regenerates over time.
+
+| Key | Skill | Cost | Effect |
+|---|---|---|---|
+| K | Fire Ball | 20 mana | Fireball that explodes and ignites enemies. No cooldown |
+| L | Fire Armor | 10 mana/s | Defense +30%, burns attackers and every enemy you hit |
+| O | Fire Ascent | 30 mana/s | Speed +30%, defense +50%, burns attackers and hits. Unlocks Fire Black Hole |
+| I | Fire Black Hole | 100 mana | Needs Fire Ascent. Pulls enemies in, collapses after a few seconds into a map-wide fire explosion. 10s cooldown |
+
+Touch: four round buttons under the health bar.
