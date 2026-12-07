@@ -151,4 +151,4 @@ Equip the **Wind** element to unlock energy (max 400 at Lv1, +10 per level, rege
 Touch: three round buttons under the health bar.
 
 ### Starting round (1-100, any mode)
-The **Starting round** slider in the setup screen works in Survival, Horde, Boss Rush and Training. Starting above round 1 gives 50 bonus coins per skipped round. Custom starts do not count for scores, credits, stats, element drops or the leaderboard.
+The **Starting round** slider in the setup screen works in Survival, Horde, Boss Rush and Training. Starting above round 1 gives 50 bonus coins per skipped round. Custom starts still earn credits (only for rounds actually played), stats and element drops; only the leaderboard is off.

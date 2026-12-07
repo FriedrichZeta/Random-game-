@@ -2306,7 +2306,7 @@ const ELE={
 ELK=['fire','wind','water','earth'],ELMAXL=100,eleCost=L=>5+L;
 const eleLv=id=>ELS.own[id]||0,eleSave=()=>{try{localStorage.setItem('duskEle',JSON.stringify(ELS))}catch(e){}};
 function eleB(id,per){return ELS.eq===id&&ELS.own[id]?per*ELS.own[id]:0}
-function eleDrop(){if(TR.on||CUS||wave%10!==0)return;const id=ELK.find(k=>ELE[k].map===mapId);if(!id||Math.random()>=.1)return;
+function eleDrop(){if(TR.on||wave%10!==0)return;const id=ELK.find(k=>ELE[k].map===mapId);if(!id||Math.random()>=.1)return;
  const had=eleLv(id)>0;if(!had)ELS.own[id]=1;else{credit(300)}eleSave();RUN.ele=(RUN.ele||[]).concat(id);
  setTimeout(()=>{if(state==='play'){sfx.fanfare(5);msg(ELE[id].n.toUpperCase()+' ELEMENT',had?'Already owned · +300 credits':'Found! Equip it from the main menu',3.4)}},2800)}
 /* ---------- fire element skills ---------- */
@@ -2964,7 +2964,7 @@ try{const o=JSON.parse(localStorage.getItem('duskArenaTR')||'{}');for(const k of
 const saveTR=()=>{try{localStorage.setItem('duskArenaTR',JSON.stringify(TR))}catch(e){}};
 let MODE='survival';try{const m=localStorage.getItem('duskMode');if(m==='horde'||m==='bossrush')MODE=m}catch(e){}
 const MD=()=>TR.on?'survival':MODE,MLB={survival:'Survival',horde:'Horde',bossrush:'Boss Rush'};
-function updTag(){const t=$('dTag');$('swNote').textContent=!TR.on&&TR.wave>1?'Custom start: scores, credits, stats, element drops and the leaderboard are off for this run. You get '+(TR.wave-1)*50+' bonus coins.':'';t.textContent=TR.on?'Training':(MODE==='survival'?'':MLB[MODE]+' · ')+DF.n;t.style.setProperty('--dc',TR.on?'#5ff0ff':DF.c);$('bPlay').textContent=TR.on?'Start training':'Deploy'}
+function updTag(){const t=$('dTag');$('swNote').textContent=!TR.on&&TR.wave>1?'Custom start: you get '+(TR.wave-1)*50+' bonus coins. Only the leaderboard is off for this run.':'';t.textContent=TR.on?'Training':(MODE==='survival'?'':MLB[MODE]+' · ')+DF.n;t.style.setProperty('--dc',TR.on?'#5ff0ff':DF.c);$('bPlay').textContent=TR.on?'Start training':'Deploy'}
 function setMode(m){TR.on=m==='training';if(!TR.on){MODE=m==='horde'||m==='bossrush'?m:'survival';try{localStorage.setItem('duskMode',MODE)}catch(e){}}document.querySelectorAll('.mc').forEach(b=>b.setAttribute('aria-checked',b.dataset.mode===(TR.on?'training':MODE)));$('menu').classList.toggle('tr',TR.on);saveTR();updTag();loadBest();showBest()}
 function setRound(v){TR.wave=clamp(Math.round(v)||1,1,100);$('wRange').value=TR.wave;$('wVal').textContent=TR.wave;saveTR();updTag()}
 function applyTraining(){inv=Object.keys(W);lv={};ammoOf={};resOf={};for(const id of inv){lv[id]=1;ammoOf[id]=W[id].mag;resOf[id]=W[id].mx}
@@ -3197,16 +3197,16 @@ const ACH=[
  {id:'rush',n:'Boss Rush Champion',d:'Defeat 5 bosses in one Boss Rush run',ok:()=>STAT.bestRush>=5,r:60}];
 function checkAch(){for(const a of ACH){if(ACHV[a.id]||!a.ok())continue;ACHV[a.id]=Date.now();credit(a.r);toast('Achievement unlocked',a.n+' · +'+a.r+' credits','#7affc0');sfx.fanfare(3)}}
 function flushProg(){if(!progDirty)return;progDirty=false;LSput('duskStats',STAT);LSput('duskMis',MS);LSput('duskAch',ACHV);LSput('duskCred',CRED);LSput('duskSkins',SKOWN);LSput('duskSkin',SKIN)}
-function updProg(dt){if(state!=='play'||TR.on||CUS)return;STAT.time+=dt;const md=MD();
+function updProg(dt){if(state!=='play'||TR.on)return;STAT.time+=dt;const md=MD();
  if(!RUN.cl){RUN.cl=true;if(pCls!=='none'&&!STAT.cls.includes(pCls)){STAT.cls.push(pCls);progDirty=true}}
  if(coinTotal>lastCT){const d=coinTotal-lastCT;mAdd('coins',d);STAT.coins+=d;RUN.coins=coinTotal}lastCT=coinTotal;
  if(wave>RUN.wave){RUN.wave=wave;if(md!=='horde')mAdd('wave',wave,true)}
  if(md==='survival'&&wave>STAT.bestWave){STAT.bestWave=wave;progDirty=true}else if(md==='horde'&&wave>STAT.bestHorde){STAT.bestHorde=wave;progDirty=true}else if(md==='bossrush'&&RUN.bosses>STAT.bestRush){STAT.bestRush=RUN.bosses;progDirty=true}
  if((achT-=dt)<=0){achT=.7;checkAch()}if((saveT-=dt)<=0){saveT=3;flushProg()}}
-function finishRun(){endWeather(true);auraHide();if(TR.on||CUS)return;STAT.runs++;credit(Math.floor(score/500)+wave*2+RUN.bosses*10);checkAch();progDirty=true;flushProg()}
+function finishRun(){endWeather(true);auraHide();if(TR.on)return;STAT.runs++;credit(Math.floor(score/500)+Math.max(0,wave-(CUS?TR.wave-1:0))*2+RUN.bosses*10);checkAch();progDirty=true;flushProg()}
 function hordeStage(){const c=8+wave*4;coins+=c;coinTotal+=c;score+=wave*100;P.hp=Math.min(P.mhp,P.hp+P.mhp*.1);if(wave%3===0)perkQ++}
 function modeStart(){resetRun();hordeT=26;CUS=!TR.on&&TR.wave>1;const md=MD();if(md==='bossrush'){coins=PRICE*5;msg('Boss Rush','A boss every wave · perks after each kill · start with '+coins+' coins',3.4)}else if(md==='horde')msg('Horde','No breaks · a new stage every 26 seconds · survive!',3.4);
- if(CUS){const n=TR.wave;wave=n-1;waveBreak=2.5;coins+=(n-1)*50;bossN=md==='bossrush'?n-1:Math.floor((n-1)/5);msg('Round '+n,'Custom start · '+(n-1)*50+' bonus coins · scores, credits and leaderboard are off for this run',3.6)}}
+ if(CUS){const n=TR.wave;wave=n-1;waveBreak=2.5;coins+=(n-1)*50;bossN=md==='bossrush'?n-1:Math.floor((n-1)/5);msg('Round '+n,'Custom start · '+(n-1)*50+' bonus coins · leaderboard is off for this run',3.6)}}
 const bossWave=()=>MD()==='bossrush'||wave%5===0;
 /* skins (shared gun materials are recoloured in place) */
 const GMB={};for(const k of['metal','dark','steel','poly','brass','glove','white','sleeve','cuff'])GMB[k]={c:GM[k].color.getHex(),m:GM[k].metalness,e:GM[k].emissive.getHex()};
