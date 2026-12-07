@@ -38,7 +38,7 @@ Open `index.html` in a modern browser. If GitHub Pages is turned on for this rep
 | --- | --- | --- | --- |
 | Tank | 500 | 50% defense, 10% slower | H: 80% defense, 20% slower for 30s |
 | Fighter | 200 | +15% attack, +15% defense, Titan Greatsword | H: 300 HP, +20% attack, +30% defense for 30s |
-| Assassin | 150 | +50% attack and speed, −20% defense, Shadow Twin Blades | H: +80% attack and speed for 30s · J: 2 shadow clones |
+| Assassin | 250 | +60% attack, +50% speed, Shadow Twin Blades | H: Frenzy, +100% attack, +80% speed and 80% dodge for 40s (40s cooldown) · J: 2 permanent shadows, 500 HP +200 per wave up to 5000, damage equals your strongest weapon; reuse heals or revives them (30s cooldown) |
 | Vampire | 300 | +30% attack, +20% speed, each kill heals 20% | H: Red Orb for 30s (cannot be hit, drains nearby zombies) |
 | Demon | 800 | +10 max HP per kill (up to 10,000) | H: summon a 1000 HP demon that turns its kills into allies |
 | No class | 100 | None | None |

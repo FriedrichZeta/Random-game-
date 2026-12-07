@@ -1143,7 +1143,7 @@ const W={
  dragon:{n:'Dragon Rifle',r:5,bs:240,bg:3,mx:180,zoom:1.6,dmg:44,pierce:2,rate:.11,mag:36,rt:1.9,spr:.005,kick:.013,glow:0xff6a1a,tr:0xff7a2a,snd:'d',burn:16,breath:6,off:[.01,-.012,-.11]},
  void:{n:'Void Sword',r:6,melee:1,cut:1,nh:'Next: void wave',dmg:160,rate:.42,mag:1,mx:0,rt:1,spr:0,kick:0,zoom:1,glow:0xb35bff,snd:'v'},
  great:{n:'Titan Greatsword',r:5,cls:1,melee:1,cut:1,dmg:230,rate:.5,swf:1.4,rch:1.3,ps:.64,mag:1,mx:0,rt:1,spr:0,kick:0,zoom:1,glow:0xffa83a,tc:0xffa050,snd:'v',nh:'Next: ground slam',tip:'Damage 230 · Huge cleave · Cuts buildings · Every 3rd swing slams the ground · Kills heal 4 HP'},
- twin:{n:'Shadow Twin Blades',r:5,cls:1,melee:1,dmg:55,rate:.2,swf:.55,rch:.8,ps:.85,mag:1,mx:0,rt:1,spr:0,kick:0,zoom:1,glow:0xb06bff,snd:'v',nh:'Next: lunge strike',tip:'Damage 55 · Very fast strikes · Every 3rd swing lunges forward · Kills heal 4 HP'},
+ twin:{n:'Shadow Twin Blades',r:5,cls:1,melee:1,dmg:70,rate:.2,swf:.55,rch:.8,ps:.85,mag:1,mx:0,rt:1,spr:0,kick:0,zoom:1,glow:0xb06bff,snd:'v',nh:'Next: lunge strike',tip:'Damage 70 · Very fast strikes · Every 3rd swing lunges forward · Kills heal 4 HP'},
  rocket:{n:'Rocket Launcher',r:4,mx:12,zoom:1.4,dmg:240,boom:4.8,rate:1,mag:4,rt:2.2,spr:.002,kick:.05,glow:0xff4a2a,snd:'r',off:[.04,-.05,.06]}
 };
 const std=(c,m,r,o)=>{const col=new THREE.Color(c),sp=col.clone().lerp(new THREE.Color(0xffffff),.55).multiplyScalar(.08+m*.75);return new THREE.MeshPhongMaterial(Object.assign({color:col.multiplyScalar(1-m*.35),specular:sp,shininess:6+(1-r)*(1-r)*140},o))};
@@ -1513,7 +1513,7 @@ function dropAmmo(p){const g=new THREE.Group(),ol=lam(0x4b5638),br=new THREE.Mes
  g.add(new THREE.Mesh(new THREE.BoxGeometry(.56,.34,.38),ol));const bd=new THREE.Mesh(new THREE.BoxGeometry(.12,.36,.4),br);g.add(bd);
  for(let i=-1;i<=1;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.16,6),br);c.position.set(i*.16,.25,0);g.add(c)}
  g.position.set(p.x+rand(-.6,.6),.6,p.z+rand(-.6,.6));scene.add(g);pickups.push({g,l:25,ammo:1})}
-function damage(d){if(state!=='play')return;if(orbT>0||invT>0)return;hitW=true;if(TR.on&&TR.god){hurtV=Math.min(1,hurtV+.12);return}d*=dmgM();P.hp=Math.max(0,P.hp-d);hurtV=Math.min(1,hurtV+d/25+.25);sfx.hurt();if(P.hp<=0){if(PRK.wind&&!windUsed){windUsed=true;RUN.wind=true;P.hp=P.mhp*.5;invT=2.5;msg('SECOND WIND','Revived with half health',2.2);sfx.rare();return}gameOver()}}
+function damage(d){if(state!=='play')return;if(orbT>0||invT>0)return;if(pCls==='assassin'&&clT>0&&Math.random()<.8){dodgeFx();return}hitW=true;if(TR.on&&TR.god){hurtV=Math.min(1,hurtV+.12);return}d*=dmgM();P.hp=Math.max(0,P.hp-d);hurtV=Math.min(1,hurtV+d/25+.25);sfx.hurt();if(P.hp<=0){if(PRK.wind&&!windUsed){windUsed=true;RUN.wind=true;P.hp=P.mhp*.5;invT=2.5;msg('SECOND WIND','Revived with half health',2.2);sfx.rare();return}gameOver()}}
 function explode(pos,dmg,R,o={}){glow(pos,R*4,.5,0xff9040);burst(pos,0xff7a2f,TOUCH?18:30,10,.8);burst(pos,0xffe08a,12,14,.4);debris(pos,mapId==='city'?0x4a4240:0x6a4a3a,TOUCH?6:12,9);puffs(pos,R);scorch(pos,R);sfx.boom();
  const pc=_ex.set(P.pos.x,P.pos.y+.9,P.pos.z),pd=pc.distanceTo(pos);shake=Math.max(shake,Math.min(1,1.1*(1-pd/30)));let any=false;
  for(const z of zombies.slice()){if(z.rise>0)continue;_ex2.set(z.p.x,z.p.y+z.s,z.p.z);const d=_ex2.distanceTo(pos);if(d>=R+z.r)continue;any=true;const k=1-d/(R+z.r),tank=z.type==='tank';_ex2.sub(pos).normalize();
@@ -1526,7 +1526,7 @@ function explode(pos,dmg,R,o={}){glow(pos,R*4,.5,0xff9040);burst(pos,0xff7a2f,TO
  if(any){hitT=.18;$('hit').className=''}}
 
 function msg(t,s='',dur=2.2){const m=$('msg');m.innerHTML='';const b=document.createElement('b');b.textContent=t;m.appendChild(b);if(s){const sm=document.createElement('small');sm.textContent=s;m.appendChild(sm)}m.classList.remove('show');void m.offsetWidth;m.classList.add('show');clearTimeout(msg.t);msg.t=setTimeout(()=>m.innerHTML='',dur*1000)}
-function startWave(){wave++;hitW=false;if(MD()==='horde')hordeT=26;const wl=rollWeather();if(MD()==='horde'&&wave>1)hordeStage();if(wave>1){addAmmo(.15*DF.ammo);if(inv.every(id=>!(ammoOf[id]>0||resOf[id]>0))){ammoOf.pistol=12;resOf.pistol=12}}const lv=wave-1,n=Math.max(3,Math.round(Math.min(34,4+wave*2)*DF.cnt*(WX.type==='night'?1.25:1)*(MD()==='horde'?.85:1))),l=[],pr=Math.min(.45,.2+lv*.05);for(let i=0;i<n;i++){const r=Math.random();let ty=wave>=3&&r<.18?'spitter':r<.18+pr?'runner':'walker';if(wave>=4&&Math.random()<Math.min(.34,.06+(wave-4)*.035)){const av=['leaper','bloater'];if(wave>=5)av.push('gunner');if(wave>=6)av.push('medic');ty=pick(av)}l.push(ty)}const tk=wave>=3?Math.round(Math.floor((wave-1)/2)*Math.max(.6,DF.cnt)):0;for(let i=0;i<tk;i++)l.push('tank');
+function startWave(){wave++;hitW=false;if(typeof cloneGrow==='function')cloneGrow();if(MD()==='horde')hordeT=26;const wl=rollWeather();if(MD()==='horde'&&wave>1)hordeStage();if(wave>1){addAmmo(.15*DF.ammo);if(inv.every(id=>!(ammoOf[id]>0||resOf[id]>0))){ammoOf.pistol=12;resOf.pistol=12}}const lv=wave-1,n=Math.max(3,Math.round(Math.min(34,4+wave*2)*DF.cnt*(WX.type==='night'?1.25:1)*(MD()==='horde'?.85:1))),l=[],pr=Math.min(.45,.2+lv*.05);for(let i=0;i<n;i++){const r=Math.random();let ty=wave>=3&&r<.18?'spitter':r<.18+pr?'runner':'walker';if(wave>=4&&Math.random()<Math.min(.34,.06+(wave-4)*.035)){const av=['leaper','bloater'];if(wave>=5)av.push('gunner');if(wave>=6)av.push('medic');ty=pick(av)}l.push(ty)}const tk=wave>=3?Math.round(Math.floor((wave-1)/2)*Math.max(.6,DF.cnt)):0;for(let i=0;i<tk;i++)l.push('tank');
  const bw=bossWave();if(bw)l.length=Math.ceil(l.length*(MD()==='bossrush'?.3:.5));
  const nl=l.sort(()=>Math.random()-.5);toSpawn=MD()==='horde'?toSpawn.concat(nl):nl;spawnT=.3;if(bw)spawnBoss();msg((MD()==='horde'?'Stage ':'Wave ')+wave+(bw?' · BOSS':'')+(wl?' · '+wl:''),lv?`${l.length} zombies · health +${Math.round(15*DF.grow*lv)}% · damage +${Math.round(10*DF.grow*lv)}%${wave>=DF.elite?' · elite zombies':''} · +ammo`:`${l.length} zombies rise`,3);sfx.wave();drLevelUp()}
 function reload(){const d=W[cur];if(d.melee)return;if(reloading>0||ammoOf[cur]===d.mag||state!=='play')return;if((resOf[cur]||0)<=0){if(ammoOf[cur]<=0)outOfAmmo();return}reloading=d.rt*Math.pow(.82,PRK.hands||0);sfx.reload(reloading)}
@@ -2176,8 +2176,8 @@ const CLK=['none','tank','assassin','vampire','demon','fighter'],CLW=[['none',50
   perks:['Health 500','Defense +50%','Movement speed −10%','<b>Iron Fortress</b> [{1}]: defense 80% for 30s, but movement −20%']},
  fighter:{n:'Fighter',c:'#ff8a3a',odds:2,hp:200,atk:.15,def:.15,spd:0,sk:[{n:'Berserker',cd:75,c:'#ff8a3a',svg:ics.rage}],
   perks:['Health 200 · Attack +15% · Defense +15%','Special weapon: <b>Titan Greatsword</b>','<b>Berserker</b> [{1}]: health 300, attack +20%, defense 30% for 30s']},
- assassin:{n:'Assassin',c:'#b07bff',odds:10,hp:150,atk:.5,def:-.2,spd:.5,sk:[{n:'Shadow Frenzy',cd:60,c:'#b07bff',svg:ics.blades},{n:'Shadow Clones',cd:50,c:'#8f8bff',svg:ics.clones}],
-  perks:['Health 150 · Speed +50% · Attack +50% · Defense −20%','Special weapon: <b>Shadow Twin Blades</b>','<b>Shadow Frenzy</b> [{1}]: attack +80% and speed +80% for 30s','<b>Shadow Clones</b> [{2}]: summon 2 clones with 150 HP for 30s']},
+ assassin:{n:'Assassin',c:'#b07bff',odds:10,hp:250,atk:.6,def:0,spd:.5,sk:[{n:'Shadow Frenzy',cd:40,c:'#b07bff',svg:ics.blades},{n:'Shadow Clones',cd:30,c:'#8f8bff',svg:ics.clones}],
+  perks:['Health 250 · Speed +50% · Attack +60%','Special weapon: <b>Shadow Twin Blades</b>','<b>Shadow Frenzy</b> [{1}]: attack +100%, speed +80% and an 80% chance to dodge every hit (no damage) for 40s','<b>Shadow Clones</b> [{2}]: two shadows that never fade. 500 HP, +200 each wave up to 5000. They hit as hard as your strongest weapon. Use again to heal or revive them']},
  vampire:{n:'Vampire',c:'#ff2a4a',odds:5,hp:300,atk:.3,def:0,spd:.2,sk:[{n:'Blood Orb',cd:90,c:'#ff2a4a',svg:ics.orb}],
   perks:['Health 300 · Attack +30% · Speed +20%','Every kill heals 20% of your max health','<b>Blood Orb</b> [{1}]: turn into an untouchable red orb for 30s and drain zombies to heal yourself']},
  demon:{n:'Demon',c:'#ff4a1a',odds:3,hp:800,atk:0,def:0,spd:0,sk:[{n:'Summon Demon',cd:100,c:'#ff4a1a',svg:ics.demon}],
@@ -2185,7 +2185,7 @@ const CLK=['none','tank','assassin','vampire','demon','fighter'],CLW=[['none',50
 let pCls='none',clT=0,orbT=0,dmnK=0,crTimer=0,crTok=0;
 const DM={a:null},allies=[],_c2=new V3(),_c3=new V3(),MAXT=8;let allyKill=false;
 function rollCls(){let r=Math.random()*100;for(const[k,w]of CLW){r-=w;if(r<0)return k}return'none'}
-function clS(){const c=CL[pCls];if(clT>0){if(pCls==='tank')return{atk:0,def:.8,spd:-.2};if(pCls==='fighter')return{atk:.2,def:.3,spd:0};if(pCls==='assassin')return{atk:.8,def:c.def,spd:.8}}return c}
+function clS(){const c=CL[pCls];if(clT>0){if(pCls==='tank')return{atk:0,def:.8,spd:-.2};if(pCls==='fighter')return{atk:.2,def:.3,spd:0};if(pCls==='assassin')return{atk:1,def:c.def,spd:.8}}return c}
 const atkM=()=>(1+clS().atk)*(1+.1*(PRK.power||0)),dmgM=()=>Math.max(.05,(1-clS().def)*(1-.08*(PRK.skin||0))),spdM=()=>(1+clS().spd)*(orbT>0?1.35:1)*(1+.08*(PRK.swift||0)),rateM=()=>1/(1+.08*(PRK.rate||0));
 function recalcMhp(){P.mhp=CL[pCls].hp+(pCls==='fighter'&&clT>0?100:0)+(pCls==='demon'?dmnK:0)+25*(PRK.vita||0);P.hk=Math.sqrt(P.mhp/100);if(P.hp>P.mhp)P.hp=P.mhp}
 function setClsUI(){const c=CL[pCls];for(let i=0;i<2;i++){const sk=c.sk[i],K=SK[7+i];if(sk){K.n=sk.n;K.cd=sk.cd;K.c=sk.c}
@@ -2204,7 +2204,7 @@ function onKill(z){if(allyKill)return;if(pCls==='vampire'){P.hp=Math.min(P.mhp,P
  else if(pCls==='demon'&&dmnK<9200){dmnK=Math.min(9200,dmnK+10);recalcMhp();P.hp=Math.min(P.mhp,P.hp+10)}}
 function clsInfo(s){if(pCls==='demon')return{act:!!DM.a,txt:DM.a?Math.ceil(DM.a.hp/DM.a.max*100)+'%':''};
  if(pCls==='vampire')return{act:orbT>0,txt:Math.ceil(orbT)};
- if(pCls==='assassin'&&s===1){let l=0;for(const a of allies)if(a.kind==='clone')l=Math.max(l,a.life);return{act:l>0,txt:Math.ceil(l)}}
+ if(pCls==='assassin'&&s===1){let n=0;for(const a of allies)if(a.kind==='clone')n++;return{act:n>0,txt:skCD[8]>0?Math.ceil(skCD[8]):'×'+n}}
  return{act:clT>0,txt:Math.ceil(clT)}}
 function hudCls(i){const sk=CL[pCls].sk[i-7];if(!sk)return;const cd=skCD[i],f=clsInfo(i-7),k=pCls+'|'+f.act+'|'+f.txt+'|'+Math.ceil(cd)+'|'+Math.round(cd/SK[i].cd*40);if(k===skKey[i])return;skKey[i]=k;
  for(const o of skEls[i]){o.cd.style.height=f.act?'0%':Math.min(100,cd/SK[i].cd*100)+'%';o.s.textContent=f.act?f.txt:cd>0?Math.ceil(cd):'';o.s.style.fontSize=f.act&&pCls==='demon'?'13px':'';o.e.classList.toggle('on',f.act);o.e.classList.toggle('rdy',cd<=0&&!f.act)}}
@@ -2212,7 +2212,7 @@ function hudAl(){const a=DM.a,on=!!a,k=on+'|'+(on?Math.ceil(a.hp):0);if(k===hudA
 function clsSkill(s){const sk=CL[pCls].sk[s];if(!sk)return;const i=7+s;
  if(pCls==='tank'){clT=30;skCD[i]=sk.cd;sfx.rage();classFx(0x4fa3ff);msg('IRON FORTRESS','Defense 80% · movement −20% · 30s',1.8)}
  else if(pCls==='fighter'){clT=30;skCD[i]=sk.cd;recalcMhp();P.hp=P.mhp;sfx.rage();classFx(0xff8a3a);msg('BERSERKER','Health 300 · attack +20% · defense 30% · 30s',1.8)}
- else if(pCls==='assassin'){if(s===0){clT=30;skCD[i]=sk.cd;sfx.rage();classFx(0xb07bff);msg('SHADOW FRENZY','Attack +80% · speed +80% · 30s',1.8)}else{summonClones();skCD[i]=sk.cd}}
+ else if(pCls==='assassin'){if(s===0){clT=40;skCD[i]=sk.cd;sfx.rage();classFx(0xb07bff);msg('SHADOW FRENZY','Attack +100% · speed +80% · 80% dodge · 40s',2)}else{summonClones();skCD[i]=sk.cd}}
  else if(pCls==='vampire'){if(orbT>0)return;startOrb();skCD[i]=sk.cd}
  else if(pCls==='demon'){if(DM.a)return;if(inVoid){msg('The void rejects summons','',1.2);sfx.empty();return}summonDemon();skCD[i]=999}}
 /* vampire: blood orb */
@@ -2248,15 +2248,19 @@ function addAlly(z,o){z.ally=true;z.dead=false;z.rise=0;z.v.set(0,0,0);z.vy=0;z.
  if(z.hit){z.g.remove(z.hit);z.hit=null}Object.assign(z,o);allies.push(z);return z}
 function grabZ(type,x,zz){const q=spawnZombie(type,x,zz),i=zombies.indexOf(q);if(i>=0)zombies.splice(i,1);return q}
 function ground(x,z){return Math.max(0,groundAt(x,z,.3,3))}
-function summonClones(){for(const a of allies.slice())if(a.kind==='clone')killAlly(a,false,true);
+const cloneHP=()=>Math.min(5000,500+Math.max(0,wave-1)*200);
+function cloneDmg(){let b=0;for(const id of inv){const d=W[id];if(!d)continue;b=Math.max(b,d.dmg*(d.pel||1)*(1+.25*((lv[id]||1)-1))*upDmg(id))}return Math.max(40,b)*atkM()}
+function cloneGrow(){const m=cloneHP();for(const a of allies)if(a.kind==='clone'&&m>a.max){a.hp=Math.min(m,a.hp+(m-a.max));a.max=m}}
+function dodgeFx(){burst(_c2.set(P.pos.x+rand(-.4,.4),P.pos.y+rand(.8,1.5),P.pos.z+rand(-.4,.4)),0xb07bff,8,5,.5);glow(_c2,4,.35,0x9a7bff);nz(.15,900,.8,.15)}
+function summonClones(){let have=0;for(const a of allies)if(a.kind==='clone'){a.max=cloneHP();a.hp=a.max;have++;burst(_c2.set(a.p.x,a.p.y+1,a.p.z),0xa080ff,10,4,.5)}
  const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),rx=-fz,rz=fx,bm=new THREE.MeshBasicMaterial({color:0xcdb8ff});
- for(let k=0;k<2;k++){const s=k?1:-1;let x=P.pos.x+rx*s*2+fx*1.2,z=P.pos.z+rz*s*2+fz*1.2;const q=grabZ('walker',x,z);q.elite=false;
+ for(let k=have;k<2;k++){const s=k?1:-1;let x=P.pos.x+rx*s*2+fx*1.2,z=P.pos.z+rz*s*2+fz*1.2;const q=grabZ('walker',x,z);q.elite=false;
   tint(q,0x4a3a9a,[.14,.05,.4],.9);q.g.position.set(x,ground(x,z),z);q.p.set(x,ground(x,z),z);
   const blade=new THREE.Mesh(new THREE.BoxGeometry(.035,.55,.02),bm);blade.position.set(0,-.7,0);q.aL.e.add(blade);const b2=blade.clone();q.aR.e.add(b2);
   const gs=new THREE.Sprite(new THREE.SpriteMaterial({map:flashT,color:0x8a6bff,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.7}));gs.position.y=1;gs.scale.set(1.6,2.2,1);q.g.add(gs);
-  addAlly(q,{kind:'clone',max:150,hp:150,dmg:38*sc_()*atkM(),spd:6.4,rate:.42,reach:.75,life:30,em:[.14,.05,.4],extra:[bm],runL:1});q.runB=1;
+  const hp=cloneHP();addAlly(q,{kind:'clone',max:hp,hp:hp,dmg:cloneDmg(),spd:6.4,rate:.42,reach:.75,life:null,em:[.14,.05,.4],extra:[bm],runL:1});q.runB=1;
   burst(_c2.set(x,q.p.y+1,z),0xa080ff,14,5,.6);glow(_c2,5,.5,0x9a7bff)}
- sfx.riftSlash();msg('SHADOW CLONES','Two clones fight beside you · 30s',1.8)}
+ sfx.riftSlash();msg(have?'SHADOWS RENEWED':'SHADOW CLONES',have?'Shadows healed to full'+(have<2?' · lost one returns':''):'Two shadows fight for you until they fall · '+cloneHP()+' HP',2)}
 function summonDemon(){const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);let x=P.pos.x+fx*4.5,z=P.pos.z+fz*4.5;const q=grabZ('tank',x,z);q.elite=false;
  tint(q,0x9a2420,[.2,.02,0],1);q.g.scale.setScalar(2.35);q.s=2.35;q.r=.95;
  const horn=new THREE.MeshPhongMaterial({color:0x1c0f0c,emissive:0x400a00}),wm=new THREE.MeshBasicMaterial({color:0x2a0608,side:THREE.DoubleSide}),wings=[];
@@ -2288,6 +2292,7 @@ function allyStrike(a,tg){const dir=_c2.set(tg.p.x-a.p.x,0,tg.p.z-a.p.z).normali
 function updAllies(dt){for(let i=allies.length-1;i>=0;i--){const a=allies[i];
   if(inVoid){if(!a.hid){a.hid=1;a.g.visible=false}continue}
   if(a.hid){a.hid=0;a.g.visible=true;a.p.set(P.pos.x+rand(-2.5,2.5),P.pos.y,P.pos.z+rand(-2.5,2.5));a.stk=0}
+  if(a.kind==='clone'){a.dmgT=(a.dmgT||0)-dt;if(a.dmgT<=0){a.dmgT=1;a.dmg=cloneDmg()}a.hp=Math.min(a.max,a.hp+a.max*.015*dt)}
   if(a.life!=null){a.life-=dt;if(a.life<=0){burst(_c2.set(a.p.x,a.p.y+1,a.p.z),0xa080ff,14,5,.6);killAlly(a,false,true);continue}}
   a.flash=Math.max(0,a.flash-dt*6);{const f=a.flash,e=a.em;for(const m of a.mats)m.emissive.setRGB(e[0]+f*.8,e[1]+f*.5,e[2]+f*.3)}
   if(a.wings)a.wings.forEach((w,k)=>{w.rotation.z=(k?-1:1)*(.1+Math.sin(T*2.8)*.28)});
