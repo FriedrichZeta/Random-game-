@@ -110,3 +110,17 @@ Scores are sent from the browser, so a real backend should validate them on the 
 - Equip one element from the main menu (Elements button). Upgrade with credits up to Lv 100.
 - Fire: +0.6% attack per level and a chance to ignite zombies. Wind: +0.25% speed and +0.3% fire rate per level. Water: HP regeneration and faster skill cooldowns. Earth: +0.8% max HP and less damage taken per level.
 - Two secret elements (Dark, Light) are reserved for later.
+
+
+### Brew machines
+Four vending machines stand on every map (placed automatically in reachable open spots). Press E next to one to buy a drink for the run:
+- **Swift Rum** (200): movement speed +30
+
+### Brew machines
+Four vending machines stand on every map (placed automatically in reachable open spots). Press E next to one to buy a drink for the run:
+- **Swift Rum** (200): movement speed +30%.
+- **Iron Stout** (300): damage taken -30% and +250 max health.
+- **Fury Whiskey** (350): weapon damage +30% and fire rate +30%.
+- **Phoenix Brandy** (250, +100 per charge held): revive when you fall, up to 4 charges.
+
+Drinks last until the run ends. Owned drinks show as badges above the health bar.
