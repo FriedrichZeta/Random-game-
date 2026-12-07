@@ -121,7 +121,7 @@ Four vending machines stand on every map (placed automatically in reachable open
 - **Swift Rum** (200): movement speed +30%.
 - **Iron Stout** (300): damage taken -30% and +250 max health.
 - **Fury Whiskey** (350): weapon damage +30% and fire rate +30%.
-- **Phoenix Brandy** (250, +100 per charge held): revive when you fall, up to 3 charges.
+- **Phoenix Brandy** (500, then 1000, then 1500): revive when you fall. Only 3 can be bought per run, even after using them.
 
 Drinks last until the run ends. Owned drinks show as badges above the health bar.
 

@@ -1138,7 +1138,7 @@ const BREW=[
  {id:'speed',n:'Swift Rum',tag:'SPEED +30%',c:'#3ff0c0',d:'Movement speed +30%',price:()=>200},
  {id:'iron',n:'Iron Stout',tag:'ARMOR +30%',c:'#6aa6ff',d:'Damage taken −30% · +250 max health',price:()=>300},
  {id:'fury',n:'Fury Whiskey',tag:'DAMAGE +30%',c:'#ff6a2b',d:'Weapon damage +30% · fire rate +30%',price:()=>350},
- {id:'rev',n:'Phoenix Brandy',tag:'SECOND LIFE',c:'#c06bff',d:'Revives you when you fall · holds up to 3',price:()=>250+100*BRW.rev}],
+ {id:'rev',n:'Phoenix Brandy',tag:'SECOND LIFE',c:'#c06bff',d:'Revives you when you fall · 3 per run, price rises each time',price:()=>500+500*BRW.rb}],
  BM=[];
 function brewTex(b,k){const cv=document.createElement('canvas');cv.width=256;cv.height=400;const g=cv.getContext('2d');
  g.fillStyle='#15101d';g.fillRect(0,0,256,400);g.strokeStyle=b.c;g.lineWidth=8;g.strokeRect(5,5,246,390);
@@ -1170,13 +1170,13 @@ function brewPlace(M){const ST=M.start||[0,0];BM.length=0;buildGrid();const reac
   const gs=new THREE.Sprite(new THREE.SpriteMaterial({map:flashT,color:new THREE.Color(b.c),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.4}));gs.position.set(m.x+m.dx*.75,1.2,m.z+m.dz*.75);gs.scale.set(3.2,3.6,1);world.add(gs)}}
 const MAPS_ORDER=['desert','city','hospital','port'];
 function brewNear(){for(let i=0;i<BM.length;i++){const m=BM[i];if(Math.hypot(P.pos.x-m.x,P.pos.z-m.z)<2.5)return i}return-1}
-function brewInfo(i){const m=BM[i],b=m.b,own=b.id==='rev'?BRW.rev:BRW[b.id],max=b.id==='rev'?3:1,p=b.price();return{b,own,max,p,full:own>=max}}
+function brewInfo(i){const m=BM[i],b=m.b,own=b.id==='rev'?BRW.rev:BRW[b.id],max=b.id==='rev'?3:1,p=b.price();return{b,own,max,p,full:b.id==='rev'?BRW.rb>=3:own>=max}}
 function brewBuy(i){if(state!=='play'||i<0||!BM[i])return;const f=brewInfo(i),b=f.b;
- if(f.full){msg(b.n,b.id==='rev'?'Already holding 3 revives':'Already drunk',1.4);sfx.empty();return}
+ if(f.full){msg(b.n,b.id==='rev'?'All 3 revives bought this run':'Already drunk',1.4);sfx.empty();return}
  if(coins<f.p){msg('Not enough coins',`${b.n} costs ${f.p}, you have ${coins}`,1.6);sfx.empty();return}
- coins-=f.p;BRW[b.id]++;sfx.fanfare(3);classFx(parseInt(b.c.slice(1),16),6);
+ coins-=f.p;BRW[b.id]++;if(b.id==='rev')BRW.rb++;sfx.fanfare(3);classFx(parseInt(b.c.slice(1),16),6);
  if(b.id==='iron'){recalcMhp();P.hp=Math.min(P.mhp,P.hp+250)}
- msg(b.n.toUpperCase(),b.id==='rev'?`Revives held: ${BRW.rev} / 3`:b.d,2.2);lastHud=''}
+ msg(b.n.toUpperCase(),b.id==='rev'?`Revives held: ${BRW.rev} · bought ${BRW.rb} / 3`:b.d,2.2);lastHud=''}
 function brewRevive(){P.hp=P.mhp*.7;invT=3;shockwave();classFx(0xc06bff,10);sfx.rare();shake=Math.max(shake,.6);msg('PHOENIX REVIVE',BRW.rev>0?`${BRW.rev} revive${BRW.rev>1?'s':''} left`:'No revives left',2.4);lastHud=''}
 let brwKey='';
 function brwHud(){const k=BRW.speed+'|'+BRW.iron+'|'+BRW.fury+'|'+BRW.rev;if(k===brwKey)return;brwKey=k;const el=$('brw');
@@ -2286,7 +2286,7 @@ function rollCls(){let r=Math.random()*100;for(const[k,w]of CLW){r-=w;if(r<0)ret
 function clS(){const c=CL[pCls];if(clT>0){if(pCls==='tank')return{atk:0,def:.8,spd:-.2};if(pCls==='fighter')return{atk:.2,def:.3,spd:0};if(pCls==='assassin')return{atk:1,def:c.def,spd:.8}}return c}
 const atkM=()=>(1+clS().atk)*(1+.1*(PRK.power||0))*(1+eleB('fire',.006))*(BRW.fury?1.3:1),dmgM=()=>Math.max(.05,(1-clS().def)*(1-.08*(PRK.skin||0))*(1-eleB('earth',.002))*(BRW.iron?.7:1)*(1-fireDef())),spdM=()=>(1+clS().spd)*(orbT>0?1.35:1)*(1+.08*(PRK.swift||0))*(1+eleB('wind',.0025))*(BRW.speed?1.3:1)*(FIRE.asc?1.3:1),rateM=()=>1/((1+.08*(PRK.rate||0))*(1+eleB('wind',.003))*(BRW.fury?1.3:1));
 /* ---------- elements ---------- */
-var BRW={speed:0,iron:0,fury:0,rev:0};
+var BRW={speed:0,iron:0,fury:0,rev:0,rb:0};
 var ELS=(()=>{try{const o=JSON.parse(localStorage.getItem('duskEle'));return o&&o.own?o:{own:{},eq:null}}catch(e){return{own:{},eq:null}}})(),eleSkip=false;
 const ELE={
  fire:{n:'Fire',c:'#ff6a2b',map:'desert',svg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.5 12.4c-1.6-4.1-7.2-4.3-5.8-10.2.1-.4-.4-.8-.8-.6C9.3 3.7 6.7 8 8.9 13.6c.2.5-.4.9-.8.6-1.800-1.400-2-3.300-1.800-4.800.1-.5-.6-.8-.9-.3C4.700 10.200 4 11.800 4 14.400c.4 5.600 5.100 7.300 6.800 7.500 2.400.3 5.100-.1 7-1.900 2.100-1.900 2.800-5 1.700-7.600zM10.200 17.400c1.400-.4 2.200-1.400 2.400-2.300.3-1.400-1-2.800-.1-5.100.3 1.900 3.300 3 3.300 5.100.1 2.500-2.700 4.700-5.600 2.300z"/></svg>',
@@ -2810,7 +2810,7 @@ function hud(){
   $('ammo').firstChild.textContent=d.melee?'∞':a;$('ammo').lastChild.textContent=d.melee?' melee':' / '+rs;$('ammo').style.color=!d.melee&&a+rs<=0?'#ff5a3a':'';$('rel').textContent=d.melee?(swN%3===2?(d.nh||''):''):reloading>0?'Reloading…':a+rs<=0?'Out of ammo':a<=Math.ceil(d.mag/4)&&rs>0?(TOUCH?'Tap RELOAD':'Press R to reload'):a+rs<=Math.ceil(d.mag/2)?'Low ammo':'';
   $('inv').innerHTML=inv.map((id,i)=>`<span class="${id===cur?'on':''}${(ammoOf[id]||0)+(resOf[id]||0)<=0?' em':''}" style="--rc:${RAR[W[id].r].c}" title="${W[id].n}">${i+1}</span>`).join('');
   const pr=$('prompt'),bc=$('bChest');const gl=nearGen===10?(PT.cd>0?'Crane recharging':'Crane strike'):nearGen>=0?'Start generator':'';const bi=nearBrew>=0?brewInfo(nearBrew):null;pr.classList.toggle('on',nearChest||nearGen>=0||!!bi);bc.classList.toggle('on',nearChest||nearGen>=0||!!bi);bc.textContent=bi?(bi.full?bi.b.n.toUpperCase():`BUY ${bi.b.n.toUpperCase()} · ${bi.p}`):nearGen>=0?gl.toUpperCase():`OPEN CHEST · ${PRICE}`;
-  if(bi)pr.innerHTML=bi.full?`${bi.b.n} · ${bi.b.id==='rev'?'holding 3 revives':'already drunk'}`:coins>=bi.p?`<kbd>E</kbd> Buy ${bi.b.n} · ${bi.p} coins<br><small>${bi.b.d}</small>`:`${bi.b.n} · needs ${bi.p} coins (you have ${coins})<br><small>${bi.b.d}</small>`;else if(nearGen>=0)pr.innerHTML=nearGen===10&&PT.cd>0?gl:`<kbd>E</kbd> ${gl}${PT.fin>0?' · hold out '+Math.ceil(PT.fin)+'s':''}`;else pr.innerHTML=coins>=PRICE?`<kbd>E</kbd> Open weapon chest · ${PRICE} coins`:`Weapon chest · needs ${PRICE} coins (you have ${coins})`}
+  if(bi)pr.innerHTML=bi.full?`${bi.b.n} · ${bi.b.id==='rev'?'all 3 revives bought':'already drunk'}`:coins>=bi.p?`<kbd>E</kbd> Buy ${bi.b.n} · ${bi.p} coins<br><small>${bi.b.d}</small>`:`${bi.b.n} · needs ${bi.p} coins (you have ${coins})<br><small>${bi.b.d}</small>`;else if(nearGen>=0)pr.innerHTML=nearGen===10&&PT.cd>0?gl:`<kbd>E</kbd> ${gl}${PT.fin>0?' · hold out '+Math.ceil(PT.fin)+'s':''}`;else pr.innerHTML=coins>=PRICE?`<kbd>E</kbd> Open weapon chest · ${PRICE} coins`:`Weapon chest · needs ${PRICE} coins (you have ${coins})`}
  $('vig').style.opacity=Math.max(hurtV,P.hp<P.mhp*.3?.35+Math.sin(T*5)*.1:0);$('hit').style.opacity=hitT>0?1:0;
  const g=(8+heat*26*Math.min(1,d.spr*60)+(Math.hypot(P.vel.x,P.vel.z)>1?10:0)+(P.onGround?0:16)+(d.pel?22:0))*(1-adsB*.45),c=$('cross').children;
  $('cross').style.opacity=d.scope?(adsB>.3?0:1):1-adsB*.35;
@@ -2849,7 +2849,7 @@ requestAnimationFrame(loop);
 
 /* ---------- flow ---------- */
 function clearWorld(){clearClass();if(inVoid||stashZ.length)voidCleanup();for(const s of sinkV){scene.remove(s.z.g);disposeZ(s.z)}sinkV.length=0;killDragon();ultT=0;for(const r of rifts)killRift(r);rifts.length=0;zombies.forEach(disposeZ);corpses.forEach(c=>disposeZ(c.z));for(const l of[zombies,corpses,orbs,pickups,coinFx,rockets,grens,rings,bhs,bhP,voidW,slashFx,slices,riftP]){for(const o of l)scene.remove(o.g||o.m||o);l.length=0}}
-function reset(){BRW.speed=BRW.iron=BRW.fury=BRW.rev=0;fireReset();clearWorld();resetRogue();if(mapDamaged)buildMap(mapId);clearHoles();spawnProps(mapId);landD=leanR=swX=swY=lastYaw=lastPitch=0;Object.assign(P,{rec:0,hp:100,vy:0,yaw:0,pitch:0,onGround:true});adsHeld=adsTog=sprintTog=slideQ=false;slideT=slideCD=adsB=spB=slideB=0;eyeH=EYE;{const st=MAPS[mapId].start;P.pos.set(st?st[0]:0,0,st?st[1]:0);P.yaw=MAPS[mapId].yaw||0;if(mapId==='port')portReset()}P.vel.set(0,0,0);
+function reset(){BRW.speed=BRW.iron=BRW.fury=BRW.rev=BRW.rb=0;fireReset();clearWorld();resetRogue();if(mapDamaged)buildMap(mapId);clearHoles();spawnProps(mapId);landD=leanR=swX=swY=lastYaw=lastPitch=0;Object.assign(P,{rec:0,hp:100,vy:0,yaw:0,pitch:0,onGround:true});adsHeld=adsTog=sprintTog=slideQ=false;slideT=slideCD=adsB=spB=slideB=0;eyeH=EYE;{const st=MAPS[mapId].start;P.pos.set(st?st[0]:0,0,st?st[1]:0);P.yaw=MAPS[mapId].yaw||0;if(mapId==='port')portReset()}P.vel.set(0,0,0);
  score=kills=wave=coins=coinTotal=0;toSpawn=[];reloading=0;heat=0;hurtV=0;waveBreak=2.5;lastHud='';lidT=0;
  inv=['pistol'];lv={pistol:1};ammoOf={pistol:12};resOf={pistol:36};noAmmoT=-9;skCD=[0,0,0,0,0,0,0,0,0];skKey=['','','','','','','','',''];ultT=0;bhCharges=0;killDragon();nearBH=0;healT=rageT=0;prevW=null;if(G)gunCam.remove(G.g);G=null;cur='pistol';equip('pistol');
  msg('Get ready!',`Collect ${PRICE} coins, then open the golden chest · ammo is limited, grab zombie drops`,3);if(TR.on)applyTraining();setClass(TR.on&&TR.cls&&TR.cls!=='random'?TR.cls:rollCls());modeStart()}
