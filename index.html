@@ -263,7 +263,7 @@ body.playing #menu{display:none}
 .card{width:min(780px,100%);max-height:100%;overflow:auto;text-align:center;scrollbar-width:thin;touch-action:pan-y;padding:4px}
 #menu section{display:none}
 #menu[data-step=title] #pTitle,#menu[data-step=setup] #pSetup,#menu[data-step=end] #pEnd,#menu[data-step=lb] #pLB{display:block;animation:sIn .5s cubic-bezier(.2,.8,.2,1)}
-#lbTabs,#lbScope{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 0}
+#lbMode,#lbTabs,#lbScope{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 0}
 .lbt{font:700 13px "Chakra Petch",sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:8px 14px;border-radius:999px;background:rgba(27,21,32,.85);color:#fff;border:1px solid rgba(243,192,138,.28);cursor:pointer;min-height:38px}
 .lbt[aria-selected=true]{border-color:var(--c,#f3c08a);background:rgba(243,192,138,.16);box-shadow:0 0 0 1px var(--c,#f3c08a) inset}
 #lbList{display:grid;gap:5px;text-align:left;max-height:44vh;overflow:auto;margin:12px 0 4px;scrollbar-width:thin}
@@ -493,6 +493,7 @@ body.touch #hpBox{padding:6px 10px 8px}body.touch #ammoBox{padding:4px 10px 5px;
     </section>
     <section id="pLB" class="panel">
       <h2 id="lbTitle">Leaderboard</h2>
+      <div id="lbMode" role="tablist" aria-label="Mode"><button type="button" class="lbt" data-md="survival" role="tab">Survival</button><button type="button" class="lbt" data-md="horde" role="tab">Horde</button><button type="button" class="lbt" data-md="bossrush" role="tab">Boss Rush</button></div>
       <div id="lbTabs" role="tablist" aria-label="Difficulty"></div>
       <div id="lbScope" role="tablist" aria-label="Scope"><button type="button" class="lbt" data-s="device" role="tab">This device</button><button type="button" class="lbt" data-s="online" role="tab">Online</button></div>
       <div id="lbList"></div>
@@ -2630,28 +2631,31 @@ const lbOnline={uid:null,db:null,canWrite:false,
   const tm=new Promise(r=>setTimeout(()=>r([null,null]),6000)),[db,user]=await Promise.race([Promise.all([window.claude.use('db'),window.claude.use('user')]),tm]);
   if(!db)return false;this.db=db;this.uid=user&&user.id?await user.id():null;
   const cw=user&&user.can?await user.can('data.write'):null;this.canWrite=cw!==false&&!!this.uid;return true}catch(e){return false}})())},
- async submit(diff,e){if(!await this.ready())return false;
-  if(window.DUSK_LB_API&&window.DUSK_LB_API.submit){await window.DUSK_LB_API.submit(diff,e);return true}
-  if(!this.db||!this.canWrite)return false;const ref=this.db.doc('lb_'+diff+'/'+this.uid),cur=await ref.get();
-  if(cur.exists&&(+cur.data().s||0)>=e.s)return false;await ref.set({n:e.n,s:e.s,w:e.w,k:e.k,c:e.c,m:e.m,t:e.t});return true},
+ async submit(diff,e){if(!await this.ready())return'off';
+  if(window.DUSK_LB_API&&window.DUSK_LB_API.submit){await window.DUSK_LB_API.submit(diff,e);return'ok'}
+  if(!this.db)return'off';if(!this.canWrite)return'nowrite';const ref=this.db.doc('lb_'+diff+'/'+this.uid),cur=await ref.get();
+  if(cur.exists&&(+cur.data().s||0)>=e.s)return'low';await ref.set({n:e.n,s:e.s,w:e.w,k:e.k,c:e.c,m:e.m,t:e.t});return'ok'},
  async top(diff,n){if(window.DUSK_LB_API&&window.DUSK_LB_API.top)return(await window.DUSK_LB_API.top(diff,n)||[]).map(lbRow);
   const sn=await this.db.collection('lb_'+diff).orderBy('s','desc').limit(n).get();return sn.docs.map(d=>lbRow(Object.assign({},d.data(),{me:d.id===this.uid})))}};
-let lbDiff='medium',lbScope='',lbFrom='title',lbTok=0,lbLast=0;
+const lbBoard=(md,d)=>md==='survival'?d:md+'_'+d;
+let lbMd='survival',lbDiff='medium',lbScope='',lbFrom='title',lbTok=0,lbLast=0;
 function lbAdd(diff,e){const all=lbLocal.get(),a=(all[diff]||[]).map(lbRow);a.push(e);a.sort((x,y)=>y.s-x.s||x.t-y.t);const i=a.findIndex(r=>r.t===e.t&&r.s===e.s);all[diff]=a.slice(0,LB_MAX);lbLocal.set(all);return i<LB_MAX?i+1:0}
-function lbSubmitRun(){if(TR.on||MODE!=='survival'||score<=0)return null;const e={n:cleanName(pName)||'Player',s:score,w:wave,k:kills,c:pCls,m:selMap,t:Date.now()};lbLast=e.t;const rank=lbAdd(selDiff,e);
- lbOnline.submit(selDiff,e).then(ok=>{if(ok&&state==='over')$('eSub').textContent+=' Posted to the online leaderboard.'}).catch(()=>{});return rank}
+function lbSubmitRun(){if(TR.on||score<=0)return null;const e={n:cleanName(pName)||'Player',s:score,w:wave,k:kills,c:pCls,m:selMap,t:Date.now()},bd=lbBoard(MODE,selDiff);lbLast=e.t;const rank=lbAdd(bd,e);
+ const say=t=>{if(t&&state==='over')$('eSub').textContent+=' '+t};
+ lbOnline.submit(bd,e).then(r=>say(r==='ok'?'Posted to the online leaderboard.':r==='low'?'Online board keeps your best run only.':r==='nowrite'?'This account cannot post online scores.':'')).catch(err=>say('Could not post to the online leaderboard'+(err&&err.code?' ('+err.code+')':'')+'.'));return rank}
 const lbTabs=$('lbTabs');Object.keys(DIFF).forEach(id=>{const b=document.createElement('button');b.type='button';b.className='lbt';b.dataset.d=id;b.setAttribute('role','tab');b.style.setProperty('--c',DIFF[id].c);b.textContent=DIFF[id].n;lbTabs.appendChild(b)});
 async function lbRender(){const my=++lbTok,list=$('lbList'),note=$('lbNote');
- document.querySelectorAll('#lbTabs .lbt').forEach(b=>b.setAttribute('aria-selected',b.dataset.d===lbDiff));document.querySelectorAll('#lbScope .lbt').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===lbScope));
+ document.querySelectorAll('#lbTabs .lbt').forEach(b=>b.setAttribute('aria-selected',b.dataset.d===lbDiff));document.querySelectorAll('#lbMode .lbt').forEach(b=>b.setAttribute('aria-selected',b.dataset.md===lbMd));const bd=lbBoard(lbMd,lbDiff);document.querySelectorAll('#lbScope .lbt').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===lbScope));
  list.textContent='Loading…';note.textContent='';let rows=[],msg='';
  if(lbScope==='online'){if(!await lbOnline.ready())msg='The online leaderboard is not available here. Scores are saved on this device.';
-  else try{rows=await lbOnline.top(lbDiff,20);if(!rows.length)msg='No scores yet. Be the first!';else if(lbOnline.db&&!lbOnline.canWrite)msg='You can view the online board, but this account cannot post scores.'}catch(e){msg='Could not reach the online leaderboard.'}}
- else{rows=(lbLocal.get()[lbDiff]||[]).slice(0,20).map(r=>{r=lbRow(r);r.me=!!lbLast&&r.t===lbLast;return r});if(!rows.length)msg='No scores on this device yet. Finish a run to get on the board.'}
+  else try{rows=await lbOnline.top(bd,20);if(!rows.length)msg='No scores yet. Be the first!';else if(lbOnline.db&&!lbOnline.canWrite)msg='You can view the online board, but this account cannot post scores.'}catch(e){msg='Could not reach the online leaderboard.'}}
+ else{rows=(lbLocal.get()[bd]||[]).slice(0,20).map(r=>{r=lbRow(r);r.me=!!lbLast&&r.t===lbLast;return r});if(!rows.length)msg='No scores on this device yet. Finish a run to get on the board.'}
  if(my!==lbTok)return;list.textContent='';
  rows.forEach((r,i)=>{const d=document.createElement('div'),rk=document.createElement('span'),nm=document.createElement('span'),cl=document.createElement('i'),sc=document.createElement('b'),sm=document.createElement('small');d.className='lbr'+(r.me?' me':'');rk.className='rk';rk.textContent=i+1;nm.className='nm';nm.textContent=r.n;
-  cl.textContent=CL[r.c].n;cl.style.color=CL[r.c].c;nm.appendChild(cl);sc.textContent=r.s.toLocaleString('en-US');sm.textContent='Wave '+r.w+' · '+r.k+' kills';d.append(rk,nm,sm,sc);list.appendChild(d)});
+  cl.textContent=CL[r.c].n;cl.style.color=CL[r.c].c;nm.appendChild(cl);sc.textContent=r.s.toLocaleString('en-US');sm.textContent=(lbMd==='horde'?'Stage ':'Wave ')+r.w+' · '+r.k+' kills';d.append(rk,nm,sm,sc);list.appendChild(d)});
  note.textContent=msg}
-function lbOpen(from){lbFrom=from;lbDiff=selDiff;showStep('lb');const go=()=>lbRender();if(!lbScope){lbScope='device';lbOnline.ready().then(ok=>{if(ok&&$('menu').dataset.step==='lb'&&lbScope==='device'){lbScope='online';lbRender()}})}go()}
+function lbOpen(from){lbFrom=from;lbDiff=selDiff;lbMd=MODE;showStep('lb');const go=()=>lbRender();if(from==='end')lbScope='device';if(!lbScope){lbScope='device';lbOnline.ready().then(ok=>{if(ok&&$('menu').dataset.step==='lb'&&lbScope==='device'){lbScope='online';lbRender()}})}go()}
+$('lbMode').addEventListener('click',e=>{const b=e.target.closest('.lbt');if(b){lbMd=b.dataset.md;lbRender()}});
 $('lbTabs').addEventListener('click',e=>{const b=e.target.closest('.lbt');if(b){lbDiff=b.dataset.d;lbRender()}});
 $('lbScope').addEventListener('click',e=>{const b=e.target.closest('.lbt');if(b){lbScope=b.dataset.s;lbRender()}});
 $('lbBack').addEventListener('click',()=>showStep(lbFrom));$('lbBtn').addEventListener('click',()=>lbOpen('title'));$('bLb').addEventListener('click',()=>lbOpen('setup'));
