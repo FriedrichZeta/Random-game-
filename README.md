@@ -103,3 +103,10 @@ Scores are sent from the browser, so a real backend should validate them on the 
 - All 3 on: crane goes online and a 60s tug boat finale starts (+250 coins, +2500 score, then generators reset)
 - Crane strike at the control booth panel: drops a container for a huge blast (45s cooldown)
 - Camping on rooftops or stacks for too long spawns leapers
+
+
+### Elements
+- Fire, Wind, Water and Earth drop from the Wave 10, 20, 30... boss (10% chance), one element per map: Desert Dusk = Fire, Ruined City = Earth, Abandoned Hospital = Wind, Rustport Docks = Water. A duplicate drop gives 300 credits.
+- Equip one element from the main menu (Elements button). Upgrade with credits up to Lv 100.
+- Fire: +0.6% attack per level and a chance to ignite zombies. Wind: +0.25% speed and +0.3% fire rate per level. Water: HP regeneration and faster skill cooldowns. Earth: +0.8% max HP and less damage taken per level.
+- Two secret elements (Dark, Light) are reserved for later.

@@ -307,7 +307,19 @@ body.touch #bossBar{top:calc(70px + var(--sa-t));width:min(320px,40vw)}
 #uPerks{font-size:12px;opacity:.75;margin-bottom:8px;min-height:16px}
 @media (max-width:620px){.ur{grid-template-columns:64px minmax(0,1fr)}.ub{grid-column:1/-1;justify-content:flex-start}.ur .ui img{width:64px;height:32px}.upb{min-width:92px}}
 #bUp{right:calc(140px + var(--sa-r));top:calc(70px + var(--sa-t));width:48px;height:48px;font-size:11px;letter-spacing:.04em;line-height:1.05;text-align:center}
+#menu[data-step=ele] #pEle{display:block;animation:sIn .5s cubic-bezier(.2,.8,.2,1)}
 #menu[data-step=prog] #pProg{display:block;animation:sIn .5s cubic-bezier(.2,.8,.2,1)}
+#elCred{text-align:center;font-weight:700;color:var(--gold);margin:6px 0 0}
+#elBody{margin:12px 0 4px;display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:52vh;overflow:auto;scrollbar-width:thin;align-content:start;text-align:left}
+.elc{--c:#fff;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;align-items:start;padding:12px;border-radius:14px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 14%,transparent),rgba(255,255,255,.04) 60%);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.elc.on{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 22px -6px var(--c)}
+.elc.lk{opacity:.55;filter:saturate(.35)}
+.elc .ei{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--c);background:rgba(0,0,0,.35);border:1px solid color-mix(in srgb,var(--c) 55%,transparent)}.elc .ei svg{width:26px;height:26px}
+.elc b{font:700 16px "Chakra Petch",sans-serif;letter-spacing:.04em}.elc b u{text-decoration:none;font-size:12px;color:var(--gold);margin-left:8px}
+.elc small{display:block;font-size:12px;line-height:1.35;opacity:.88}
+.elc .pgb{grid-column:1/-1}.elc .pgb i{background:linear-gradient(90deg,var(--c),#fff)}
+.elc .eb{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.elc .upb{min-width:0;flex:1 1 70px;padding:5px 6px}
+@media (max-width:620px){#elBody{grid-template-columns:1fr}}
 #pgTabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 0}
 #pgBody{margin:14px 0 4px;text-align:left;display:grid;gap:8px;max-height:46vh;overflow:auto;scrollbar-width:thin;align-content:start}
 #pgCred{font:700 13px "Chakra Petch",sans-serif;letter-spacing:.08em;color:#ffd23f;margin-top:6px}
@@ -429,7 +441,7 @@ body.touch #hpBox{padding:6px 10px 8px}body.touch #ammoBox{padding:4px 10px 5px;
       <p id="mSub">Zombies rise at sunset and grow stronger every wave. Take them down for coins, crack open the golden chest for new weapons, and survive as long as you can.</p>
       <button class="btn big" id="mBtn" disabled>Loading…</button>
       <div class="hint">Press Enter</div>
-      <div class="acts" style="margin-top:14px"><button class="btn alt" id="lbBtn" type="button">Leaderboard</button> <button class="btn alt" id="pgBtn" type="button">Progress</button></div>
+      <div class="acts" style="margin-top:14px"><button class="btn alt" id="lbBtn" type="button">Leaderboard</button> <button class="btn alt" id="pgBtn" type="button">Progress</button> <button class="btn alt" id="elBtn" type="button">Elements</button></div>
       <div id="best"></div>
       <div id="rot">Rotate your phone to landscape for the best experience.</div>
     </section>
@@ -468,7 +480,7 @@ body.touch #hpBox{padding:6px 10px 8px}body.touch #ammoBox{padding:4px 10px 5px;
         <div class="tgs" style="margin-bottom:10px"><label class="tgl"><input type="checkbox" id="tMus" checked>Dynamic music</label></div>
         <div id="nameRow"><input id="pName" class="sel" type="text" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Player name" placeholder="Your name"></div>
       </div>
-      <div class="acts"><button class="btn alt" id="bBack">Back</button><button class="btn alt" id="bLb" type="button">Leaderboard</button><button class="btn" id="bPlay">Deploy</button></div>
+      <div class="acts"><button class="btn alt" id="bBack">Back</button><button class="btn alt" id="bLb" type="button">Leaderboard</button><button class="btn alt" id="bEl" type="button">Elements</button><button class="btn" id="bPlay">Deploy</button></div>
       <div id="bestS"></div>
       <details id="ctrl"><summary>Controls</summary>
         <div class="keys dk">
@@ -506,6 +518,13 @@ body.touch #hpBox{padding:6px 10px 8px}body.touch #ammoBox{padding:4px 10px 5px;
       <div id="pgTabs" role="tablist" aria-label="Progress sections"><button type="button" class="lbt" data-t="missions" role="tab">Daily missions</button><button type="button" class="lbt" data-t="ach" role="tab">Achievements</button><button type="button" class="lbt" data-t="stats" role="tab">Stats</button><button type="button" class="lbt" data-t="skins" role="tab">Skins</button></div>
       <div id="pgBody"></div>
       <div class="acts"><button class="btn alt" id="pgBack" type="button">Back</button></div>
+    </section>
+    <section id="pEle" class="panel">
+      <h2>Elements</h2>
+      <div id="elCred"></div>
+      <div id="elBody"></div>
+      <small style="display:block;text-align:center;opacity:.7;margin-top:6px">Wave 10, 20, 30… bosses have a 10% chance to drop their map's element. Equip one at a time.</small>
+      <div class="acts" style="margin-top:12px"><button class="btn alt" id="elBack" type="button">Back</button></div>
     </section>
     <section id="pEnd" class="panel">
       <h2 id="eTitle">Paused</h2>
@@ -1500,7 +1519,7 @@ function animZ(z,dt,moved){const rb=z.runB,lean=z.t.lean+rb*.22,sw=Math.sin(z.ph
  const sa=z.swing>0?Math.sin(z.swing/.35*Math.PI)*.9:0,base=-1.45-lean,run=z.type==='runner'?.35:.15;
  const mx=(a,b)=>a+(b-a)*rb;z.aL.s.rotation.set(mx(base+Math.sin(z.ph*.5)*run-sa,-.25+sw*1.1-lean),0,-.08-rb*.1);z.aR.s.rotation.set(mx(base-Math.sin(z.ph*.5)*run-sa,-.25-sw*1.1-lean),0,.08+rb*.1);
  z.aL.e.rotation.x=mx(-.25+Math.sin(z.ph*.5+1)*.12+sa*.5,-1.5);z.aR.e.rotation.x=mx(-.3-Math.sin(z.ph*.5+1)*.12+sa*.5,-1.5)}
-function hurtZ(z,dmg,dir,head){if(z.dead||z.ally)return false;if(dmg<1e8&&state==='play')dnum(z,dmg,head);z.hp-=dmg;z.flash=1;if(dir){const kb=z.t.boss?.08:z.type==='tank'?.3:1.4;z.v.x+=dir.x*kb;z.v.z+=dir.z*kb}if(z.hp<=0){killZ(z,head);return true}return false}
+function hurtZ(z,dmg,dir,head){if(z.dead||z.ally)return false;if(!eleSkip&&!allyKill&&dmg<1e8&&ELS.eq==='fire'&&Math.random()<.05+eleB('fire',.0025)&&state==='play')ignite(z,Math.max(8,dmg*.3),3);if(dmg<1e8&&state==='play')dnum(z,dmg,head);z.hp-=dmg;z.flash=1;if(dir){const kb=z.t.boss?.08:z.type==='tank'?.3:1.4;z.v.x+=dir.x*kb;z.v.z+=dir.z*kb}if(z.hp<=0){killZ(z,head);return true}return false}
 function killZ(z,head){z.dead=true;zombies.splice(zombies.indexOf(z),1);z.g.remove(z.hit);corpses.push({g:z.g,t:0,z,p:z.p.clone(),v:new V3(z.v.x,0,z.v.z),vy:z.vy||0,w:(z.vy||0)>3?rand(4,9)*(Math.random()<.5?-1:1):0,rx:0,sink:0});
  const c=z.p.clone();c.y+=z.s;burst(c,0x6f9a4a,16,6,.8);burst(c,0x3a2a22,8,5,.9);score+=z.sc+(head?25:0);kills++;dropCoins(c,z.coin+(head?2:0));sfx.die(z.s);
  if(Math.random()<(z.type==='tank'?.5:.1)*DF.heal)dropHealth(c);if(Math.random()<(z.type==='tank'?.7:z.elite?.45:.16)*DF.ammo)dropAmmo(c);if(Math.random()<.01)dropBH(c);if(z.t.boom)bloatBoom(z);if(z.t.boss)bossDown(z);if(z.b&&z.b.ring)rmRing(z.b);if(PRK.leech&&!allyKill)P.hp=Math.min(P.mhp,P.hp+P.mhp*.02*PRK.leech);rkill(z,head);onKill(z)}
@@ -1733,7 +1752,8 @@ function heal(){if(P.hp>=P.mhp){msg('Health already full','',1);sfx.empty();retu
 function updSkills(dt){
  nearBH=0;updBH(dt);updBurn(dt);if(!inVoid)updDragon(dt);updVoid(dt);updRift(dt);updRealm(dt);updClass(dt);updRogue(dt);updProg(dt);updWeather(dt);updAura(dt);if(gridDirty&&!bhs.length){gridDirty=false;buildGrid()}
  if(TR.on){if(TR.nocd)for(let i=0;i<SK.length;i++)skCD[i]=Math.min(skCD[i],.35);}
- for(let i=0;i<SK.length;i++)if(skCD[i]>0){skCD[i]-=dt;if(skCD[i]<=0){skCD[i]=0;if(SK[i].cd>=15)sfx.ready()}}
+ {const cr=1+eleB('water',.003);for(let i=0;i<SK.length;i++)if(skCD[i]>0){skCD[i]-=dt*cr;if(skCD[i]<=0){skCD[i]=0;if(SK[i].cd>=15)sfx.ready()}}}
+ {const rg=eleB('water',.00025);if(rg&&P.hp>0&&P.hp<P.mhp)P.hp=Math.min(P.mhp,P.hp+P.mhp*rg*dt)}
  if(healT>0){healT-=dt;P.hp=Math.min(P.mhp,P.hp+(18*dt)*P.hk);healFx-=dt;if(healFx<=0){healFx=.12;burst(new V3(P.pos.x+rand(-.6,.6),P.pos.y+rand(.3,1.3),P.pos.z+rand(-.6,.6)),0x58e07e,1,1.5,.5)}}
  if(rageT>0){rageT-=dt;if(rageT<=0)tone(300,150,.25,.08,'triangle')}
  for(let i=grens.length-1;i>=0;i--){const g=grens[i],p=g.m.position,ox=p.x,oy=p.y,oz=p.z;g.v.y-=20*dt;p.addScaledVector(g.v,dt);g.m.rotation.x+=dt*9;g.m.rotation.z+=dt*5;g.t-=dt;
@@ -2186,8 +2206,25 @@ let pCls='none',clT=0,orbT=0,dmnK=0,crTimer=0,crTok=0;
 const DM={a:null},allies=[],_c2=new V3(),_c3=new V3(),MAXT=8;let allyKill=false;
 function rollCls(){let r=Math.random()*100;for(const[k,w]of CLW){r-=w;if(r<0)return k}return'none'}
 function clS(){const c=CL[pCls];if(clT>0){if(pCls==='tank')return{atk:0,def:.8,spd:-.2};if(pCls==='fighter')return{atk:.2,def:.3,spd:0};if(pCls==='assassin')return{atk:1,def:c.def,spd:.8}}return c}
-const atkM=()=>(1+clS().atk)*(1+.1*(PRK.power||0)),dmgM=()=>Math.max(.05,(1-clS().def)*(1-.08*(PRK.skin||0))),spdM=()=>(1+clS().spd)*(orbT>0?1.35:1)*(1+.08*(PRK.swift||0)),rateM=()=>1/(1+.08*(PRK.rate||0));
-function recalcMhp(){P.mhp=CL[pCls].hp+(pCls==='fighter'&&clT>0?100:0)+(pCls==='demon'?dmnK:0)+25*(PRK.vita||0);P.hk=Math.sqrt(P.mhp/100);if(P.hp>P.mhp)P.hp=P.mhp}
+const atkM=()=>(1+clS().atk)*(1+.1*(PRK.power||0))*(1+eleB('fire',.006)),dmgM=()=>Math.max(.05,(1-clS().def)*(1-.08*(PRK.skin||0))*(1-eleB('earth',.002))),spdM=()=>(1+clS().spd)*(orbT>0?1.35:1)*(1+.08*(PRK.swift||0))*(1+eleB('wind',.0025)),rateM=()=>1/((1+.08*(PRK.rate||0))*(1+eleB('wind',.003)));
+/* ---------- elements ---------- */
+var ELS=(()=>{try{const o=JSON.parse(localStorage.getItem('duskEle'));return o&&o.own?o:{own:{},eq:null}}catch(e){return{own:{},eq:null}}})(),eleSkip=false;
+const ELE={
+ fire:{n:'Fire',c:'#ff6a2b',map:'desert',svg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.5 12.4c-1.6-4.1-7.2-4.3-5.8-10.2.1-.4-.4-.8-.8-.6C9.3 3.7 6.7 8 8.9 13.6c.2.5-.4.9-.8.6-1.800-1.400-2-3.300-1.800-4.800.1-.5-.6-.8-.9-.3C4.700 10.200 4 11.800 4 14.400c.4 5.600 5.100 7.300 6.800 7.500 2.400.3 5.100-.1 7-1.900 2.100-1.900 2.800-5 1.700-7.600zM10.200 17.400c1.400-.4 2.200-1.400 2.400-2.300.3-1.400-1-2.800-.1-5.100.3 1.900 3.300 3 3.300 5.100.1 2.500-2.700 4.700-5.600 2.300z"/></svg>',
+  d:L=>[`Attack +${(.6*L).toFixed(1)}%`,`${(5+.25*L).toFixed(1)}% chance to ignite zombies on hit`]},
+ wind:{n:'Wind',c:'#7ff0d0',map:'hospital',svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7a2.5 2.5 0 1 1-2.5 2.5"/></svg>',
+  d:L=>[`Movement speed +${(.25*L).toFixed(1)}%`,`Fire rate +${(.3*L).toFixed(1)}%`]},
+ water:{n:'Water',c:'#4fa8ff',map:'port',svg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5C9 7 5.5 10.6 5.5 14.6a6.5 6.5 0 0 0 13 0C18.5 10.6 15 7 12 2.5z"/></svg>',
+  d:L=>[`Regenerate ${(.025*L).toFixed(2)}% max HP per second`,`Skill cooldowns ${(.3*L).toFixed(1)}% faster`]},
+ earth:{n:'Earth',c:'#b0864a',map:'city',svg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2.5 20h19zM12 9.2l4.3 7.8H7.7z" fill-rule="evenodd"/></svg>',
+  d:L=>[`Max health +${(.8*L).toFixed(1)}%`,`Damage taken −${(.2*L).toFixed(1)}%`]}},
+ELK=['fire','wind','water','earth'],ELMAXL=100,eleCost=L=>5+L;
+const eleLv=id=>ELS.own[id]||0,eleSave=()=>{try{localStorage.setItem('duskEle',JSON.stringify(ELS))}catch(e){}};
+function eleB(id,per){return ELS.eq===id&&ELS.own[id]?per*ELS.own[id]:0}
+function eleDrop(){if(TR.on||wave%10!==0)return;const id=ELK.find(k=>ELE[k].map===mapId);if(!id||Math.random()>=.1)return;
+ const had=eleLv(id)>0;if(!had)ELS.own[id]=1;else{credit(300)}eleSave();RUN.ele=(RUN.ele||[]).concat(id);
+ setTimeout(()=>{if(state==='play'){sfx.fanfare(5);msg(ELE[id].n.toUpperCase()+' ELEMENT',had?'Already owned · +300 credits':'Found! Equip it from the main menu',3.4)}},2800)}
+function recalcMhp(){P.mhp=Math.round((CL[pCls].hp+(pCls==='fighter'&&clT>0?100:0)+(pCls==='demon'?dmnK:0)+25*(PRK.vita||0))*(1+eleB('earth',.008)));P.hk=Math.sqrt(P.mhp/100);if(P.hp>P.mhp)P.hp=P.mhp}
 function setClsUI(){const c=CL[pCls];for(let i=0;i<2;i++){const sk=c.sk[i],K=SK[7+i];if(sk){K.n=sk.n;K.cd=sk.cd;K.c=sk.c}
   for(const o of skEls[7+i]){const e=o.e;if(!sk){e.classList.add('hide');continue}e.classList.remove('hide');e.style.setProperty('--c',sk.c);e.title=sk.n;
    e.innerHTML=sk.svg+'<em class="cd"></em><s></s><b class="n"></b><kbd>'+K.k+'</kbd>';o.cd=e.querySelector('.cd');o.s=e.querySelector('s');o.n=e.querySelector('b.n')}}
@@ -2334,7 +2371,7 @@ function updBurn(dt){for(const z of zombies.slice()){if(!(z.burn>0))continue;z.b
  if(z.fl){const k=.8+Math.random()*.45;z.fl.scale.set(1.1*k,1.7*k,1);z.fl.material.opacity=Math.min(1,z.burn*2)}
  z.bfx=(z.bfx||0)-dt;if(z.bfx<=0){z.bfx=TOUCH?.12:.06;burst(_bf.set(z.p.x+rand(-.25,.25)*z.s,z.p.y+rand(.4,1.7)*z.s,z.p.z+rand(-.25,.25)*z.s),Math.random()<.5?0xff7a20:0xffc040,1,1.4,.4)}
  z.bsp=(z.bsp||0)-dt;if(z.bsp<=0){z.bsp=.5;for(const q of zombies)if(q!==z&&!(q.burn>0)&&Math.hypot(q.p.x-z.p.x,q.p.z-z.p.z)<1.4&&Math.random()<.35)ignite(q,z.bdps*.7,2)}
- hurtZ(z,z.bdps*dt,null,false);
+ eleSkip=true;hurtZ(z,z.bdps*dt,null,false);eleSkip=false;
  if(z.dead||z.burn<=0){if(z.dead)for(const m of z.mats)m.color&&m.color.multiplyScalar(.35);z.burn=0;if(z.fl){z.g.remove(z.fl);z.fl.material.dispose();z.fl=null}}}}
 
 /* ---------- destruction & holes ---------- */
@@ -2755,7 +2792,7 @@ function bossAI(z,dt,dist,tx,tz){const b=z.b,q=z.hp/z.hp0;
    if(dist<R&&P.pos.y<z.p.y+1.3){damage(z.dmg*1.25);P.vel.x+=tx*14;P.vel.z+=tz*14;P.vel.y=Math.max(P.vel.y,5)}b.cs=rand(5,7)}}
  else if(b.cs<=0&&dist<9.5){b.sl=.8;const rm=new THREE.Mesh(new THREE.RingGeometry(.9,1,48),new THREE.MeshBasicMaterial({color:0xff2a10,transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide}));rm.rotation.x=-Math.PI/2;rm.scale.setScalar(.4);scene.add(rm);b.ring=rm;bRings.push({m:rm,z});sfx.roar&&sfx.roar()}
  else if(b.cv<=0&&dist>6&&dist<32){z.head.getWorldPosition(tv);if(los(tv,camera.position)){for(let i=-2;i<=2;i++)fireOrb(tv,z.dmg*.45,0xff5a2a,15,.3,i*.13,2);sfx.orb(.9);z.swing=.4;b.cv=rand(4.5,6.5)-b.ph*.8}else b.cv=.6}}
-function bossDown(z){const p=z.p.clone();p.y+=1.2;dropCoins(p,260+wave*18);P.hp=Math.min(P.mhp,P.hp+P.mhp*.5);addAmmo(.5);perkQ++;bossZ=null;$('bossBar').classList.remove('on');burst(p,0xff7a2f,40,12,1.2);glow(p,18,.8,0xffd060);shake=Math.max(shake,.8);sfx.fanfare(5);msg('BOSS DOWN','+health · +ammo · +perk',3)}
+function bossDown(z){eleDrop();const p=z.p.clone();p.y+=1.2;dropCoins(p,260+wave*18);P.hp=Math.min(P.mhp,P.hp+P.mhp*.5);addAmmo(.5);perkQ++;bossZ=null;$('bossBar').classList.remove('on');burst(p,0xff7a2f,40,12,1.2);glow(p,18,.8,0xffd060);shake=Math.max(shake,.8);sfx.fanfare(5);msg('BOSS DOWN','+health · +ammo · +perk',3)}
 function zSpecial(z,dt,dist,tx,tz){
  if(z.t.boss&&z.b)bossAI(z,dt,dist,tx,tz);
  if(z.t.leap){z.leaping=Math.max(0,(z.leaping||0)-dt);z.lcd=(z.lcd==null?rand(1,2.5):z.lcd)-dt;if(z.lcd<=0&&z.on&&dist>4.5&&dist<13&&!(z.rise>0)){z.v.x=tx*15;z.v.z=tz*15;z.vy=8.5;z.leaping=.9;z.on=false;z.lcd=rand(3.2,5);sfx.scream(.35,z.s)}}
@@ -2854,6 +2891,23 @@ function pgRender(){document.querySelectorAll('#pgTabs .lbt').forEach(b=>b.setAt
 function pgOpen(from){pgFrom=from;if(MS.d!==todayKey())MS=rollMissions();showStep('prog');pgRender()}
 $('pgTabs').addEventListener('click',e=>{const b=e.target.closest('.lbt');if(b){pgTab=b.dataset.t;pgRender()}});
 $('pgBody').addEventListener('click',e=>{const b=e.target.closest('.upb');if(!b||b.disabled)return;const id=b.dataset.id,s=SKINS[id];if(!SKOWN.includes(id)){if(CRED<s.cost)return;CRED-=s.cost;SKOWN.push(id);sfx.fanfare(2)}SKIN=id;applySkin(id);progDirty=true;flushProg();pgRender()});
+/* elements menu */
+let elFrom='title';
+function elRender(){$('elCred').textContent='Credits: '+CRED;const mn=id=>MAPS[id]?MAPS[id].name:id;
+ let h=ELK.map(id=>{const e=ELE[id],L=eleLv(id),own=L>0,on=ELS.eq===id;
+  if(!own)return `<div class="elc lk" style="--c:${e.c}"><div class="ei">${e.svg}</div><div><b>${e.n}</b><small>Not found yet</small><small>Drops from the Wave 10, 20, 30… boss on ${mn(e.map)} · 10% chance</small></div></div>`;
+  const cost=eleCost(L),max=L>=ELMAXL;
+  return `<div class="elc${on?' on':''}" style="--c:${e.c}"><div class="ei">${e.svg}</div><div><b>${e.n}<u>Lv ${L} / ${ELMAXL}</u></b>${e.d(L).map(t=>`<small>${t}</small>`).join('')}${max?'':`<small style="opacity:.6">Next level: ${e.d(L+1).join(' · ')}</small>`}</div><div class="pgb"><i style="width:${L}%"></i></div>
+   <div class="eb"><button class="upb" type="button" data-a="eq" data-id="${id}"><span>${on?'Unequip':'Equip'}</span></button><button class="upb" type="button" data-a="u1" data-id="${id}" ${max||CRED<cost?'disabled':''}><span>${max?'Max':'Upgrade'}</span>${max?'':`<em>${cost}</em>`}</button><button class="upb" type="button" data-a="u10" data-id="${id}" ${max||CRED<cost?'disabled':''}><span>Upgrade ×10</span></button></div></div>`}).join('');
+ h+=['Dark','Light'].map(n=>`<div class="elc lk" style="--c:${n==='Dark'?'#9a5cff':'#ffe27a'}"><div class="ei"><b style="font-size:22px">?</b></div><div><b>??? Secret element</b><small>Hidden. Something is waiting to be discovered.</small></div></div>`).join('');
+ $('elBody').innerHTML=h}
+function elOpen(from){elFrom=from;showStep('ele');elRender()}
+$('elBody').addEventListener('click',e=>{const b=e.target.closest('.upb');if(!b||b.disabled)return;const id=b.dataset.id,a=b.dataset.a;if(!ELE[id]||!eleLv(id))return;
+ if(a==='eq'){ELS.eq=ELS.eq===id?null:id;sfx.pick&&sfx.pick()}
+ else{let n=a==='u10'?10:1,up=0;while(n-->0&&eleLv(id)<ELMAXL&&CRED>=eleCost(eleLv(id))){CRED-=eleCost(eleLv(id));ELS.own[id]++;up++}if(up){progDirty=true;flushProg();sfx.fanfare&&sfx.fanfare(2)}}
+ eleSave();try{recalcMhp();P.hp=Math.min(P.hp,P.mhp)}catch(x){}elRender()});
+$('elBtn').addEventListener('click',()=>elOpen('title'));$('bEl').addEventListener('click',()=>elOpen('setup'));$('elBack').addEventListener('click',()=>showStep(elFrom));
+addEventListener('keydown',e=>{if($('menu').dataset.step==='ele'&&!document.body.classList.contains('playing')&&e.code==='Escape')showStep(elFrom)});
 $('pgBtn').addEventListener('click',()=>pgOpen('title'));$('pgBack').addEventListener('click',()=>showStep(pgFrom));
 addEventListener('keydown',e=>{if($('menu').dataset.step==='prog'&&!document.body.classList.contains('playing')&&e.code==='Escape')showStep(pgFrom)});
 addEventListener('beforeunload',flushProg);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushProg()});
