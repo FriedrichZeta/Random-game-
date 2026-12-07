@@ -138,3 +138,14 @@ Equip the **Fire** element in the main menu to unlock mana and four skills. Mana
 Touch: four round buttons under the health bar.
 
 Visuals: pooled flame-sprite particles (fireball trail and ground glow, armor/ascent aura with screen-edge flames, fiery accretion disk and flame inflow on the black hole, expanding wall of fire that sweeps the map), plus dedicated sounds and mana-cost labels on the buttons.
+
+### Wind element skills (energy)
+Equip the **Wind** element to unlock energy (max 400 at Lv1, +10 per level, regenerates over time) and three skills. No cooldowns, only energy.
+
+| Key | Skill | Cost | Effect |
+|---|---|---|---|
+| K | Gale Blast | 30 energy | Horizontal wind wave in a widening cone: knocks zombies and props far back and damages them |
+| L | Tornado | 200 energy | Spawns a tornado at the aim point that sucks in zombies, corpses and props for ~4.6s, then bursts and launches everything outward and upward (burst damage plus fall damage) |
+| O | Wind Pressure | 80 energy/s | Toggle. Slows all zombies' movement, animation and attack speed by 80% |
+
+Touch: three round buttons under the health bar.
