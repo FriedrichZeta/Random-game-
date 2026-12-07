@@ -136,3 +136,5 @@ Equip the **Fire** element in the main menu to unlock mana and four skills. Mana
 | I | Fire Black Hole | 100 mana | Needs Fire Ascent. Pulls enemies in, collapses after a few seconds into a map-wide fire explosion. 10s cooldown |
 
 Touch: four round buttons under the health bar.
+
+Visuals: pooled flame-sprite particles (fireball trail and ground glow, armor/ascent aura with screen-edge flames, fiery accretion disk and flame inflow on the black hole, expanding wall of fire that sweeps the map), plus dedicated sounds and mana-cost labels on the buttons.
