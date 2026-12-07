@@ -95,3 +95,11 @@ Scores are sent from the browser, so a real backend should validate them on the 
 - Blinking traffic signals, street lamps, bus stops, hydrants, benches, trees, dumpsters, cones
 - Road decals (manholes, cracks, puddles, litter), curbs, HD sidewalk and asphalt, lit skyline
 - Building decor disappears when its building is destroyed
+
+
+### Rustport Docks (150x150)
+- Huge harbour: container maze, cargo ship MV KARAT with gangway, yard crane, warehouse, rail yard, tank farm, lighthouse
+- 3 generators (press E): each gives coins, ammo and health but draws zombies
+- All 3 on: crane goes online and a 60s tug boat finale starts (+250 coins, +2500 score, then generators reset)
+- Crane strike at the control booth panel: drops a container for a huge blast (45s cooldown)
+- Camping on rooftops or stacks for too long spawns leapers
