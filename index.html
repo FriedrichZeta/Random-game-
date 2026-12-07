@@ -175,6 +175,10 @@ body.touch.playing #touch{display:block}
 #scope::before{width:min(94vh,94vw);height:2px}
 #scope::after{height:min(94vh,94vw);width:2px;-webkit-mask:linear-gradient(0deg,#000 0,#000 47%,transparent 47%,transparent 53%,#000 53%);mask:linear-gradient(0deg,#000 0,#000 47%,transparent 47%,transparent 53%,#000 53%)}
 #scope i{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#ff3b1f}
+#scope.acog{background:radial-gradient(circle min(46vh,46vw) at 50% 50%,rgba(40,60,70,.06) 0,rgba(0,0,0,.1) 88%,#050505 95%,#000 100%)}
+#scope.acog::before{width:min(84vh,84vw);height:1px;background:rgba(0,0,0,.75)}
+#scope.acog::after{height:min(16vh,16vw);width:2px;top:calc(50% + 10px);transform:translateX(-50%);background:#111;-webkit-mask:none;mask:none}
+#scope.acog i{width:0;height:0;margin:-3px 0 0 -8px;border-radius:0;background:none;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:11px solid #ff3b1f;filter:drop-shadow(0 0 3px #ff5a2a)}
 #bChest{left:50%;bottom:calc(22px + var(--sa-b));transform:translateX(-50%);border-radius:30px;padding:0 20px;height:52px;background:var(--gold);display:none;white-space:nowrap;font-size:15px}
 #bChest.on{display:grid}
 .tb.on{filter:brightness(1.25)}
@@ -472,7 +476,7 @@ body.touch #hpBox{padding:6px 10px 8px}body.touch #ammoBox{padding:4px 10px 5px;
       <span><kbd>Shift</kbd> Sprint (hold)</span><span><kbd>R</kbd> Reload</span>
       <span><kbd>E</kbd> Open chest</span><span><kbd>1–8</kbd> <kbd>Scroll</kbd> Switch weapon</span>
       <span><kbd>C</kbd> Slide (while moving)</span><span><kbd>Right click</kbd> Aim / scope</span>
-      <span><kbd>Scroll</kbd> Sniper zoom (scoped)</span><span><kbd>F</kbd> Grenade</span><span><kbd>G</kbd> Shockwave</span>
+      <span><kbd>Scroll</kbd> Scope zoom (Sniper / AR)</span><span><kbd>F</kbd> Grenade</span><span><kbd>G</kbd> Shockwave</span>
       <span><kbd>V</kbd> Heal</span><span><kbd>X</kbd> Rage</span>
       <span><kbd>T</kbd> Summon dragon (Dragon Rifle)</span>
       <span><kbd>Z</kbd> Dimension Rift (Void Sword)</span>
@@ -1000,7 +1004,7 @@ const RAR=[{n:'Starter',c:'#c9c2b6'},{n:'Common',c:'#8fd16a'},{n:'Rare',c:'#4fa3
 const W={
  pistol:{n:'Pistol',r:0,bs:260,mx:60,zoom:1.3,dmg:26,rate:.22,mag:12,rt:1,spr:.004,kick:.016,snd:'p'},
  smg:{n:'Lightning SMG',r:1,bs:280,mx:175,zoom:1.4,dmg:15,rate:.07,mag:35,rt:1.2,spr:.014,kick:.007,snd:'s'},
- ar:{n:'Assault Rifle',r:1,bs:380,mx:150,zoom:1.7,dmg:24,rate:.1,mag:30,rt:1.4,spr:.006,kick:.011,snd:'a'},
+ ar:{n:'Assault Rifle',r:1,bs:380,mx:150,zoom:1.7,scope:2,dmg:24,rate:.1,mag:30,rt:1.4,spr:.006,kick:.011,snd:'a'},
  shotgun:{n:'Storm Shotgun',r:2,bs:220,mx:36,zoom:1.25,dmg:15,pel:9,rate:.8,mag:6,rt:1.7,spr:.065,kick:.05,snd:'g',off:[0,0,-.06]},
  sniper:{n:'Eagle Sniper',r:2,bs:700,mx:25,scope:1,dmg:150,pierce:3,rate:1.1,mag:5,rt:1.8,spr:.0004,kick:.06,snd:'n',off:[0,0,-.14]},
  minigun:{n:'Dragon Minigun',r:3,bs:320,mx:300,zoom:1.2,dmg:14,rate:.045,mag:150,rt:2.6,spr:.02,kick:.004,slow:.7,snd:'m',glow:0xc06bff,off:[.02,-.02,0]},
@@ -1253,7 +1257,7 @@ function tracer(a,b,c){const g=new THREE.BufferGeometry().setFromPoints([a,b]),l
 
 /* ---------- state ---------- */
 const P={pos:new V3(),vel:new V3(),rec:0,vy:0,yaw:0,pitch:0,hp:100,mhp:100,hk:1,onGround:true};
-const EYE=1.6,PRICE=40,WEIGHTS=[0,49.5,30,14,5,1,.5],SLIDE_T=.85,SZ=[3.5,6];
+const EYE=1.6,PRICE=40,WEIGHTS=[0,49.5,30,14,5,1,.5],SLIDE_T=.85,SZ=[3.5,6],SZA=[2.4,3.6];
 let PRK={},invT=0,windUsed=false,perkQ=0;
 let state='menu',score=0,kills=0,coins=0,coinTotal=0,wave=0,toSpawn=[],spawnT=0,waveBreak=0,reloading=0,fireCD=0,heat=0,kick=0,flashT0=0,bobT=0,hurtV=0,hitT=0,T=0,shake=0,swapT=0,spinV=0;
 let inv=['pistol'],lv={pistol:1},ammoOf={pistol:12},resOf={pistol:36},cur='pistol',prevW=null,noAmmoT=-9;
@@ -1400,7 +1404,7 @@ function addAmmo(frac,ids){let any=false;for(const id of ids||inv){const m=W[id]
 
 function fire(){const d=W[cur];if(orbT>0)return;if(d.melee){if(fireCD>0||swapT>0||swT>0||ultT>0)return;meleeSwing(d,(1+.25*(lv[cur]-1))*(rageT>0?1.5:1)*atkM()*upDmg(cur));return}if(reloading>0||fireCD>0||swapT>0)return;if(ammoOf[cur]<=0){fireCD=.25;if((resOf[cur]||0)>0)reload();else outOfAmmo();return}
  if(!(TR.on&&TR.ammo))ammoOf[cur]--;fireCD=d.rate*(rageT>0?.7:1)*rateM();const mult=(1+.25*(lv[cur]-1))*(rageT>0?1.5:1)*atkM()*upDmg(cur),mv=Math.hypot(P.vel.x,P.vel.z)>1;
- const sp=(d.spr*(1+heat*2.2)+(mv?.01:0)+(P.onGround?0:.03))*(1-adsB*.7)+(d.scope&&adsB<.6?.035:0);heat=Math.min(1,heat+.3);
+ const sp=(d.spr*(1+heat*2.2)+(mv?.01:0)+(P.onGround?0:.03))*(1-adsB*.7)+(d.scope===1&&adsB<.6?.035:0);heat=Math.min(1,heat+.3);
  const mz=muzzleWorld(new V3());let hitAny=false,killAny=false;
  for(let p=0;p<(d.pel||1);p++){ray.setFromCamera({x:rand(-sp,sp),y:rand(-sp,sp)*camera.aspect},camera);const dir=ray.ray.direction.clone();
   if(d.boom){const m=new THREE.Group(),body=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.42,8),lam(0x4a5a3a)),tip=new THREE.Mesh(new THREE.ConeGeometry(.07,.16,8),new THREE.MeshBasicMaterial({color:0xff4a2a}));tip.position.y=.29;m.add(body,tip);
@@ -2305,7 +2309,7 @@ function update(dt){
  const firing=mouseDown||touchFire,ads=(adsHeld||adsTog)&&reloading<=0&&swapT<=0&&!d.melee;
  if(sprintTog){if(mz<.3){sprintIdle+=dt;if(sprintIdle>.45)sprintTog=false}else sprintIdle=0}
  const sprint=(keys.ShiftLeft||keys.ShiftRight||sprintTog||(joy.id!==null&&Math.hypot(joy.x,joy.y)>.95))&&mz>.3&&!firing&&!ads&&slideT<=0;
- const spd=(sprint?10.5:6.5)*(rageT>0?1.15:1)*spdM()*(ads?(d.scope?.4:.55):1)*(firing&&d.slow?d.slow:1),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
+ const spd=(sprint?10.5:6.5)*(rageT>0?1.15:1)*spdM()*(ads?(d.scope===1?.4:.55):1)*(firing&&d.slow?d.slow:1),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
  const vx=(mx*cy-mz*sy)*spd,vz=(-mx*sy-mz*cy)*spd,acc=Math.min(1,dt*(P.onGround?12:3));
  slideCD=Math.max(0,slideCD-dt);const hs=Math.hypot(P.vel.x,P.vel.z);
  if(slideQ){slideQ=false;if(P.onGround&&slideT<=0&&slideCD<=0&&hs>4){slideDx=P.vel.x/hs;slideDz=P.vel.z/hs;slideV0=Math.max(12,hs*1.25);slideT=SLIDE_T;sfx.slide();sprintTog=false}}
@@ -2319,7 +2323,7 @@ function update(dt){
  const moving=Math.hypot(P.vel.x,P.vel.z)>.8&&P.onGround;bobT+=dt*(moving&&slideT<=0?(sprint?13:9):0);shake=Math.max(0,shake-dt*1.5);
  eyeH+=((slideT>0?.8:EYE)-eyeH)*Math.min(1,dt*14);slideB+=((slideT>0?1:0)-slideB)*Math.min(1,dt*10);
  adsB+=((ads?1:0)-adsB)*Math.min(1,dt*(d.scope?8:12));spB+=((sprint?1:0)-spB)*Math.min(1,dt*9);
- {const zf=d.scope?SZ[Math.min(zlIdx,SZ.length-1)]:(d.zoom||1.4),fa=75+spB*7+slideB*4,fv=2*Math.atan(Math.tan(fa*Math.PI/360)/(1+(zf-1)*adsB))*180/Math.PI;
+ {const zf=d.scope?(d.scope===2?SZA:SZ)[Math.min(zlIdx,1)]:(d.zoom||1.4),fa=75+spB*7+slideB*4,fv=2*Math.atan(Math.tan(fa*Math.PI/360)/(1+(zf-1)*adsB))*180/Math.PI;
   if(Math.abs(fv-camera.fov)>.02){camera.fov=fv;camera.updateProjectionMatrix()}senK=fv/75}
  {const lat=P.vel.x*cy-P.vel.z*sy;leanR+=((P.onGround?-lat*.0045:0)-leanR)*Math.min(1,dt*8);landD+=(0-landD)*Math.min(1,dt*7);
   const dYw=P.yaw-lastYaw,dPt=P.pitch-lastPitch,ik=1/Math.max(dt,.008);lastYaw=P.yaw;lastPitch=P.pitch;{const dk=Math.exp(-dt*6);slX=slX*dk-dYw;slY=slY*dk+dPt}
@@ -2407,7 +2411,7 @@ function hud(){
  $('vig').style.opacity=Math.max(hurtV,P.hp<P.mhp*.3?.35+Math.sin(T*5)*.1:0);$('hit').style.opacity=hitT>0?1:0;
  const g=(8+heat*26*Math.min(1,d.spr*60)+(Math.hypot(P.vel.x,P.vel.z)>1?10:0)+(P.onGround?0:16)+(d.pel?22:0))*(1-adsB*.45),c=$('cross').children;
  $('cross').style.opacity=d.scope?(adsB>.3?0:1):1-adsB*.35;
- {const so=d.scope&&adsB>.85?1:0;if(so!==scopeOn){scopeOn=so;$('scope').style.opacity=so}}
+ {const so=d.scope&&adsB>.85?1:0;if(so!==scopeOn){scopeOn=so;$('scope').classList.toggle('acog',d.scope===2);$('scope').style.opacity=so}}
  if(TOUCH){$('bSprint').classList.toggle('act',sprintTog||spB>.5);$('bScope').classList.toggle('act',adsTog)}
  c[0].style.top=-(g+10)+'px';c[1].style.top=g+'px';c[2].style.left=-(g+10)+'px';c[3].style.left=g+'px';
  const S=224,R=S/2,sc=R/40,sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);rc.clearRect(0,0,S,S);
