@@ -1138,7 +1138,7 @@ const BREW=[
  {id:'speed',n:'Swift Rum',tag:'SPEED +30%',c:'#3ff0c0',d:'Movement speed +30%',price:()=>200},
  {id:'iron',n:'Iron Stout',tag:'ARMOR +30%',c:'#6aa6ff',d:'Damage taken −30% · +250 max health',price:()=>300},
  {id:'fury',n:'Fury Whiskey',tag:'DAMAGE +30%',c:'#ff6a2b',d:'Weapon damage +30% · fire rate +30%',price:()=>350},
- {id:'rev',n:'Phoenix Brandy',tag:'SECOND LIFE',c:'#c06bff',d:'Revives you when you fall · holds up to 4',price:()=>250+100*BRW.rev}],
+ {id:'rev',n:'Phoenix Brandy',tag:'SECOND LIFE',c:'#c06bff',d:'Revives you when you fall · holds up to 3',price:()=>250+100*BRW.rev}],
  BM=[];
 function brewTex(b,k){const cv=document.createElement('canvas');cv.width=256;cv.height=400;const g=cv.getContext('2d');
  g.fillStyle='#15101d';g.fillRect(0,0,256,400);g.strokeStyle=b.c;g.lineWidth=8;g.strokeRect(5,5,246,390);
@@ -1170,13 +1170,13 @@ function brewPlace(M){const ST=M.start||[0,0];BM.length=0;buildGrid();const reac
   const gs=new THREE.Sprite(new THREE.SpriteMaterial({map:flashT,color:new THREE.Color(b.c),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.4}));gs.position.set(m.x+m.dx*.75,1.2,m.z+m.dz*.75);gs.scale.set(3.2,3.6,1);world.add(gs)}}
 const MAPS_ORDER=['desert','city','hospital','port'];
 function brewNear(){for(let i=0;i<BM.length;i++){const m=BM[i];if(Math.hypot(P.pos.x-m.x,P.pos.z-m.z)<2.5)return i}return-1}
-function brewInfo(i){const m=BM[i],b=m.b,own=b.id==='rev'?BRW.rev:BRW[b.id],max=b.id==='rev'?4:1,p=b.price();return{b,own,max,p,full:own>=max}}
+function brewInfo(i){const m=BM[i],b=m.b,own=b.id==='rev'?BRW.rev:BRW[b.id],max=b.id==='rev'?3:1,p=b.price();return{b,own,max,p,full:own>=max}}
 function brewBuy(i){if(state!=='play'||i<0||!BM[i])return;const f=brewInfo(i),b=f.b;
- if(f.full){msg(b.n,b.id==='rev'?'Already holding 4 revives':'Already drunk',1.4);sfx.empty();return}
+ if(f.full){msg(b.n,b.id==='rev'?'Already holding 3 revives':'Already drunk',1.4);sfx.empty();return}
  if(coins<f.p){msg('Not enough coins',`${b.n} costs ${f.p}, you have ${coins}`,1.6);sfx.empty();return}
  coins-=f.p;BRW[b.id]++;sfx.fanfare(3);classFx(parseInt(b.c.slice(1),16),6);
  if(b.id==='iron'){recalcMhp();P.hp=Math.min(P.mhp,P.hp+250)}
- msg(b.n.toUpperCase(),b.id==='rev'?`Revives held: ${BRW.rev} / 4`:b.d,2.2);lastHud=''}
+ msg(b.n.toUpperCase(),b.id==='rev'?`Revives held: ${BRW.rev} / 3`:b.d,2.2);lastHud=''}
 function brewRevive(){P.hp=P.mhp*.7;invT=3;shockwave();classFx(0xc06bff,10);sfx.rare();shake=Math.max(shake,.6);msg('PHOENIX REVIVE',BRW.rev>0?`${BRW.rev} revive${BRW.rev>1?'s':''} left`:'No revives left',2.4);lastHud=''}
 let brwKey='';
 function brwHud(){const k=BRW.speed+'|'+BRW.iron+'|'+BRW.fury+'|'+BRW.rev;if(k===brwKey)return;brwKey=k;const el=$('brw');
@@ -2810,7 +2810,7 @@ function hud(){
   $('ammo').firstChild.textContent=d.melee?'∞':a;$('ammo').lastChild.textContent=d.melee?' melee':' / '+rs;$('ammo').style.color=!d.melee&&a+rs<=0?'#ff5a3a':'';$('rel').textContent=d.melee?(swN%3===2?(d.nh||''):''):reloading>0?'Reloading…':a+rs<=0?'Out of ammo':a<=Math.ceil(d.mag/4)&&rs>0?(TOUCH?'Tap RELOAD':'Press R to reload'):a+rs<=Math.ceil(d.mag/2)?'Low ammo':'';
   $('inv').innerHTML=inv.map((id,i)=>`<span class="${id===cur?'on':''}${(ammoOf[id]||0)+(resOf[id]||0)<=0?' em':''}" style="--rc:${RAR[W[id].r].c}" title="${W[id].n}">${i+1}</span>`).join('');
   const pr=$('prompt'),bc=$('bChest');const gl=nearGen===10?(PT.cd>0?'Crane recharging':'Crane strike'):nearGen>=0?'Start generator':'';const bi=nearBrew>=0?brewInfo(nearBrew):null;pr.classList.toggle('on',nearChest||nearGen>=0||!!bi);bc.classList.toggle('on',nearChest||nearGen>=0||!!bi);bc.textContent=bi?(bi.full?bi.b.n.toUpperCase():`BUY ${bi.b.n.toUpperCase()} · ${bi.p}`):nearGen>=0?gl.toUpperCase():`OPEN CHEST · ${PRICE}`;
-  if(bi)pr.innerHTML=bi.full?`${bi.b.n} · ${bi.b.id==='rev'?'holding 4 revives':'already drunk'}`:coins>=bi.p?`<kbd>E</kbd> Buy ${bi.b.n} · ${bi.p} coins<br><small>${bi.b.d}</small>`:`${bi.b.n} · needs ${bi.p} coins (you have ${coins})<br><small>${bi.b.d}</small>`;else if(nearGen>=0)pr.innerHTML=nearGen===10&&PT.cd>0?gl:`<kbd>E</kbd> ${gl}${PT.fin>0?' · hold out '+Math.ceil(PT.fin)+'s':''}`;else pr.innerHTML=coins>=PRICE?`<kbd>E</kbd> Open weapon chest · ${PRICE} coins`:`Weapon chest · needs ${PRICE} coins (you have ${coins})`}
+  if(bi)pr.innerHTML=bi.full?`${bi.b.n} · ${bi.b.id==='rev'?'holding 3 revives':'already drunk'}`:coins>=bi.p?`<kbd>E</kbd> Buy ${bi.b.n} · ${bi.p} coins<br><small>${bi.b.d}</small>`:`${bi.b.n} · needs ${bi.p} coins (you have ${coins})<br><small>${bi.b.d}</small>`;else if(nearGen>=0)pr.innerHTML=nearGen===10&&PT.cd>0?gl:`<kbd>E</kbd> ${gl}${PT.fin>0?' · hold out '+Math.ceil(PT.fin)+'s':''}`;else pr.innerHTML=coins>=PRICE?`<kbd>E</kbd> Open weapon chest · ${PRICE} coins`:`Weapon chest · needs ${PRICE} coins (you have ${coins})`}
  $('vig').style.opacity=Math.max(hurtV,P.hp<P.mhp*.3?.35+Math.sin(T*5)*.1:0);$('hit').style.opacity=hitT>0?1:0;
  const g=(8+heat*26*Math.min(1,d.spr*60)+(Math.hypot(P.vel.x,P.vel.z)>1?10:0)+(P.onGround?0:16)+(d.pel?22:0))*(1-adsB*.45),c=$('cross').children;
  $('cross').style.opacity=d.scope?(adsB>.3?0:1):1-adsB*.35;
