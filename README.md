@@ -189,4 +189,4 @@ The **Starting round** slider in the setup screen works in Survival, Horde, Boss
 - Rippled sand, sandstone perimeter ruins, rock formations and hoodoos, mud-brick huts, ancient columns, cacti, dead trees, bones, a nomad camp with tents and campfire, a palm oasis, and dunes and mesas on the horizon.
 
 ## Drink animation
-- Buying from a brew machine plays a first-person drink: gun lowers, a labelled bottle in the brew colour comes up, cap pops, three gulps while the liquid drains, then the bottle is tossed and the gun comes back. The buff applies after the drink.
+- Buying from a brew machine plays a first-person drink: gun lowers, a labelled bottle in the brew colour comes up, cap pops, three gulps while the liquid drains, then the bottle is tossed, the gun comes back and the player burps. The buff applies after the drink.
