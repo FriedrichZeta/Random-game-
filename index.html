@@ -1301,24 +1301,31 @@ function drkTick(dt){if(DRK.t<=0)return;DRK.t+=dt*DRK.sp;const t=DRK.t,g=DRK.g,b
  const L=(i)=>{let v=P0[i]+(P1[i]-P0[i])*up;v+=(P2[i]-P1[i])*mouth;v+=(P3[i]-v)*toss;return v};
  g.position.set(L(0),L(1)+gulp*.004,L(2));const dp=clamp((t-.6)/.52,0,1);g.rotation.set(mouth*(1.85+.4*dp)+gulp*.05+toss*.6-up*.15,mouth*.25,-.12*up+mouth*.18-toss*1.8);
  if(t>.3&&DRK.cap.visible){DRK.cap.visible=false;sfx.brewPop()}
- if(t>.6&&t<1.12){DRK.liq.scale.y=.13*(1-(t-.6)/.52)+.001;DRK.gl-=dt;if(DRK.gl<=0){DRK.gl=.17;sfx.glug()}}
+ if(!DRK.pr&&t>.58){DRK.pr=1;sfx.pour()}
+ if(!DRK.sw&&t>1.12){DRK.sw=1;sfx.swallow()}
+ if(t>.6&&t<1.12){DRK.liq.scale.y=.13*(1-(t-.6)/.52)+.001;DRK.gl-=dt*DRK.sp;if(DRK.gl<=0){DRK.gl=.16;sfx.glug()}}
  if(toss>0){DRK.glass.opacity=.55*(1-toss);g.visible=toss<.85}
  if(!DRK.done&&t>=1.15){DRK.done=true;brewApply(b);sfx.brewAh()}
  if(!DRK.bp&&t>=1.62){DRK.bp=1;sfx.burp()}
  if(t>=1.4&&!DRK.tossed){DRK.tossed=1;sfx.bottleToss()}
- if(t>=DRK.D){DRK.tossed=0;if(!DRK.bp)sfx.burp();DRK.bp=0;drkCancel()}}
+ if(t>=DRK.D){DRK.tossed=0;if(!DRK.bp)sfx.burp();DRK.bp=DRK.pr=DRK.sw=0;drkCancel()}}
 setTimeout(()=>Object.assign(sfx,{
  brewOpen(){nz(.08,2200,1.2,.12);tone(900,700,.03,.06,'square')},
  brewPop(){tone(520,1500,.05,.18,'sine');nz(.07,3500,1,.14,'highpass');nz(.12,1600,1.5,.06,'bandpass',.04)},
  glug(){tone(rand(180,240),rand(110,140),.12,.16,'sine');nz(.1,500,2,.1,'bandpass');tone(rand(320,420),rand(200,260),.06,.05,'sine',.05)},
  brewAh(){nz(.5,900,1.4,.08,'bandpass',.05);tone(140,110,.35,.05,'sine',.05)},
- burp(){if(!ac)return;const t=ac.currentTime+.05,dur=rand(.55,.85),o=ac.createOscillator(),o2=ac.createOscillator(),tr=ac.createOscillator(),tg=ac.createGain(),g=ac.createGain(),f1=ac.createBiquadFilter(),f2=ac.createBiquadFilter(),lp=ac.createBiquadFilter();
-  const N=24,cv=new Float32Array(N);let f=rand(95,125);for(let i=0;i<N;i++){f+=rand(-14,10);f=clamp(f,55,150);cv[i]=f*(1-i/N*.35)}o.type='sawtooth';o2.type='square';o.frequency.setValueCurveAtTime(cv,t,dur);o2.frequency.setValueCurveAtTime(cv.map(v=>v*.5),t,dur);
-  tr.frequency.value=rand(18,30);tg.gain.value=.35;tr.connect(tg);const am=ac.createGain();am.gain.value=.65;tg.connect(am.gain);
-  f1.type='bandpass';f1.frequency.setValueAtTime(rand(380,520),t);f1.frequency.linearRampToValueAtTime(rand(280,360),t+dur);f1.Q.value=3;f2.type='bandpass';f2.frequency.value=rand(900,1200);f2.Q.value=4;lp.type='lowpass';lp.frequency.value=1600;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.05);g.gain.setValueAtTime(.3,t+dur*.6);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-  const o2g=ac.createGain();o2g.gain.value=.4;o.connect(am);o2.connect(o2g);o2g.connect(am);am.connect(f1);am.connect(f2);const f2g=ac.createGain();f2g.gain.value=.35;f1.connect(lp);f2.connect(f2g);f2g.connect(lp);lp.connect(g);g.connect(master);rvSend&&(RS=.15,rvSend(g),RS=0);
-  o.start(t);o2.start(t);tr.start(t);o.stop(t+dur+.05);o2.stop(t+dur+.05);tr.stop(t+dur+.05);nz(dur*.7,350,1.2,.05,'bandpass',.08)},
+ burp(){if(!ac)return;const t=ac.currentTime+.03,dur=rand(.6,.9),o=ac.createOscillator(),o2=ac.createOscillator(),tr=ac.createOscillator(),tg=ac.createGain(),am=ac.createGain(),ws=ac.createWaveShaper(),out=ac.createGain();
+  const N=28,cv=new Float32Array(N);let f=rand(120,150);for(let i=0;i<N;i++){f+=rand(-16,12);f=clamp(f,85,180);cv[i]=f*(1-i/N*.3)}o.type='sawtooth';o2.type='square';o.frequency.setValueCurveAtTime(cv,t,dur);o2.frequency.setValueCurveAtTime(cv.map(v=>v*1.01),t,dur);
+  const k=new Float32Array(256);for(let i=0;i<256;i++){const x=i/128-1;k[i]=Math.tanh(x*3)}ws.curve=k;
+  tr.type='square';tr.frequency.value=rand(22,32);tg.gain.value=.45;tr.connect(tg);am.gain.value=.6;tg.connect(am.gain);
+  o.connect(am);const o2g=ac.createGain();o2g.gain.value=.5;o2.connect(o2g);o2g.connect(am);am.connect(ws);
+  for(const[fq,q,gv,f2]of[[rand(560,680),2.5,1.6,rand(420,500)],[rand(1050,1250),3.5,1,rand(900,1000)],[2400,2,.35,2000]]){const bp=ac.createBiquadFilter(),bg=ac.createGain();bp.type='bandpass';bp.frequency.setValueAtTime(fq,t);bp.frequency.linearRampToValueAtTime(f2,t+dur);bp.Q.value=q;bg.gain.value=gv;ws.connect(bp);bp.connect(bg);bg.connect(out)}
+  out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(.75,t+.04);out.gain.setValueAtTime(.68,t+dur*.55);out.gain.exponentialRampToValueAtTime(.0001,t+dur);out.connect(master);
+  if(rvIn){const sg=ac.createGain();sg.gain.value=.12;out.connect(sg);sg.connect(rvIn)}
+  o.start(t);o2.start(t);tr.start(t);o.stop(t+dur+.05);o2.stop(t+dur+.05);tr.stop(t+dur+.05);nz(dur*.6,700,1.5,.12,'bandpass',.04)},
+ glug(){const p=rand(.9,1.15);tone(280*p,760*p,.07,.6,'sine');tone(180*p,120*p,.11,.5,'triangle',.02);nz(.09,950*p,2.5,.5,'bandpass');nz(.05,2400,2,.18,'bandpass',.04)},
+ pour(){nz(.55,1800,1.2,.2,'bandpass');nz(.5,3200,1.5,.1,'bandpass',.05);for(let i=0;i<6;i++)tone(rand(500,900),rand(1100,1600),.04,.14,'sine',rand(0,.45))},
+ swallow(){tone(220,140,.14,.5,'triangle');nz(.12,600,2,.35,'bandpass');tone(900,500,.06,.14,'sine',.08)},
  bottleToss(){nz(.2,1200,.8,.08);tone(2600,2500,.25,.06,'triangle',.32);tone(3300,3200,.2,.04,'triangle',.36);nz(.06,5000,1,.08,'highpass',.32)}}),0);
 function brewRevive(){P.hp=P.mhp*.7;invT=3;shockwave();classFx(0xc06bff,10);sfx.rare();shake=Math.max(shake,.6);msg('PHOENIX REVIVE',BRW.rev>0?`${BRW.rev} revive${BRW.rev>1?'s':''} left`:'No revives left',2.4);lastHud=''}
 let brwKey='';
