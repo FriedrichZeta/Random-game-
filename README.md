@@ -170,7 +170,8 @@ The **Starting round** slider in the setup screen works in Survival, Horde, Boss
 
 ## Earth skill (energy)
 - **K Earth Ball** (100 energy): a black-hole-like earth ball that pulls in zombies, barrels, cars and rips buildings apart. It grows with everything it absorbs and explodes after 5 seconds. 
-- **L Earth Golem** (500 energy, max 2): 5000 HP ally that fights forever. When it falls it splits into 2 mini golems (1500 HP) that explode when they die. Earth energy pool is now 1000, regen 25/s. Skill 3 is coming.
+- **L Earth Golem** (500 energy, max 2): 5000 HP ally that fights forever. When it falls it splits into 2 mini golems (1500 HP) that explode when they die. Earth energy pool is now 1000, regen 25/s.
+- **O Earthquake** (300 energy, one at a time): the ground splits in glowing cracks around you for 4.5s. Every 0.5s zombies in range (26m+) are tossed, stunned (75% slower) and damaged; rock spikes erupt under zombies and launch them; buildings crack and crumble; barrels and cars bounce (barrels may go off). It ends with a final tremor: a big hit plus a ring of large spikes. Bosses are damaged but not thrown. You take no damage from it.
 
 ## Weapon feel upgrade
 - Layered gun sounds (crack + body + tail) with a generated reverb, pitch variation and a mix compressor. No audio files.
@@ -267,3 +268,9 @@ All of this was generated with Higgsfield and is loaded from Higgsfield's image 
 | --- | --- |
 | ![Bloated Brute](https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094232_0bb837cf-a13c-481d-99b3-99b620dbffbb.png) | ![The Warden](https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094222_bd664fc4-7603-4038-963d-b22e5bc114e2.png) |
 | ![Colossus](https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094245_ee990688-84dd-4050-beb6-b6ea3e85d6c1.png) | ![Abomination](https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094243_ffca2f66-fba4-4840-a62c-b68583540a1f.png) |
+
+## Setup screen redesign
+- Wide screens: two-column layout (Mode on the left, Battleground and Difficulty on the right) that fits without scrolling.
+- Sticky action bar: Deploy is always visible, with chips summarising your mode, map (or boss) and difficulty.
+- Checkmark on the selected mode, Element Boss card spans the full row, player name and music toggle on one line.
+- Phones: one mode per row when upright; Leaderboard/Elements shortcuts hidden on small screens (still on the title screen).
