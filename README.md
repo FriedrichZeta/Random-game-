@@ -190,3 +190,6 @@ The **Starting round** slider in the setup screen works in Survival, Horde, Boss
 
 ## Drink animation
 - Buying from a brew machine plays a first-person drink: gun lowers, a labelled bottle in the brew colour comes up, cap pops, three gulps while the liquid drains, then the bottle is tossed, the gun comes back and the player burps. The buff applies after the drink.
+
+### Real drink and burp sound
+Drink and burp now use a real recording (embedded in `index.html` as two small base64 mp3 clips). The old made-up glug, pour, swallow, ahh and burp sounds are removed. Drink animation is slowed to match the clip: raise bottle, about 3.3 s of gulps, toss, then the burp at about 4.3 s.
