@@ -1,5 +1,7 @@
 # Dusk Arena FPS
 
+![Dusk Arena key art](https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094226_51ccfab9-7338-454e-9a5f-7bcb3a073632.png)
+
 A 3D zombie-survival FPS that runs in the browser. The whole game is one file, `index.html`, built with Three.js.
 
 ## Play
@@ -250,3 +252,18 @@ A dragon-headed lightning cannon from the chest (Mythic, shared 50/50 with the D
 - **Every shot:** an instant lightning bolt (58 damage, more on headshots) that jumps to up to 3 nearby zombies, losing 30% damage per jump. Survivors are shocked: they stumble and crackle with sparks. A bolt that hits a wall arcs to a zombie near the impact.
 - **Every 8th shot:** a **Thunder Wyrm**, a glowing lightning serpent that hunts zombies, zaps anything in reach about 7 times a second and hits whatever it flies through. It ends in a lightning storm with up to 7 strikes from the sky.
 - 16-shot magazine, 96 reserve, 2.1 s reload. Its own thunder-crack shot, chain zaps, wyrm roar and rolling thunder.
+
+## Higgsfield art and announcer
+
+All of this was generated with Higgsfield and is loaded from Higgsfield's image and audio links, so it needs an internet connection. If a file can't load, the game simply goes without it.
+
+- **Title screen:** painted key art behind the logo.
+- **Map cards:** painted scenes for Desert Dusk, Ruined City, Abandoned Hospital and Rustport Docks in the setup screen.
+- **Class portraits:** Tank, Fighter, Assassin, Vampire and Demon portraits in the class reveal card.
+- **Boss banners:** Bloated Brute, The Warden, Colossus, Abomination and Titan each get a short splash banner when they arrive.
+- **Announcer voice:** 15 spoken lines, such as "Get ready. They're rising.", "Boss incoming!", "Wave cleared.", "Mythic weapon!", "Thunder Wyrm!", "Low health. Find cover!", "Second wind!", "New record!" and "You fell." The announcer follows the master and sound-effects volume settings.
+
+| Bosses | |
+| --- | --- |
+| ![Bloated Brute](https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094232_0bb837cf-a13c-481d-99b3-99b620dbffbb.png) | ![The Warden](https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094222_bd664fc4-7603-4038-963d-b22e5bc114e2.png) |
+| ![Colossus](https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094245_ee990688-84dd-4050-beb6-b6ea3e85d6c1.png) | ![Abomination](https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094243_ffca2f66-fba4-4840-a62c-b68583540a1f.png) |

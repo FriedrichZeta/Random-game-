@@ -20,6 +20,21 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(-
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b33d10}.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}.btn:disabled{opacity:.45;cursor:default;transform:none}
 .btn.alt{background:transparent;border:2px solid rgba(243,192,138,.6);box-shadow:none;color:var(--sand)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Higgsfield art */
+#menu .hfbg{position:absolute;inset:0;z-index:-1;background:center/cover no-repeat;opacity:0;transition:opacity 1.2s;pointer-events:none}
+#menu .hfbg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,rgba(27,21,32,.1),rgba(27,21,32,.7) 82%),linear-gradient(180deg,rgba(27,21,32,.25),rgba(27,21,32,0) 35%,rgba(27,21,32,.85))}
+#menu[data-step="title"] .hfbg.ok{opacity:1}
+.mapc img.mapimg{width:100%;aspect-ratio:120/46;object-fit:cover;border-radius:7px;display:block}
+.mapc.hfm svg{display:none}
+#crImg{display:none;width:96px;height:96px;border-radius:50%;object-fit:cover;object-position:center 30%;margin:0 auto 8px;border:2px solid var(--cc,#fff);box-shadow:0 0 22px -4px var(--cc,#fff)}
+#crImg[src]{display:block}#clsRoll.rolling #crImg{visibility:hidden}
+@media (max-height:500px){#crImg{width:64px;height:64px;margin-bottom:4px}}
+#bossSplash{position:fixed;left:50%;top:calc(64px + var(--sa-t));transform:translateX(-50%) scale(.94);opacity:0;pointer-events:none;z-index:5;transition:opacity .35s,transform .35s;text-align:center}
+#bossSplash.on{opacity:1;transform:translateX(-50%) scale(1)}
+body:not(.playing) #bossSplash{display:none}
+#bossSplash img{display:block;height:min(26vh,260px);width:auto;aspect-ratio:16/9;object-fit:cover;border-radius:12px;border:2px solid #ff3d2e;box-shadow:0 0 44px -6px #ff3d2e}
+#bossSplash b{display:block;margin-top:-40px;position:relative;font:clamp(18px,3.4vh,30px) "Russo One",sans-serif;color:#fff;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 3px 0 #000,0 0 18px #ff3d2e}
 </style>
 </head>
 <body>
@@ -3348,7 +3363,7 @@ function update(dt){
    else if(k.ammo){if(addAmmo(.25)){sfx.pick();msg('+Ammo','All weapons refilled by 25%',1);scene.remove(k.g);pickups.splice(i,1)}}
    else if(P.hp<P.mhp){P.hp=Math.min(P.mhp,P.hp+(25)*P.hk);sfx.pick();msg('+25 Health','',1);scene.remove(k.g);pickups.splice(i,1)}}}
  if(!inVoid&&toSpawn.length&&(spawnT-=dt)<=0&&zombies.length<Math.max(6,Math.min(TOUCH?20:32,Math.round(Math.min(24,10+wave)*DF.cnt*(MD()==='horde'?1.3:1))))){spawnZombie(toSpawn.pop());spawnT=(MD()==='horde'?.5:.7)/Math.sqrt(DF.cnt)}
- if(inVoid){}else if(waveBreak>0){waveBreak-=dt;if(waveBreak<=0)startWave()}else if(MD()==='horde'){hordeT-=dt;if(hordeT<=0||(hordeT<22&&!toSpawn.length&&!zombies.length)){hordeT=26;startWave()}}else if(MD()==='elem'){}else if(!toSpawn.length&&!zombies.length){waveBreak=4;const b=wave*150,cb2=10+wave*5;score+=b;coins+=cb2;coinTotal+=cb2;P.hp=Math.min(P.mhp,P.hp+(25)*P.hk);msg(`Wave ${wave} cleared`,`+${cb2} coins · +25 health`,3);sfx.coin();if(wave%2===0&&MD()!=='bossrush')perkQ++;if(!hitW&&!TR.on){RUN.clean++;mAdd('clean',1)}endWeather()}
+ if(inVoid){}else if(waveBreak>0){waveBreak-=dt;if(waveBreak<=0)startWave()}else if(MD()==='horde'){hordeT-=dt;if(hordeT<=0||(hordeT<22&&!toSpawn.length&&!zombies.length)){hordeT=26;startWave()}}else if(MD()==='elem'){}else if(!toSpawn.length&&!zombies.length){waveBreak=4;const b=wave*150,cb2=10+wave*5;score+=b;coins+=cb2;coinTotal+=cb2;P.hp=Math.min(P.mhp,P.hp+(25)*P.hk);annc('clear',2);msg(`Wave ${wave} cleared`,`+${cb2} coins · +25 health`,3);sfx.coin();if(wave%2===0&&MD()!=='bossrush')perkQ++;if(!hitW&&!TR.on){RUN.clean++;mAdd('clean',1)}endWeather()}
  flowT-=dt;if(flowT<=0){flowT=.3;computeFlow()}
  nearChest=Math.hypot(P.pos.x-CH.x,P.pos.z-CH.z)<2.6;
  nearGen=-1;if(mapId==='port'&&PT&&!nearChest){for(let i=0;i<PT.gens.length;i++){const g=PT.gens[i];if(!g.on&&Math.hypot(P.pos.x-g.x,P.pos.z-g.z)<3.4){nearGen=i;break}}if(nearGen<0&&PT.craneOn&&Math.hypot(P.pos.x-PT.panel.x,P.pos.z-PT.panel.z)<3)nearGen=10}
@@ -3578,6 +3593,45 @@ Object.assign(sfx.gun,{z(){gs(.4,()=>{nz(.012,6500,.7,.55,'highpass');tone(2600,
 Object.assign(sfx,{zap(v){if(v<.05)return;gs(.15,()=>{tone(rand(1800,2700),rand(380,700),.09,.07*v,'sawtooth',0,6000);nz(.05,4800,1,.09*v,'highpass')},.1)},
  thunder(k){gs(.6,()=>{nz(.025,7000,.6,.75*k,'highpass');nz(.08,2400,.6,.5*k);nzs(1.7,3800,110,.6,.6*k,'lowpass');tone(62,26,1.3,.6*k,'sine');nzs(1.3,900,80,.5,.38*k,'lowpass',.18)})},
  wyrm(){gs(.45,()=>{tone(150,62,.8,.32,'sawtooth',0,1000);nzs(.9,2000,280,.8,.32,'bandpass');tone(300,130,.7,.12,'square',.05,1500);tone(2200,900,.4,.06,'sawtooth',.1,6000);nz(.6,5000,.7,.1,'highpass',.05)})}});
+
+/* ---------- Higgsfield art & announcer (generated assets, loaded from Higgsfield's CDN; everything falls back silently if offline) ---------- */
+const HF={title:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094226_51ccfab9-7338-454e-9a5f-7bcb3a073632.png',
+ maps:{desert:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094225_371bff71-b315-4235-b34f-49eeac58703e.png',city:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094224_f41b5115-40dd-4677-a933-15624ba0bbb9.png',hospital:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094228_57b18861-d8c5-489a-9356-2f602eea2d5d.png',port:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094222_f4e51b9a-6e78-46b6-adb1-73232d110aa4.png'},
+ cls:{tank:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094225_5b5153ad-c423-43c5-9682-bb614d88e32f.png',fighter:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094222_17b94ad2-cca6-42a5-9073-1c679099809f.png',assassin:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094231_25da8bab-a054-4cd6-bd57-be445998d251.png',vampire:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094227_ef12a5ad-37fa-48b8-a9dc-a0ffb8e09df9.png',demon:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094227_fad9378a-ec4a-4419-9919-cc6c313d600c.png'},
+ boss:{'Bloated Brute':'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094232_0bb837cf-a13c-481d-99b3-99b620dbffbb.png','The Warden':'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094222_bd664fc4-7603-4038-963d-b22e5bc114e2.png','Colossus':'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094245_ee990688-84dd-4050-beb6-b6ea3e85d6c1.png','Abomination':'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094243_ffca2f66-fba4-4840-a62c-b68583540a1f.png','Titan':'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094246_2e4277b7-6636-4ebf-aee5-d2a5110da36e.png'},
+ vo:{start:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094341_0c62d6d7-6706-4ad5-9f62-27accae57f51.mp3',wave:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094304_e1384fe1-0285-48d4-98f1-7d6ebe82a968.mp3',clear:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094423_aa62d4e7-4cf4-4834-a2ce-484f146c190b.mp3',boss:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094541_4a3d3260-02ac-42d2-9eec-62cc308a711b.mp3',bossdown:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094617_099bc33f-5924-482f-8aee-aa1b242c8518.mp3',mythic:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094700_c6acf08a-4db7-4e6f-bf1b-426506c66908.mp3',legend:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094856_e437fee7-00a3-4b3b-b9ce-3d94a6a4e87e.mp3',wyrm:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094917_6ff52c0f-1040-416e-8a91-a0f0f94a5441.mp3',perk:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_095032_58f1a2ef-f62f-4286-875c-5046e1e691eb.mp3',lowhp:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_095054_46cc4571-9e28-418c-a46b-8a12449a274d.mp3',ammo:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_095128_51d85c26-ea49-4e3d-a95c-2ff98f362807.mp3',second:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_095154_a37d7a0d-193f-48ca-bb1a-c4b328688471.mp3',record:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_095218_b50ad2d5-bea9-4c8d-9b4a-5d3ac9cdfffd.mp3',over:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_095256_3fa4869c-d5b1-4138-b1d7-a9aa4b52a1d4.mp3',stage:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_095320_ecf01968-ffc4-40f0-8e2d-28e84cbf3ed6.mp3'}};
+const hfOK=u=>typeof u==='string'&&/^https:/.test(u);
+/* title screen backdrop */
+{const m=$('menu'),bg=document.createElement('div');bg.className='hfbg';m.insertBefore(bg,m.firstChild);if(hfOK(HF.title)){const im=new Image();im.onload=()=>{bg.style.backgroundImage=`url("${HF.title}")`;bg.classList.add('ok')};im.src=HF.title}}
+/* map cards: painted thumbnails replace the vector ones once they load */
+document.querySelectorAll('.mapc').forEach(b=>{const u=HF.maps[b.dataset.m];if(!hfOK(u))return;const im=new Image();im.className='mapimg';im.alt='';im.onload=()=>{b.classList.add('hfm');const sv=b.querySelector('svg');b.insertBefore(im,sv||b.firstChild)};im.src=u});
+/* class portrait in the class reveal card */
+{const cr=document.querySelector('#clsRoll .cr'),im=document.createElement('img');im.id='crImg';im.alt='';im.onerror=()=>im.removeAttribute('src');cr.insertBefore(im,cr.firstChild);
+ for(const k in HF.cls)if(hfOK(HF.cls[k]))new Image().src=HF.cls[k];
+ const o=showClass;showClass=function(id){const r=o.apply(this,arguments);const u=HF.cls[id];if(hfOK(u))im.src=u;else im.removeAttribute('src');return r}}
+/* boss splash: a cinematic banner when a boss arrives */
+{const sp=document.createElement('div');sp.id='bossSplash';sp.innerHTML='<img alt=""><b></b>';document.body.appendChild(sp);const im=sp.querySelector('img');
+ for(const k in HF.boss)if(hfOK(HF.boss[k]))new Image().src=HF.boss[k];
+ const o=spawnBoss;spawnBoss=function(){const r=o.apply(this,arguments);try{if(MD()!=='elem'&&bossZ&&!bossZ.dead){const base=String(bossZ.name||'').replace(/ II$/,''),u=HF.boss[base];
+   if(hfOK(u)){im.src=u;sp.querySelector('b').textContent=bossZ.name;sp.classList.remove('on');void sp.offsetWidth;sp.classList.add('on');clearTimeout(sp.t);sp.t=setTimeout(()=>sp.classList.remove('on'),2800)}}}catch(e){}return r}}
+/* announcer */
+const VO={a:{},cur:null,p:0,last:{}},VOCD={wave:6000,clear:5000,lowhp:20000,ammo:15000,wyrm:6000,perk:8000,legend:3000,mythic:3000};
+function voLoad(){for(const k in HF.vo)if(hfOK(HF.vo[k])&&!VO.a[k]){const a=new Audio();a.preload='auto';a.src=HF.vo[k];VO.a[k]=a}}
+function annc(k,pri=1){const a=VO.a[k];if(!a||state==='menu')return;const v=(ST.vol/100)*(ST.sfx/100);if(v<=0)return;const now=performance.now();if(now-(VO.last[k]||-1e9)<(VOCD[k]||2500))return;
+ if(VO.cur&&!VO.cur.paused&&!VO.cur.ended&&pri<VO.p)return;VO.last[k]=now;if(VO.cur&&VO.cur!==a){try{VO.cur.pause()}catch(e){}}
+ try{a.currentTime=0}catch(e){}a.volume=Math.min(1,.95*v);VO.cur=a;VO.p=pri;const pr=a.play();pr&&pr.catch&&pr.catch(()=>{})}
+{const o=initAudio;initAudio=function(){const r=o.apply(this,arguments);try{voLoad()}catch(e){}return r}}
+{const o=modeStart;modeStart=function(){const r=o.apply(this,arguments);setTimeout(()=>{if(state==='play')annc('start',2)},700);return r}}
+{const o=startWave;startWave=function(){const r=o.apply(this,arguments);if(bossWave()&&MD()!=='elem')annc('boss',3);else if(MD()==='horde'&&wave>1)annc('stage',1);else if(wave>1)annc('wave',1);return r}}
+{const o=bossDown;bossDown=function(z){const r=o.apply(this,arguments);annc('bossdown',3);return r}}
+{const o=offerPerk;offerPerk=function(){const was=state;const r=o.apply(this,arguments);if(state==='perk'&&was!=='perk')annc('perk',1);return r}}
+{const o=launchWyrm;launchWyrm=function(){const r=o.apply(this,arguments);annc('wyrm',2);return r}}
+{const o=reveal;reveal=function(id){const r=o.apply(this,arguments);const q=W[id].r;if(q>=5)annc('mythic',3);else if(q===4)annc('legend',2);return r}}
+{const o=reveal5;reveal5=function(res){const r=o.apply(this,arguments);const q=Math.max(...res.map(id=>W[id].r));if(q>=5)annc('mythic',3);else if(q===4)annc('legend',2);return r}}
+{const o=brewRevive;brewRevive=function(){const r=o.apply(this,arguments);annc('second',3);return r}}
+{const o=damage;damage=function(d){const h0=P.hp,m=P.mhp||100,w0=windUsed;const r=o.apply(this,arguments);if(state==='play'){if(windUsed&&!w0)annc('second',3);else if(h0/m>=.3&&P.hp/m<.3&&P.hp>0)annc('lowhp',2)}return r}}
+{const o=outOfAmmo;outOfAmmo=function(){const t0=noAmmoT;const r=o.apply(this,arguments);if(noAmmoT!==t0&&!inv.some(id=>id!==cur&&(ammoOf[id]>0||resOf[id]>0)))annc('ammo',1);return r}}
+{const o=gameOver;gameOver=function(){const b0=best;const r=o.apply(this,arguments);const rec=!TR.on&&MD()!=='elem'&&best>b0;setTimeout(()=>{if(VO.cur)try{VO.cur.pause()}catch(e){}VO.p=0;const a=VO.a[rec?'record':'over'];if(a){try{a.currentTime=0}catch(e){}a.volume=Math.min(1,.95*(ST.vol/100)*(ST.sfx/100));VO.cur=a;const p=a.play();p&&p.catch&&p.catch(()=>{})}},350);return r}}
 
 function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math.min(raw,.05);last=now;qTick(raw);if(QL.sh>1&&!TOUCH&&++QL.f%QL.sh===0)renderer.shadowMap.needsUpdate=true;
  if(state==='play'){let gd=dt;if(hitStop>0){hitStop-=dt;gd*=.15}T+=gd;update(gd);effects(gd);hud()}
