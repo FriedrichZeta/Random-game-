@@ -81,6 +81,7 @@ body.playing #hud{display:block}
 #windOv:not(.on) i{animation:none}
 #waterOv{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .5s;overflow:hidden}#waterOv.on{opacity:1}#waterOv::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(40,120,255,.34)),linear-gradient(0deg,rgba(20,80,200,.2),transparent 40%)}
 #waterOv i{position:absolute;bottom:-20px;border-radius:50%;border:2px solid rgba(190,230,255,.6);background:rgba(150,210,255,.15);animation:wbub linear infinite}@keyframes wbub{to{transform:translateY(-110vh) translateX(18px)}}#waterOv:not(.on) i{animation:none}
+#mana.earth #mBar{border-color:rgba(192,154,88,.85)}#mana.earth #mFill{background:linear-gradient(90deg,#6a4a22,#d8b070)}#mana.earth.full #mBar{box-shadow:0 0 8px rgba(192,154,88,.8)}
 #mana.water #mBar{border-color:rgba(74,168,255,.8)}#mana.water #mFill{background:linear-gradient(90deg,#1f5fd0,#7fd0ff)}#mana.water.full #mBar{box-shadow:0 0 8px rgba(74,168,255,.8)}
 #wFlash{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,rgba(240,255,250,.95),rgba(110,240,210,.6) 60%,rgba(40,140,170,.5))}#wFlash.go{animation:ffl .9s ease-out}
 #mana.wind #mBar{border-color:rgba(127,240,208,.7)}#mana.wind #mFill{background:linear-gradient(90deg,#27b39b,#a8fff0)}#mana.wind.full #mBar{box-shadow:0 0 8px rgba(127,240,208,.7)}
@@ -2336,7 +2337,7 @@ const ELE={
  water:{n:'Water',c:'#4fa8ff',map:'port',svg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5C9 7 5.5 10.6 5.5 14.6a6.5 6.5 0 0 0 13 0C18.5 10.6 15 7 12 2.5z"/></svg>',
   d:L=>[`Regenerate ${(.025*L).toFixed(2)}% max HP per second`,`Skill cooldowns ${(.3*L).toFixed(1)}% faster`,`Max mana ${300+8*(L-1)}`,'K Water Ball · 30 mana','L Water Clone · 5 mana/s each, max 4 (each clone has 100 mana and casts Water Ball)','O Ocean Domain · 25 mana/s (enemies −20% defense, −10% attack, −20% speed · you: mana ×1.5, HP regen ×2, +2 free clones)']},
  earth:{n:'Earth',c:'#b0864a',map:'city',svg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2.5 20h19zM12 9.2l4.3 7.8H7.7z" fill-rule="evenodd"/></svg>',
-  d:L=>[`Max health +${(.8*L).toFixed(1)}%`,`Damage taken −${(.2*L).toFixed(1)}%`]}},
+  d:L=>[`Max health +${(.8*L).toFixed(1)}%`,`Damage taken −${(.2*L).toFixed(1)}%`,`Max energy ${300+8*(L-1)}`,'K Earth Ball · 100 energy · sucks in zombies, barrels, cars and buildings, grows, explodes after 5s']}},
 ELK=['fire','wind','water','earth'],ELMAXL=100,eleCost=L=>5+L;
 const eleLv=id=>ELS.own[id]||0,eleSave=()=>{try{localStorage.setItem('duskEle',JSON.stringify(ELS))}catch(e){}};
 function eleB(id,per){return ELS.eq===id&&ELS.own[id]?per*ELS.own[id]:0}
@@ -2418,7 +2419,7 @@ function novaTick(dt){for(let i=novas.length-1;i>=0;i--){const n=novas[i];n.t+=d
 function fireFxTick(dt){fxBud=TOUCH?3:7;fxTick(dt);ffTick(dt);novaTick(dt);windFxTick(dt);waterFxTick(dt)}
 
 function fireReset(){FIRE.max=fireMax();FIRE.mana=fireOn()?FIRE.max:0;FIRE.armor=FIRE.asc=false;FIRE.cd=FIRE.fcd=0;FIRE.fx=FIRE.rt=0;FIRE.ang=0;FIRE.ck=0;fskKey='';
- for(const q of fxA){scene.remove(q.s);fxF.push(q)}fxA.length=0;ffs.length=0;for(const n of novas){scene.remove(n.ring,n.wall);n.ring.material.dispose();n.wall.material.dispose()}novas.length=0;$('fireOv').className='';windReset();waterReset();hzReset()}
+ for(const q of fxA){scene.remove(q.s);fxF.push(q)}fxA.length=0;ffs.length=0;for(const n of novas){scene.remove(n.ring,n.wall);n.ring.material.dispose();n.wall.material.dispose()}novas.length=0;$('fireOv').className='';windReset();waterReset();earthReset();hzReset()}
 function noMana(){if(T-FIRE.nm<.8)return;FIRE.nm=T;msg('Not enough mana','',.9);sfx.empty();for(const o of fskEls.flat()){o.e.classList.remove('nom');void o.e.offsetWidth;o.e.classList.add('nom')}const m=$('mana');m.classList.remove('nom');void m.offsetWidth;m.classList.add('nom')}
 /* fire ball */
 const fbSp=c=>new THREE.Sprite(new THREE.SpriteMaterial({map:flashT,color:c,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));
@@ -2475,7 +2476,7 @@ function fireAura(dt){const asc=FIRE.asc;FIRE.ang=(FIRE.ang||0)+dt*(asc?4.2:3);F
   for(let j=0;j<(asc?2:1);j++){const a=rand(0,6.28),rr=rand(.45,.95);fx(P.pos.x+Math.cos(a)*rr,P.pos.y+.05,P.pos.z+Math.sin(a)*rr,vx,rand(1.6,asc?4.5:2.8),vz,rand(.35,.6),rand(.45,.75),.12,0)}
   if(asc&&Math.random()<.5)fx(P.pos.x+rand(-1,1),P.pos.y+rand(.2,1.5),P.pos.z+rand(-1,1),vx,rand(1.5,3),vz,rand(.7,1.1),.14,.03,1)}
  FIRE.ck-=dt;if(FIRE.ck<=0){FIRE.ck=rand(.1,.28);sfx.crackle(asc?1.3:.9)}}
-function fireTick(dt){windTick(dt);waterTick(dt);elemTick(dt);FIRE.fcd=Math.max(0,FIRE.fcd-dt);FIRE.cd=Math.max(0,FIRE.cd-dt);FIRE.rt=Math.max(0,FIRE.rt-dt);
+function fireTick(dt){windTick(dt);waterTick(dt);earthTick(dt);elemTick(dt);FIRE.fcd=Math.max(0,FIRE.fcd-dt);FIRE.cd=Math.max(0,FIRE.cd-dt);FIRE.rt=Math.max(0,FIRE.rt-dt);
  if(!fireOn()){FIRE.armor=FIRE.asc=false;return}
  const mx=fireMax();FIRE.max=mx;const use=FIRE.asc?30:FIRE.armor?10:0;
  if(use){FIRE.mana-=use*dt;if(FIRE.mana<=0){FIRE.mana=0;FIRE.armor=FIRE.asc=false;sfx.fireOff();msg('Out of mana','Fire form faded',1.4)}}
@@ -2487,8 +2488,8 @@ function fireHud0(){const on=fireOn()&&state==='play',m=$('mana');const k=on+'|'
  FSK.forEach((f,i)=>{for(const o of fskEls[i]){o.e.classList.toggle('hide',!fireOn());const act=(i===1&&FIRE.armor)||(i===2&&FIRE.asc);const need=[20,10,30,100][i];
   const lock=i===3?!FIRE.asc:false;o.e.classList.toggle('on',act);o.e.classList.toggle('lock',lock);o.e.classList.toggle('lowm',!act&&!lock&&FIRE.mana<need);o.e.classList.toggle('rdy',!act&&!lock&&FIRE.mana>=need&&(i!==3||FIRE.cd<=0));
   o.s.textContent=i===3&&FIRE.cd>0?Math.ceil(FIRE.cd):'';o.cd.style.height=i===3&&FIRE.cd>0?FIRE.cd/10*100+'%':'0%'}})}
-function fireUse(i){if(ELS.eq==='wind'){windUse(i);return}if(ELS.eq==='water'){waterUse(i);return}[fireBall,fireArmorToggle,fireAscentToggle,fireHole][i]()}
-function fireHud(){fireHud0();windHud();waterHud()}
+function fireUse(i){if(ELS.eq==='wind'){windUse(i);return}if(ELS.eq==='water'){waterUse(i);return}if(ELS.eq==='earth'){earthUse(i);return}[fireBall,fireArmorToggle,fireAscentToggle,fireHole][i]()}
+function fireHud(){fireHud0();windHud();waterHud();earthHud()}
 /* ---------- wind element skills (energy) ---------- */
 var WIND={en:0,max:400,ult:false,fcd:0,nm:0,fx:0,ang:0,hum:0};
 const windOn=()=>ELS.eq==='wind'&&eleLv('wind')>0,windMax=()=>400+10*(Math.max(1,eleLv('wind'))-1),windRegen=()=>10+.15*eleLv('wind');
@@ -2747,6 +2748,81 @@ Object.assign(sfx,{
  waterClone(){tone(420,900,.3,.12,'sine');nz(.3,1500,1,.12);tone(900,500,.25,.06,'triangle',.1)},
  waterDom(){tone(80,280,1.3,.28,'sine');nz(1.3,600,.6,.32,'lowpass');nz(1.1,2200,1,.12,'bandpass',.2);tone(300,700,.9,.08,'triangle',.2)},
  waterOff(){tone(320,90,.45,.1,'sine');nz(.45,600,.6,.12,'lowpass')}});
+/* ---------- earth element skills (energy) ---------- */
+var EAR={en:0,max:300,fcd:0,nm:0};
+const earOn=()=>ELS.eq==='earth'&&eleLv('earth')>0,earMax=()=>300+8*(Math.max(1,eleLv('earth'))-1),earRegen=()=>10+.15*eleLv('earth');
+const ESK=[{id:'ball',n:'Earth Ball',k:'K',c:'#c09a58',cost:'100',svg:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="6.500"/><path d="M3 5l2.500 2M20 4l-2 2.500M4 19l2.500-2M21 18l-2.500-2M12 1.500v2.500M12 20v2.500" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" fill="none"/><path d="M8.500 10.500l2-1.500 2.500 1-1 2.500-3 .5z" fill="#2a1a08" opacity=".4"/></svg>'}];
+const eskEls=ESK.map(()=>[]);
+{const mk=(par,touch)=>ESK.forEach((k,i)=>{const e=document.createElement('div');e.className=(touch?'tb ':'')+'sk fe etk hide';e.dataset.fe=i;e.style.setProperty('--c',k.c);e.title=k.n+' ('+k.cost+' energy)';
+  e.innerHTML=k.svg+'<em class="cd"></em><s></s><i class="fmc">'+k.cost+'</i><kbd>'+k.k+'</kbd>';par.appendChild(e);eskEls[i].push({e})});
+ mk($('csk'),false);mk($('tfe'),true)}
+const eRockT=tex(128,(g,s)=>{g.fillStyle='#8a6c44';g.fillRect(0,0,s,s);for(let i=0;i<60;i++){g.fillStyle=`rgba(${60+rand(0,70)|0},${45+rand(0,50)|0},${25+rand(0,30)|0},.55)`;g.beginPath();g.ellipse(rand(0,s),rand(0,s),rand(4,18),rand(3,12),rand(0,3),0,7);g.fill()}grain(g,s,1400,.12);cracks(g,s,4,.45)});
+const eRockM=new THREE.MeshLambertMaterial({map:eRockT,flatShading:true}),eRockG=new THREE.IcosahedronGeometry(1,1),eChG=new THREE.DodecahedronGeometry(1,0),EBRN=new THREE.Color(0xb88a50);
+const eballs=[];
+function eNoEn(){if(T-EAR.nm<.8)return;EAR.nm=T;msg('Not enough energy','',.9);sfx.empty();for(const o of eskEls.flat()){o.e.classList.remove('nom');void o.e.offsetWidth;o.e.classList.add('nom')}const m=$('mana');m.classList.remove('nom');void m.offsetWidth;m.classList.add('nom')}
+function earthReset(){EAR.max=earMax();EAR.en=earOn()?EAR.max:0;EAR.fcd=0;for(const b of eballs)eKill(b);eballs.length=0;eskKey=''}
+function eKill(b){scene.remove(b.g,b.sh);b.dust.material.dispose();b.sh.material.dispose()}
+function earthUse(i){if(state!=='play'||!earOn())return;if(i===0)earthBall()}
+function earthBall(){if(EAR.fcd>0)return;if(EAR.en<100){eNoEn();return}EAR.en-=100;EAR.fcd=.5;
+ const d=new V3();camera.getWorldDirection(d);const o=camera.position.clone().addScaledVector(d,1.2);o.y-=.2;
+ const g=new THREE.Group(),rock=new THREE.Mesh(eRockG,eRockM),dust=wSp(0xb88a50,6,.55),orb=[];g.add(rock,dust);
+ const sh=new THREE.Mesh(decalG,new THREE.MeshBasicMaterial({map:flashT,color:0xb88a50,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.35}));sh.rotation.x=-Math.PI/2;scene.add(sh);
+ g.position.copy(o);g.scale.setScalar(.01);scene.add(g);rock.castShadow=!TOUCH;
+ eballs.push({p:o.clone(),v:d.clone().multiplyScalar(38),ph:0,t:0,hov:0,mass:0,rs:.4,g,rock,dust,sh,orb,sp:0,rip:0,fxT:0,L:eleLv('earth'),n:0});
+ for(let i=0;i<(TOUCH?6:14);i++)fx(o.x,o.y,o.z,d.x*rand(4,14)+rand(-3,3),rand(-1,3),d.z*rand(4,14)+rand(-3,3),rand(.3,.5),.5,1,3).col=EBRN;
+ glow(o,5,.3,0xd0a060);sfx.earthCast();kick=Math.max(kick,.5);shake=Math.max(shake,.2);msg('EARTH BALL','Pulls in zombies, barrels, cars and buildings · grows · explodes in 5s',2.6)}
+function eAbsorb(b,m){b.mass+=m;if(b.orb.length<(TOUCH?7:12)&&Math.random()<.7){const c=new THREE.Mesh(eChG,eRockM);c.userData={a:rand(0,6.28),h:rand(-.8,.8),s:rand(.25,.55),w:rand(1.2,2.6)};b.g.add(c);b.orb.push(c)}
+ burst(_c3.set(b.p.x,b.p.y,b.p.z),0xb88a50,3,3,.4)}
+function ePull(b,dt){const c=b.p,rs=b.rs,R=16+rs*2.5,K=Math.min(1,b.hov/.45);
+ for(const z of zombies.slice()){if(z.rise>0||z.dead)continue;const dx=c.x-z.p.x,dy=c.y-(z.p.y+z.s),dz=c.z-z.p.z,dh=Math.hypot(dx,dz)||.01,d=Math.hypot(dh,dy);if(d>R)continue;
+  const big=z.t.boss,tk=z.type==='tank',k=(1-d/R)*K,m=big?.12:tk?.45:1;
+  if(d<rs+.5&&!big){const mm=tk?4:1.2;hurtZ(z,1e9,null,false);eAbsorb(b,mm);continue}
+  z.sprint=0;z.v.x+=(dx/dh*36-dz/dh*9)*k*m*dt;z.v.z+=(dz/dh*36+dx/dh*9)*k*m*dt;if(k>.15)z.vy+=((22+dy*5*k)*m-z.vy*1.5)*dt;
+  const vl=Math.hypot(z.v.x,z.v.z);if(vl>14){z.v.x*=14/vl;z.v.z*=14/vl}hurtZ(z,(18*k+(d<rs+2?60:0))*atkM()*dt,null,false)}
+ for(let i=corpses.length-1;i>=0;i--){const q=corpses[i];if(q.sink>0)continue;const dx=c.x-q.p.x,dy=c.y-q.p.y-.4,dz=c.z-q.p.z,d=Math.hypot(dx,dy,dz)||.01;if(d>R)continue;const k=(1-d/R)*K;
+  if(d<rs+.8){scene.remove(q.g);disposeZ(q.z);corpses.splice(i,1);continue}
+  q.v.x+=dx/d*32*k*dt;q.v.z+=dz/d*32*k*dt;if(k>.15)q.vy+=(22+dy*5*k-q.vy*1.2)*dt;q.w=q.w||rand(3,7);q.t=0}
+ b.rip-=dt;if(b.hov>.3&&b.rip<=0){b.rip=TOUCH?.12:.07;const cand=[];for(const e of statics){const bb=e.b,d=Math.hypot(Math.max(bb.x0-c.x,0,c.x-bb.x1),Math.max(bb.y0-c.y,0,c.y-bb.top),Math.max(bb.z0-c.z,0,c.z-bb.z1));if(d<R*.8)cand.push([e,d])}
+  if(cand.length){const[e,d]=cand[Math.random()*cand.length|0],bb=e.b,vol=(bb.x1-bb.x0)*(bb.top-bb.y0)*(bb.z1-bb.z0);if(vol>40&&e.h0)erode(e,c);else ripStatic(e,c)}}
+ if(gridDirty&&T-gridT>.6){gridDirty=false;gridT=T;buildGrid()}
+ for(let i=props.length-1;i>=0;i--){const pr=props[i],dx=c.x-pr.p.x,dy=c.y-pr.p.y,dz=c.z-pr.p.z,d=Math.hypot(dx,dy,dz)||.01;if(d>R)continue;const k=(1-d/R)*K,dh=Math.hypot(dx,dz)||.01;
+  if(!pr.ex&&d<rs+.6+Math.max(pr.e.x,pr.e.y,pr.e.z)*.4){const m=Math.min(5,Math.max(.5,pr.m/8));removeProp(pr);eAbsorb(b,m);continue}
+  pr.v.x+=(dx/d*30-dz/dh*8)*k*dt;pr.v.z+=(dz/d*30+dx/dh*8)*k*dt;if(k>.12)pr.v.y+=(20+dy*4*k-pr.v.y*1.2)*dt;if(d<rs+2)pr.v.multiplyScalar(Math.max(0,1-dt*1.5));
+  pr.w.x+=rand(-3,3)*dt*k*4;pr.w.z+=rand(-3,3)*dt*k*4;pr.sleep=false;pr.st=0;if(pr.ex&&!pr.fuse&&d<rs+1.2)pr.fuse=rand(.1,.3)}
+ {const dx=c.x-P.pos.x,dz=c.z-P.pos.z,d=Math.hypot(dx,c.y-P.pos.y-1,dz)||.01;if(d<R){shake=Math.max(shake,.12*(1-d/R)*K);if(d<rs+3.5){P.pos.x-=dx/d*3*dt;P.pos.z-=dz/d*3*dt}}}}
+function eBoom(b,i){eballs.splice(i,1);const p=b.p.clone(),L=b.L,mass=b.mass,R=9+b.rs*1.8,dmg=(230+22*L)*atkM()*(1+Math.min(3,mass*.05));eKill(b);
+ explode(p,dmg,R);const c=_c2.set(p.x,p.y,p.z);
+ for(let k=0;k<3;k++)ffRing(p,R*(.6+k*.3),k?0xd0a060:0xffffff);glow(c,R*4.5,.8,0xd0a060);glow(c,R*2.5,.5,0xffe0a0);
+ for(let k=0;k<(TOUCH?14:34);k++){const a=rand(0,6.28),s=rand(8,22);fx(p.x,p.y,p.z,Math.cos(a)*s,rand(2,12),Math.sin(a)*s,rand(.7,1.3),rand(.8,1.6),.3,3).col=EBRN}
+ burst(c,0x8a6a40,TOUCH?30:60,16,1);burst(c,0x4a3a28,20,12,1.2);debris(c,0x6a5a40,TOUCH?10:22,14);
+ for(let k=0;k<Math.min(TOUCH?6:12,3+Math.floor(mass*.6));k++)spawnChunk(new V3(p.x+rand(-1,1),p.y+rand(0,1.5),p.z+rand(-1,1)),eRockM,new V3(p.x,p.y-2,p.z));
+ shake=Math.max(shake,1.5);hitStop=Math.max(hitStop,.08);sfx.earthBoom();msg('EARTH BALL','Absorbed '+Math.round(mass)+' · blast radius '+R.toFixed(0)+'m',1.8)}
+function earthTick(dt){EAR.fcd=Math.max(0,EAR.fcd-dt);
+ for(let i=eballs.length-1;i>=0;i--){const b=eballs[i],p=b.p;b.t+=dt;
+  if(b.ph===0){b.rs=.4+Math.min(1,b.t/.2)*.5;const ox=p.x,oy=p.y,oz=p.z;b.v.y-=3*dt;p.addScaledVector(b.v,dt);
+   if(Math.random()<.9)fx(p.x+rand(-.3,.3),p.y+rand(-.3,.3),p.z+rand(-.3,.3),rand(-1,1),rand(-1,1),rand(-1,1),rand(.3,.5),.6,.15,3).col=EBRN;
+   let hit=b.t>.7||p.y<.4||solidAt(p)||!!propAt(p,.3);if(!hit)for(const z of zombies){if(z.rise>0)continue;if(Math.hypot(z.p.x-p.x,z.p.z-p.z)<z.r+.7&&Math.abs(p.y-z.p.y-z.s)<z.s+.6){hit=true;break}}
+   if(hit){if(solidAt(p))p.set(ox,oy,oz);p.y=Math.max(p.y,Math.max(groundAt(p.x,p.z,.3,p.y+1),0)+2.6);b.ph=1;b.hov=0;sfx.earthOpen();shake=Math.max(shake,.5);glow(_c2.set(p.x,p.y,p.z),10,.4,0xd0a060);ffRing(p,8,0xd0a060)}}
+  else{b.hov+=dt;ePull(b,dt);
+   const tr=Math.min(8,2.2+.6*Math.sqrt(b.mass));b.rs+=(tr-b.rs)*Math.min(1,dt*5);
+   const grow=Math.min(1,b.hov/.4),late=b.hov>4.3;b.fxT-=dt;let n=0;while(b.fxT<=0&&n++<4){b.fxT+=TOUCH?.05:.022;const a=rand(0,6.28),r=rand(b.rs*1.4,b.rs*3.6+6),y=p.y+rand(-3,4);
+    fx(p.x+Math.cos(a)*r,y,p.z+Math.sin(a)*r,-Math.sin(a)*8,0,Math.cos(a)*8,rand(1,1.6),rand(.7,1.3),.2,3).col=EBRN.clone?EBRN:EBRN;}
+   if(Math.random()<dt*14){const q=fx(p.x,Math.max(groundAt(p.x,p.z,.1,p.y),0)+.2,p.z,rand(-6,6),rand(.5,2),rand(-6,6),rand(.5,.9),1.2,2.4,3);q.col=EBRN}
+   b.sh.position.set(p.x,Math.max(groundAt(p.x,p.z,.1,p.y),0)+.07,p.z);b.sh.scale.setScalar((6+b.rs*3.5)*grow);
+   if(b.hov>=5)eBoom(b,i)}
+  b.g.position.copy(p);const sc=b.ph===0?b.rs:b.rs*(1+Math.sin(T*18)*(b.hov>4.3?.05:.012))*Math.min(1,.4+b.hov/.45);b.rock.scale.setScalar(Math.max(.05,sc));b.g.scale.setScalar(1);b.dust.scale.setScalar(sc*3.4);
+  b.rock.rotation.y+=dt*1.4;b.rock.rotation.x+=dt*.8;for(const c of b.orb){const u=c.userData;u.a+=u.w*dt;c.position.set(Math.cos(u.a)*sc*1.55,u.h*sc,Math.sin(u.a)*sc*1.55);c.scale.setScalar(u.s*(.6+sc*.25));c.rotation.x+=dt*3;c.rotation.z+=dt*2}}
+ if(!earOn())return;const mx=earMax();EAR.max=mx;EAR.en=Math.min(mx,EAR.en+earRegen()*dt)}
+let eskKey='';
+function earthHud(){const w=earOn()&&state==='play',m=$('mana');
+ if(w){m.classList.add('on','earth');m.classList.remove('wind','burn','water');m.classList.toggle('full',EAR.en>=EAR.max-.5);const tx='EN '+Math.floor(EAR.en)+' / '+EAR.max,mn=$('mNum'),wd=(EAR.max?EAR.en/EAR.max*100:0).toFixed(1)+'%',mf=$('mFill');if(mn.textContent!==tx)mn.textContent=tx;if(mf.style.width!==wd)mf.style.width=wd}
+ else if(m.classList.contains('earth'))m.classList.remove('earth');
+ const k=w+'|'+Math.floor(EAR.en/3)+'|'+earOn();if(k===eskKey)return;eskKey=k;
+ ESK.forEach((f,i)=>{for(const o of eskEls[i]){o.e.classList.toggle('hide',!earOn());o.e.classList.toggle('lowm',EAR.en<100);o.e.classList.toggle('rdy',EAR.en>=100)}})}
+Object.assign(sfx,{
+ earthCast(){tone(110,60,.4,.3,'sawtooth',0,500);nz(.4,300,.6,.3,'lowpass');tone(500,200,.2,.06,'triangle')},
+ earthOpen(){tone(70,40,1,.35,'sine');nz(.9,250,.5,.4,'lowpass');nz(.8,900,.8,.12,'bandpass',.1)},
+ earthBoom(){nz(.9,160,.5,1,'lowpass');tone(70,20,2,.6,'sine');nz(.7,1200,.6,.3,'bandpass',.05);nz(.5,3000,.6,.15,'highpass',.02);tone(140,35,1.2,.3,'sawtooth',.05,300)}});
 function recalcMhp(){P.mhp=Math.round((CL[pCls].hp+(pCls==='fighter'&&clT>0?100:0)+(pCls==='demon'?dmnK:0)+25*(PRK.vita||0)+(BRW.iron?250:0))*(1+eleB('earth',.008)));P.hk=Math.sqrt(P.mhp/100);if(P.hp>P.mhp)P.hp=P.mhp}
 function setClsUI(){const c=CL[pCls];for(let i=0;i<2;i++){const sk=c.sk[i],K=SK[7+i];if(sk){K.n=sk.n;K.cd=sk.cd;K.c=sk.c}
   for(const o of skEls[7+i]){const e=o.e;if(!sk){e.classList.add('hide');continue}e.classList.remove('hide');e.style.setProperty('--c',sk.c);e.title=sk.n;

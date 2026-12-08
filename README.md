@@ -165,3 +165,6 @@ The **Starting round** slider in the setup screen works in Survival, Horde, Boss
 - **K Water Ball** (30 mana): splash projectile.
 - **L Water Clone** (5 mana/s each, max 4): clones have 100 mana each and cast Water Ball. Press L at 4 to dismiss.
 - **O Ocean Domain** (25 mana/s): enemies inside take +20% damage, deal -10% damage and move 20% slower. You get mana x1.5, faster HP regen and 2 free clones.
+
+## Earth skill (energy)
+- **K Earth Ball** (100 energy): a black-hole-like earth ball that pulls in zombies, barrels, cars and rips buildings apart. It grows with everything it absorbs and explodes after 5 seconds. Skills 2 and 3 are coming.
