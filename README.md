@@ -177,3 +177,10 @@ The **Starting round** slider in the setup screen works in Survival, Horde, Boss
 - Explosions sound duller and quieter with distance.
 - Spring-based gun recoil on the viewmodel, scaled per weapon.
 - Rocket smoke trail.
+
+## Map atmosphere
+- Desert: blowing sand, dust devils, wind howl, distant hawk.
+- Ruined City: falling ash, rising embers, low rumble, distant sirens, gunfire and explosions on the horizon.
+- Hospital: floating dust, fluorescent hum, creaks, drips, door slams, distant screams.
+- Rustport Docks: sea mist, waves, seagulls, foghorn, harbour bell.
+- Colosseum: blowing sand, embers, dust devils, crowd murmur, war drums, horns; the crowd cheers when you beat the boss.
