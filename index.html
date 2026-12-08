@@ -99,6 +99,7 @@ body.playing #hud{display:block}
 #clsTag{margin-left:auto;align-self:center;font:700 11px "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:2px 10px;border-radius:999px;border:1px solid var(--cc,#c9c2b6);color:var(--cc,#c9c2b6);background:rgba(0,0,0,.45);text-shadow:none}
 #clsRoll{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;z-index:6;text-align:center;width:min(420px,88vw)}
 #clsRoll.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#clsRoll.rolling #crOdds,#clsRoll.rolling #crPerks{visibility:hidden}
 #clsRoll .cr{padding:18px 22px 16px;border-radius:18px;background:linear-gradient(180deg,rgba(20,14,28,.9),rgba(20,14,28,.72));border:2px solid var(--cc,#fff);box-shadow:0 0 38px -4px var(--cc,#fff),inset 0 0 30px -12px var(--cc,#fff)}
 #clsRoll small{display:block;font:700 12px "Chakra Petch",sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#f3c08a}
 #crName{display:block;font:clamp(34px,8vw,56px)/1.05 "Russo One",sans-serif;margin:4px 0 0;text-shadow:0 0 22px currentColor}#crName.roll{filter:blur(1px);opacity:.85}
@@ -809,7 +810,7 @@ function cityInit(){if(CM)return CM;const P=(o)=>TOUCH?new THREE.MeshLambertMate
   shops:SHOPS.map((s,i)=>{const t=shopHD(i);return new THREE.MeshLambertMaterial({map:t.map,emissive:0xffffff,emissiveMap:t.em,emissiveIntensity:t.neon?1:.6})}),
   car:{},carD:carD,ac:P({map:grille}),wood:P({map:wood}),metal:P({color:0x2c2f33,shininess:30,specular:0x333333}),steel:P({color:0x8a8f94,shininess:60,specular:0x777777}),rust:P({color:0x5a3a2a}),dark:new THREE.MeshLambertMaterial({color:0x151515}),
   awn:[P({map:awnR}),P({map:awnG})],par:P({map:conc,color:0x8a857e}),red:P({color:0xa8201c}),green:P({color:0x2a4a34}),blue:P({color:0x2a4a7a}),orange:P({color:0xe0601a}),white:P({color:0xe8e4dc}),bark:P({color:0x3a2e26}),
-  leaf:new THREE.MeshLambertMaterial({color:0x3a4a2a,flatShading:true}),dirt:new THREE.MeshLambertMaterial({color:0x2e241c}),
+  leaf:new THREE.MeshLambertMaterial({color:0x3a4a2a}),dirt:new THREE.MeshLambertMaterial({color:0x2e241c}),
   glass:P({color:0x0e1116,shininess:90,specular:0x8899aa}),glassT:new THREE.MeshPhongMaterial({color:0x6a8090,transparent:true,opacity:.28,shininess:90,specular:0xaaaaaa,depthWrite:false,side:THREE.DoubleSide}),
   rim:P({color:0x9a9ea2,shininess:70,specular:0x999999}),tire:new THREE.MeshLambertMaterial({color:0x141414}),trim:P({color:0x1c1d20,shininess:20}),
   head:em(0xfff0c8,.7),headOff:P({color:0x8a8a80,shininess:80}),tail:em(0xff2010,.55),plate:P({color:0xe4e0d0}),
@@ -958,7 +959,7 @@ const adobeT=tex(256,(g,s)=>{g.fillStyle='#c98f62';g.fillRect(0,0,s,s);grain(g,s
  g.fillStyle='rgba(255,230,190,.12)';g.fillRect(0,0,s,s*.08);cracks(g,s,4,.35)});
 mats.sstone=L_({map:sstoneT});mats.adobe=L_({map:adobeT});
 const dsM={cac:L_({color:0x4f7a3e}),cacD:L_({color:0x3c6230}),wood:L_({color:0x5a3a24}),dead:L_({color:0x6a4a34}),bone:L_({color:0xe8dcc4}),tent:L_({color:0xb07848,side:THREE.DoubleSide}),tent2:L_({color:0x8a4a3a,side:THREE.DoubleSide}),
- palm:L_({color:0x7a5a3a}),leaf:L_({color:0x5a8a3a,side:THREE.DoubleSide}),rock:L_({map:sstoneT,flatShading:true}),grass:L_({color:0x7a8a3a,side:THREE.DoubleSide}),
+ palm:L_({color:0x7a5a3a}),leaf:L_({color:0x5a8a3a,side:THREE.DoubleSide}),rock:L_({map:sstoneT}),grass:L_({color:0x7a8a3a,side:THREE.DoubleSide}),
  water:new THREE.MeshPhongMaterial({color:0x2a7a9a,emissive:0x0a2a3a,shininess:90,specular:0xffd0a0,transparent:true,opacity:.86})};
 function dsCactus(x,z,h){const g=new THREE.Group();deco(new THREE.CylinderGeometry(.28,.32,h,8),dsM.cac,0,h/2,0,0,0,0,g);deco(new THREE.SphereGeometry(.28,8,5,0,6.29,0,1.6),dsM.cac,0,h,0,0,0,0,g,false);
  for(const sd of[-1,1]){if(Math.random()<.25)continue;const ah=rand(.9,1.6),ay=rand(h*.35,h*.6);deco(new THREE.CylinderGeometry(.18,.18,.7,7),dsM.cac,sd*.45,ay,0,0,0,Math.PI/2,g);deco(new THREE.CylinderGeometry(.18,.2,ah,7),dsM.cacD,sd*.78,ay+ah/2-.1,0,0,0,0,g);deco(new THREE.SphereGeometry(.18,7,4,0,6.29,0,1.6),dsM.cacD,sd*.78,ay+ah-.1,0,0,0,0,g,false)}
@@ -1827,7 +1828,7 @@ function fire(){const d=W[cur];if(orbT>0||DRK.t>0)return;if(d.melee){if(fireCD>0
  if(d.breath&&++breathN%d.breath===0){const fd=new V3();camera.getWorldDirection(fd);dragonBreath(mz.clone(),fd,mult)}
  if(d.snd==='g')setTimeout(()=>state==='play'&&ejectShell('g'),380);else if(d.snd==='n')setTimeout(()=>state==='play'&&ejectShell('n'),550);else if(d.snd!=='l'&&d.snd!=='r'&&d.snd!=='k'&&(d.snd!=='m'||ammoOf[cur]%2))ejectShell('b');
  if(ATT[cur]&&ATT[cur].sil)sfx.gun.sil();else sfx.gun[d.snd]();if(thr){sfx.gun.kT();shake=Math.max(shake,.25)}if(G.cyl)G.cylT+=Math.PI/3;kick=1;RC.vz+=d.kick*62*(1-adsB*.5);RC.vx+=d.kick*95*(1-adsB*.4);RC.vy+=rand(-1,1)*d.kick*30;flashT0=ATT[cur]&&ATT[cur].sil?0:.05;G.flash.rotation.z=rand(0,6);
- const rk=d.kick*rand(.8,1.2)*(1-adsB*.35);P.pitch=Math.min(1.45,P.pitch+rk);P.rec+=rk;P.yaw+=rand(-.3,.3)*d.kick;if(ammoOf[cur]===0)setTimeout(reload,180)}
+ const rk=d.kick*rand(.8,1.2)*(1-adsB*.35);P.pitch=Math.min(1.45,P.pitch+rk);P.rec+=rk;P.yaw+=rand(-.3,.3)*d.kick;if(ammoOf[cur]===0){const rw=cur;setTimeout(()=>{if(cur===rw)reload()},180)}}
 
 const RC={z:0,vz:0,x:0,vx:0,y:0,vy:0};
 function rcTick(dt){dt=Math.min(dt,.033);for(const[k,v,m]of[['z','vz',.2],['x','vx',.38],['y','vy',.12]]){RC[v]+=(-190*RC[k]-19*RC[v])*dt;RC[k]=clamp(RC[k]+RC[v]*dt,-m,m)}}
@@ -1836,7 +1837,7 @@ function rollWeapon(){let r=Math.random()*100,k=1;for(;k<6;k++){r-=WEIGHTS[k];if
 const card=id=>{const d=W[id];return`<div class="wc${d.r>=6?' sec':d.r>=5?' my':''}" style="--rc:${RAR[d.r].c}">${icon(id)}<b>${d.n}</b><i>${RAR[d.r].n}</i></div>`};
 const stat=d=>d.melee?(d.tip||`Damage ${d.dmg} · Melee cleave · Slash direction follows your mouse flick or WASD · Every 3rd swing launches a void wave · Kills heal 4 HP`):`Damage ${d.dmg}${d.pel?' × '+d.pel+' pellets':''} · Magazine ${d.mag}${d.pierce?' · Pierce '+d.pierce:''}${d.boom?' · Area blast':''} · Max ammo ${d.mx+d.mag}${d.tip2?' · '+d.tip2:''}`;
 function openChest(){if(state!=='play')return;if(coins<PRICE){msg('Not enough coins',`Need ${PRICE} coins, you have ${coins}`,1.6);sfx.empty();return}
- state='gacha';mouseDown=touchFire=adsHeld=adsTog=sprintTog=false;scopeOn=0;$('scope').style.opacity=0;joy.id=look.id=null;joy.x=joy.y=0;$('joy').style.display='none';try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}
+ hideClsRoll();clearTimeout(msg.t);$('msg').innerHTML='';state='gacha';mouseDown=touchFire=adsHeld=adsTog=sprintTog=false;scopeOn=0;$('scope').style.opacity=0;joy.id=look.id=null;joy.x=joy.y=0;$('joy').style.display='none';try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}
  $('gacha').classList.add('on');lidT=1;gIdle()}
 function updGB(busy){$('gSpin').disabled=busy||coins<PRICE;$('gSpin5').disabled=busy||coins<PRICE*5;$('gOk').disabled=busy;$('gCoins').textContent=coins}
 function gIdle(){$('strip').style.transition='none';$('strip').style.transform='translateX(0)';$('strip').innerHTML=Array.from({length:12},()=>card(rollWeapon())).join('');$('gRes').innerHTML='<p class="gp">Choose your spin</p>';updGB(false);$('gSpin5').disabled?$('gSpin').focus():$('gSpin5').focus()}
@@ -2376,8 +2377,8 @@ const voidBoxes=[],stashZ=[],voidRocks=[],sinkV=[],voidRet=new V3(),_vc=new THRE
 let voidG=null,voidDisk=null,inVoid=false,voidT=0,voidQ=[],voidSp=0,voidExit=null,voidClr=false,voidHud='';
 const vStoneT=tex(256,(g,sz)=>{g.fillStyle='#1d1428';g.fillRect(0,0,sz,sz);for(let i=0;i<40;i++){g.fillStyle=`rgba(${rand(30,60)|0},${rand(20,40)|0},${rand(50,85)|0},.5)`;g.fillRect(rand(0,sz),rand(0,sz),rand(10,50),rand(10,50))}grain(g,sz,2500,.08);
  g.lineCap='round';g.shadowColor='#b35bff';g.shadowBlur=6;for(let i=0;i<14;i++){let x=rand(0,sz),y=rand(0,sz),a=rand(0,6.28);g.strokeStyle='rgba(190,110,255,.9)';g.lineWidth=rand(1,2.5);g.beginPath();g.moveTo(x,y);for(let k=0;k<12;k++){a+=rand(-.6,.6);x+=Math.cos(a)*9;y+=Math.sin(a)*9;g.lineTo(x,y)}g.stroke()}g.shadowBlur=0},4);
-function buildVoid(){voidG=new THREE.Group();const st=new THREE.MeshLambertMaterial({map:vStoneT,emissive:0xffffff,emissiveMap:vStoneT,emissiveIntensity:.35}),rock=new THREE.MeshLambertMaterial({color:0x2a1f38,flatShading:true}),
-  cry=new THREE.MeshLambertMaterial({color:0x9a5cff,emissive:0x6a20e0,emissiveIntensity:.85,flatShading:true}),ad=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+function buildVoid(){voidG=new THREE.Group();const st=new THREE.MeshLambertMaterial({map:vStoneT,emissive:0xffffff,emissiveMap:vStoneT,emissiveIntensity:.35}),rock=new THREE.MeshLambertMaterial({color:0x2a1f38}),
+  cry=new THREE.MeshLambertMaterial({color:0x9a5cff,emissive:0x6a20e0,emissiveIntensity:.85}),ad=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
  const top=new THREE.Mesh(new THREE.CylinderGeometry(VR+1.2,VR-1,2.4,48),st);top.position.set(VC.x,-1.2,VC.z);top.receiveShadow=true;voidG.add(top);
  const und=new THREE.Mesh(new THREE.ConeGeometry(VR-1,26,9,3),rock);und.rotation.x=Math.PI;und.position.set(VC.x,-15.4,VC.z);voidG.add(und);
  for(let i=0;i<7;i++){const a=i/7*6.28+rand(-.3,.3),m=new THREE.Mesh(new THREE.ConeGeometry(rand(2,4),rand(8,14),6),rock);m.rotation.x=Math.PI;m.position.set(VC.x+Math.cos(a)*(VR-5),-6,VC.z+Math.sin(a)*(VR-5));voidG.add(m)}
@@ -2902,7 +2903,7 @@ const eskEls=ESK.map(()=>[]);
   e.innerHTML=k.svg+'<em class="cd"></em><s></s><i class="fmc">'+k.cost+'</i><kbd>'+k.k+'</kbd>';par.appendChild(e);eskEls[i].push({e})});
  mk($('csk'),false);mk($('tfe'),true)}
 const eRockT=tex(128,(g,s)=>{g.fillStyle='#8a6c44';g.fillRect(0,0,s,s);for(let i=0;i<60;i++){g.fillStyle=`rgba(${60+rand(0,70)|0},${45+rand(0,50)|0},${25+rand(0,30)|0},.55)`;g.beginPath();g.ellipse(rand(0,s),rand(0,s),rand(4,18),rand(3,12),rand(0,3),0,7);g.fill()}grain(g,s,1400,.12);cracks(g,s,4,.45)});
-const eRockM=new THREE.MeshLambertMaterial({map:eRockT,flatShading:true}),eRockG=new THREE.IcosahedronGeometry(1,1),eChG=new THREE.DodecahedronGeometry(1,0),EBRN=new THREE.Color(0xb88a50);
+const eRockM=new THREE.MeshLambertMaterial({map:eRockT}),eRockG=new THREE.IcosahedronGeometry(1,1),eChG=new THREE.DodecahedronGeometry(1,0),EBRN=new THREE.Color(0xb88a50);
 const eballs=[];
 function eNoEn(){if(T-EAR.nm<.8)return;EAR.nm=T;msg('Not enough energy','',.9);sfx.empty();for(const o of eskEls.flat()){o.e.classList.remove('nom');void o.e.offsetWidth;o.e.classList.add('nom')}const m=$('mana');m.classList.remove('nom');void m.offsetWidth;m.classList.add('nom')}
 function earthReset(){for(const a of allies.slice())if(a.kind==='golem'||a.kind==='mgolem')killAlly(a,false,true);EAR.max=earMax();EAR.en=earOn()?EAR.max:0;EAR.fcd=0;for(const b of eballs)eKill(b);eballs.length=0;eskKey=''}
@@ -2996,8 +2997,9 @@ function setClass(id){clearClass();pCls=id;const c=CL[id];dmnK=0;recalcMhp();P.h
  lastHud='';showClass(id)}
 function showClass(id){const c=CL[id],el=$('clsRoll'),nm=$('crName');el.style.setProperty('--cc',c.c);el.classList.add('on');$('crOdds').textContent=c.odds+'% chance';
  const k1=TOUCH?'tap icon':'H',k2=TOUCH?'tap icon':'J';$('crPerks').innerHTML=c.perks.map(p=>'<li>'+p.replace('{1}',k1).replace('{2}',k2)+'</li>').join('');
- let n=0;const tok=++crTok;nm.className='roll';const step=()=>{if(tok!==crTok)return;if(n<13){const r=CL[CLK[Math.random()*CLK.length|0]];nm.textContent=r.n;nm.style.color=r.c;n++;setTimeout(step,55+n*13)}else{nm.textContent=c.n;nm.style.color=c.c;nm.className='';if(id!=='none')sfx.rare();else sfx.pick()}};step();
+ let n=0;const tok=++crTok;nm.className='roll';el.classList.add('rolling');const step=()=>{if(tok!==crTok)return;if(n<13){const r=CL[CLK[Math.random()*CLK.length|0]];nm.textContent=r.n;nm.style.color=r.c;n++;setTimeout(step,55+n*13)}else{nm.textContent=c.n;nm.style.color=c.c;nm.className='';el.classList.remove('rolling');if(id!=='none')sfx.rare();else sfx.pick()}};step();
  clearTimeout(crTimer);crTimer=setTimeout(()=>el.classList.remove('on'),6200)}
+function hideClsRoll(){crTok++;clearTimeout(crTimer);const el=$('clsRoll');el.classList.remove('on','rolling')}
 function classFx(col,R=7){const rm=new THREE.Mesh(new THREE.RingGeometry(.8,1,48),rAdd(col));rm.rotation.x=-Math.PI/2;rm.position.set(P.pos.x,P.pos.y+.12,P.pos.z);scene.add(rm);rings.push({m:rm,t:0,R});glow(_c2.set(P.pos.x,P.pos.y+1,P.pos.z),9,.5,col);burst(_c2,col,14,6,.6);shake=Math.max(shake,.3)}
 function onKill(z){if(allyKill)return;if(pCls==='vampire'){P.hp=Math.min(P.mhp,P.hp+P.mhp*.2);burst(_c2.set(P.pos.x+rand(-.5,.5),P.pos.y+rand(.6,1.5),P.pos.z+rand(-.5,.5)),0xff2040,3,2,.5)}
  else if(pCls==='demon'&&dmnK<9200){dmnK=Math.min(9200,dmnK+10);recalcMhp();P.hp=Math.min(P.mhp,P.hp+10)}}
@@ -3427,7 +3429,7 @@ function setDiff(id){selDiff=DIFF[id]?id:'medium';DF=DIFF[selDiff];document.quer
 dEl.addEventListener('click',e=>{const b=e.target.closest('.dc');if(b&&(state==='menu'||state==='over'))setDiff(b.dataset.d)});
 let setupFrom='title';
 const showStep=st=>{$('menu').dataset.step=st};
-function toMenu(){$('gacha').classList.remove('on');document.body.classList.remove('playing');mouseDown=touchFire=adsHeld=adsTog=sprintTog=false;scopeOn=0;$('scope').style.opacity=0;if(G)G.g.visible=true;joy.id=look.id=null;joy.x=joy.y=0;showBest()}
+function toMenu(){hideClsRoll();$('gacha').classList.remove('on');document.body.classList.remove('playing');mouseDown=touchFire=adsHeld=adsTog=sprintTog=false;scopeOn=0;$('scope').style.opacity=0;if(G)G.g.visible=true;joy.id=look.id=null;joy.x=joy.y=0;showBest()}
 function endMenu(title,sub,stats,btns){$('eTitle').textContent=title;$('eSub').textContent=sub;
  const ms=$('mStats');ms.innerHTML='';(stats||[]).forEach(([l,v])=>{const d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small');b.textContent=v;s.textContent=l;d.append(b,s);ms.appendChild(d)});
  const ac=$('eActs');ac.innerHTML='';for(const[t,cls,fn]of btns){const b=document.createElement('button');b.className='btn '+cls;b.textContent=t;b.addEventListener('click',fn);ac.appendChild(b)}showStep('end');toMenu()}
@@ -3521,7 +3523,7 @@ function applyUp(id){const u=UP[id]||{},b=WBASE[id],w=W[id],at=ATT[id]||{};w.rat
 function freezeInput(){mouseDown=touchFire=adsHeld=adsTog=sprintTog=false;scopeOn=0;$('scope').style.opacity=0;joy.id=look.id=null;joy.x=joy.y=0;$('joy').style.display='none';try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}}
 function offerPerk(){const av=PERKS.filter(p=>(PRK[p.id]||0)<p.max&&(!p.ok||p.ok()));if(!av.length){perkQ=0;return}
  for(let i=av.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[av[i],av[j]]=[av[j],av[i]]}
- perkCh=av.slice(0,3);state='perk';freezeInput();clearTimeout(msg.t);$('msg').innerHTML='';
+ perkCh=av.slice(0,3);hideClsRoll();state='perk';freezeInput();clearTimeout(msg.t);$('msg').innerHTML='';
  $('pSub').textContent=perkQ>1?`${perkQ} perks to claim · pick one`:'Pick one — it lasts the whole run';
  $('pCards').innerHTML=perkCh.map((p,i)=>`<button class="pkc" type="button" data-i="${i}" style="--c:${p.c}"><kbd>${i+1}</kbd><b>${p.n}</b><span>${p.d}</span><em>${PRK[p.id]?`Level ${PRK[p.id]} → ${PRK[p.id]+1}`:'New perk'}</em></button>`).join('');
  $('perk').classList.add('on');$('pCards').firstChild.focus();sfx.wave()}
@@ -3530,7 +3532,7 @@ function pickPerk(i){const p=perkCh[i];if(!p||state!=='perk')return;PRK[p.id]=(P
 $('pCards').addEventListener('click',e=>{const b=e.target.closest('.pkc');if(b)pickPerk(+b.dataset.i)});
 function renderUpg(){$('uCoins').textContent=coins;const pk=PERKS.filter(p=>PRK[p.id]).map(p=>`${p.n}${p.max>1?' ×'+PRK[p.id]:''}`).join(' · ');$('uPerks').textContent=pk?'Perks: '+pk:'No perks yet — you earn one every 2 waves and after each boss';
  $('uList').innerHTML=drnRow()+inv.map((id,i)=>{const w=W[id],u=UP[id]||{};return `<div class="ur${id===cur?' cur':''}"><div class="ui" style="font:700 22px 'Russo One',sans-serif;color:${RAR[w.r].c};text-align:center">${i+1}</div><div class="un"><b style="color:${RAR[w.r].c}">${w.n}${lv[id]>1?' · Lv '+lv[id]:''}</b><small>${w.melee?'Melee':'Mag '+w.mag+' · Reserve '+w.mx}</small></div><div class="ub">${UPS.filter(x=>!(x.gun&&w.melee)).map(x=>{const l=u[x.id]||0,mx=l>=x.max,c=x.cost(l);return `<button class="upb" type="button" data-w="${id}" data-u="${x.id}" ${mx||coins<c?'disabled':''}><span>${x.n} ${x.d}</span><i>${'■'.repeat(l)}${'□'.repeat(x.max-l)}</i><em>${mx?'MAX':c+' coins'}</em></button>`}).join('')}${attBtns(id)}</div></div>`}).join('')}
-function openUpg(){if(state!=='play')return;state='upg';freezeInput();renderUpg();$('upg').classList.add('on');$('uOk').focus()}
+function openUpg(){if(state!=='play')return;hideClsRoll();state='upg';freezeInput();renderUpg();$('upg').classList.add('on');$('uOk').focus()}
 function closeUpg(){if(state!=='upg')return;$('upg').classList.remove('on');state='play';lockOn()}
 $('uOk').addEventListener('click',closeUpg);
 $('uList').addEventListener('click',e=>{const b=e.target.closest('.upb');if(!b||b.disabled)return;if(b.dataset.a){attBuy(b.dataset.g,b.dataset.a);return}if(b.dataset.d){drnBuy(b.dataset.d);return}const id=b.dataset.w,k=b.dataset.u,x=UPS.find(q=>q.id===k),u=UP[id]||(UP[id]={}),l=u[k]||0,c=x.cost(l);if(l>=x.max||coins<c)return;coins-=c;u[k]=l+1;if(l+1>=x.max)RUN.maxUp=true;applyUp(id);sfx.coin();renderUpg()});
