@@ -21,6 +21,32 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(-
 .btn.alt{background:transparent;border:2px solid rgba(243,192,138,.6);box-shadow:none;color:var(--sand)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+/* setup screen v2 */
+#pSetup .plr{display:flex;align-items:center;gap:14px;flex-wrap:wrap}#pSetup .plr #nameRow{flex:1 1 220px;margin:0}#pSetup .plr .tgl{margin:0}
+#modes .mc:last-child:nth-child(odd){grid-column:1/-1}
+.mc[aria-checked=true]::after{content:"✓";position:absolute;right:10px;top:10px;width:22px;height:22px;border-radius:50%;background:var(--c);color:#1b1520;font:700 13px/22px "Chakra Petch";text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.mc b{padding-right:26px}
+#sActs{position:sticky;bottom:-20px;z-index:3;margin:16px -22px -20px;padding:12px 22px 14px;display:flex;align-items:center;gap:10px;flex-wrap:nowrap;justify-content:flex-start;background:linear-gradient(180deg,rgba(22,17,26,.9),rgba(22,17,26,.98));border-top:1px solid rgba(243,192,138,.22);border-radius:0 0 18px 18px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#sActs .btn{min-width:0;padding:10px 18px;min-height:46px;font-size:15px;white-space:nowrap}
+#sActs .btn.alt{background:rgba(255,255,255,.04)}
+#sSum{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;font:700 12px "Chakra Petch",sans-serif;letter-spacing:.08em;text-transform:uppercase}
+#sSum span{padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid color-mix(in srgb,var(--c,#f3c08a) 60%,transparent);color:var(--c,#f3c08a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+#bPlay{min-width:170px!important;font-size:19px!important;letter-spacing:.12em;text-transform:uppercase;padding:10px 28px!important;box-shadow:0 6px 0 #a83e12,0 10px 30px rgba(255,106,43,.45)}
+#bPlay:hover{transform:translateY(-2px)}
+@media (min-width:1080px) and (min-height:600px){
+ #menu[data-step=setup] .card{width:min(1220px,100%)}
+ #pSetup{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-areas:"mode map" "mode diff" "plr diff" "acts acts" "best best" "ctrl ctrl";column-gap:26px;align-items:start;text-align:left}
+ #modeSec{grid-area:mode}#mapSec{grid-area:map}#diffSec{grid-area:diff}#plrSec{grid-area:plr}#sActs{grid-area:acts}#bestS{grid-area:best;text-align:center}#ctrl{grid-area:ctrl}
+ #menu.em #pSetup{grid-template-areas:"mode diff" "mode diff" "plr diff" "acts acts" "best best" "ctrl ctrl"}
+ #modes{grid-template-columns:1fr}#modes .mc{padding:9px 14px}#modes .mc svg{width:30px;height:30px}
+ #pSetup .sec{margin-bottom:16px}
+ #maps .mapc small{font-size:12px}
+}
+@media (min-width:1080px) and (min-height:600px) and (max-height:820px){#modes .mc small{display:none}#modes .mc{padding:10px 14px}#modes .mc svg{width:26px;height:26px}#maps .mapc small{display:none}}
+@media (max-width:900px){#bLb,#bEl{display:none}}@media (max-width:560px){#modes{grid-template-columns:1fr!important}#modes .mc{grid-template-columns:auto 1fr;padding:10px 12px}#modes .mc svg{width:28px;height:28px}#modes .mc b{font-size:15px}#modes .mc small{font-size:12px}#sActs{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px}}@media (max-width:760px){#sActs{flex-wrap:wrap}#sSum{order:-1;flex-basis:100%;justify-content:center}#bLb,#bEl{display:none}#bPlay{flex:1}}
+@media (max-height:520px){#sActs{margin:10px -14px -12px;padding:8px 14px 8px;bottom:-12px}#sActs .btn{min-height:40px;padding:6px 14px;font-size:14px}#bPlay{font-size:16px!important;min-width:140px!important}#sSum span{padding:3px 8px;font-size:11px}}
+</style>
 </head>
 <body>
 <div id="game"></div>
@@ -487,7 +513,7 @@ body.touch #hpBox{padding:6px 10px 8px}body.touch #ammoBox{padding:4px 10px 5px;
       <div id="rot">Rotate your phone to landscape for the best experience.</div>
     </section>
     <section id="pSetup" class="panel">
-      <div class="sec">
+      <div class="sec" id="modeSec">
         <h2 class="sh"><i>1</i>Mode</h2>
         <div id="modes" role="radiogroup" aria-label="Game mode">
           <button type="button" class="mc" data-mode="survival" role="radio" style="--c:#ff6a2b"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C7 2 3.5 5.6 3.5 10.2c0 2.8 1.4 4.8 3.3 6V20h2.6v-2h1.4v2h2.6v-2h1.4v2h2.6v-3.8c1.9-1.2 3.3-3.2 3.3-6C20.5 5.6 17 2 12 2zM8.5 8a2 2 0 100 4 2 2 0 000-4zm7 0a2 2 0 100 4 2 2 0 000-4z"/></svg><b>Survival</b><small>Start with a pistol. Scores count when you start at round 1.</small></button>
@@ -513,17 +539,16 @@ body.touch #hpBox{padding:6px 10px 8px}body.touch #ammoBox{padding:4px 10px 5px;
           <button type="button" class="mapc" data-m="port" role="radio" aria-checked="false"><svg viewBox="0 0 120 46" aria-hidden="true"><defs><linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2142"/><stop offset=".6" stop-color="#e08040"/><stop offset="1" stop-color="#50505c"/></linearGradient></defs><rect width="120" height="46" fill="url(#gp)"/><rect y="30" width="120" height="16" fill="#23394c"/><path d="M60 22h40v8H56z" fill="#7d2c24"/><rect x="88" y="14" width="9" height="8" fill="#d8d4cc"/><rect x="91" y="9" width="3" height="5" fill="#b02a24"/><g fill="#e2b21c"><rect x="10" y="10" width="2.5" height="26"/><rect x="30" y="10" width="2.5" height="26"/><rect x="8" y="9" width="27" height="2.5"/></g><rect x="16" y="20" width="10" height="4" fill="#b23a2e"/><g><rect x="6" y="36" width="12" height="6" fill="#2f5f9e"/><rect x="20" y="36" width="12" height="6" fill="#d2782a"/><rect x="34" y="36" width="12" height="6" fill="#3b7d4c"/><rect x="48" y="36" width="12" height="6" fill="#b23a2e"/><rect x="12" y="31" width="12" height="5" fill="#d2b432"/></g><rect x="110" y="12" width="4" height="24" fill="#e8e4dc"/><rect x="109" y="9" width="6" height="4" fill="#ffd070"/></svg><b>Rustport Docks</b><small>Huge harbour: container maze, ship, crane and generators</small></button>
         </div>
       </div>
-      <div class="sec">
+      <div class="sec" id="diffSec">
         <h2 class="sh"><i>3</i>Difficulty</h2>
         <div id="diffs" role="radiogroup" aria-label="Select difficulty"></div>
         <div id="dInfo"></div>
       </div>
-      <div class="sec">
+      <div class="sec" id="plrSec">
         <h2 class="sh"><i>4</i>Player</h2>
-        <div class="tgs" style="margin-bottom:10px"><label class="tgl"><input type="checkbox" id="tMus" checked>Dynamic music</label></div>
-        <div id="nameRow"><input id="pName" class="sel" type="text" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Player name" placeholder="Your name"></div>
+        <div class="plr"><div id="nameRow"><input id="pName" class="sel" type="text" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Player name" placeholder="Your name"></div><label class="tgl"><input type="checkbox" id="tMus" checked>Dynamic music</label></div>
       </div>
-      <div class="acts"><button class="btn alt" id="bBack">Back</button><button class="btn alt" id="bLb" type="button">Leaderboard</button><button class="btn alt" id="bEl" type="button">Elements</button><button class="btn" id="bPlay">Deploy</button></div>
+      <div class="acts" id="sActs"><button class="btn alt" id="bBack"><span aria-hidden="true">←</span> Back</button><button class="btn alt" id="bLb" type="button">Leaderboard</button><button class="btn alt" id="bEl" type="button">Elements</button><div id="sSum" aria-live="polite"></div><button class="btn" id="bPlay">Deploy <span aria-hidden="true">▸</span></button></div>
       <div id="bestS"></div>
       <details id="ctrl"><summary>Controls</summary>
         <div class="keys dk">
@@ -4012,6 +4037,17 @@ tl.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedT
 const tend=e=>{for(const t of e.changedTouches){if(t.identifier===joy.id){joy.id=null;joy.x=joy.y=0;jb.style.display='none'}if(t.identifier===look.id)look.id=null;if(touchFire&&t.identifier===touchFire-1){touchFire=false;$('bFire').classList.remove('on')}}};
 tl.addEventListener('touchend',tend);tl.addEventListener('touchcancel',tend);
 }
+</script>
+<script>
+(()=>{const box=document.getElementById('sSum'),menu=document.getElementById('menu');if(!box)return;
+ const pick=(sel,f)=>{const e=document.querySelector(sel+'[aria-checked=true]');return e?f(e):null};
+ const up=()=>{const out=[];const m=pick('.mc',e=>[e.querySelector('b').textContent,e.style.getPropertyValue('--c')]);if(m)out.push(m);
+  if(menu.classList.contains('em')){const b=pick('.ebb',e=>[e.textContent+' boss',e.style.getPropertyValue('--c')]);if(b)out.push(b)}
+  else{const mp=pick('.mapc',e=>[e.querySelector('b').textContent,'#f3c08a']);if(mp)out.push(mp)}
+  const d=pick('.dc',e=>[(e.querySelector('b')||e).textContent,getComputedStyle(e).getPropertyValue('--c')]);if(d)out.push(d);
+  const h=out.map(([t,c])=>'<span style="--c:'+(c||'#f3c08a').trim()+'">'+t.replace(/</g,'&lt;')+'</span>').join('');if(box.innerHTML!==h)box.innerHTML=h};
+ new MutationObserver(up).observe(document.getElementById('pSetup'),{subtree:true,attributes:true,attributeFilter:['aria-checked']});
+ new MutationObserver(up).observe(menu,{attributes:true,attributeFilter:['class','data-step']});up()})();
 </script>
 </body>
 </html>

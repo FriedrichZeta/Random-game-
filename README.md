@@ -210,3 +210,9 @@ Per gun, in the upgrade shop (U). Shown on the gun model.
 - Scope (150): +60% zoom, −30% spread when aiming (not on guns that already have a scope)
 - Silencer (180): quiet shot sound, no muzzle flash, −20% recoil (not on Plasma or Rocket)
 - Ext. Mag (200): +50% magazine
+
+## Setup screen redesign
+- Wide screens: two-column layout (Mode on the left, Battleground and Difficulty on the right) that fits without scrolling.
+- Sticky action bar: Deploy is always visible, with chips summarising your mode, map (or boss) and difficulty.
+- Checkmark on the selected mode, Element Boss card spans the full row, player name and music toggle on one line.
+- Phones: one mode per row when upright; Leaderboard/Elements shortcuts hidden on small screens (still on the title screen).
