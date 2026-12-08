@@ -413,6 +413,8 @@ body:not(.playing) #aura{display:none}
 .mc b{font:17px "Russo One",sans-serif;color:#fff;letter-spacing:.06em;text-transform:uppercase}.mc small{font-size:12.5px;line-height:1.3;opacity:.85}
 .mc[aria-checked=true]{border-color:var(--c);background:radial-gradient(circle at 0% 50%,color-mix(in srgb,var(--c) 30%,transparent),transparent 70%),rgba(27,21,32,.7);box-shadow:0 0 0 1px var(--c),0 10px 30px color-mix(in srgb,var(--c) 30%,transparent)}
 #swBox{margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.25);text-align:left;display:grid;gap:6px}#swNote:empty{display:none}#swNote{color:#ffd23f}
+#ebBox{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(176,122,255,.07);border:1px dashed rgba(176,122,255,.5);text-align:left;gap:8px}#menu.em #ebBox{display:grid}#menu.em #swBox{display:none}
+.ebp{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.ebb{padding:9px 4px;border-radius:10px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:#fff;font:700 13px "Chakra Petch",sans-serif;cursor:pointer}.ebb[aria-checked=true]{border-color:var(--c);box-shadow:0 0 12px var(--c);background:rgba(255,255,255,.12)}
 #trOpts{display:none;margin-top:12px;padding:14px;border-radius:12px;background:rgba(95,240,255,.06);border:1px dashed rgba(95,240,255,.45);text-align:left}
 #menu.tr #trOpts{display:grid;gap:12px}
 .trw{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -486,8 +488,10 @@ body.touch #hpBox{padding:6px 10px 8px}body.touch #ammoBox{padding:4px 10px 5px;
           <button type="button" class="mc" data-mode="training" role="radio" style="--c:#5ff0ff"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 3a7 7 0 110 14 7 7 0 010-14zm0 3a4 4 0 100 8 4 4 0 000-8zm0 2.5a1.5 1.5 0 110 3 1.5 1.5 0 010-3z"/></svg><b>Training</b><small>Every weapon &amp; skill unlocked. Pick your round.</small></button>
           <button type="button" class="mc" data-mode="horde" role="radio" style="--c:#ffd23f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><circle cx="12" cy="13" r="3.4"/><path d="M1.5 20c0-3 2.5-5 5.5-5M22.5 20c0-3-2.5-5-5.5-5M6.5 21c0-2.8 2.4-4.6 5.5-4.6s5.5 1.8 5.5 4.6z"/></svg><b>Horde</b><small>No breaks. A new stage every 26 seconds.</small></button>
           <button type="button" class="mc" data-mode="bossrush" role="radio" style="--c:#ff4a6a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 3l5 5h9l5-5-1.2 9c0 3-2.2 5.2-4.8 6.2V21h-2.5v-2h-3v2H8.5v-2.8C5.9 17.2 3.7 15 3.7 12zM8.8 11a1.6 1.6 0 100 3.2 1.6 1.6 0 000-3.2zm6.4 0a1.6 1.6 0 100 3.2 1.6 1.6 0 000-3.2z"/></svg><b>Boss Rush</b><small>A boss every wave. Pick perks between fights.</small></button>
+          <button type="button" class="mc" data-mode="elem" role="radio" style="--c:#b07aff"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c3 4 6 6.500 6 11a6 6 0 0 1-12 0c0-2 1-3.500 2.200-5 .3 1.600 1 2.400 2 2.800C9.500 8 10.500 5 12 2z"/></svg><b>Element Boss</b><small>One elemental boss. Defeat it to claim its element.</small></button>
         </div>
         <div id="swBox"><div class="trw"><span>Starting round</span><div class="stp"><button type="button" id="wMinus" aria-label="Previous round">−</button><input type="range" id="wRange" min="1" max="100" value="1" aria-label="Starting round"><button type="button" id="wPlus" aria-label="Next round">+</button><output id="wVal">1</output></div></div><div class="trn" id="swNote"></div></div>
+        <div id="ebBox"><div class="trw"><span>Boss</span><div class="ebp"><button type="button" class="ebb" data-el="fire" style="--c:#ff6a2b" role="radio">Fire</button><button type="button" class="ebb" data-el="wind" style="--c:#7ff0d0" role="radio">Wind</button><button type="button" class="ebb" data-el="earth" style="--c:#b0864a" role="radio">Earth</button><button type="button" class="ebb" data-el="water" style="--c:#4aa8ff" role="radio">Water</button></div></div><div class="trn" id="ebNote"></div></div>
         <div id="trOpts">
           <div class="trw"><span>Class</span><select id="trCls" class="sel" aria-label="Class"></select></div>
           <div class="tgs"><label class="tgl"><input type="checkbox" id="tAmmo">Infinite ammo</label><label class="tgl"><input type="checkbox" id="tGod">God mode</label><label class="tgl"><input type="checkbox" id="tCd">No cooldowns</label></div>
@@ -1629,8 +1633,8 @@ function explode(pos,dmg,R,o={}){glow(pos,R*4,.5,0xff9040);burst(pos,0xff7a2f,TO
 
 function msg(t,s='',dur=2.2){const m=$('msg');m.innerHTML='';const b=document.createElement('b');b.textContent=t;m.appendChild(b);if(s){const sm=document.createElement('small');sm.textContent=s;m.appendChild(sm)}m.classList.remove('show');void m.offsetWidth;m.classList.add('show');clearTimeout(msg.t);msg.t=setTimeout(()=>m.innerHTML='',dur*1000)}
 function startWave(){wave++;hitW=false;if(typeof cloneGrow==='function')cloneGrow();if(MD()==='horde')hordeT=26;const wl=rollWeather();if(MD()==='horde'&&wave>1)hordeStage();if(wave>1){addAmmo(.15*DF.ammo);if(inv.every(id=>!(ammoOf[id]>0||resOf[id]>0))){ammoOf.pistol=12;resOf.pistol=12}}const lv=wave-1,n=Math.max(3,Math.round(Math.min(34,4+wave*2)*DF.cnt*(WX.type==='night'?1.25:1)*(MD()==='horde'?.85:1))),l=[],pr=Math.min(.45,.2+lv*.05);for(let i=0;i<n;i++){const r=Math.random();let ty=wave>=3&&r<.18?'spitter':r<.18+pr?'runner':'walker';if(wave>=4&&Math.random()<Math.min(.34,.06+(wave-4)*.035)){const av=['leaper','bloater'];if(wave>=5)av.push('gunner');if(wave>=6)av.push('medic');ty=pick(av)}l.push(ty)}const tk=wave>=3?Math.round(Math.floor((wave-1)/2)*Math.max(.6,DF.cnt)):0;for(let i=0;i<tk;i++)l.push('tank');
- const bw=bossWave();if(bw)l.length=Math.ceil(l.length*(MD()==='bossrush'?.3:.5));
- const nl=l.sort(()=>Math.random()-.5);toSpawn=MD()==='horde'?toSpawn.concat(nl):nl;spawnT=.3;if(bw)spawnBoss();msg((MD()==='horde'?'Stage ':'Wave ')+wave+(bw?' · BOSS':'')+(wl?' · '+wl:''),lv?`${l.length} zombies · health +${Math.round(15*DF.grow*lv)}% · damage +${Math.round(10*DF.grow*lv)}%${wave>=DF.elite?' · elite zombies':''} · +ammo`:`${l.length} zombies rise`,3);sfx.wave();drLevelUp()}
+ const bw=bossWave();if(MD()==='elem')l.length=0;else if(bw)l.length=Math.ceil(l.length*(MD()==='bossrush'?.3:.5));
+ const nl=l.sort(()=>Math.random()-.5);toSpawn=MD()==='horde'?toSpawn.concat(nl):nl;spawnT=.3;if(bw)spawnBoss();msg((MD()==='horde'?'Stage ':'Wave ')+wave+(bw?' · BOSS':'')+(wl?' · '+wl:''),lv?`${l.length} zombies · health +${Math.round(15*DF.grow*lv)}% · damage +${Math.round(10*DF.grow*lv)}%${wave>=DF.elite?' · elite zombies':''} · +ammo`:`${l.length} zombies rise`,3);if(MD()==='elem')msg(EBD[EB].n,'Defeat it to claim the '+ELE[EB].n+' element',3.2);sfx.wave();drLevelUp()}
 function reload(){const d=W[cur];if(d.melee)return;if(reloading>0||ammoOf[cur]===d.mag||state!=='play')return;if((resOf[cur]||0)<=0){if(ammoOf[cur]<=0)outOfAmmo();return}reloading=d.rt*Math.pow(.82,PRK.hands||0);sfx.reload(reloading)}
 function outOfAmmo(){sfx.empty();if(T-noAmmoT<1.2)return;noAmmoT=T;const o=inv.find(id=>id!==cur&&(ammoOf[id]>0||resOf[id]>0));
  if(o){msg('Out of ammo',`Switching to ${W[o].n}`,1.4);equip(o)}else msg('All ammo gone!','Grab ammo boxes dropped by zombies',2.2)}
@@ -2290,7 +2294,7 @@ let pCls='none',clT=0,orbT=0,dmnK=0,crTimer=0,crTok=0;
 const DM={a:null},allies=[],_c2=new V3(),_c3=new V3(),MAXT=8;let allyKill=false;
 function rollCls(){let r=Math.random()*100;for(const[k,w]of CLW){r-=w;if(r<0)return k}return'none'}
 function clS(){const c=CL[pCls];if(clT>0){if(pCls==='tank')return{atk:0,def:.8,spd:-.2};if(pCls==='fighter')return{atk:.2,def:.3,spd:0};if(pCls==='assassin')return{atk:1,def:c.def,spd:.8}}return c}
-const atkM=()=>(1+clS().atk)*(1+.1*(PRK.power||0))*(1+eleB('fire',.006))*(BRW.fury?1.3:1),dmgM=()=>Math.max(.05,(1-clS().def)*(1-.08*(PRK.skin||0))*(1-eleB('earth',.002))*(BRW.iron?.7:1)*(1-fireDef())),spdM=()=>(1+clS().spd)*(orbT>0?1.35:1)*(1+.08*(PRK.swift||0))*(1+eleB('wind',.0025))*(BRW.speed?1.3:1)*(FIRE.asc?1.3:1),rateM=()=>1/((1+.08*(PRK.rate||0))*(1+eleB('wind',.003))*(BRW.fury?1.3:1));
+const atkM=()=>(1+clS().atk)*(1+.1*(PRK.power||0))*(1+eleB('fire',.006))*(BRW.fury?1.3:1),dmgM=()=>Math.max(.05,(1-clS().def)*(1-.08*(PRK.skin||0))*(1-eleB('earth',.002))*(BRW.iron?.7:1)*(1-fireDef())),spdM=()=>(1+clS().spd)*(orbT>0?1.35:1)*(1+.08*(PRK.swift||0))*(1+eleB('wind',.0025))*(BRW.speed?1.3:1)*(FIRE.asc?1.3:1)*(EBX.slow>0?.55:1),rateM=()=>1/((1+.08*(PRK.rate||0))*(1+eleB('wind',.003))*(BRW.fury?1.3:1));
 /* ---------- elements ---------- */
 var BRW={speed:0,iron:0,fury:0,rev:0,rb:0};
 var ELS=(()=>{try{const o=JSON.parse(localStorage.getItem('duskEle'));return o&&o.own?o:{own:{},eq:null}}catch(e){return{own:{},eq:null}}})(),eleSkip=false;
@@ -2306,9 +2310,7 @@ const ELE={
 ELK=['fire','wind','water','earth'],ELMAXL=100,eleCost=L=>5+L;
 const eleLv=id=>ELS.own[id]||0,eleSave=()=>{try{localStorage.setItem('duskEle',JSON.stringify(ELS))}catch(e){}};
 function eleB(id,per){return ELS.eq===id&&ELS.own[id]?per*ELS.own[id]:0}
-function eleDrop(){if(TR.on||wave%10!==0)return;const id=ELK.find(k=>ELE[k].map===mapId);if(!id||Math.random()>=.1)return;
- const had=eleLv(id)>0;if(!had)ELS.own[id]=1;else{credit(300)}eleSave();RUN.ele=(RUN.ele||[]).concat(id);
- setTimeout(()=>{if(state==='play'){sfx.fanfare(5);msg(ELE[id].n.toUpperCase()+' ELEMENT',had?'Already owned · +300 credits':'Found! Equip it from the main menu',3.4)}},2800)}
+function eleDrop(){}
 /* ---------- fire element skills ---------- */
 Object.assign(sfx,{
  fireCast(){nz(.32,900,.6,.35);nz(.22,2600,.6,.12,'highpass',.02);tone(260,90,.28,.12,'sawtooth',0,800)},
@@ -2346,14 +2348,14 @@ const FCOL=[new THREE.Color(0xfff6d0),new THREE.Color(0xffa83a),new THREE.Color(
 const fxA=[],fxF=[],FXC=()=>Math.round((TOUCH?70:170)*[1,.75,.55,.4][QL.lv]);let fxBud=0;
 function fx(x,y,z,vx,vy,vz,l,s0,s1,k){let q;if(fxA.length>=FXC())q=fxA.shift();else if(fxF.length)q=fxF.pop();
  else{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:flameT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));q={s,p:s.position,v:new V3()}}
- if(!q.s.parent)scene.add(q.s);q.p.set(x,y,z);q.v.set(vx,vy,vz);q.l=q.m=l;q.s0=s0;q.s1=s1;q.k=k;q.at=null;const M=q.s.material;M.rotation=rand(0,6.28);q.vr=rand(-2.5,2.5);
+ if(!q.s.parent)scene.add(q.s);q.p.set(x,y,z);q.v.set(vx,vy,vz);q.l=q.m=l;q.s0=s0;q.s1=s1;q.k=k;q.at=null;q.col=null;const M=q.s.material;M.rotation=rand(0,6.28);q.vr=rand(-2.5,2.5);
  if(k===2){M.map=smokeT;M.blending=THREE.NormalBlending;M.color.setHex(0x2c2420)}else{M.map=flameT;M.blending=THREE.AdditiveBlending}q.s.scale.setScalar(s0);return fxA.push(q),q}
 function fxTick(dt){for(let i=fxA.length-1;i>=0;i--){const q=fxA[i];q.l-=dt;if(q.l<=0){fxA.splice(i,1);scene.remove(q.s);fxF.push(q);continue}
   const k=1-q.l/q.m,v=q.v,p=q.p,M=q.s.material;
   if(q.at){const dx=q.at.x-p.x,dy=q.at.y-p.y,dz=q.at.z-p.z,d=Math.hypot(dx,dy,dz)||.01,a=Math.min(90,60/(d+.3))*dt;v.x+=dx/d*a;v.y+=dy/d*a;v.z+=dz/d*a;if(d<.7&&q.l>.06)q.l=.06}
   else v.y+=(q.k===0?3.2:q.k===1?-3:q.k===3?0:.7)*dt;
   const dr=1-Math.min(1,dt*(q.k===1?.5:q.k===3?.7:q.at?.3:1.6));v.x*=dr;v.y*=dr;v.z*=dr;p.addScaledVector(v,dt);M.rotation+=q.vr*dt;q.s.scale.setScalar(q.s0+(q.s1-q.s0)*k);
-  if(q.k===2)M.opacity=.55*Math.sin(Math.PI*k);else if(q.k===3){M.color.setHex(0xffffff).lerp(WTEAL,k);M.opacity=.55*Math.sin(Math.PI*Math.min(1,k))}
+  if(q.k===2)M.opacity=.55*Math.sin(Math.PI*k);else if(q.k===3){M.color.setHex(0xffffff).lerp(q.col||WTEAL,k);M.opacity=.55*Math.sin(Math.PI*Math.min(1,k))}
   else{const t=Math.min(2.999,k*(q.k===1?1.4:2.6)),j=t|0;M.color.copy(FCOL[j]).lerp(FCOL[j+1],t-j);M.opacity=k<.08?k/.08:Math.pow(1-k,1.1)}}}
 function flames(p,n,sp,up,l,s0,s1){n=Math.ceil(n*(TOUCH?.5:1));for(let i=0;i<n;i++){const a=rand(0,6.28),r=rand(.3,1)*sp;fx(p.x+rand(-.2,.2),p.y+rand(-.2,.2),p.z+rand(-.2,.2),Math.cos(a)*r,rand(.2,1)*up,Math.sin(a)*r,l*rand(.7,1.2),s0*rand(.8,1.2),s1*rand(.8,1.2),0)}}
 function embers(p,n,sp,l){n=Math.ceil(n*(TOUCH?.5:1));for(let i=0;i<n;i++){const d=_ex2.set(rand(-1,1),rand(.2,1.3),rand(-1,1)).normalize().multiplyScalar(sp*rand(.5,1.2));fx(p.x,p.y,p.z,d.x,d.y,d.z,l*rand(.6,1.3),rand(.12,.22),.03,1)}}
@@ -2386,7 +2388,7 @@ function novaTick(dt){for(let i=novas.length-1;i>=0;i--){const n=novas[i];n.t+=d
 function fireFxTick(dt){fxBud=TOUCH?3:7;fxTick(dt);ffTick(dt);novaTick(dt);windFxTick(dt)}
 
 function fireReset(){FIRE.max=fireMax();FIRE.mana=fireOn()?FIRE.max:0;FIRE.armor=FIRE.asc=false;FIRE.cd=FIRE.fcd=0;FIRE.fx=FIRE.rt=0;FIRE.ang=0;FIRE.ck=0;fskKey='';
- for(const q of fxA){scene.remove(q.s);fxF.push(q)}fxA.length=0;ffs.length=0;for(const n of novas){scene.remove(n.ring,n.wall);n.ring.material.dispose();n.wall.material.dispose()}novas.length=0;$('fireOv').className='';windReset()}
+ for(const q of fxA){scene.remove(q.s);fxF.push(q)}fxA.length=0;ffs.length=0;for(const n of novas){scene.remove(n.ring,n.wall);n.ring.material.dispose();n.wall.material.dispose()}novas.length=0;$('fireOv').className='';windReset();hzReset()}
 function noMana(){if(T-FIRE.nm<.8)return;FIRE.nm=T;msg('Not enough mana','',.9);sfx.empty();for(const o of fskEls.flat()){o.e.classList.remove('nom');void o.e.offsetWidth;o.e.classList.add('nom')}const m=$('mana');m.classList.remove('nom');void m.offsetWidth;m.classList.add('nom')}
 /* fire ball */
 const fbSp=c=>new THREE.Sprite(new THREE.SpriteMaterial({map:flashT,color:c,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));
@@ -2443,7 +2445,7 @@ function fireAura(dt){const asc=FIRE.asc;FIRE.ang=(FIRE.ang||0)+dt*(asc?4.2:3);F
   for(let j=0;j<(asc?2:1);j++){const a=rand(0,6.28),rr=rand(.45,.95);fx(P.pos.x+Math.cos(a)*rr,P.pos.y+.05,P.pos.z+Math.sin(a)*rr,vx,rand(1.6,asc?4.5:2.8),vz,rand(.35,.6),rand(.45,.75),.12,0)}
   if(asc&&Math.random()<.5)fx(P.pos.x+rand(-1,1),P.pos.y+rand(.2,1.5),P.pos.z+rand(-1,1),vx,rand(1.5,3),vz,rand(.7,1.1),.14,.03,1)}
  FIRE.ck-=dt;if(FIRE.ck<=0){FIRE.ck=rand(.1,.28);sfx.crackle(asc?1.3:.9)}}
-function fireTick(dt){windTick(dt);FIRE.fcd=Math.max(0,FIRE.fcd-dt);FIRE.cd=Math.max(0,FIRE.cd-dt);FIRE.rt=Math.max(0,FIRE.rt-dt);
+function fireTick(dt){windTick(dt);elemTick(dt);FIRE.fcd=Math.max(0,FIRE.fcd-dt);FIRE.cd=Math.max(0,FIRE.cd-dt);FIRE.rt=Math.max(0,FIRE.rt-dt);
  if(!fireOn()){FIRE.armor=FIRE.asc=false;return}
  const mx=fireMax();FIRE.max=mx;const use=FIRE.asc?30:FIRE.armor?10:0;
  if(use){FIRE.mana-=use*dt;if(FIRE.mana<=0){FIRE.mana=0;FIRE.armor=FIRE.asc=false;sfx.fireOff();msg('Out of mana','Fire form faded',1.4)}}
@@ -2553,6 +2555,70 @@ Object.assign(sfx,{
  windOn(){tone(120,420,.6,.2,'sawtooth',0,800);nz(.7,1500,.8,.25)},
  windOff(){nz(.4,600,.6,.15,'lowpass');tone(400,120,.35,.08,'triangle')},
  windLoop(){nz(.45,1800,1.3,.07);nz(.45,500,.6,.07,'lowpass')}});
+/* ---------- element boss mode ---------- */
+var EBX={slow:0,win:0,t0:0,id:'fire',reward:''};
+let EB='fire';try{const v=localStorage.getItem('duskEB');if(ELK.includes(v))EB=v}catch(e){}
+const EBD={
+ fire:{n:'Inferno Colossus',c:0xff6a2b,css:'#ff6a2b',tint:0xff8060,em:0x501000,spd:1,hp:1,orb:0xff5a2a},
+ wind:{n:'Tempest Wraith',c:0x7ff0d0,css:'#7ff0d0',tint:0x90ffe0,em:0x0a3a30,spd:1.35,hp:.85,orb:0x7ff0d0},
+ earth:{n:'Stone Titan',c:0xb0864a,css:'#b0864a',tint:0xc0a070,em:0x2a1a08,spd:.8,hp:1.45,orb:0xb0864a},
+ water:{n:'Tide Leviathan',c:0x4aa8ff,css:'#4aa8ff',tint:0x70b0ff,em:0x0a2050,spd:1,hp:1.1,orb:0x4aa8ff}};
+const HZ=[],hzRingG=new THREE.RingGeometry(.88,1,48),EBLUE=new THREE.Color(0x4aa8ff);
+function setEB(id){if(!EBD[id])id='fire';EB=id;try{localStorage.setItem('duskEB',id)}catch(e){}
+ document.querySelectorAll('.ebb').forEach(b=>b.setAttribute('aria-checked',b.dataset.el===id));
+ const L=eleLv(id);$('ebNote').textContent=EBD[id].n+' · '+(L?ELE[id].n+' owned (Lv '+L+') · victory gives +500 credits':'beat it to unlock the '+ELE[id].n+' element')}
+function hzAdd(o){o.t=0;o.fired=false;o.tk=0;o.fq=0;const col=EBD[o.el].c;o.p.y=Math.max(groundAt(o.p.x,o.p.z,.3,o.p.y+1),0);
+ o.m=new THREE.Mesh(hzRingG,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.75,depthWrite:false,side:THREE.DoubleSide}));
+ o.d=new THREE.Mesh(decalG,new THREE.MeshBasicMaterial({map:flashT,color:col,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.2}));
+ for(const m of[o.m,o.d]){m.rotation.x=-Math.PI/2;m.position.set(o.p.x,o.p.y+.12,o.p.z)}o.m.scale.setScalar(o.R);o.d.scale.setScalar(o.R*2);scene.add(o.m,o.d);HZ.push(o);if(HZ.length>40)hzKill(0)}
+function hzKill(i){const h=HZ[i];scene.remove(h.m,h.d);h.m.material.dispose();h.d.material.dispose();HZ.splice(i,1)}
+function hzReset(){while(HZ.length)hzKill(HZ.length-1);EBX.slow=0;EBX.win=0}
+function hzBurst(h){const el=h.el,c=_c2.set(h.p.x,h.p.y+.4,h.p.z),dx=P.pos.x-h.p.x,dz=P.pos.z-h.p.z,d=Math.hypot(dx,dz)||.01,q=h.kind==='quake',inR=d<h.R&&P.pos.y<h.p.y+(q?1:2.4);
+ if(inR){damage(h.dmg);const ux=dx/d,uz=dz/d;if(el==='wind'){P.vel.x+=ux*16;P.vel.z+=uz*16;P.vel.y=Math.max(P.vel.y,6)}else if(el==='earth'){P.vel.x+=ux*8;P.vel.z+=uz*8;P.vel.y=Math.max(P.vel.y,q?9:7)}else if(el==='water'){P.vel.x+=ux*6;P.vel.z+=uz*6;P.vel.y=Math.max(P.vel.y,10)}else{P.vel.x+=ux*6;P.vel.z+=uz*6;P.vel.y=Math.max(P.vel.y,4)}}
+ if(el==='fire'){flames(c,22,h.R*1.6,6,.8,1.2,2.8);embers(c,14,10,1);glow(c,h.R*3,.4,0xff7a2a);sfx.fireHit()}
+ else if(el==='wind'){for(let i=0;i<(TOUCH?14:30);i++){const a=rand(0,6.28),s=rand(6,16);fx(c.x,c.y,c.z,Math.cos(a)*s,rand(1,9),Math.sin(a)*s,rand(.5,.9),rand(.6,1.2),.2,3)}ffRing(h.p,h.R*1.4,0x9ff0e0);sfx.gust()}
+ else if(el==='earth'){burst(c,0x8a6a40,q?60:34,12,.9);burst(c,0x5a4a34,14,9,1);glow(c,h.R*2.5,.35,0xd0a060);sfx.boom();if(q)ffRing(h.p,h.R,0xd0a060)}
+ else{burst(c,0x4aa8ff,30,11,.8);for(let i=0;i<(TOUCH?10:20);i++){const a=rand(0,6.28),s=rand(2,6),f=fx(c.x+Math.cos(a)*rand(0,h.R*.6),c.y,c.z+Math.sin(a)*rand(0,h.R*.6),Math.cos(a)*s,rand(6,12),Math.sin(a)*s,rand(.6,1),rand(.5,1),.2,3);f.col=EBLUE}ffRing(h.p,h.R*1.4,0x4aa8ff);glow(c,h.R*2.5,.35,0x7ac0ff);sfx.fireHit(.6)}
+ shake=Math.max(shake,q?1.3:.45);if(h.pool>0){h.kind='pool';h.life=h.pool;h.m.material.opacity=.45}else h.dead=true}
+function hzTick(dt){EBX.slow=Math.max(0,EBX.slow-dt);
+ for(let i=HZ.length-1;i>=0;i--){const h=HZ[i];h.t+=dt;
+  if(!h.fired){h.d.material.opacity=.12+.28*Math.min(1,h.t/h.w);h.m.material.opacity=.45+.35*Math.sin(h.t*18);if(h.t>=h.w){h.fired=true;hzBurst(h);if(h.dead)hzKill(i);else h.d.material.opacity=.14}continue}
+  h.life-=dt;if(h.life<=0){hzKill(i);continue}h.m.material.opacity=Math.min(.5,h.life*.5);
+  const dx=P.pos.x-h.p.x,dz=P.pos.z-h.p.z,d=Math.hypot(dx,dz)||.01,inR=d<h.R&&P.pos.y<h.p.y+2.2;
+  if(inR){if(h.el==='water')EBX.slow=.3;if(h.el==='wind'){const f=(.4+d/h.R*.6)*18*dt;P.vel.x-=dx/d*f;P.vel.z-=dz/d*f}h.tk-=dt;if(h.tk<=0){h.tk=.5;damage(h.dps*.5)}}
+  h.fq-=dt;let n=0;while(h.fq<=0&&n++<4){h.fq+=TOUCH?.1:.045;const a=rand(0,6.28),r=Math.sqrt(Math.random())*h.R,x=h.p.x+Math.cos(a)*r,z=h.p.z+Math.sin(a)*r;
+   if(h.el==='fire')fx(x,h.p.y+.15,z,rand(-.2,.2),rand(1.5,3.2),rand(-.2,.2),rand(.4,.7),rand(.5,.9),.15,0);
+   else if(h.el==='wind')fx(h.p.x+Math.cos(a)*r,h.p.y+rand(0,7),h.p.z+Math.sin(a)*r,-Math.sin(a)*10,2,Math.cos(a)*10,.5,.6,.2,3);
+   else{const f=fx(x,h.p.y+.2,z,0,rand(1,3),0,.7,.5,.15,3);f.col=EBLUE}}}}
+function elemAI(z,dt,dist,tx,tz){const b=z.b,el=z.el,ph=b.ph,e=EBD[el];b.ha-=dt;b.hb-=dt;b.af-=dt;
+ if(b.af<=0){b.af=TOUCH?.1:.05;const x=z.p.x+rand(-.9,.9),y=z.p.y+rand(.4,4.6),zz=z.p.z+rand(-.9,.9);
+  if(el==='fire')fx(x,y,zz,0,rand(1,3),0,.5,1.2,.2,0);else if(el==='wind'){const a=T*4+rand(0,6.28);fx(z.p.x+Math.cos(a)*1.7,y,z.p.z+Math.sin(a)*1.7,-Math.sin(a)*8,.5,Math.cos(a)*8,.4,.5,.1,3)}
+  else if(el==='earth'){if(Math.random()<.3)burst(_c2.set(x,y,zz),0x7a6a4a,1,2.5,.6)}else{const f=fx(x,y,zz,0,-3,0,.6,.4,.1,3);f.col=EBLUE}}
+ if(el==='water')z.hp=Math.min(z.hp0,z.hp+z.hp0*.002*dt);
+ if(b.dw>0){b.dw-=dt;z.swing=Math.max(z.swing,.3);if(b.dw<=0)b.dd=.55}if(b.dd>0){b.dd-=dt;z.kb=.2;z.v.x=tx*30;z.v.z=tz*30}
+ if(b.ha<=0){b.ha=rand(6,8)-ph*.9;z.swing=.5;sfx.roar&&sfx.roar();const px=P.pos.x,pz=P.pos.z,mk=(x,zz,o)=>hzAdd(Object.assign({p:new V3(clamp(x,-A+3,A-3),0,clamp(zz,-A+3,A-3)),el,kind:'burst'},o));
+  if(el==='fire'){const n=4+ph;for(let i=0;i<n;i++)mk(i?px+rand(-12,12):px,i?pz+rand(-12,12):pz,{R:3.8,w:1.1+i*.12,dmg:z.dmg*.9,pool:3.5,dps:z.dmg*.12})}
+  else if(el==='wind'){for(let i=0;i<1+(ph>0?1:0);i++)mk(px+rand(-6,6),pz+rand(-6,6),{R:7,w:.9+i*.3,dmg:z.dmg*.5,pool:5.5,dps:z.dmg*.14})}
+  else if(el==='earth'){const n=6+ph*2;for(let i=0;i<n;i++)mk(i?px+rand(-11,11):px,i?pz+rand(-11,11):pz,{R:3.1,w:1+i*.08,dmg:z.dmg*.85})}
+  else{const n=4+ph;for(let i=0;i<n;i++)mk(i?px+rand(-10,10):px,i?pz+rand(-10,10):pz,{R:3.5,w:1+i*.1,dmg:z.dmg*.75})}}
+ if(b.hb<=0){b.hb=rand(9,12)-ph*1.2;sfx.roar&&sfx.roar();
+  if(el==='fire'){z.head.getWorldPosition(tv);for(let i=-4;i<=4;i++)fireOrb(tv,z.dmg*.35,e.orb,13,.3,i*.2,1.8);sfx.orb(.9);z.swing=.5}
+  else if(el==='wind'){b.dw=.8;z.swing=.8;msg(z.name,'Gale dash!',1)}
+  else if(el==='earth'){hzAdd({p:z.p.clone(),el,kind:'quake',R:16,w:1.2,dmg:z.dmg*1.3});msg(z.name,'Quake · jump!',1.2)}
+  else hzAdd({p:P.pos.clone(),el,kind:'burst',R:8,w:.9,dmg:z.dmg*.5,pool:7,dps:z.dmg*.1})}}
+function spawnElemBoss(){const e=EBD[EB],z=spawnZombie('boss');if(!z)return;z.el=EB;z.hp=z.hp0=z.hp*7*e.hp;z.dmg*=1.25;z.spd*=e.spd;z.name=e.n;bossZ=z;bossN++;
+ z.b={sl:0,cs:3.5,cv:2.5,ph:0,ring:null,ha:5,hb:9,af:0,dw:0,dd:0};for(const m of z.mats){if(m.color){m.color.setHex(e.tint);if(m.emissive)m.emissive.setHex(e.em)}}
+ $('bsName').textContent=z.name;$('bsFill').style.background=e.css;$('bossBar').classList.add('on');sfx.roar&&sfx.roar()}
+function elemKit(){inv=Object.keys(W);lv={};ammoOf={};resOf={};for(const id of inv){lv[id]=1;ammoOf[id]=W[id].mag;resOf[id]=W[id].mx}coins=400;bhCharges=3;equip('ar');EBX.t0=T;wave=0;waveBreak=3;
+ msg(EBD[EB].n,'Defeat the boss to claim the '+ELE[EB].n+' element',3.4)}
+function elemWin(z){const id=z.el,had=eleLv(id)>0;let note;if(!had){ELS.own[id]=1;note=ELE[id].n+' element unlocked! Equip it from the main menu'}else{credit(500);note='Already owned · +500 credits'}
+ eleSave();RUN.ele=(RUN.ele||[]).concat(id);for(const m of zombies.slice())if(m!==z)hurtZ(m,1e9,null,false);hzReset();EBX.win=3.2;EBX.id=id;EBX.reward=note;
+ setTimeout(()=>{if(state==='play'){sfx.fanfare(5);msg(ELE[id].n.toUpperCase()+' ELEMENT',note,3.2)}},900)}
+function elemVictory(){state='over';finishRun();try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}
+ const e=EBD[EBX.id],t=Math.round(T-EBX.t0);
+ endMenu('VICTORY',e.n+' defeated. '+EBX.reward+'.',[['Time',Math.floor(t/60)+':'+String(t%60).padStart(2,'0')],['Score',score],['Zombies',kills],['Credits','+'+RUN.cr]],[['Change mode','alt',()=>goSetup('end')],['Play again','',play]])}
+function elemTick(dt){if(state!=='play')return;hzTick(dt);if(EBX.win>0){EBX.win-=dt;if(EBX.win<=0)elemVictory()}}
+document.querySelectorAll('.ebb').forEach(b=>b.addEventListener('click',()=>setEB(b.dataset.el)));
 function recalcMhp(){P.mhp=Math.round((CL[pCls].hp+(pCls==='fighter'&&clT>0?100:0)+(pCls==='demon'?dmnK:0)+25*(PRK.vita||0)+(BRW.iron?250:0))*(1+eleB('earth',.008)));P.hk=Math.sqrt(P.mhp/100);if(P.hp>P.mhp)P.hp=P.mhp}
 function setClsUI(){const c=CL[pCls];for(let i=0;i<2;i++){const sk=c.sk[i],K=SK[7+i];if(sk){K.n=sk.n;K.cd=sk.cd;K.c=sk.c}
   for(const o of skEls[7+i]){const e=o.e;if(!sk){e.classList.add('hide');continue}e.classList.remove('hide');e.style.setProperty('--c',sk.c);e.title=sk.n;
@@ -2884,7 +2950,7 @@ function update(dt){
    else if(k.ammo){if(addAmmo(.25)){sfx.pick();msg('+Ammo','All weapons refilled by 25%',1);scene.remove(k.g);pickups.splice(i,1)}}
    else if(P.hp<P.mhp){P.hp=Math.min(P.mhp,P.hp+(25)*P.hk);sfx.pick();msg('+25 Health','',1);scene.remove(k.g);pickups.splice(i,1)}}}
  if(!inVoid&&toSpawn.length&&(spawnT-=dt)<=0&&zombies.length<Math.max(6,Math.min(TOUCH?20:32,Math.round(Math.min(24,10+wave)*DF.cnt*(MD()==='horde'?1.3:1))))){spawnZombie(toSpawn.pop());spawnT=(MD()==='horde'?.5:.7)/Math.sqrt(DF.cnt)}
- if(inVoid){}else if(waveBreak>0){waveBreak-=dt;if(waveBreak<=0)startWave()}else if(MD()==='horde'){hordeT-=dt;if(hordeT<=0||(hordeT<22&&!toSpawn.length&&!zombies.length)){hordeT=26;startWave()}}else if(!toSpawn.length&&!zombies.length){waveBreak=4;const b=wave*150,cb2=10+wave*5;score+=b;coins+=cb2;coinTotal+=cb2;P.hp=Math.min(P.mhp,P.hp+(25)*P.hk);msg(`Wave ${wave} cleared`,`+${cb2} coins · +25 health`,3);sfx.coin();if(wave%2===0&&MD()!=='bossrush')perkQ++;if(!hitW&&!TR.on){RUN.clean++;mAdd('clean',1)}endWeather()}
+ if(inVoid){}else if(waveBreak>0){waveBreak-=dt;if(waveBreak<=0)startWave()}else if(MD()==='horde'){hordeT-=dt;if(hordeT<=0||(hordeT<22&&!toSpawn.length&&!zombies.length)){hordeT=26;startWave()}}else if(MD()==='elem'){}else if(!toSpawn.length&&!zombies.length){waveBreak=4;const b=wave*150,cb2=10+wave*5;score+=b;coins+=cb2;coinTotal+=cb2;P.hp=Math.min(P.mhp,P.hp+(25)*P.hk);msg(`Wave ${wave} cleared`,`+${cb2} coins · +25 health`,3);sfx.coin();if(wave%2===0&&MD()!=='bossrush')perkQ++;if(!hitW&&!TR.on){RUN.clean++;mAdd('clean',1)}endWeather()}
  flowT-=dt;if(flowT<=0){flowT=.3;computeFlow()}
  nearChest=Math.hypot(P.pos.x-CH.x,P.pos.z-CH.z)<2.6;
  nearGen=-1;if(mapId==='port'&&PT&&!nearChest){for(let i=0;i<PT.gens.length;i++){const g=PT.gens[i];if(!g.on&&Math.hypot(P.pos.x-g.x,P.pos.z-g.z)<3.4){nearGen=i;break}}if(nearGen<0&&PT.craneOn&&Math.hypot(P.pos.x-PT.panel.x,P.pos.z-PT.panel.z)<3)nearGen=10}
@@ -2962,10 +3028,10 @@ function play(){initAudio();if(state!=='pause')reset();state='play';document.bod
 let CUS=false;const TR={on:false,wave:1,ammo:true,god:false,nocd:true,cls:'random'};
 try{const o=JSON.parse(localStorage.getItem('duskArenaTR')||'{}');for(const k of['on','wave','ammo','god','nocd','cls'])if(k in o)TR[k]=o[k];if(TR.cls!=='random'&&!['none','tank','assassin','vampire','demon','fighter'].includes(TR.cls))TR.cls='random';TR.wave=clamp(TR.wave|0,1,100)}catch(e){}
 const saveTR=()=>{try{localStorage.setItem('duskArenaTR',JSON.stringify(TR))}catch(e){}};
-let MODE='survival';try{const m=localStorage.getItem('duskMode');if(m==='horde'||m==='bossrush')MODE=m}catch(e){}
-const MD=()=>TR.on?'survival':MODE,MLB={survival:'Survival',horde:'Horde',bossrush:'Boss Rush'};
-function updTag(){const t=$('dTag');$('swNote').textContent=!TR.on&&TR.wave>1?'Custom start: you get '+(TR.wave-1)*50+' bonus coins. Only the leaderboard is off for this run.':'';t.textContent=TR.on?'Training':(MODE==='survival'?'':MLB[MODE]+' · ')+DF.n;t.style.setProperty('--dc',TR.on?'#5ff0ff':DF.c);$('bPlay').textContent=TR.on?'Start training':'Deploy'}
-function setMode(m){TR.on=m==='training';if(!TR.on){MODE=m==='horde'||m==='bossrush'?m:'survival';try{localStorage.setItem('duskMode',MODE)}catch(e){}}document.querySelectorAll('.mc').forEach(b=>b.setAttribute('aria-checked',b.dataset.mode===(TR.on?'training':MODE)));$('menu').classList.toggle('tr',TR.on);saveTR();updTag();loadBest();showBest()}
+let MODE='survival';try{const m=localStorage.getItem('duskMode');if(m==='horde'||m==='bossrush'||m==='elem')MODE=m}catch(e){}
+const MD=()=>TR.on?'survival':MODE,MLB={survival:'Survival',horde:'Horde',bossrush:'Boss Rush',elem:'Element Boss'};
+function updTag(){const t=$('dTag');$('swNote').textContent=!TR.on&&TR.wave>1&&MODE!=='elem'?'Custom start: you get '+(TR.wave-1)*50+' bonus coins. Only the leaderboard is off for this run.':'';t.textContent=TR.on?'Training':(MODE==='survival'?'':MLB[MODE]+' · ')+DF.n;t.style.setProperty('--dc',TR.on?'#5ff0ff':DF.c);$('bPlay').textContent=TR.on?'Start training':'Deploy'}
+function setMode(m){TR.on=m==='training';if(!TR.on){MODE=m==='horde'||m==='bossrush'||m==='elem'?m:'survival';try{localStorage.setItem('duskMode',MODE)}catch(e){}}document.querySelectorAll('.mc').forEach(b=>b.setAttribute('aria-checked',b.dataset.mode===(TR.on?'training':MODE)));$('menu').classList.toggle('tr',TR.on);$('menu').classList.toggle('em',!TR.on&&MODE==='elem');if(MODE==='elem')setEB(EB);saveTR();updTag();loadBest();showBest()}
 function setRound(v){TR.wave=clamp(Math.round(v)||1,1,100);$('wRange').value=TR.wave;$('wVal').textContent=TR.wave;saveTR();updTag()}
 function applyTraining(){inv=Object.keys(W);lv={};ammoOf={};resOf={};for(const id of inv){lv[id]=1;ammoOf[id]=W[id].mag;resOf[id]=W[id].mx}
  coins=999;wave=TR.wave-1;waveBreak=2;bhCharges=3;equip('ar');
@@ -3023,7 +3089,7 @@ const lbOnline={uid:null,db:null,canWrite:false,
 const lbBoard=(md,d)=>md==='survival'?d:md+'_'+d;
 let lbMd='survival',lbDiff='medium',lbScope='',lbFrom='title',lbTok=0,lbLast=0;
 function lbAdd(diff,e){const all=lbLocal.get(),a=(all[diff]||[]).map(lbRow);a.push(e);a.sort((x,y)=>y.s-x.s||x.t-y.t);const i=a.findIndex(r=>r.t===e.t&&r.s===e.s);all[diff]=a.slice(0,LB_MAX);lbLocal.set(all);return i<LB_MAX?i+1:0}
-function lbSubmitRun(){if(TR.on||CUS||score<=0)return null;const e={n:cleanName(pName)||'Player',s:score,w:wave,k:kills,c:pCls,m:selMap,t:Date.now()},bd=lbBoard(MODE,selDiff);lbLast=e.t;const rank=lbAdd(bd,e);
+function lbSubmitRun(){if(TR.on||CUS||MD()==='elem'||score<=0)return null;const e={n:cleanName(pName)||'Player',s:score,w:wave,k:kills,c:pCls,m:selMap,t:Date.now()},bd=lbBoard(MODE,selDiff);lbLast=e.t;const rank=lbAdd(bd,e);
  const say=t=>{if(t&&state==='over')$('eSub').textContent+=' '+t};
  lbOnline.submit(bd,e).then(r=>say(r==='ok'?'Posted to the online leaderboard.':r==='low'?'Online board keeps your best run only.':r==='nowrite'?'This account cannot post online scores.':'')).catch(err=>say('Could not post to the online leaderboard'+(err&&err.code?' ('+err.code+')':'')+'.'));return rank}
 const lbTabs=$('lbTabs');Object.keys(DIFF).forEach(id=>{const b=document.createElement('button');b.type='button';b.className='lbt';b.dataset.d=id;b.setAttribute('role','tab');b.style.setProperty('--c',DIFF[id].c);b.textContent=DIFF[id].n;lbTabs.appendChild(b)});
@@ -3044,8 +3110,8 @@ $('lbScope').addEventListener('click',e=>{const b=e.target.closest('.lbt');if(b)
 $('lbBack').addEventListener('click',()=>showStep(lbFrom));$('lbBtn').addEventListener('click',()=>lbOpen('title'));$('bLb').addEventListener('click',()=>lbOpen('setup'));
 {const pn=$('pName');pn.value=pName;pn.addEventListener('input',()=>{const v=cleanName(pn.value);if(v){pName=v;try{localStorage.setItem('duskArenaName',v)}catch(e){}}});pn.addEventListener('blur',()=>{pn.value=pName});pn.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')pn.blur()})}
 function gameOver(){state='over';finishRun();try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}
- const nb=!TR.on&&score>best;if(nb){best=score;try{localStorage.setItem(bKey(selDiff),best)}catch(e){}}
- const rk=lbSubmitRun();endMenu(TR.on?'Training over':nb?'New record!':'You fell',`${TR.on?'Training · ':''}${DF.n} · survived to wave ${wave}, took down ${kills} zombies, and collected ${inv.length} weapons.${rk?` Rank #${rk} on this device.`:''}`,[['Score',score],[MD()==='horde'?'Stage':'Wave',wave],['Zombies',kills],['Coins earned',coinTotal]].concat(TR.on?[]:[['Credits','+'+RUN.cr]]),TR.on?[['Change mode','alt',()=>goSetup('end')],['Play again','',play]]:[['Change mode','alt',()=>goSetup('end')],['Leaderboard','alt',()=>lbOpen('end')],['Play again','',play]])}
+ const nb=!TR.on&&MD()!=='elem'&&score>best;if(nb){best=score;try{localStorage.setItem(bKey(selDiff),best)}catch(e){}}
+ const rk=lbSubmitRun();endMenu(TR.on?'Training over':nb?'New record!':'You fell',`${TR.on?'Training · ':''}${DF.n} · ${MD()==='elem'?'fought '+(bossZ?bossZ.name:'the boss'):'survived to wave '+wave}, took down ${kills} zombies, and collected ${inv.length} weapons.${rk?` Rank #${rk} on this device.`:''}`,[['Score',score],[MD()==='horde'?'Stage':'Wave',wave],['Zombies',kills],['Coins earned',coinTotal]].concat(TR.on?[]:[['Credits','+'+RUN.cr]]),TR.on?[['Change mode','alt',()=>goSetup('end')],['Play again','',play]]:[['Change mode','alt',()=>goSetup('end')],['Leaderboard','alt',()=>lbOpen('end')],['Play again','',play]])}
 let selMap='desert';try{selMap=localStorage.getItem('arenaSenjaMap')||'desert'}catch(e){}
 function setMap(id){selMap=MAPS[id]?id:'desert';document.querySelectorAll('.mapc').forEach(b=>b.setAttribute('aria-checked',b.dataset.m===selMap));try{localStorage.setItem('arenaSenjaMap',selMap)}catch(e){}
  if(mapId!==selMap||!world){if(state==='over')clearWorld();buildMap(selMap)}}
@@ -3123,17 +3189,17 @@ function bloatBoom(z){const pos=new V3(z.p.x,z.p.y+.9,z.p.z),R=4.5;glow(pos,R*3,
  for(const q of zombies.slice()){if(q===z||q.dead)continue;const e=Math.hypot(q.p.x-pos.x,q.p.z-pos.z);if(e<R)hurtZ(q,70*(1-e/R*.5),null,false)}}
 function rmRing(b){if(b.ring){scene.remove(b.ring);b.ring.material.dispose();const i=bRings.findIndex(r=>r.m===b.ring);if(i>=0)bRings.splice(i,1);b.ring=null}}
 const BN=['Bloated Brute','The Warden','Colossus','Abomination','Titan'];
-function spawnBoss(){const z=spawnZombie('boss');if(!z)return;z.hp*=(1+.4*bossN)*(MD()==='bossrush'?Math.min(1,.4+.15*wave):1);z.hp0=z.hp;z.name=BN[bossN%5]+(bossN>=5?' II':'');bossN++;bossZ=z;z.b={sl:0,cs:3.5,cv:2.5,ph:0,ring:null};$('bsName').textContent=z.name;$('bossBar').classList.add('on');sfx.roar&&sfx.roar()}
+function spawnBoss(){if(MD()==='elem')return spawnElemBoss();$('bsFill').style.background='';const z=spawnZombie('boss');if(!z)return;z.hp*=(1+.4*bossN)*(MD()==='bossrush'?Math.min(1,.4+.15*wave):1);z.hp0=z.hp;z.name=BN[bossN%5]+(bossN>=5?' II':'');bossN++;bossZ=z;z.b={sl:0,cs:3.5,cv:2.5,ph:0,ring:null};$('bsName').textContent=z.name;$('bossBar').classList.add('on');sfx.roar&&sfx.roar()}
 function summon(z,n){for(let i=0;i<n;i++){const a=i/n*6.28,m=spawnZombie(pick(['walker','runner','walker','leaper']),z.p.x+Math.cos(a)*3.5,z.p.z+Math.sin(a)*3.5);if(m)m.hp0=m.hp}burst(new V3(z.p.x,1,z.p.z),0xff3a1a,24,8,.8);sfx.roar&&sfx.roar();msg(z.name,'calls for reinforcements',1.6)}
-function bossAI(z,dt,dist,tx,tz){const b=z.b,q=z.hp/z.hp0;
+function bossAI(z,dt,dist,tx,tz){const b=z.b,q=z.hp/z.hp0;if(z.el)elemAI(z,dt,dist,tx,tz);
  if(q<.66&&b.ph<1){b.ph=1;summon(z,4)}if(q<.33&&b.ph<2){b.ph=2;summon(z,5)}
  b.cv-=dt;b.cs-=dt;
  if(b.sl>0){b.sl-=dt;z.swing=Math.max(z.swing,.2);const k=1-b.sl/.8;b.ring.position.set(z.p.x,z.p.y+.06,z.p.z);b.ring.scale.setScalar(.4+7.1*k);b.ring.material.opacity=.25+.5*k;
   if(b.sl<=0){const R=7.5;rmRing(b);burst(new V3(z.p.x,.3,z.p.z),0x8a7a6a,30,10,.7);glow(new V3(z.p.x,.5,z.p.z),R*2.5,.5,0xff5a2a);sfx.boom();shake=Math.max(shake,.9);
    if(dist<R&&P.pos.y<z.p.y+1.3){damage(z.dmg*1.25);P.vel.x+=tx*14;P.vel.z+=tz*14;P.vel.y=Math.max(P.vel.y,5)}b.cs=rand(5,7)}}
  else if(b.cs<=0&&dist<9.5){b.sl=.8;const rm=new THREE.Mesh(new THREE.RingGeometry(.9,1,48),new THREE.MeshBasicMaterial({color:0xff2a10,transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide}));rm.rotation.x=-Math.PI/2;rm.scale.setScalar(.4);scene.add(rm);b.ring=rm;bRings.push({m:rm,z});sfx.roar&&sfx.roar()}
- else if(b.cv<=0&&dist>6&&dist<32){z.head.getWorldPosition(tv);if(los(tv,camera.position)){for(let i=-2;i<=2;i++)fireOrb(tv,z.dmg*.45,0xff5a2a,15,.3,i*.13,2);sfx.orb(.9);z.swing=.4;b.cv=rand(4.5,6.5)-b.ph*.8}else b.cv=.6}}
-function bossDown(z){eleDrop();const p=z.p.clone();p.y+=1.2;dropCoins(p,260+wave*18);P.hp=Math.min(P.mhp,P.hp+P.mhp*.5);addAmmo(.5);perkQ++;bossZ=null;$('bossBar').classList.remove('on');burst(p,0xff7a2f,40,12,1.2);glow(p,18,.8,0xffd060);shake=Math.max(shake,.8);sfx.fanfare(5);msg('BOSS DOWN','+health · +ammo · +perk',3)}
+ else if(b.cv<=0&&dist>6&&dist<32){z.head.getWorldPosition(tv);if(los(tv,camera.position)){for(let i=-2;i<=2;i++)fireOrb(tv,z.dmg*.45,z.el?EBD[z.el].orb:0xff5a2a,15,.3,i*.13,2);sfx.orb(.9);z.swing=.4;b.cv=rand(4.5,6.5)-b.ph*.8}else b.cv=.6}}
+function bossDown(z){const p=z.p.clone();p.y+=1.2;dropCoins(p,260+wave*18);P.hp=Math.min(P.mhp,P.hp+P.mhp*.5);addAmmo(.5);if(!z.el)perkQ++;bossZ=null;$('bossBar').classList.remove('on');burst(p,0xff7a2f,40,12,1.2);glow(p,18,.8,0xffd060);shake=Math.max(shake,.8);sfx.fanfare(5);msg('BOSS DOWN','+health · +ammo'+(z.el?'':' · +perk'),3);if(z.el)elemWin(z)}
 function zSpecial(z,dt,dist,tx,tz){
  if(z.t.boss&&z.b)bossAI(z,dt,dist,tx,tz);
  if(z.t.leap){z.leaping=Math.max(0,(z.leaping||0)-dt);z.lcd=(z.lcd==null?rand(1,2.5):z.lcd)-dt;if(z.lcd<=0&&z.on&&dist>4.5&&dist<13&&!(z.rise>0)){z.v.x=tx*15;z.v.z=tz*15;z.vy=8.5;z.leaping=.9;z.on=false;z.lcd=rand(3.2,5);sfx.scream(.35,z.s)}}
@@ -3205,9 +3271,9 @@ function updProg(dt){if(state!=='play'||TR.on)return;STAT.time+=dt;const md=MD()
  if((achT-=dt)<=0){achT=.7;checkAch()}if((saveT-=dt)<=0){saveT=3;flushProg()}}
 function finishRun(){endWeather(true);auraHide();if(TR.on)return;STAT.runs++;credit(Math.floor(score/500)+Math.max(0,wave-(CUS?TR.wave-1:0))*2+RUN.bosses*10);checkAch();progDirty=true;flushProg()}
 function hordeStage(){const c=8+wave*4;coins+=c;coinTotal+=c;score+=wave*100;P.hp=Math.min(P.mhp,P.hp+P.mhp*.1);if(wave%3===0)perkQ++}
-function modeStart(){resetRun();hordeT=26;CUS=!TR.on&&TR.wave>1;const md=MD();if(md==='bossrush'){coins=PRICE*5;msg('Boss Rush','A boss every wave · perks after each kill · start with '+coins+' coins',3.4)}else if(md==='horde')msg('Horde','No breaks · a new stage every 26 seconds · survive!',3.4);
+function modeStart(){resetRun();hordeT=26;CUS=!TR.on&&TR.wave>1&&MODE!=='elem';const md=MD();if(md==='bossrush'){coins=PRICE*5;msg('Boss Rush','A boss every wave · perks after each kill · start with '+coins+' coins',3.4)}else if(md==='horde')msg('Horde','No breaks · a new stage every 26 seconds · survive!',3.4);else if(md==='elem')elemKit();
  if(CUS){const n=TR.wave;wave=n-1;waveBreak=2.5;coins+=(n-1)*50;bossN=md==='bossrush'?n-1:Math.floor((n-1)/5);msg('Round '+n,'Custom start · '+(n-1)*50+' bonus coins · leaderboard is off for this run',3.6)}}
-const bossWave=()=>MD()==='bossrush'||wave%5===0;
+const bossWave=()=>MD()==='bossrush'||MD()==='elem'||wave%5===0;
 /* skins (shared gun materials are recoloured in place) */
 const GMB={};for(const k of['metal','dark','steel','poly','brass','glove','white','sleeve','cuff'])GMB[k]={c:GM[k].color.getHex(),m:GM[k].metalness,e:GM[k].emissive.getHex()};
 const SKINS={
@@ -3237,7 +3303,7 @@ $('pgBody').addEventListener('click',e=>{const b=e.target.closest('.upb');if(!b|
 let elFrom='title';
 function elRender(){$('elCred').textContent='Credits: '+CRED;const mn=id=>MAPS[id]?MAPS[id].name:id;
  let h=ELK.map(id=>{const e=ELE[id],L=eleLv(id),own=L>0,on=ELS.eq===id;
-  if(!own)return `<div class="elc lk" style="--c:${e.c}"><div class="ei">${e.svg}</div><div><b>${e.n}</b><small>Not found yet</small><small>Drops from the Wave 10, 20, 30… boss on ${mn(e.map)} · 10% chance</small></div></div>`;
+  if(!own)return `<div class="elc lk" style="--c:${e.c}"><div class="ei">${e.svg}</div><div><b>${e.n}</b><small>Not found yet</small><small>Defeat the boss in Element Boss mode (pick ${e.n} there)</small></div></div>`;
   const cost=eleCost(L),max=L>=ELMAXL;
   return `<div class="elc${on?' on':''}" style="--c:${e.c}"><div class="ei">${e.svg}</div><div><b>${e.n}<u>Lv ${L} / ${ELMAXL}</u></b>${e.d(L).map(t=>`<small>${t}</small>`).join('')}${max?'':`<small style="opacity:.6">Next level: ${e.d(L+1).join(' · ')}</small>`}</div><div class="pgb"><i style="width:${L}%"></i></div>
    <div class="eb"><button class="upb" type="button" data-a="eq" data-id="${id}"><span>${on?'Unequip':'Equip'}</span></button><button class="upb" type="button" data-a="u1" data-id="${id}" ${max||CRED<cost?'disabled':''}><span>${max?'Max':'Upgrade'}</span>${max?'':`<em>${cost}</em>`}</button><button class="upb" type="button" data-a="u10" data-id="${id}" ${max||CRED<cost?'disabled':''}><span>Upgrade ×10</span></button></div></div>`}).join('');

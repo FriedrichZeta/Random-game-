@@ -152,3 +152,9 @@ Touch: three round buttons under the health bar.
 
 ### Starting round (1-100, any mode)
 The **Starting round** slider in the setup screen works in Survival, Horde, Boss Rush and Training. Starting above round 1 gives 50 bonus coins per skipped round. Custom starts still earn credits (only for rounds actually played), stats and element drops; only the leaderboard is off.
+
+## Element Boss mode
+- New mode: one elemental boss per run (Fire / Wind / Earth / Water), chosen in setup.
+- Each boss has its own telegraphed hazards (fire pools, wind vortex, earth quakes, water slow pools).
+- Defeating it unlocks that element (already owned: +500 credits). Normal modes no longer drop elements.
+- Boss-only fight with a full weapon loadout; not ranked on the leaderboard.
