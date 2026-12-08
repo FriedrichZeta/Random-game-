@@ -3875,7 +3875,7 @@ addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('wheel',e=>{if(state!=='play')return;if(adsB>.5&&W[cur].scope)zlIdx=clamp(zlIdx+(e.deltaY>0?-1:1),0,SZ.length-1);else if(inv.length>1)cycle(e.deltaY>0?1:-1)},{passive:true});
 cvs.addEventListener('mousedown',e=>{if(state!=='play'||TOUCH)return;if(!locked)lockOn();if(e.button===0)mouseDown=true;if(e.button===2)adsHeld=true});
 addEventListener('mouseup',e=>{if(e.button===0)mouseDown=false;if(e.button===2)adsHeld=false});
-addEventListener('mousemove',e=>{if(state!=='play'||TOUCH)return;if(skipMove>0){skipMove--;return}if(Math.abs(e.movementX)>300||Math.abs(e.movementY)>300)return;if(locked||mouseDown){P.yaw-=e.movementX*.0022*ST.ms*senK;P.pitch=clamp(P.pitch-e.movementY*.0022*ST.ms*senK,-1.45,1.45)}});
+addEventListener('mousemove',e=>{if(state!=='play'||TOUCH)return;if(skipMove>0){skipMove--;return}if(Math.abs(e.movementX)>300||Math.abs(e.movementY)>300)return;if(locked||mouseDown){P.yaw-=e.movementX*.0022*(ST.ms/100)*senK;P.pitch=clamp(P.pitch-e.movementY*.0022*(ST.ms/100)*senK,-1.45,1.45)}});
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mouseDown=adsHeld=false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
@@ -3901,7 +3901,7 @@ tl.addEventListener('touchstart',e=>{e.preventDefault();initAudio();for(const t 
   else if(look.id===null){look.id=t.identifier;look.lx=t.clientX;look.ly=t.clientY}}},{passive:false});
 tl.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){
   if(t.identifier===joy.id){let dx=t.clientX-joy.sx,dy=t.clientY-joy.sy;const d=Math.hypot(dx,dy);if(d>50){dx*=50/d;dy*=50/d}joy.x=dx/50;joy.y=dy/50;kn.style.transform=`translate(${dx}px,${dy}px)`}
-  if(t.identifier===look.id){P.yaw-=(t.clientX-look.lx)*.0055*ST.ts*senK;P.pitch=clamp(P.pitch-(t.clientY-look.ly)*.0055*ST.ts*senK,-1.45,1.45);look.lx=t.clientX;look.ly=t.clientY}}},{passive:false});
+  if(t.identifier===look.id){P.yaw-=(t.clientX-look.lx)*.0055*(ST.ts/100)*senK;P.pitch=clamp(P.pitch-(t.clientY-look.ly)*.0055*(ST.ts/100)*senK,-1.45,1.45);look.lx=t.clientX;look.ly=t.clientY}}},{passive:false});
 const tend=e=>{for(const t of e.changedTouches){if(t.identifier===joy.id){joy.id=null;joy.x=joy.y=0;jb.style.display='none'}if(t.identifier===look.id)look.id=null;if(touchFire&&t.identifier===touchFire-1){touchFire=false;$('bFire').classList.remove('on')}}};
 tl.addEventListener('touchend',tend);tl.addEventListener('touchcancel',tend);
 }
