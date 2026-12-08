@@ -71,7 +71,7 @@ Scores are sent from the browser, so a real backend should validate them on the 
 | Mouse | Look |
 | Click | Fire |
 | Right click | Aim / scope |
-| Shift | Sprint |
+| Shift | Sprint (hold while scoped to hold your breath) |
 | C | Slide |
 | Space | Jump |
 | R | Reload |
@@ -195,7 +195,7 @@ The **Starting round** slider in the setup screen works in Survival, Horde, Boss
 Drink and burp now use a real recording (embedded in `index.html` as two small base64 mp3 clips). The old made-up glug, pour, swallow, ahh and burp sounds are removed. Drink animation is slowed to match the clip: raise bottle, about 3.3 s of gulps, toss, then the burp at about 4.3 s.
 
 ### Settings
-New Settings panel (title screen and pause menu): master volume, music volume, sound effects volume, mouse sensitivity, touch sensitivity, dynamic music toggle, and Reset. Saved in the browser.
+New Settings panel (title screen and pause menu): master volume, music volume, sound effects volume, mouse sensitivity, touch sensitivity, cinematic effects (0 turns them off), dynamic music toggle, and Reset. Saved in the browser.
 
 ### Thunder Revolver (Epic)
 New six-shooter from the gacha (Epic pool). 95 damage, pierce 2, 6 rounds, slow 2 s cylinder reload. Layered shot sound (hammer click, sharp crack, body, low thump, long echo tail and a late slap-back reflection), heavy spring recoil, cylinder turns one chamber per shot, all 6 shells drop on reload. The last bullet in the cylinder is a Thunder round: 2× damage, +2 pierce, blue tracer, thunder crack and screen shake.
@@ -209,3 +209,33 @@ Per gun, in the upgrade shop (U). Shown on the gun model.
 - Scope (150): +60% zoom, −30% spread when aiming (not on guns that already have a scope)
 - Silencer (180): quiet shot sound, no muzzle flash, −20% recoil (not on Plasma or Rocket)
 - Ext. Mag (200): +50% magazine
+
+## Realism update
+
+**Graphics**
+- Filmic tone mapping: deeper shadows and highlights that roll off instead of clipping.
+- Bloom on fire, muzzle flashes and glowing items, and a sun glare that buildings and cars block.
+- Colour grading per map: warm desert, teal-shadowed city, cold hospital, blue-grey docks.
+- At low health the screen loses colour and the edges darken.
+- Soft blob shadows under zombies on phones (phones don't draw real shadows).
+- New **Cinematic effects** slider in Settings. The game also turns the effects down on slow devices.
+
+**Gunplay**
+- Aim sway that grows when scoped, moving or out of breath. Hold **Shift** while scoped to steady your aim for about 4 s.
+- Sprinting tires you out: panting and a shakier aim.
+- Magazine rifles and pistols keep a round chambered (30+1). Reloading from empty takes 20% longer.
+- Shotguns, pistols and SMGs lose damage at long range.
+- Each shot tilts the camera slightly.
+
+**Zombies**
+- Varied speeds and a side-to-side weave as they approach. Walkers sometimes trip.
+- Shots make them stagger back, and headshots snap the head back.
+- Leg shots do 75% damage but cripple: a limp, stumbles and up to about 40% slower movement.
+
+**Sound**
+- Footsteps that change with the ground (sand, concrete, tile, metal).
+- Echoes per map, from long desert echoes to tight hospital corridors.
+- Zombie groans carry farther and come from their direction.
+- Heartbeat and muffled hearing at low health. Ears ring after a close explosion.
+
+Also fixes a rare bug where steering in mid-air while your speed was zero broke the player's position.
