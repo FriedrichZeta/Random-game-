@@ -2334,7 +2334,7 @@ const ELE={
  wind:{n:'Wind',c:'#7ff0d0',map:'hospital',svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7a2.5 2.5 0 1 1-2.5 2.5"/></svg>',
   d:L=>[`Movement speed +${(.25*L).toFixed(1)}%`,`Fire rate +${(.3*L).toFixed(1)}%`,`Max energy ${400+10*(L-1)}`,'K Gale Blast · 30 energy','L Tornado · 200 energy','O Wind Pressure · 80 energy/s (zombies −80% speed)']},
  water:{n:'Water',c:'#4fa8ff',map:'port',svg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5C9 7 5.5 10.6 5.5 14.6a6.5 6.5 0 0 0 13 0C18.5 10.6 15 7 12 2.5z"/></svg>',
-  d:L=>[`Regenerate ${(.025*L).toFixed(2)}% max HP per second`,`Skill cooldowns ${(.3*L).toFixed(1)}% faster`,`Max mana ${300+8*(L-1)}`,'K Water Ball · 30 mana','L Water Clone · 5 mana/s each, max 4 (each clone has 100 mana and casts Water Ball)','O Ocean Domain · 50 mana/s (enemies −20% defense, −10% attack, −20% speed · you: mana ×1.5, HP regen ×2, +2 free clones)']},
+  d:L=>[`Regenerate ${(.025*L).toFixed(2)}% max HP per second`,`Skill cooldowns ${(.3*L).toFixed(1)}% faster`,`Max mana ${300+8*(L-1)}`,'K Water Ball · 30 mana','L Water Clone · 5 mana/s each, max 4 (each clone has 100 mana and casts Water Ball)','O Ocean Domain · 25 mana/s (enemies −20% defense, −10% attack, −20% speed · you: mana ×1.5, HP regen ×2, +2 free clones)']},
  earth:{n:'Earth',c:'#b0864a',map:'city',svg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2.5 20h19zM12 9.2l4.3 7.8H7.7z" fill-rule="evenodd"/></svg>',
   d:L=>[`Max health +${(.8*L).toFixed(1)}%`,`Damage taken −${(.2*L).toFixed(1)}%`]}},
 ELK=['fire','wind','water','earth'],ELMAXL=100,eleCost=L=>5+L;
@@ -2657,7 +2657,7 @@ const watOn=()=>ELS.eq==='water'&&eleLv('water')>0,watMax=()=>300+8*(Math.max(1,
 const WTSK=[
  {id:'ball',n:'Water Ball',k:'K',c:'#4aa8ff',cost:'30',svg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5C9 7 5.5 10.600 5.500 14.600a6.500 6.500 0 0 0 13 0C18.500 10.600 15 7 12 2.500z"/><path d="M9 14.500a3 3 0 0 0 3 3" fill="none" stroke="#fff" stroke-width="1.600" stroke-linecap="round" opacity=".7"/></svg>'},
  {id:'clone',n:'Water Clone',k:'L',c:'#7fd0ff',cost:'5/s',svg:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="6" r="2.600"/><path d="M3 20v-5a5 5 0 0 1 10 0v5z"/><circle cx="17" cy="8" r="2.100" opacity=".6"/><path d="M13.500 20v-4.500a4 4 0 0 1 7.500 0V20z" opacity=".6"/></svg>'},
- {id:'dom',n:'Ocean Domain',k:'O',c:'#2a78ff',cost:'50/s',svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M2 9c3-3 5 3 8 0s5 3 8 0 3 1 4 0M2 14c3-3 5 3 8 0s5 3 8 0 3 1 4 0M2 19c3-3 5 3 8 0s5 3 8 0 3 1 4 0"/></svg>'}];
+ {id:'dom',n:'Ocean Domain',k:'O',c:'#2a78ff',cost:'25/s',svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M2 9c3-3 5 3 8 0s5 3 8 0 3 1 4 0M2 14c3-3 5 3 8 0s5 3 8 0 3 1 4 0M2 19c3-3 5 3 8 0s5 3 8 0 3 1 4 0"/></svg>'}];
 const wtskEls=WTSK.map(()=>[]);
 {const mk=(par,touch)=>WTSK.forEach((k,i)=>{const e=document.createElement('div');e.className=(touch?'tb ':'')+'sk fe wtk hide';e.dataset.fe=i;e.style.setProperty('--c',k.c);e.title=k.n+' ('+k.cost+' mana)';
   e.innerHTML=k.svg+'<em class="cd"></em><s></s><i class="fmc">'+k.cost.replace('/s','')+'</i><kbd>'+k.k+'</kbd>';par.appendChild(e);wtskEls[i].push({e})});
@@ -2711,7 +2711,7 @@ function wCloneTick(a,dt){a.dmgT-=dt;if(a.dmgT<=0){a.dmgT=1;a.dmg=cloneDmg()*.5;
  a.wcd-=dt;const tg=a.tg;if(tg&&!tg.dead&&a.wcd<=0&&a.mp>=30){const dx=tg.p.x-a.p.x,dz=tg.p.z-a.p.z,d=Math.hypot(dx,dz);
   if(d>3.2&&d<34){a.mp-=30;a.wcd=1.15;a.swing=.35;const o=new V3(a.p.x,a.p.y+1.5,a.p.z),v=new V3(dx,tg.p.y+tg.s*.9-o.y,dz).normalize().multiplyScalar(36);wBallSpawn(o,v,.8,false);sfx.waterCast&&sfx.waterCast(.5)}}}
 /* skill 3: ocean domain */
-function waterDomain(){if(WAT.dom){wDomOff();return}if(WAT.mana<50){wNoMana();return}WAT.dom=true;
+function waterDomain(){if(WAT.dom){wDomOff();return}if(WAT.mana<25){wNoMana();return}WAT.dom=true;
  if(!wDom){const g=new THREE.Group(),disc=new THREE.Mesh(new THREE.CircleGeometry(1,56),new THREE.MeshBasicMaterial({map:wDiskT,transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending})),
   wall=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,56,1,true),new THREE.MeshBasicMaterial({map:wWallT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide})),
   edge=new THREE.Mesh(new THREE.RingGeometry(.97,1,56),new THREE.MeshBasicMaterial({color:0x8fd0ff,transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
@@ -2721,13 +2721,13 @@ function waterDomain(){if(WAT.dom){wDomOff();return}if(WAT.mana<50){wNoMana();re
  $('waterOv').classList.add('on');ffRing(P.pos,WDOMR,0x4aa8ff);ffRing(P.pos,WDOMR*.6,0x9fd8ff);ffRing(P.pos,WDOMR*.3,0xffffff);glow(_c2.set(P.pos.x,P.pos.y+1,P.pos.z),18,.7,0x4aa8ff);
  for(let i=0;i<(TOUCH?24:60);i++){const a=rand(0,6.28),s=rand(8,22);const q=fx(P.pos.x,P.pos.y+.4,P.pos.z,Math.cos(a)*s,rand(1,6),Math.sin(a)*s,rand(.6,1.1),.6,1.2,3);q.col=WBLUE}
  sfx.waterDom();shake=Math.max(shake,.6);fireFlash&&0;
- msg('OCEAN DOMAIN','Enemies inside: defense −20% · attack −10% · speed −20%  |  You: mana ×1.5 · HP regen ×2 · +2 free clones · 50 mana/s',3.4)}
+ msg('OCEAN DOMAIN','Enemies inside: defense −20% · attack −10% · speed −20%  |  You: mana ×1.5 · HP regen ×2 · +2 free clones · 25 mana/s',3.4)}
 function wDomOff(){WAT.dom=false;if(wDom)wDom.g.visible=false;for(const a of wCl(true))killAlly(a,false,true);for(const z of zombies)if(z.wet){z.wet=0;z.dmg=z.dm0}
  $('waterOv').classList.remove('on');sfx.waterOff();msg('Ocean Domain faded','',1.2)}
 function waterTick(dt){WAT.fcd=Math.max(0,WAT.fcd-dt);
  for(let i=wballs.length-1;i>=0;i--)wBallTick(wballs[i],dt,i);
  if(!watOn()){if(WAT.dom)wDomOff();for(const a of wCl(false).concat(wCl(true)))killAlly(a,false,true);return}
- const mx=watMax();WAT.max=mx;const paid=wCl(false).length,use=paid*5+(WAT.dom?50:0),reg=watRegen()*(WAT.dom?1.5:1);
+ const mx=watMax();WAT.max=mx;const paid=wCl(false).length,use=paid*5+(WAT.dom?25:0),reg=watRegen()*(WAT.dom?1.5:1);
  WAT.mana=Math.min(mx,WAT.mana+(reg-use)*dt);
  if(use>0&&WAT.mana<=0){WAT.mana=0;if(WAT.dom)wDomOff();for(const a of wCl(false))killAlly(a,false,true);msg('Out of mana','Water faded',1.6);sfx.waterOff()}
  if(WAT.dom){const R2=WDOMR*WDOMR;for(const z of zombies){const dx=z.p.x-P.pos.x,dz=z.p.z-P.pos.z,inn=dx*dx+dz*dz<R2;if(inn&&!z.wet){z.wet=1;z.dm0=z.dmg;z.dmg=z.dm0*.9}else if(!inn&&z.wet){z.wet=0;z.dmg=z.dm0}}
@@ -2740,7 +2740,7 @@ function waterHud(){const w=watOn()&&state==='play',m=$('mana');
  if(w){m.classList.add('on','water');m.classList.remove('wind','burn');m.classList.toggle('full',WAT.mana>=WAT.max-.5);const pc=wCl(false).length,fc=wCl(true).length,tx='MP '+Math.floor(WAT.mana)+' / '+WAT.max+(pc+fc?' · '+pc+(fc?'+'+fc:'')+' clones':''),mn=$('mNum'),wd=(WAT.max?WAT.mana/WAT.max*100:0).toFixed(1)+'%',mf=$('mFill');if(mn.textContent!==tx)mn.textContent=tx;if(mf.style.width!==wd)mf.style.width=wd}
  else if(m.classList.contains('water'))m.classList.remove('water');
  const k=w+'|'+Math.floor(WAT.mana/3)+'|'+WAT.dom+'|'+wCl(false).length+'|'+watOn();if(k===wtskKey)return;wtskKey=k;const pc=wCl(false).length;
- WTSK.forEach((f,i)=>{for(const o of wtskEls[i]){const act=(i===1&&pc>0)||(i===2&&WAT.dom),need=[30,20,50][i];o.e.classList.toggle('hide',!watOn());o.e.classList.toggle('on',act);o.e.classList.toggle('lowm',!act&&WAT.mana<need);o.e.classList.toggle('rdy',!act&&WAT.mana>=need)}})}
+ WTSK.forEach((f,i)=>{for(const o of wtskEls[i]){const act=(i===1&&pc>0)||(i===2&&WAT.dom),need=[30,20,25][i];o.e.classList.toggle('hide',!watOn());o.e.classList.toggle('on',act);o.e.classList.toggle('lowm',!act&&WAT.mana<need);o.e.classList.toggle('rdy',!act&&WAT.mana>=need)}})}
 Object.assign(sfx,{
  waterCast(v=1){tone(260,820,.2,.12*v,'sine',0,1400);nz(.22,1300,1.4,.14*v);tone(700,300,.18,.05*v,'triangle',.05)},
  waterHit(){nz(.4,800,.7,.36,'lowpass');nz(.3,2600,.9,.14,'highpass',.02);tone(240,60,.35,.22,'sine')},
