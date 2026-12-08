@@ -184,3 +184,6 @@ The **Starting round** slider in the setup screen works in Survival, Horde, Boss
 - Hospital: floating dust, fluorescent hum, creaks, drips, door slams, distant screams.
 - Rustport Docks: sea mist, waves, seagulls, foghorn, harbour bell.
 - Colosseum: blowing sand, embers, dust devils, crowd murmur, war drums, horns; the crowd cheers when you beat the boss.
+
+## Desert Dusk rebuild
+- Rippled sand, sandstone perimeter ruins, rock formations and hoodoos, mud-brick huts, ancient columns, cacti, dead trees, bones, a nomad camp with tents and campfire, a palm oasis, and dunes and mesas on the horizon.
