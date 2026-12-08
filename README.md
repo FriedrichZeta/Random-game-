@@ -242,6 +242,10 @@ Also fixes a rare bug where steering in mid-air while your speed was zero broke 
 
 ## Storm Wyrm (Mythic)
 
+![Storm Wyrm key art](https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_093327_c16ea594-42be-41d9-a546-621f8c1635ef.png)
+
+*Key art generated with Higgsfield.*
+
 A dragon-headed lightning cannon from the chest (Mythic, shared 50/50 with the Dragon Rifle). Blue-scaled body, gold horns, glowing eyes and spinning coil rings on the barrel.
 - **Every shot:** an instant lightning bolt (58 damage, more on headshots) that jumps to up to 3 nearby zombies, losing 30% damage per jump. Survivors are shocked: they stumble and crackle with sparks. A bolt that hits a wall arcs to a zombie near the impact.
 - **Every 8th shot:** a **Thunder Wyrm**, a glowing lightning serpent that hunts zombies, zaps anything in reach about 7 times a second and hits whatever it flies through. It ends in a lightning storm with up to 7 strikes from the sky.
