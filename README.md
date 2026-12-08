@@ -196,3 +196,6 @@ Drink and burp now use a real recording (embedded in `index.html` as two small b
 
 ### Settings
 New Settings panel (title screen and pause menu): master volume, music volume, sound effects volume, mouse sensitivity, touch sensitivity, dynamic music toggle, and Reset. Saved in the browser.
+
+### Thunder Revolver (Epic)
+New six-shooter from the gacha (Epic pool). 95 damage, pierce 2, 6 rounds, slow 2 s cylinder reload. Layered shot sound (hammer click, sharp crack, body, low thump, long echo tail and a late slap-back reflection), heavy spring recoil, cylinder turns one chamber per shot, all 6 shells drop on reload. The last bullet in the cylinder is a Thunder round: 2× damage, +2 pierce, blue tracer, thunder crack and screen shake.
