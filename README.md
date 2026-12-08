@@ -169,3 +169,11 @@ The **Starting round** slider in the setup screen works in Survival, Horde, Boss
 ## Earth skill (energy)
 - **K Earth Ball** (100 energy): a black-hole-like earth ball that pulls in zombies, barrels, cars and rips buildings apart. It grows with everything it absorbs and explodes after 5 seconds. 
 - **L Earth Golem** (500 energy, max 2): 5000 HP ally that fights forever. When it falls it splits into 2 mini golems (1500 HP) that explode when they die. Earth energy pool is now 1000, regen 25/s. Skill 3 is coming.
+
+## Weapon feel upgrade
+- Layered gun sounds (crack + body + tail) with a generated reverb, pitch variation and a mix compressor. No audio files.
+- Sniper echo, shotgun/sniper pump and bolt sounds, a minigun motor that spins up and down.
+- Reload sounds (magazine out, magazine in, slide rack; shotgun shell loading), better dry-fire click.
+- Explosions sound duller and quieter with distance.
+- Spring-based gun recoil on the viewmodel, scaled per weapon.
+- Rocket smoke trail.
