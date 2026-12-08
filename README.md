@@ -167,4 +167,5 @@ The **Starting round** slider in the setup screen works in Survival, Horde, Boss
 - **O Ocean Domain** (25 mana/s): enemies inside take +20% damage, deal -10% damage and move 20% slower. You get mana x1.5, faster HP regen and 2 free clones.
 
 ## Earth skill (energy)
-- **K Earth Ball** (100 energy): a black-hole-like earth ball that pulls in zombies, barrels, cars and rips buildings apart. It grows with everything it absorbs and explodes after 5 seconds. Skills 2 and 3 are coming.
+- **K Earth Ball** (100 energy): a black-hole-like earth ball that pulls in zombies, barrels, cars and rips buildings apart. It grows with everything it absorbs and explodes after 5 seconds. 
+- **L Earth Golem** (500 energy, max 2): 5000 HP ally that fights forever. When it falls it splits into 2 mini golems (1500 HP) that explode when they die. Earth energy pool is now 1000, regen 25/s. Skill 3 is coming.

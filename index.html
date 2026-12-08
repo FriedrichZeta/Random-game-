@@ -2337,7 +2337,7 @@ const ELE={
  water:{n:'Water',c:'#4fa8ff',map:'port',svg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5C9 7 5.5 10.6 5.5 14.6a6.5 6.5 0 0 0 13 0C18.5 10.6 15 7 12 2.5z"/></svg>',
   d:L=>[`Regenerate ${(.025*L).toFixed(2)}% max HP per second`,`Skill cooldowns ${(.3*L).toFixed(1)}% faster`,`Max mana ${300+8*(L-1)}`,'K Water Ball · 30 mana','L Water Clone · 5 mana/s each, max 4 (each clone has 100 mana and casts Water Ball)','O Ocean Domain · 25 mana/s (enemies −20% defense, −10% attack, −20% speed · you: mana ×1.5, HP regen ×2, +2 free clones)']},
  earth:{n:'Earth',c:'#b0864a',map:'city',svg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2.5 20h19zM12 9.2l4.3 7.8H7.7z" fill-rule="evenodd"/></svg>',
-  d:L=>[`Max health +${(.8*L).toFixed(1)}%`,`Damage taken −${(.2*L).toFixed(1)}%`,`Max energy ${300+8*(L-1)}`,'K Earth Ball · 100 energy · sucks in zombies, barrels, cars and buildings, grows, explodes after 5s']}},
+  d:L=>[`Max health +${(.8*L).toFixed(1)}%`,`Damage taken −${(.2*L).toFixed(1)}%`,`Max energy ${1000+20*(L-1)}`,'K Earth Ball · 100 energy · sucks in zombies, barrels, cars and buildings, grows, explodes after 5s','L Earth Golem · 500 energy · max 2 · 5000 HP · splits into 2 mini golems (1500 HP) that explode when they fall']}},
 ELK=['fire','wind','water','earth'],ELMAXL=100,eleCost=L=>5+L;
 const eleLv=id=>ELS.own[id]||0,eleSave=()=>{try{localStorage.setItem('duskEle',JSON.stringify(ELS))}catch(e){}};
 function eleB(id,per){return ELS.eq===id&&ELS.own[id]?per*ELS.own[id]:0}
@@ -2749,9 +2749,9 @@ Object.assign(sfx,{
  waterDom(){tone(80,280,1.3,.28,'sine');nz(1.3,600,.6,.32,'lowpass');nz(1.1,2200,1,.12,'bandpass',.2);tone(300,700,.9,.08,'triangle',.2)},
  waterOff(){tone(320,90,.45,.1,'sine');nz(.45,600,.6,.12,'lowpass')}});
 /* ---------- earth element skills (energy) ---------- */
-var EAR={en:0,max:300,fcd:0,nm:0};
-const earOn=()=>ELS.eq==='earth'&&eleLv('earth')>0,earMax=()=>300+8*(Math.max(1,eleLv('earth'))-1),earRegen=()=>10+.15*eleLv('earth');
-const ESK=[{id:'ball',n:'Earth Ball',k:'K',c:'#c09a58',cost:'100',svg:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="6.500"/><path d="M3 5l2.500 2M20 4l-2 2.500M4 19l2.500-2M21 18l-2.500-2M12 1.500v2.500M12 20v2.500" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" fill="none"/><path d="M8.500 10.500l2-1.500 2.500 1-1 2.500-3 .5z" fill="#2a1a08" opacity=".4"/></svg>'}];
+var EAR={en:0,max:1000,fcd:0,nm:0};
+const earOn=()=>ELS.eq==='earth'&&eleLv('earth')>0,earMax=()=>1000+20*(Math.max(1,eleLv('earth'))-1),earRegen=()=>25+.3*eleLv('earth'),EARC=[100,500];
+const ESK=[{id:'ball',n:'Earth Ball',k:'K',c:'#c09a58',cost:'100',svg:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="6.500"/><path d="M3 5l2.500 2M20 4l-2 2.500M4 19l2.500-2M21 18l-2.500-2M12 1.500v2.500M12 20v2.500" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" fill="none"/><path d="M8.500 10.500l2-1.500 2.500 1-1 2.500-3 .5z" fill="#2a1a08" opacity=".4"/></svg>'},{id:'golem',n:'Earth Golem',k:'L',c:'#a07840',cost:'500',svg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 3h8l2 4v4l2 2v4h-3l-1-2v6h-3v-5h-2v5H8v-6l-1 2H4v-4l2-2V7z"/><rect x="9.500" y="6.500" width="2" height="1.600" fill="#2a1a08" opacity=".6"/><rect x="13" y="6.500" width="2" height="1.600" fill="#2a1a08" opacity=".6"/></svg>'}];
 const eskEls=ESK.map(()=>[]);
 {const mk=(par,touch)=>ESK.forEach((k,i)=>{const e=document.createElement('div');e.className=(touch?'tb ':'')+'sk fe etk hide';e.dataset.fe=i;e.style.setProperty('--c',k.c);e.title=k.n+' ('+k.cost+' energy)';
   e.innerHTML=k.svg+'<em class="cd"></em><s></s><i class="fmc">'+k.cost+'</i><kbd>'+k.k+'</kbd>';par.appendChild(e);eskEls[i].push({e})});
@@ -2760,9 +2760,9 @@ const eRockT=tex(128,(g,s)=>{g.fillStyle='#8a6c44';g.fillRect(0,0,s,s);for(let i
 const eRockM=new THREE.MeshLambertMaterial({map:eRockT,flatShading:true}),eRockG=new THREE.IcosahedronGeometry(1,1),eChG=new THREE.DodecahedronGeometry(1,0),EBRN=new THREE.Color(0xb88a50);
 const eballs=[];
 function eNoEn(){if(T-EAR.nm<.8)return;EAR.nm=T;msg('Not enough energy','',.9);sfx.empty();for(const o of eskEls.flat()){o.e.classList.remove('nom');void o.e.offsetWidth;o.e.classList.add('nom')}const m=$('mana');m.classList.remove('nom');void m.offsetWidth;m.classList.add('nom')}
-function earthReset(){EAR.max=earMax();EAR.en=earOn()?EAR.max:0;EAR.fcd=0;for(const b of eballs)eKill(b);eballs.length=0;eskKey=''}
+function earthReset(){for(const a of allies.slice())if(a.kind==='golem'||a.kind==='mgolem')killAlly(a,false,true);EAR.max=earMax();EAR.en=earOn()?EAR.max:0;EAR.fcd=0;for(const b of eballs)eKill(b);eballs.length=0;eskKey=''}
 function eKill(b){scene.remove(b.g,b.sh);b.dust.material.dispose();b.sh.material.dispose()}
-function earthUse(i){if(state!=='play'||!earOn())return;if(i===0)earthBall()}
+function earthUse(i){if(state!=='play'||!earOn())return;if(i===0)earthBall();else if(i===1)earthGolem()}
 function earthBall(){if(EAR.fcd>0)return;if(EAR.en<100){eNoEn();return}EAR.en-=100;EAR.fcd=.5;
  const d=new V3();camera.getWorldDirection(d);const o=camera.position.clone().addScaledVector(d,1.2);o.y-=.2;
  const g=new THREE.Group(),rock=new THREE.Mesh(eRockG,eRockM),dust=wSp(0xb88a50,6,.55),orb=[];g.add(rock,dust);
@@ -2797,6 +2797,24 @@ function eBoom(b,i){eballs.splice(i,1);const p=b.p.clone(),L=b.L,mass=b.mass,R=9
  burst(c,0x8a6a40,TOUCH?30:60,16,1);burst(c,0x4a3a28,20,12,1.2);debris(c,0x6a5a40,TOUCH?10:22,14);
  for(let k=0;k<Math.min(TOUCH?6:12,3+Math.floor(mass*.6));k++)spawnChunk(new V3(p.x+rand(-1,1),p.y+rand(0,1.5),p.z+rand(-1,1)),eRockM,new V3(p.x,p.y-2,p.z));
  shake=Math.max(shake,1.5);hitStop=Math.max(hitStop,.08);sfx.earthBoom();msg('EARTH BALL','Absorbed '+Math.round(mass)+' · blast radius '+R.toFixed(0)+'m',1.8)}
+/* skill 2: golem */
+const gDmg=a=>a.gb*atkM();
+function eGolem(x,z,mini){const q=grabZ('tank',x,z),L=eleLv('earth'),S=mini?1.55:2.7;q.elite=false;tint(q,mini?0x8f7248:0x735a38,[.07,.04,.01],1);q.g.scale.setScalar(S);q.s=S;q.r=mini?.62:1.1;
+ for(const sd of[-1,1]){const r=new THREE.Mesh(eChG,eRockM);r.scale.setScalar(mini?.3:.36);r.position.set(sd*.4,.32,0);r.rotation.set(rand(0,3),rand(0,3),rand(0,3));q.spine.add(r)}
+ const eg=wSp(0xffa040,.5,.95);eg.position.set(0,.2,.24);q.headP.add(eg);const au=wSp(0xb88a50,2.4,.3);au.position.y=1.1;q.g.add(au);
+ const bg=new THREE.Sprite(new THREE.SpriteMaterial({color:0x120c06,transparent:true,opacity:.75,depthTest:false})),br=new THREE.Sprite(new THREE.SpriteMaterial({color:0xd8b070,transparent:true,depthTest:false})),W0=(mini?1.6:2.4)/S;
+ for(const sp of[bg,br]){sp.center.set(0,.5);sp.position.set(-W0/2,2.5,0);sp.renderOrder=9;q.g.add(sp)}bg.scale.set(W0*1.04,.2/S,1);br.scale.set(W0,.14/S,1);
+ const hp=mini?1500:5000,gb=mini?(70+7*L):(170+14*L);
+ addAlly(q,{kind:mini?'mgolem':'golem',max:hp,hp,gb,dmg:gb*atkM(),spd:mini?5.4:4.2,rate:mini?.8:1.15,reach:mini?1.1:1.8,life:null,em:[.07,.04,.01],rise:mini?0:1.1,extra:[],bar:br,bw:W0});
+ if(!mini)q.p.y=-2*q.s;return q}
+function earthGolem(){const n=allies.filter(a=>a.kind==='golem').length;if(n>=2){msg('Max 2 golems','',1.2);sfx.empty();return}if(EAR.en<500){eNoEn();return}EAR.en-=500;EAR.fcd=.5;
+ const fx_=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),x=clamp(P.pos.x+fx_*5.5+(n?3:-3)*fz*-1,-A+4,A-4),z=clamp(P.pos.z+fz*5.5+(n?3:-3)*fx_,-A+4,A-4);eGolem(x,z,false);
+ const c=_c2.set(x,.4,z);burst(c,0x8a6a40,34,10,.9);debris(c,0x6a5a40,TOUCH?8:16,9);glow(c,12,.6,0xd0a060);ffRing(new V3(x,.1,z),9,0xd0a060);for(let k=0;k<(TOUCH?10:24);k++){const a=rand(0,6.28),sp=rand(5,13);fx(x,.4,z,Math.cos(a)*sp,rand(1,5),Math.sin(a)*sp,rand(.6,1),rand(.8,1.4),.3,3).col=EBRN}
+ sfx.earthBoom();shake=Math.max(shake,.7);msg('EARTH GOLEM '+(n+1)+' / 2','5000 HP · fights forever · splits into 2 mini golems when it falls',2.6)}
+function golemFall(a){const p=a.p.clone();for(const sd of[-1,1]){const m=eGolem(p.x+sd*2,p.z+rand(-1,1),true);m.p.y=Math.max(ground(m.p.x,m.p.z),0)+.3;m.vy=7}
+ burst(_c2.set(p.x,p.y+1.5,p.z),0x8a6a40,30,9,.8);debris(_c2,0x6a5a40,14,10);ffRing(new V3(p.x,.1,p.z),7,0xd0a060);sfx.earthBoom();shake=Math.max(shake,.8);msg('GOLEM FALLEN','Two mini golems rise from the rubble',2)}
+function miniBoom(a){const p=new V3(a.p.x,a.p.y+1,a.p.z),L=eleLv('earth');explode(p,(140+14*L)*atkM(),5.8);ffRing(p,6,0xd0a060);glow(p,16,.5,0xffd090);burst(p,0x8a6a40,26,11,.8);
+ for(let k=0;k<(TOUCH?8:18);k++){const an=rand(0,6.28),sp=rand(6,15);fx(p.x,p.y,p.z,Math.cos(an)*sp,rand(1,6),Math.sin(an)*sp,rand(.5,.9),rand(.6,1.1),.2,3).col=EBRN}}
 function earthTick(dt){EAR.fcd=Math.max(0,EAR.fcd-dt);
  for(let i=eballs.length-1;i>=0;i--){const b=eballs[i],p=b.p;b.t+=dt;
   if(b.ph===0){b.rs=.4+Math.min(1,b.t/.2)*.5;const ox=p.x,oy=p.y,oz=p.z;b.v.y-=3*dt;p.addScaledVector(b.v,dt);
@@ -2812,13 +2830,13 @@ function earthTick(dt){EAR.fcd=Math.max(0,EAR.fcd-dt);
    if(b.hov>=5)eBoom(b,i)}
   b.g.position.copy(p);const sc=b.ph===0?b.rs:b.rs*(1+Math.sin(T*18)*(b.hov>4.3?.05:.012))*Math.min(1,.4+b.hov/.45);b.rock.scale.setScalar(Math.max(.05,sc));b.g.scale.setScalar(1);b.dust.scale.setScalar(sc*3.4);
   b.rock.rotation.y+=dt*1.4;b.rock.rotation.x+=dt*.8;for(const c of b.orb){const u=c.userData;u.a+=u.w*dt;c.position.set(Math.cos(u.a)*sc*1.55,u.h*sc,Math.sin(u.a)*sc*1.55);c.scale.setScalar(u.s*(.6+sc*.25));c.rotation.x+=dt*3;c.rotation.z+=dt*2}}
- if(!earOn())return;const mx=earMax();EAR.max=mx;EAR.en=Math.min(mx,EAR.en+earRegen()*dt)}
+ if(!earOn()){for(const a of allies.slice())if(a.kind==='golem'||a.kind==='mgolem')killAlly(a,false,true);return}const mx=earMax();EAR.max=mx;EAR.en=Math.min(mx,EAR.en+earRegen()*dt)}
 let eskKey='';
 function earthHud(){const w=earOn()&&state==='play',m=$('mana');
- if(w){m.classList.add('on','earth');m.classList.remove('wind','burn','water');m.classList.toggle('full',EAR.en>=EAR.max-.5);const tx='EN '+Math.floor(EAR.en)+' / '+EAR.max,mn=$('mNum'),wd=(EAR.max?EAR.en/EAR.max*100:0).toFixed(1)+'%',mf=$('mFill');if(mn.textContent!==tx)mn.textContent=tx;if(mf.style.width!==wd)mf.style.width=wd}
+ if(w){m.classList.add('on','earth');m.classList.remove('wind','burn','water');m.classList.toggle('full',EAR.en>=EAR.max-.5);const gc=allies.filter(a=>a.kind==='golem').length,tx='EN '+Math.floor(EAR.en)+' / '+EAR.max+(gc?' · golems '+gc+'/2':''),mn=$('mNum'),wd=(EAR.max?EAR.en/EAR.max*100:0).toFixed(1)+'%',mf=$('mFill');if(mn.textContent!==tx)mn.textContent=tx;if(mf.style.width!==wd)mf.style.width=wd}
  else if(m.classList.contains('earth'))m.classList.remove('earth');
  const k=w+'|'+Math.floor(EAR.en/3)+'|'+earOn();if(k===eskKey)return;eskKey=k;
- ESK.forEach((f,i)=>{for(const o of eskEls[i]){o.e.classList.toggle('hide',!earOn());o.e.classList.toggle('lowm',EAR.en<100);o.e.classList.toggle('rdy',EAR.en>=100)}})}
+ ESK.forEach((f,i)=>{for(const o of eskEls[i]){o.e.classList.toggle('hide',!earOn());o.e.classList.toggle('lowm',EAR.en<EARC[i]);o.e.classList.toggle('rdy',EAR.en>=EARC[i])}})}
 Object.assign(sfx,{
  earthCast(){tone(110,60,.4,.3,'sawtooth',0,500);nz(.4,300,.6,.3,'lowpass');tone(500,200,.2,.06,'triangle')},
  earthOpen(){tone(70,40,1,.35,'sine');nz(.9,250,.5,.4,'lowpass');nz(.8,900,.8,.12,'bandpass',.1)},
@@ -2916,7 +2934,7 @@ function convertZ(q){const i=zombies.indexOf(q);if(i<0)return;zombies.splice(i,1
 function hurtAlly(a,d){if(a.dead)return;a.hp-=d;a.flash=1;if(a.hp<=0)killAlly(a,true)}
 function killAlly(a,slain,silent){const i=allies.indexOf(a);if(i>=0)allies.splice(i,1);a.dead=true;a.ally=false;
  _c2.set(a.p.x,a.p.y+a.s,a.p.z);burst(_c2,a.kind==='wclone'?0x4aa8ff:a.kind==='clone'?0xa080ff:0xff3a1a,a.kind==='demon'?30:14,a.kind==='demon'?9:5,.7);if(a.kind==='demon')glow(_c2,12,.6,0xff4a1a);
- scene.remove(a.g);if(a.bar){a.bar.material.dispose()}disposeZ(a);for(const m of a.extra||[])m.dispose();
+ scene.remove(a.g);if(a.bar){a.bar.material.dispose()}disposeZ(a);for(const m of a.extra||[])m.dispose();if(slain&&a.kind==='golem')golemFall(a);else if(slain&&a.kind==='mgolem')miniBoom(a);
  if(a===DM.a){DM.a=null;if(!silent){skCD[7]=100;msg('Your demon has fallen','Summon ready again in 100s',2)}else skCD[7]=Math.min(skCD[7],0)}}
 function clearClass(){for(const a of allies.slice())killAlly(a,false,true);allies.length=0;DM.a=null;endOrb(true);orbT=0;clT=0;skCD[7]=skCD[8]=0;hudAl.k=''}
 function strikeOne(a,q,dir){if(a.kind==='demon'&&q.hp-a.dmg<=0){convertZ(q);return}
@@ -2924,16 +2942,18 @@ function strikeOne(a,q,dir){if(a.kind==='demon'&&q.hp-a.dmg<=0){convertZ(q);retu
  burst(_c3.set(q.p.x,q.p.y+q.s,q.p.z),a.kind==='clone'?0xa080ff:a.kind==='demon'?0xff5a1a:0xff3a1a,5,4,.4)}
 function allyStrike(a,tg){const dir=_c2.set(tg.p.x-a.p.x,0,tg.p.z-a.p.z).normalize().clone();allyKill=true;
  if(a.kind==='demon'){shake=Math.max(shake,.25);sfx.hit();for(const q of zombies.slice()){if(q.rise>0)continue;const dx=q.p.x-a.p.x,dz=q.p.z-a.p.z,d=Math.hypot(dx,dz);if(d>3.8+q.r)continue;if(d>q.r+1&&(dx*dir.x+dz*dir.z)/d<.1)continue;strikeOne(a,q,dir)}}
+ else if(a.gb){const R=a.kind==='golem'?4.2:2.8;shake=Math.max(shake,a.kind==='golem'?.45:.15);sfx.hit();const c=_c2.set(a.p.x+dir.x*1.6,a.p.y+.2,a.p.z+dir.z*1.6);burst(c,0x8a6a40,a.kind==='golem'?14:6,6,.5);debris(c,0x6a5a40,a.kind==='golem'?6:2,6);if(a.kind==='golem')ffRing(new V3(c.x,c.y,c.z),R,0xd0a060);
+  for(const q of zombies.slice()){if(q.rise>0)continue;const dx=q.p.x-c.x,dz=q.p.z-c.z,d=Math.hypot(dx,dz);if(d>R+q.r)continue;const k=hurtZ(q,a.dmg*(1-.4*d/(R+q.r)),dir,false);if(!k){const f=a.kind==='golem'?(q.type==='tank'?3:11):5;q.v.x+=dx/(d||1)*f;q.v.z+=dz/(d||1)*f;if(q.type!=='tank'&&a.kind==='golem'){q.vy=5;q.on=false}}}}
  else strikeOne(a,tg,dir);allyKill=false}
 function updAllies(dt){for(let i=allies.length-1;i>=0;i--){const a=allies[i];
   if(inVoid){if(!a.hid){a.hid=1;a.g.visible=false}continue}
   if(a.hid){a.hid=0;a.g.visible=true;a.p.set(P.pos.x+rand(-2.5,2.5),P.pos.y,P.pos.z+rand(-2.5,2.5));a.stk=0}
-  if(a.kind==='wclone')wCloneTick(a,dt);if(a.kind==='clone'){a.dmgT=(a.dmgT||0)-dt;if(a.dmgT<=0){a.dmgT=1;a.dmg=cloneDmg()}a.hp=Math.min(a.max,a.hp+a.max*.015*dt)}
+  if(a.kind==='wclone')wCloneTick(a,dt);if(a.gb){a.dmg=gDmg(a);a.bar.scale.x=a.bw*Math.max(.001,a.hp/a.max)}if(a.kind==='clone'){a.dmgT=(a.dmgT||0)-dt;if(a.dmgT<=0){a.dmgT=1;a.dmg=cloneDmg()}a.hp=Math.min(a.max,a.hp+a.max*.015*dt)}
   if(a.life!=null){a.life-=dt;if(a.life<=0){burst(_c2.set(a.p.x,a.p.y+1,a.p.z),0xa080ff,14,5,.6);killAlly(a,false,true);continue}}
   a.flash=Math.max(0,a.flash-dt*6);{const f=a.flash,e=a.em;for(const m of a.mats)m.emissive.setRGB(e[0]+f*.8,e[1]+f*.5,e[2]+f*.3)}
   if(a.wings)a.wings.forEach((w,k)=>{w.rotation.z=(k?-1:1)*(.1+Math.sin(T*2.8)*.28)});
   if(a.rise>0){a.rise-=dt;a.p.y=-2*a.s*Math.max(0,a.rise/1.1);a.g.position.copy(a.p);animZ(a,dt,0);a.aL.s.rotation.x=a.aR.s.rotation.x=-2.9-a.t.lean+Math.min(1,1-a.rise/1.1)*1.45;if(a.rise<=0)a.p.y=0;continue}
-  a.tcd-=dt;if(a.tcd<=0||!a.tg||a.tg.dead||zombies.indexOf(a.tg)<0){a.tcd=.35;a.tg=null;let bd=a.kind==='demon'?70:36;for(const q of zombies){if(q.rise>0)continue;const d=Math.hypot(q.p.x-a.p.x,q.p.z-a.p.z);if(d<bd){bd=d;a.tg=q}}}
+  a.tcd-=dt;if(a.tcd<=0||!a.tg||a.tg.dead||zombies.indexOf(a.tg)<0){a.tcd=.35;a.tg=null;let bd=a.kind==='demon'?70:a.gb?55:36;for(const q of zombies){if(q.rise>0)continue;const d=Math.hypot(q.p.x-a.p.x,q.p.z-a.p.z);if(d<bd){bd=d;a.tg=q}}}
   const tg=a.tg;let wx,wz,dist,fight=false;
   if(tg){wx=tg.p.x-a.p.x;wz=tg.p.z-a.p.z;dist=Math.hypot(wx,wz)||.01;fight=true}else{wx=P.pos.x-a.p.x;wz=P.pos.z-a.p.z;dist=Math.hypot(wx,wz)||.01}
   const reach=a.r+(tg?tg.r:0)+a.reach;let sp=a.spd;if(fight&&dist<reach*.85)sp=0;if(!fight&&dist<3.5+a.fi)sp=0;
