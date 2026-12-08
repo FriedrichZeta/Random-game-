@@ -13,7 +13,7 @@ Open `index.html` in a modern browser. If GitHub Pages is turned on for this rep
 - **Random class:** every run rolls a class (No class 50%, Tank 30%, Assassin 10%, Vampire 5%, Demon 3%, Fighter 2%).
 - **Training mode:** gives you every weapon and skill, and you pick the starting round and class.
 - **Weapons:** unlocked through a gacha chest, as single pulls or 5× pulls.
-  - Includes the Mythic **Dragon Rifle** and the Secret **Void Sword**.
+  - Includes the Mythic **Dragon Rifle**, the Mythic **Storm Wyrm** and the Secret **Void Sword**.
 - **Skills:** Grenade, Shockwave, Heal, Rage, Black Hole, Summon Dragon, and the Void Sword ultimate **Dimension Rift**.
   - Walk into the rift to fight in the **Void realm**.
 - **Melee:** Void Sword, the two-handed Titan Greatsword (Fighter) and dual-wielded Shadow Twin Blades (Assassin), with 3-hit combos. Slash direction follows your mouse flick or WASD.
@@ -239,3 +239,10 @@ Per gun, in the upgrade shop (U). Shown on the gun model.
 - Heartbeat and muffled hearing at low health. Ears ring after a close explosion.
 
 Also fixes a rare bug where steering in mid-air while your speed was zero broke the player's position.
+
+## Storm Wyrm (Mythic)
+
+A dragon-headed lightning cannon from the chest (Mythic, shared 50/50 with the Dragon Rifle). Blue-scaled body, gold horns, glowing eyes and spinning coil rings on the barrel.
+- **Every shot:** an instant lightning bolt (58 damage, more on headshots) that jumps to up to 3 nearby zombies, losing 30% damage per jump. Survivors are shocked: they stumble and crackle with sparks. A bolt that hits a wall arcs to a zombie near the impact.
+- **Every 8th shot:** a **Thunder Wyrm**, a glowing lightning serpent that hunts zombies, zaps anything in reach about 7 times a second and hits whatever it flies through. It ends in a lightning storm with up to 7 strikes from the sky.
+- 16-shot magazine, 96 reserve, 2.1 s reload. Its own thunder-crack shot, chain zaps, wyrm roar and rolling thunder.
