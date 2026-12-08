@@ -413,7 +413,7 @@ body:not(.playing) #aura{display:none}
 .mc b{font:17px "Russo One",sans-serif;color:#fff;letter-spacing:.06em;text-transform:uppercase}.mc small{font-size:12.5px;line-height:1.3;opacity:.85}
 .mc[aria-checked=true]{border-color:var(--c);background:radial-gradient(circle at 0% 50%,color-mix(in srgb,var(--c) 30%,transparent),transparent 70%),rgba(27,21,32,.7);box-shadow:0 0 0 1px var(--c),0 10px 30px color-mix(in srgb,var(--c) 30%,transparent)}
 #swBox{margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.25);text-align:left;display:grid;gap:6px}#swNote:empty{display:none}#swNote{color:#ffd23f}
-#ebBox{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(176,122,255,.07);border:1px dashed rgba(176,122,255,.5);text-align:left;gap:8px}#menu.em #ebBox{display:grid}#menu.em #swBox{display:none}
+#ebBox{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(176,122,255,.07);border:1px dashed rgba(176,122,255,.5);text-align:left;gap:8px}#menu.em #ebBox{display:grid}#menu.em #swBox,#menu.em #mapSec{display:none}
 .ebp{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.ebb{padding:9px 4px;border-radius:10px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:#fff;font:700 13px "Chakra Petch",sans-serif;cursor:pointer}.ebb[aria-checked=true]{border-color:var(--c);box-shadow:0 0 12px var(--c);background:rgba(255,255,255,.12)}
 #trOpts{display:none;margin-top:12px;padding:14px;border-radius:12px;background:rgba(95,240,255,.06);border:1px dashed rgba(95,240,255,.45);text-align:left}
 #menu.tr #trOpts{display:grid;gap:12px}
@@ -498,7 +498,7 @@ body.touch #hpBox{padding:6px 10px 8px}body.touch #ammoBox{padding:4px 10px 5px;
           <div class="trn">Training scores aren't saved. Press <kbd>N</kbd> in game (or Pause → Skip wave) to jump to the next round.</div>
         </div>
       </div>
-      <div class="sec">
+      <div class="sec" id="mapSec">
         <h2 class="sh"><i>2</i>Battleground</h2>
         <div id="maps" role="radiogroup" aria-label="Choose a map">
           <button type="button" class="mapc" data-m="desert" role="radio" aria-checked="true"><svg viewBox="0 0 120 46" aria-hidden="true"><defs><linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3a6a"/><stop offset=".7" stop-color="#f7a060"/></linearGradient></defs><rect width="120" height="46" fill="url(#gd)"/><circle cx="34" cy="27" r="6" fill="#ffe2a8"/><path d="M0 34 L22 22 L40 33 L64 18 L90 32 L120 24 V46 H0Z" fill="#9a5a5e"/><path d="M0 38 Q40 30 70 37 T120 35 V46 H0Z" fill="#d49a64"/><rect x="74" y="31" width="7" height="7" fill="#8a5432"/><rect x="83" y="34" width="5" height="5" fill="#8a5432"/><rect x="24" y="30" width="4" height="10" fill="#b98a6e"/></svg><b>Desert Dusk</b><small>Open arena full of crates and pillars</small></button>
@@ -1143,6 +1143,33 @@ function portTick(dt){if(!PT||state!=='play')return;PT.cd=Math.max(0,PT.cd-dt);
  if(P.pos.y>4){PT.hi+=dt;if(PT.hi>10&&Math.random()<dt*.35){PT.hi=6;portSpawn(P.pos.x,P.pos.z,9,16,'leaper')}}else PT.hi=0}
 MAPS.port={name:'Rustport Docks',A:75,sky:[0x1a2142,0xe08040,0x50505c],fog:TOUCH?[0x6b7384,16,88]:[0x6b7384,20,118],hemi:[0xe8b890,0x2a3040,.82],sun:[0xffa868,1],ground:null,chest:[-44,46],start:[-50,52],yaw:-.785,cam:[84,52],
  pre(){portMats();this.ground=PTM.ground},build(){portBuild()}};
+/* ---------- colosseum (Element Boss arena) ---------- */
+const sandT=tex(256,(g,s)=>{g.fillStyle='#d9b27a';g.fillRect(0,0,s,s);grain(g,s,5200,.09);g.strokeStyle='rgba(120,80,40,.16)';g.lineWidth=2;for(let i=0;i<14;i++){g.beginPath();const y=rand(0,s);g.moveTo(0,y);g.bezierCurveTo(s*.3,y+rand(-9,9),s*.6,y+rand(-9,9),s,y+rand(-5,5));g.stroke()}},60);
+const coloT=tex(256,(g,s)=>{g.fillStyle='#c9b28a';g.fillRect(0,0,s,s);for(let y=0;y<s;y+=42){const o=(y/42|0)%2?32:0;for(let x=-o;x<s;x+=64){g.fillStyle=`rgb(${190+rand(-14,14)|0},${168+rand(-14,14)|0},${130+rand(-12,12)|0})`;g.fillRect(x+2,y+2,60,38)}}grain(g,s,2400,.1);cracks(g,s,2,.3)});
+const archT=tex(256,(g,s)=>{g.fillStyle='#bfa57c';g.fillRect(0,0,s,s);for(let r=0;r<3;r++){const y=r*85;g.fillStyle='#8a7050';g.fillRect(0,y+80,s,5);for(let i=0;i<2;i++){const x=i*128+64;g.fillStyle='#2b2018';g.beginPath();g.moveTo(x-30,y+80);g.lineTo(x-30,y+36);g.arc(x,y+36,30,Math.PI,0);g.lineTo(x+30,y+80);g.closePath();g.fill();g.fillStyle='#d8c29a';g.fillRect(x-36,y+34,6,46);g.fillRect(x+30,y+34,6,46)}}grain(g,s,2600,.1)});
+const sealT=(()=>{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle='#d9b27a';g.fillRect(0,0,512,512);grain(g,512,12000,.08);g.translate(256,256);
+ for(const[r,w,a]of[[250,10,.35],[200,4,.25],[120,6,.3],[56,4,.3]]){g.strokeStyle=`rgba(110,64,30,${a})`;g.lineWidth=w;g.beginPath();g.arc(0,0,r,0,7);g.stroke()}
+ g.strokeStyle='rgba(110,64,30,.28)';g.lineWidth=5;for(let i=0;i<12;i++){g.rotate(Math.PI/6);g.beginPath();g.moveTo(0,60);g.lineTo(0,118);g.stroke()}
+ g.fillStyle='rgba(130,80,40,.18)';for(let i=0;i<30;i++){g.beginPath();g.ellipse(rand(-220,220),rand(-220,220),rand(6,30),rand(4,16),rand(0,3),0,7);g.fill()}
+ const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t})();
+mats.colw=L_({map:coloT});
+MAPS.colosseum={name:'Colosseum',A:40,sky:[0x27386e,0xffa25c,0xc06a48],fog:[0xe6a878,45,170],hemi:[0xffdcb4,0x6e4c3c,.85],sun:[0xffcc90,1.25],ground:null,chest:[0,-7],cam:[30,13],
+ pre(){this.ground=L_({map:sandT})},
+ build(){const R=37.5,N=48,stone=mats.colw,st2=L_({map:coloT,side:THREE.DoubleSide});
+  const fl=new THREE.Mesh(new THREE.CircleGeometry(R+.5,64),new THREE.MeshLambertMaterial({map:sealT}));fl.rotation.x=-Math.PI/2;fl.position.y=.02;fl.receiveShadow=true;world.add(fl);
+  const seg=new THREE.InstancedMesh(new THREE.BoxGeometry(6.1,6,1.6),stone,N),o=new THREE.Object3D();
+  for(let i=0;i<N;i++){const a=i/N*Math.PI*2,x=Math.cos(a)*R,z=Math.sin(a)*R;o.position.set(x,3,z);o.rotation.set(0,-a-Math.PI/2,0);o.updateMatrix();seg.setMatrixAt(i,o.matrix);addCol(x,z,5.9,5.9,6)}
+  seg.castShadow=seg.receiveShadow=!TOUCH;world.add(seg);solids.push(seg);
+  const pts=[[38.2,0],[38.2,6]];for(let i=0;i<6;i++){const r0=40+i*3.6,y=6+i*2.9;pts.push([r0,y],[r0,y+2.9])}pts.push([62,24],[62,0]);
+  const stands=new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r,y])=>new THREE.Vector2(r,y)),64),st2);stands.receiveShadow=true;world.add(stands);solids.push(stands);
+  const rim=new THREE.Mesh(new THREE.CylinderGeometry(62,62,28,64,1,true),new THREE.MeshLambertMaterial({map:(()=>{const t=archT.clone();t.needsUpdate=true;t.repeat.set(16,1);return t})(),side:THREE.BackSide}));rim.position.y=14;world.add(rim);
+  for(let i=0;i<24;i++){const a=i/24*Math.PI*2;deco(new THREE.CylinderGeometry(.9,1.1,9,10),stone,Math.cos(a)*40,10.5,Math.sin(a)*40,0,0,0,null,false);deco(new THREE.BoxGeometry(2.4,.9,2.4),stone,Math.cos(a)*40,15.4,Math.sin(a)*40,0,-a,0,null,false)}
+  for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4,x=Math.cos(a)*(R-.5),z=Math.sin(a)*(R-.5);deco(new THREE.BoxGeometry(7,5,.5),new THREE.MeshBasicMaterial({color:0x140e0a}),x,2.5,z,0,-a-Math.PI/2,0,null,false)}
+  for(let i=0;i<8;i++){const a=(i+.5)/8*Math.PI*2,x=Math.cos(a)*(R-1.4),z=Math.sin(a)*(R-1.4);deco(new THREE.CylinderGeometry(.25,.35,2.4,8),stone,x,1.2,z,0,0,0,null,false);deco(new THREE.CylinderGeometry(.6,.35,.5,10),L_({color:0x3a3430}),x,2.6,z,0,0,0,null,false);fireFx(x,3.1,z,i%2===0&&!TOUCH)}
+  const pil=[[0,-14],[13,-7],[-13,-7],[17,8],[-17,8],[0,14]];
+  for(const[x,z]of pil){addBox(x,z,2.4,2.4,7,'colw');addBox(x,z,3.2,3.2,.7,'colw');addBox(x,z,3.2,3.2,.7,'colw',6.3)}
+  for(const[x,z,w]of[[-6,-3,2.4],[7,3,2.2],[-4,9,1.8],[5,-12,2],[24,-3,2.4],[-25,2,2.2]])addBox(x,z,w,w,1.2,'colw');
+  }};
 /* ---------- brew machines ---------- */
 const BREW=[
  {id:'speed',n:'Swift Rum',tag:'SPEED +30%',c:'#3ff0c0',d:'Movement speed +30%',price:()=>200},
@@ -1554,7 +1581,7 @@ const eyeMs={},darkM=lam(0x1d1a1c),metalZ=lam(0x6a6e74);
 const sacM=new THREE.MeshLambertMaterial({color:0x9be05a,emissive:0x2a6a10,transparent:true,opacity:.92});
 const hitMat=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
 const acidGeo=new THREE.SphereGeometry(.16,8,6),acidMat=new THREE.MeshBasicMaterial({color:0x8cff4a});
-function spawnPoint(){if(A>40){const pe=new V3(P.pos.x,P.pos.y+1.6,P.pos.z),tg=new V3();for(let i=0;i<140;i++){const a=Math.random()*6.283,r=i<70?rand(26,52):rand(20,62),x=clamp(P.pos.x+Math.cos(a)*r,-A+4,A-4),z=clamp(P.pos.z+Math.sin(a)*r,-A+6,A-4);if(Math.hypot(x-P.pos.x,z-P.pos.z)<18)continue;const c=gi(x,z);if(c<0||grid[c]||boxes.some(b=>b.top>.5&&x>b.x0-1&&x<b.x1+1&&z>b.z0-1&&z<b.z1+1))continue;if(i<80&&flow[c]<0)continue;if(i<70&&los(pe,tg.set(x,1.2,z)))continue;return[x,z]}return[0,A-6]}
+function spawnPoint(){if(mapId==='colosseum'){const b=Math.atan2(-P.pos.z,-P.pos.x);for(let i=0;i<60;i++){const an=b+rand(-1.1,1.1)*(i/60+.3),r=rand(24,32),x=Math.cos(an)*r,z=Math.sin(an)*r,c=gi(x,z);if(Math.hypot(x-P.pos.x,z-P.pos.z)<16||c<0||grid[c]||boxes.some(q=>q.top>.5&&x>q.x0-1.5&&x<q.x1+1.5&&z>q.z0-1.5&&z<q.z1+1.5))continue;return[x,z]}return[Math.cos(b)*28,Math.sin(b)*28]}if(A>40){const pe=new V3(P.pos.x,P.pos.y+1.6,P.pos.z),tg=new V3();for(let i=0;i<140;i++){const a=Math.random()*6.283,r=i<70?rand(26,52):rand(20,62),x=clamp(P.pos.x+Math.cos(a)*r,-A+4,A-4),z=clamp(P.pos.z+Math.sin(a)*r,-A+6,A-4);if(Math.hypot(x-P.pos.x,z-P.pos.z)<18)continue;const c=gi(x,z);if(c<0||grid[c]||boxes.some(b=>b.top>.5&&x>b.x0-1&&x<b.x1+1&&z>b.z0-1&&z<b.z1+1))continue;if(i<80&&flow[c]<0)continue;if(i<70&&los(pe,tg.set(x,1.2,z)))continue;return[x,z]}return[0,A-6]}
  for(let i=0;i<80;i++){const s=Math.random()*4|0,t=rand(-1,1)*(A-4),d=A-rand(2,3.2),x=s<2?t:(s==2?d:-d),z=s<2?(s==0?d:-d):t;
  if(Math.hypot(x-P.pos.x,z-P.pos.z)<18)continue;const c=gi(x,z);if(c<0||grid[c]||boxes.some(b=>b.top>.5&&x>b.x0-1&&x<b.x1+1&&z>b.z0-1&&z<b.z1+1))continue;return[x,z]}return[0,A-3]}
 function spawnZombie(type,px,pz){const t=ZT[type],[x,z]=px!=null?[px,pz]:spawnPoint(),g=new THREE.Group(),body=new THREE.Group();g.add(body);g.rotation.order='YXZ';
@@ -2566,7 +2593,7 @@ const EBD={
 const HZ=[],hzRingG=new THREE.RingGeometry(.88,1,48),EBLUE=new THREE.Color(0x4aa8ff);
 function setEB(id){if(!EBD[id])id='fire';EB=id;try{localStorage.setItem('duskEB',id)}catch(e){}
  document.querySelectorAll('.ebb').forEach(b=>b.setAttribute('aria-checked',b.dataset.el===id));
- const L=eleLv(id);$('ebNote').textContent=EBD[id].n+' · '+(L?ELE[id].n+' owned (Lv '+L+') · victory gives +500 credits':'beat it to unlock the '+ELE[id].n+' element')}
+ const L=eleLv(id);$('ebNote').textContent=EBD[id].n+' · '+(L?ELE[id].n+' owned (Lv '+L+') · victory gives +500 credits':'beat it to unlock the '+ELE[id].n+' element')+' · Arena: Colosseum'}
 function hzAdd(o){o.t=0;o.fired=false;o.tk=0;o.fq=0;const col=EBD[o.el].c;o.p.y=Math.max(groundAt(o.p.x,o.p.z,.3,o.p.y+1),0);
  o.m=new THREE.Mesh(hzRingG,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.75,depthWrite:false,side:THREE.DoubleSide}));
  o.d=new THREE.Mesh(decalG,new THREE.MeshBasicMaterial({map:flashT,color:col,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.2}));
@@ -2597,7 +2624,7 @@ function elemAI(z,dt,dist,tx,tz){const b=z.b,el=z.el,ph=b.ph,e=EBD[el];b.ha-=dt;
   else if(el==='earth'){if(Math.random()<.3)burst(_c2.set(x,y,zz),0x7a6a4a,1,2.5,.6)}else{const f=fx(x,y,zz,0,-3,0,.6,.4,.1,3);f.col=EBLUE}}
  if(el==='water')z.hp=Math.min(z.hp0,z.hp+z.hp0*.002*dt);
  if(b.dw>0){b.dw-=dt;z.swing=Math.max(z.swing,.3);if(b.dw<=0)b.dd=.55}if(b.dd>0){b.dd-=dt;z.kb=.2;z.v.x=tx*30;z.v.z=tz*30}
- if(b.ha<=0){b.ha=rand(6,8)-ph*.9;z.swing=.5;sfx.roar&&sfx.roar();const px=P.pos.x,pz=P.pos.z,mk=(x,zz,o)=>hzAdd(Object.assign({p:new V3(clamp(x,-A+3,A-3),0,clamp(zz,-A+3,A-3)),el,kind:'burst'},o));
+ if(b.ha<=0){b.ha=rand(6,8)-ph*.9;z.swing=.5;sfx.roar&&sfx.roar();const px=P.pos.x,pz=P.pos.z,mk=(x,zz,o)=>{let qx=clamp(x,-A+3,A-3),qz=clamp(zz,-A+3,A-3);const d=Math.hypot(qx,qz);if(d>33){qx*=33/d;qz*=33/d}hzAdd(Object.assign({p:new V3(qx,0,qz),el,kind:'burst'},o))};
   if(el==='fire'){const n=4+ph;for(let i=0;i<n;i++)mk(i?px+rand(-12,12):px,i?pz+rand(-12,12):pz,{R:3.8,w:1.1+i*.12,dmg:z.dmg*.9,pool:3.5,dps:z.dmg*.12})}
   else if(el==='wind'){for(let i=0;i<1+(ph>0?1:0);i++)mk(px+rand(-6,6),pz+rand(-6,6),{R:7,w:.9+i*.3,dmg:z.dmg*.5,pool:5.5,dps:z.dmg*.14})}
   else if(el==='earth'){const n=6+ph*2;for(let i=0;i<n;i++)mk(i?px+rand(-11,11):px,i?pz+rand(-11,11):pz,{R:3.1,w:1+i*.08,dmg:z.dmg*.85})}
@@ -3033,7 +3060,7 @@ const saveTR=()=>{try{localStorage.setItem('duskArenaTR',JSON.stringify(TR))}cat
 let MODE='survival';try{const m=localStorage.getItem('duskMode');if(m==='horde'||m==='bossrush'||m==='elem')MODE=m}catch(e){}
 const MD=()=>TR.on?'survival':MODE,MLB={survival:'Survival',horde:'Horde',bossrush:'Boss Rush',elem:'Element Boss'};
 function updTag(){const t=$('dTag');$('swNote').textContent=!TR.on&&TR.wave>1&&MODE!=='elem'?'Custom start: you get '+(TR.wave-1)*50+' bonus coins. Only the leaderboard is off for this run.':'';t.textContent=TR.on?'Training':(MODE==='survival'?'':MLB[MODE]+' · ')+DF.n;t.style.setProperty('--dc',TR.on?'#5ff0ff':DF.c);$('bPlay').textContent=TR.on?'Start training':'Deploy'}
-function setMode(m){TR.on=m==='training';if(!TR.on){MODE=m==='horde'||m==='bossrush'||m==='elem'?m:'survival';try{localStorage.setItem('duskMode',MODE)}catch(e){}}document.querySelectorAll('.mc').forEach(b=>b.setAttribute('aria-checked',b.dataset.mode===(TR.on?'training':MODE)));$('menu').classList.toggle('tr',TR.on);$('menu').classList.toggle('em',!TR.on&&MODE==='elem');if(MODE==='elem')setEB(EB);saveTR();updTag();loadBest();showBest()}
+function setMode(m){TR.on=m==='training';if(!TR.on){MODE=m==='horde'||m==='bossrush'||m==='elem'?m:'survival';try{localStorage.setItem('duskMode',MODE)}catch(e){}}document.querySelectorAll('.mc').forEach(b=>b.setAttribute('aria-checked',b.dataset.mode===(TR.on?'training':MODE)));$('menu').classList.toggle('tr',TR.on);$('menu').classList.toggle('em',!TR.on&&MODE==='elem');if(MODE==='elem')setEB(EB);if(typeof selMap!=='undefined'&&(state==='menu'||state==='over'))setMap();saveTR();updTag();loadBest();showBest()}
 function setRound(v){TR.wave=clamp(Math.round(v)||1,1,100);$('wRange').value=TR.wave;$('wVal').textContent=TR.wave;saveTR();updTag()}
 function applyTraining(){inv=Object.keys(W);lv={};ammoOf={};resOf={};for(const id of inv){lv[id]=1;ammoOf[id]=W[id].mag;resOf[id]=W[id].mx}
  coins=999;wave=TR.wave-1;waveBreak=2;bhCharges=3;equip('ar');
@@ -3064,7 +3091,7 @@ function endMenu(title,sub,stats,btns){$('eTitle').textContent=title;$('eSub').t
  const ms=$('mStats');ms.innerHTML='';(stats||[]).forEach(([l,v])=>{const d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small');b.textContent=v;s.textContent=l;d.append(b,s);ms.appendChild(d)});
  const ac=$('eActs');ac.innerHTML='';for(const[t,cls,fn]of btns){const b=document.createElement('button');b.className='btn '+cls;b.textContent=t;b.addEventListener('click',fn);ac.appendChild(b)}showStep('end');toMenu()}
 function goSetup(from){setupFrom=from;showStep('setup')}
-function quitToMenu(){state='menu';endWeather(true);flushProg();clearWorld();if(mapDamaged)buildMap(selMap);spawnProps(mapId);goSetup('title');toMenu()}
+function quitToMenu(){state='menu';endWeather(true);flushProg();clearWorld();if(mapDamaged)buildMap(mapId);spawnProps(mapId);goSetup('title');toMenu()}
 function pause(){if(state!=='play')return;state='pause';try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}endMenu('Paused',`${TR.on?'Training · ':''}${DF.n} · wave ${wave} · the zombies are waiting.`,[['Score',score],['Coins',coins],['Wave',wave]],TR.on?[['Quit','alt',quitToMenu],['Skip wave','alt',()=>{play();skipWave()}],['Resume','',play]]:[['Quit','alt',quitToMenu],['Resume','',play]])}
 /* ---------- leaderboard ---------- */
 const LBK='duskArenaLB',LB_MAX=25;
@@ -3115,8 +3142,8 @@ function gameOver(){state='over';finishRun();try{document.exitPointerLock&&docum
  const nb=!TR.on&&MD()!=='elem'&&score>best;if(nb){best=score;try{localStorage.setItem(bKey(selDiff),best)}catch(e){}}
  const rk=lbSubmitRun();endMenu(TR.on?'Training over':nb?'New record!':'You fell',`${TR.on?'Training · ':''}${DF.n} · ${MD()==='elem'?'fought '+(bossZ?bossZ.name:'the boss'):'survived to wave '+wave}, took down ${kills} zombies, and collected ${inv.length} weapons.${rk?` Rank #${rk} on this device.`:''}`,[['Score',score],[MD()==='horde'?'Stage':'Wave',wave],['Zombies',kills],['Coins earned',coinTotal]].concat(TR.on?[]:[['Credits','+'+RUN.cr]]),TR.on?[['Change mode','alt',()=>goSetup('end')],['Play again','',play]]:[['Change mode','alt',()=>goSetup('end')],['Leaderboard','alt',()=>lbOpen('end')],['Play again','',play]])}
 let selMap='desert';try{selMap=localStorage.getItem('arenaSenjaMap')||'desert'}catch(e){}
-function setMap(id){selMap=MAPS[id]?id:'desert';document.querySelectorAll('.mapc').forEach(b=>b.setAttribute('aria-checked',b.dataset.m===selMap));try{localStorage.setItem('arenaSenjaMap',selMap)}catch(e){}
- if(mapId!==selMap||!world){if(state==='over')clearWorld();buildMap(selMap)}}
+function setMap(id){if(id)selMap=MAPS[id]&&id!=='colosseum'?id:'desert';document.querySelectorAll('.mapc').forEach(b=>b.setAttribute('aria-checked',b.dataset.m===selMap));try{localStorage.setItem('arenaSenjaMap',selMap)}catch(e){}
+ const em=MODE==='elem'&&!TR.on?'colosseum':selMap;if(mapId!==em||!world){if(state==='over')clearWorld();buildMap(em)}}
 document.querySelectorAll('.mapc').forEach(b=>b.addEventListener('click',()=>{if(state==='menu'||state==='over')setMap(b.dataset.m)}));
 setMap(selMap);setDiff(selDiff);
 document.querySelectorAll('.mc').forEach(b=>b.addEventListener('click',()=>{if(state==='menu'||state==='over')setMode(b.dataset.mode)}));

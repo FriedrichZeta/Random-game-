@@ -158,3 +158,5 @@ The **Starting round** slider in the setup screen works in Survival, Horde, Boss
 - Each boss has its own telegraphed hazards (fire pools, wind vortex, earth quakes, water slow pools).
 - Defeating it unlocks that element (already owned: +500 credits). Normal modes no longer drop elements.
 - Boss-only fight with a full weapon loadout; not ranked on the leaderboard.
+
+- Element Boss mode is fixed to a new **Colosseum** arena (round sand arena, stone stands, pillars for cover, braziers).
