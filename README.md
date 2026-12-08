@@ -168,7 +168,8 @@ The **Starting round** slider in the setup screen works in Survival, Horde, Boss
 
 ## Earth skill (energy)
 - **K Earth Ball** (100 energy): a black-hole-like earth ball that pulls in zombies, barrels, cars and rips buildings apart. It grows with everything it absorbs and explodes after 5 seconds. 
-- **L Earth Golem** (500 energy, max 2): 5000 HP ally that fights forever. When it falls it splits into 2 mini golems (1500 HP) that explode when they die. Earth energy pool is now 1000, regen 25/s. Skill 3 is coming.
+- **L Earth Golem** (500 energy, max 2): 5000 HP ally that fights forever. When it falls it splits into 2 mini golems (1500 HP) that explode when they die. Earth energy pool is now 1000, regen 25/s.
+- **O Earthquake** (300 energy, one at a time): the ground splits in glowing cracks around you for 4.5s. Every 0.5s zombies in range (26m+) are tossed, stunned (75% slower) and damaged; rock spikes erupt under zombies and launch them; buildings crack and crumble; barrels and cars bounce (barrels may go off). It ends with a final tremor: a big hit plus a ring of large spikes. Bosses are damaged but not thrown. You take no damage from it.
 
 ## Weapon feel upgrade
 - Layered gun sounds (crack + body + tail) with a generated reverb, pitch variation and a mix compressor. No audio files.
@@ -209,3 +210,9 @@ Per gun, in the upgrade shop (U). Shown on the gun model.
 - Scope (150): +60% zoom, −30% spread when aiming (not on guns that already have a scope)
 - Silencer (180): quiet shot sound, no muzzle flash, −20% recoil (not on Plasma or Rocket)
 - Ext. Mag (200): +50% magazine
+
+## Setup screen redesign
+- Wide screens: two-column layout (Mode on the left, Battleground and Difficulty on the right) that fits without scrolling.
+- Sticky action bar: Deploy is always visible, with chips summarising your mode, map (or boss) and difficulty.
+- Checkmark on the selected mode, Element Boss card spans the full row, player name and music toggle on one line.
+- Phones: one mode per row when upright; Leaderboard/Elements shortcuts hidden on small screens (still on the title screen).

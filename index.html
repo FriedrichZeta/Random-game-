@@ -21,6 +21,32 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(-
 .btn.alt{background:transparent;border:2px solid rgba(243,192,138,.6);box-shadow:none;color:var(--sand)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+/* setup screen v2 */
+#pSetup .plr{display:flex;align-items:center;gap:14px;flex-wrap:wrap}#pSetup .plr #nameRow{flex:1 1 220px;margin:0}#pSetup .plr .tgl{margin:0}
+#modes .mc:last-child:nth-child(odd){grid-column:1/-1}
+.mc[aria-checked=true]::after{content:"✓";position:absolute;right:10px;top:10px;width:22px;height:22px;border-radius:50%;background:var(--c);color:#1b1520;font:700 13px/22px "Chakra Petch";text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.mc b{padding-right:26px}
+#sActs{position:sticky;bottom:-20px;z-index:3;margin:16px -22px -20px;padding:12px 22px 14px;display:flex;align-items:center;gap:10px;flex-wrap:nowrap;justify-content:flex-start;background:linear-gradient(180deg,rgba(22,17,26,.9),rgba(22,17,26,.98));border-top:1px solid rgba(243,192,138,.22);border-radius:0 0 18px 18px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#sActs .btn{min-width:0;padding:10px 18px;min-height:46px;font-size:15px;white-space:nowrap}
+#sActs .btn.alt{background:rgba(255,255,255,.04)}
+#sSum{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;font:700 12px "Chakra Petch",sans-serif;letter-spacing:.08em;text-transform:uppercase}
+#sSum span{padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid color-mix(in srgb,var(--c,#f3c08a) 60%,transparent);color:var(--c,#f3c08a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+#bPlay{min-width:170px!important;font-size:19px!important;letter-spacing:.12em;text-transform:uppercase;padding:10px 28px!important;box-shadow:0 6px 0 #a83e12,0 10px 30px rgba(255,106,43,.45)}
+#bPlay:hover{transform:translateY(-2px)}
+@media (min-width:1080px) and (min-height:600px){
+ #menu[data-step=setup] .card{width:min(1220px,100%)}
+ #pSetup{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-areas:"mode map" "mode diff" "plr diff" "acts acts" "best best" "ctrl ctrl";column-gap:26px;align-items:start;text-align:left}
+ #modeSec{grid-area:mode}#mapSec{grid-area:map}#diffSec{grid-area:diff}#plrSec{grid-area:plr}#sActs{grid-area:acts}#bestS{grid-area:best;text-align:center}#ctrl{grid-area:ctrl}
+ #menu.em #pSetup{grid-template-areas:"mode diff" "mode diff" "plr diff" "acts acts" "best best" "ctrl ctrl"}
+ #modes{grid-template-columns:1fr}#modes .mc{padding:9px 14px}#modes .mc svg{width:30px;height:30px}
+ #pSetup .sec{margin-bottom:16px}
+ #maps .mapc small{font-size:12px}
+}
+@media (min-width:1080px) and (min-height:600px) and (max-height:820px){#modes .mc small{display:none}#modes .mc{padding:10px 14px}#modes .mc svg{width:26px;height:26px}#maps .mapc small{display:none}}
+@media (max-width:900px){#bLb,#bEl{display:none}}@media (max-width:560px){#modes{grid-template-columns:1fr!important}#modes .mc{grid-template-columns:auto 1fr;padding:10px 12px}#modes .mc svg{width:28px;height:28px}#modes .mc b{font-size:15px}#modes .mc small{font-size:12px}#sActs{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px}}@media (max-width:760px){#sActs{flex-wrap:wrap}#sSum{order:-1;flex-basis:100%;justify-content:center}#bLb,#bEl{display:none}#bPlay{flex:1}}
+@media (max-height:520px){#sActs{margin:10px -14px -12px;padding:8px 14px 8px;bottom:-12px}#sActs .btn{min-height:40px;padding:6px 14px;font-size:14px}#bPlay{font-size:16px!important;min-width:140px!important}#sSum span{padding:3px 8px;font-size:11px}}
+</style>
 </head>
 <body>
 <div id="game"></div>
@@ -487,7 +513,7 @@ body.touch #hpBox{padding:6px 10px 8px}body.touch #ammoBox{padding:4px 10px 5px;
       <div id="rot">Rotate your phone to landscape for the best experience.</div>
     </section>
     <section id="pSetup" class="panel">
-      <div class="sec">
+      <div class="sec" id="modeSec">
         <h2 class="sh"><i>1</i>Mode</h2>
         <div id="modes" role="radiogroup" aria-label="Game mode">
           <button type="button" class="mc" data-mode="survival" role="radio" style="--c:#ff6a2b"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C7 2 3.5 5.6 3.5 10.2c0 2.8 1.4 4.8 3.3 6V20h2.6v-2h1.4v2h2.6v-2h1.4v2h2.6v-3.8c1.9-1.2 3.3-3.2 3.3-6C20.5 5.6 17 2 12 2zM8.5 8a2 2 0 100 4 2 2 0 000-4zm7 0a2 2 0 100 4 2 2 0 000-4z"/></svg><b>Survival</b><small>Start with a pistol. Scores count when you start at round 1.</small></button>
@@ -513,17 +539,16 @@ body.touch #hpBox{padding:6px 10px 8px}body.touch #ammoBox{padding:4px 10px 5px;
           <button type="button" class="mapc" data-m="port" role="radio" aria-checked="false"><svg viewBox="0 0 120 46" aria-hidden="true"><defs><linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2142"/><stop offset=".6" stop-color="#e08040"/><stop offset="1" stop-color="#50505c"/></linearGradient></defs><rect width="120" height="46" fill="url(#gp)"/><rect y="30" width="120" height="16" fill="#23394c"/><path d="M60 22h40v8H56z" fill="#7d2c24"/><rect x="88" y="14" width="9" height="8" fill="#d8d4cc"/><rect x="91" y="9" width="3" height="5" fill="#b02a24"/><g fill="#e2b21c"><rect x="10" y="10" width="2.5" height="26"/><rect x="30" y="10" width="2.5" height="26"/><rect x="8" y="9" width="27" height="2.5"/></g><rect x="16" y="20" width="10" height="4" fill="#b23a2e"/><g><rect x="6" y="36" width="12" height="6" fill="#2f5f9e"/><rect x="20" y="36" width="12" height="6" fill="#d2782a"/><rect x="34" y="36" width="12" height="6" fill="#3b7d4c"/><rect x="48" y="36" width="12" height="6" fill="#b23a2e"/><rect x="12" y="31" width="12" height="5" fill="#d2b432"/></g><rect x="110" y="12" width="4" height="24" fill="#e8e4dc"/><rect x="109" y="9" width="6" height="4" fill="#ffd070"/></svg><b>Rustport Docks</b><small>Huge harbour: container maze, ship, crane and generators</small></button>
         </div>
       </div>
-      <div class="sec">
+      <div class="sec" id="diffSec">
         <h2 class="sh"><i>3</i>Difficulty</h2>
         <div id="diffs" role="radiogroup" aria-label="Select difficulty"></div>
         <div id="dInfo"></div>
       </div>
-      <div class="sec">
+      <div class="sec" id="plrSec">
         <h2 class="sh"><i>4</i>Player</h2>
-        <div class="tgs" style="margin-bottom:10px"><label class="tgl"><input type="checkbox" id="tMus" checked>Dynamic music</label></div>
-        <div id="nameRow"><input id="pName" class="sel" type="text" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Player name" placeholder="Your name"></div>
+        <div class="plr"><div id="nameRow"><input id="pName" class="sel" type="text" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Player name" placeholder="Your name"></div><label class="tgl"><input type="checkbox" id="tMus" checked>Dynamic music</label></div>
       </div>
-      <div class="acts"><button class="btn alt" id="bBack">Back</button><button class="btn alt" id="bLb" type="button">Leaderboard</button><button class="btn alt" id="bEl" type="button">Elements</button><button class="btn" id="bPlay">Deploy</button></div>
+      <div class="acts" id="sActs"><button class="btn alt" id="bBack"><span aria-hidden="true">←</span> Back</button><button class="btn alt" id="bLb" type="button">Leaderboard</button><button class="btn alt" id="bEl" type="button">Elements</button><div id="sSum" aria-live="polite"></div><button class="btn" id="bPlay">Deploy <span aria-hidden="true">▸</span></button></div>
       <div id="bestS"></div>
       <details id="ctrl"><summary>Controls</summary>
         <div class="keys dk">
@@ -2482,7 +2507,7 @@ const ELE={
  water:{n:'Water',c:'#4fa8ff',map:'port',svg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5C9 7 5.5 10.6 5.5 14.6a6.5 6.5 0 0 0 13 0C18.5 10.6 15 7 12 2.5z"/></svg>',
   d:L=>[`Regenerate ${(.025*L).toFixed(2)}% max HP per second`,`Skill cooldowns ${(.3*L).toFixed(1)}% faster`,`Max mana ${300+8*(L-1)}`,'K Water Ball · 30 mana','L Water Clone · 5 mana/s each, max 4 (each clone has 100 mana and casts Water Ball)','O Ocean Domain · 25 mana/s (enemies −20% defense, −10% attack, −20% speed · you: mana ×1.5, HP regen ×2, +2 free clones)']},
  earth:{n:'Earth',c:'#b0864a',map:'city',svg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2.5 20h19zM12 9.2l4.3 7.8H7.7z" fill-rule="evenodd"/></svg>',
-  d:L=>[`Max health +${(.8*L).toFixed(1)}%`,`Damage taken −${(.2*L).toFixed(1)}%`,`Max energy ${1000+20*(L-1)}`,'K Earth Ball · 100 energy · sucks in zombies, barrels, cars and buildings, grows, explodes after 5s','L Earth Golem · 500 energy · max 2 · 5000 HP · splits into 2 mini golems (1500 HP) that explode when they fall']}},
+  d:L=>[`Max health +${(.8*L).toFixed(1)}%`,`Damage taken −${(.2*L).toFixed(1)}%`,`Max energy ${1000+20*(L-1)}`,'K Earth Ball · 100 energy · sucks in zombies, barrels, cars and buildings, grows, explodes after 5s','L Earth Golem · 500 energy · max 2 · 5000 HP · splits into 2 mini golems (1500 HP) that explode when they fall','O Earthquake · 300 energy · 4.5s quake around you · stuns, launches and spikes zombies, cracks buildings, ends with a final tremor']}},
 ELK=['fire','wind','water','earth'],ELMAXL=100,eleCost=L=>5+L;
 const eleLv=id=>ELS.own[id]||0,eleSave=()=>{try{localStorage.setItem('duskEle',JSON.stringify(ELS))}catch(e){}};
 function eleB(id,per){return ELS.eq===id&&ELS.own[id]?per*ELS.own[id]:0}
@@ -2895,8 +2920,8 @@ Object.assign(sfx,{
  waterOff(){tone(320,90,.45,.1,'sine');nz(.45,600,.6,.12,'lowpass')}});
 /* ---------- earth element skills (energy) ---------- */
 var EAR={en:0,max:1000,fcd:0,nm:0};
-const earOn=()=>ELS.eq==='earth'&&eleLv('earth')>0,earMax=()=>1000+20*(Math.max(1,eleLv('earth'))-1),earRegen=()=>25+.3*eleLv('earth'),EARC=[100,500];
-const ESK=[{id:'ball',n:'Earth Ball',k:'K',c:'#c09a58',cost:'100',svg:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="6.500"/><path d="M3 5l2.500 2M20 4l-2 2.500M4 19l2.500-2M21 18l-2.500-2M12 1.500v2.500M12 20v2.500" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" fill="none"/><path d="M8.500 10.500l2-1.500 2.500 1-1 2.500-3 .5z" fill="#2a1a08" opacity=".4"/></svg>'},{id:'golem',n:'Earth Golem',k:'L',c:'#a07840',cost:'500',svg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 3h8l2 4v4l2 2v4h-3l-1-2v6h-3v-5h-2v5H8v-6l-1 2H4v-4l2-2V7z"/><rect x="9.500" y="6.500" width="2" height="1.600" fill="#2a1a08" opacity=".6"/><rect x="13" y="6.500" width="2" height="1.600" fill="#2a1a08" opacity=".6"/></svg>'}];
+const earOn=()=>ELS.eq==='earth'&&eleLv('earth')>0,earMax=()=>1000+20*(Math.max(1,eleLv('earth'))-1),earRegen=()=>25+.3*eleLv('earth'),EARC=[100,500,300];
+const ESK=[{id:'ball',n:'Earth Ball',k:'K',c:'#c09a58',cost:'100',svg:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="6.500"/><path d="M3 5l2.500 2M20 4l-2 2.500M4 19l2.500-2M21 18l-2.500-2M12 1.500v2.500M12 20v2.500" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" fill="none"/><path d="M8.500 10.500l2-1.500 2.500 1-1 2.500-3 .5z" fill="#2a1a08" opacity=".4"/></svg>'},{id:'golem',n:'Earth Golem',k:'L',c:'#a07840',cost:'500',svg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 3h8l2 4v4l2 2v4h-3l-1-2v6h-3v-5h-2v5H8v-6l-1 2H4v-4l2-2V7z"/><rect x="9.500" y="6.500" width="2" height="1.600" fill="#2a1a08" opacity=".6"/><rect x="13" y="6.500" width="2" height="1.600" fill="#2a1a08" opacity=".6"/></svg>'},{id:'quake',n:'Earthquake',k:'O',c:'#d8a860',cost:'300',svg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M1.500 21h21v1.500h-21z"/><path d="M12 21l-1.400-4 2-3-1.600-3.500 1.400-3.500" stroke="currentColor" stroke-width="1.900" fill="none" stroke-linejoin="round"/><path d="M3 21l2.500-6 2 3 1.500-4L11 21zM13 21l2-5 1.500 2.500 2-5.500L21 21z"/><path d="M2 5.500q2-2 4 0t4 0M14 5.500q2-2 4 0t4 0" stroke="currentColor" stroke-width="1.600" fill="none" stroke-linecap="round"/></svg>'}];
 const eskEls=ESK.map(()=>[]);
 {const mk=(par,touch)=>ESK.forEach((k,i)=>{const e=document.createElement('div');e.className=(touch?'tb ':'')+'sk fe etk hide';e.dataset.fe=i;e.style.setProperty('--c',k.c);e.title=k.n+' ('+k.cost+' energy)';
   e.innerHTML=k.svg+'<em class="cd"></em><s></s><i class="fmc">'+k.cost+'</i><kbd>'+k.k+'</kbd>';par.appendChild(e);eskEls[i].push({e})});
@@ -2905,9 +2930,9 @@ const eRockT=tex(128,(g,s)=>{g.fillStyle='#8a6c44';g.fillRect(0,0,s,s);for(let i
 const eRockM=new THREE.MeshLambertMaterial({map:eRockT,flatShading:true}),eRockG=new THREE.IcosahedronGeometry(1,1),eChG=new THREE.DodecahedronGeometry(1,0),EBRN=new THREE.Color(0xb88a50);
 const eballs=[];
 function eNoEn(){if(T-EAR.nm<.8)return;EAR.nm=T;msg('Not enough energy','',.9);sfx.empty();for(const o of eskEls.flat()){o.e.classList.remove('nom');void o.e.offsetWidth;o.e.classList.add('nom')}const m=$('mana');m.classList.remove('nom');void m.offsetWidth;m.classList.add('nom')}
-function earthReset(){for(const a of allies.slice())if(a.kind==='golem'||a.kind==='mgolem')killAlly(a,false,true);EAR.max=earMax();EAR.en=earOn()?EAR.max:0;EAR.fcd=0;for(const b of eballs)eKill(b);eballs.length=0;eskKey=''}
+function earthReset(){for(const a of allies.slice())if(a.kind==='golem'||a.kind==='mgolem')killAlly(a,false,true);EAR.max=earMax();EAR.en=earOn()?EAR.max:0;EAR.fcd=0;for(const b of eballs)eKill(b);eballs.length=0;for(const q of quakes)qKill(q);quakes.length=0;eskKey=''}
 function eKill(b){scene.remove(b.g,b.sh);b.dust.material.dispose();b.sh.material.dispose()}
-function earthUse(i){if(state!=='play'||!earOn())return;if(i===0)earthBall();else if(i===1)earthGolem()}
+function earthUse(i){if(state!=='play'||!earOn())return;if(i===0)earthBall();else if(i===1)earthGolem();else if(i===2)earthQuake()}
 function earthBall(){if(EAR.fcd>0)return;if(EAR.en<100){eNoEn();return}EAR.en-=100;EAR.fcd=.5;
  const d=new V3();camera.getWorldDirection(d);const o=camera.position.clone().addScaledVector(d,1.2);o.y-=.2;
  const g=new THREE.Group(),rock=new THREE.Mesh(eRockG,eRockM),dust=wSp(0xb88a50,6,.55),orb=[];g.add(rock,dust);
@@ -2960,7 +2985,49 @@ function golemFall(a){const p=a.p.clone();for(const sd of[-1,1]){const m=eGolem(
  burst(_c2.set(p.x,p.y+1.5,p.z),0x8a6a40,30,9,.8);debris(_c2,0x6a5a40,14,10);ffRing(new V3(p.x,.1,p.z),7,0xd0a060);sfx.earthBoom();shake=Math.max(shake,.8);msg('GOLEM FALLEN','Two mini golems rise from the rubble',2)}
 function miniBoom(a){const p=new V3(a.p.x,a.p.y+1,a.p.z),L=eleLv('earth');explode(p,(140+14*L)*atkM(),5.8);ffRing(p,6,0xd0a060);glow(p,16,.5,0xffd090);burst(p,0x8a6a40,26,11,.8);
  for(let k=0;k<(TOUCH?8:18);k++){const an=rand(0,6.28),sp=rand(6,15);fx(p.x,p.y,p.z,Math.cos(an)*sp,rand(1,6),Math.sin(an)*sp,rand(.5,.9),rand(.6,1.1),.2,3).col=EBRN}}
-function earthTick(dt){EAR.fcd=Math.max(0,EAR.fcd-dt);
+/* skill 3: earthquake */
+const quakes=[],QDUR=4.5,qSpG=new THREE.ConeGeometry(1,1,5),qCrM=new THREE.MeshBasicMaterial({color:0x120a04,transparent:true,depthWrite:false}),qLvM=rAdd(0xff8a30,.9),qSegG=new THREE.PlaneGeometry(1,1);
+function qKill(q){scene.remove(q.g);for(const s of q.sp)scene.remove(s.m);q.crM.dispose();q.lvM.dispose()}
+function earthQuake(){if(EAR.fcd>0)return;if(quakes.length){msg('Earthquake already active','',1);sfx.empty();return}if(EAR.en<300){eNoEn();return}EAR.en-=300;EAR.fcd=.5;
+ const L=eleLv('earth'),c=new V3(P.pos.x,Math.max(groundAt(P.pos.x,P.pos.z,.3,P.pos.y+.5),0),P.pos.z),R=26+.12*L,g=new THREE.Group(),crM=qCrM.clone(),lvM=qLvM.clone(),cr=[];
+ g.position.set(c.x,c.y+.04,c.z);scene.add(g);
+ const N=TOUCH?8:13;for(let i=0;i<N;i++){let a=i/N*6.283+rand(-.2,.2),x=0,z=0,d=0;const len=R*rand(.55,1);
+  while(d<len){const sl=rand(1.6,3.2),na=a+rand(-.45,.45),nx=x+Math.sin(na)*sl,nz=z+Math.cos(na)*sl,w=Math.max(.12,.5*(1-d/len))+.08,mx=(x+nx)/2,mz=(z+nz)/2;
+   const m=new THREE.Mesh(qSegG,crM),gl=new THREE.Mesh(qSegG,lvM);for(const o of[m,gl]){o.rotation.set(-Math.PI/2,0,na);o.position.set(mx,o===gl?.015:.03,mz);o.scale.set(.01,sl+.15,1);g.add(o)}
+   cr.push({m,gl,w,d,sl});x=nx;z=nz;a=na;d+=sl}}
+ quakes.push({p:c,t:0,R,L,g,cr,crM,lvM,sp:[],pt:0,st:.15,rt:0,fxT:0});
+ ffRing(c,R*.35,0xffffff);ffRing(c,R*.7,0xd0a060);glow(_c2.set(c.x,c.y+.5,c.z),18,.6,0xd0a060);burst(_c2,0x8a6a40,TOUCH?24:50,12,1);debris(_c2,0x6a5a40,TOUCH?8:18,11);
+ sfx.earthBoom();sfx.quake();shake=Math.max(shake,1.2);hitStop=Math.max(hitStop,.06);kick=Math.max(kick,.6);msg('EARTHQUAKE','The ground splits · zombies are thrown, stunned and crushed by rock spikes',2.6)}
+function qSpike(q,x,z,big){const gy=Math.max(groundAt(x,z,.3,20),0),h=(big?4.2:2.6)*rand(.8,1.2),r=(big?1.1:.75)*rand(.8,1.2),m=new THREE.Mesh(qSpG,eRockM);m.castShadow=!TOUCH;m.rotation.set(rand(-.2,.2),rand(0,6),rand(-.2,.2));m.position.set(x,gy-h*.55,z);m.scale.set(r,h,r);scene.add(m);
+ q.sp.push({m,x,z,gy,h,t:0});const c=_c3.set(x,gy+.3,z);burst(c,0x8a6a40,TOUCH?6:12,8,.7);debris(c,0x6a5a40,TOUCH?3:6,8);
+ for(let k=0;k<(TOUCH?3:7);k++){const a=rand(0,6.28),s=rand(3,8);fx(x,gy+.3,z,Math.cos(a)*s,rand(2,6),Math.sin(a)*s,rand(.5,.9),rand(.6,1.1),.2,3).col=EBRN}
+ const dmg=(120+12*q.L)*atkM()*(big?1.5:1);
+ for(const zz of zombies.slice()){if(zz.rise>0||zz.dead)continue;const d=Math.hypot(zz.p.x-x,zz.p.z-z);if(d>r+zz.r+1.2)continue;hurtZ(zz,dmg,null,false);if(!zz.t.boss){zz.vy=Math.max(zz.vy,zz.type==='tank'?7:13);zz.on=false;zz.qs=Math.max(zz.qs||0,1.6)}}
+ for(const pr of props){if(Math.hypot(pr.p.x-x,pr.p.z-z)<r+1.5){pr.v.y+=rand(8,13);pr.w.x+=rand(-4,4);pr.w.z+=rand(-4,4);pr.sleep=false;pr.st=0}}}
+function quakeTick(dt){for(let i=quakes.length-1;i>=0;i--){const q=quakes[i],c=q.p,R=q.R;q.t+=dt;const t=q.t,on=t<QDUR,gr=Math.min(1,t/.9),fade=on?1:Math.max(0,1-(t-QDUR)/1.2);
+  for(const s of q.cr){const k=clamp((gr*R*1.05-s.d)/s.sl,0,1);s.m.scale.x=Math.max(.01,s.w*k);s.gl.scale.x=Math.max(.01,s.w*k*1.35)}
+  q.crM.opacity=.9*fade;q.lvM.opacity=(.3+.2*Math.sin(t*9))*fade*(on?1:.6);
+  for(let j=q.sp.length-1;j>=0;j--){const s=q.sp[j];s.t+=dt;const u=s.t<.18?s.t/.18:s.t<1.3?1:Math.max(0,1-(s.t-1.3)/.6);s.m.position.y=s.gy-s.h*.55+s.h*.9*u;if(s.t>1.95){scene.remove(s.m);q.sp.splice(j,1)}}
+  if(on){shake=Math.max(shake,.3+.25*Math.sin(t*3)**2);
+   q.pt-=dt;if(q.pt<=0){q.pt=.5;sfx.earthOpen();
+    for(const z of zombies.slice()){if(z.rise>0||z.dead)continue;const d=Math.hypot(z.p.x-c.x,z.p.z-c.z);if(d>R)continue;const k=1-d/R*.6,big=z.t.boss;
+     hurtZ(z,(28+3*q.L)*atkM()*k,null,false);z.qs=Math.max(z.qs||0,big?.4:.9);if(z.on&&!big){z.vy=(z.type==='tank'?3:rand(4.5,7))*k;z.on=false;z.v.x+=rand(-3,3);z.v.z+=rand(-3,3);z.kb=.3}}
+    for(const pr of props){const d=Math.hypot(pr.p.x-c.x,pr.p.z-c.z);if(d>R)continue;pr.v.y+=rand(2.5,5.5)*(1-d/R*.5);pr.v.x+=rand(-1.5,1.5);pr.v.z+=rand(-1.5,1.5);pr.w.x+=rand(-2,2);pr.w.z+=rand(-2,2);pr.sleep=false;pr.st=0;if(pr.ex&&!pr.fuse&&d<R*.5&&Math.random()<.25)pr.fuse=rand(.3,1)}
+    for(const cp of corpses){if(cp.sink>0)continue;if(Math.hypot(cp.p.x-c.x,cp.p.z-c.z)<R){cp.vy=rand(3,6);cp.t=0}}}
+   q.st-=dt;if(q.st<=0){q.st=TOUCH?.32:.2;const tg=zombies.filter(z=>!z.dead&&z.rise<=0&&Math.hypot(z.p.x-c.x,z.p.z-c.z)<R);
+    if(tg.length&&Math.random()<.7){const z=tg[Math.random()*tg.length|0];qSpike(q,z.p.x+rand(-.5,.5),z.p.z+rand(-.5,.5),z.type==='tank'||z.t.boss)}
+    else{const a=rand(0,6.28),r=rand(4,R);qSpike(q,clamp(c.x+Math.sin(a)*r,-A+1,A-1),clamp(c.z+Math.cos(a)*r,-A+1,A-1),false)}}
+   q.rt-=dt;if(q.rt<=0){q.rt=TOUCH?.3:.16;const cand=[];for(const e of statics){const bb=e.b,d=Math.hypot(Math.max(bb.x0-c.x,0,c.x-bb.x1),Math.max(bb.z0-c.z,0,c.z-bb.z1));if(d<R*.85)cand.push(e)}
+    if(cand.length){const e=cand[Math.random()*cand.length|0],bb=e.b,vol=(bb.x1-bb.x0)*(bb.top-bb.y0)*(bb.z1-bb.z0),hp=new V3(clamp(c.x,bb.x0-2,bb.x1+2),bb.y0+rand(0,Math.max(.5,bb.top-bb.y0)),clamp(c.z,bb.z0-2,bb.z1+2));if(vol>40&&e.h0)erode(e,hp);else ripStatic(e,hp)}}
+   if(gridDirty&&T-gridT>.6){gridDirty=false;gridT=T;buildGrid()}
+   q.fxT-=dt;let n=0;while(q.fxT<=0&&n++<4){q.fxT+=TOUCH?.06:.025;const a=rand(0,6.28),r=rand(1,R),x=c.x+Math.sin(a)*r,z=c.z+Math.cos(a)*r,gy=Math.max(groundAt(x,z,.1,c.y+2),0)+.15;fx(x,gy,z,rand(-1.5,1.5),rand(1,3),rand(-1.5,1.5),rand(.7,1.2),rand(.8,1.5),2.2,3).col=EBRN}
+   if(t+dt>=QDUR){const L=q.L,dmg=(260+24*L)*atkM(),p=new V3(c.x,c.y+.6,c.z);
+    for(const z of zombies.slice()){if(z.rise>0||z.dead)continue;const d=Math.hypot(z.p.x-c.x,z.p.z-c.z);if(d>R)continue;const k=1-d/R*.7;hurtZ(z,dmg*k,null,false);if(!z.t.boss){z.vy=Math.max(z.vy,(z.type==='tank'?5:10)*k);z.on=false;z.qs=Math.max(z.qs||0,1.4)}}
+    for(let k=0;k<3;k++)ffRing(c,R*(.4+k*.3),k?0xd0a060:0xffffff);glow(p,R*2.2,.8,0xd0a060);burst(p,0x8a6a40,TOUCH?30:70,16,1.1);debris(p,0x6a5a40,TOUCH?10:24,14);
+    for(let k=0;k<(TOUCH?5:9);k++){const a=k/(TOUCH?5:9)*6.28,r=R*rand(.3,.7);qSpike(q,clamp(c.x+Math.sin(a)*r,-A+1,A-1),clamp(c.z+Math.cos(a)*r,-A+1,A-1),true)}
+    sfx.earthBoom();shake=Math.max(shake,1.6);hitStop=Math.max(hitStop,.08);msg('EARTHQUAKE','Final tremor',1.4)}}
+  else if(fade<=0&&!q.sp.length){qKill(q);quakes.splice(i,1)}}}
+function earthTick(dt){EAR.fcd=Math.max(0,EAR.fcd-dt);quakeTick(dt);
  for(let i=eballs.length-1;i>=0;i--){const b=eballs[i],p=b.p;b.t+=dt;
   if(b.ph===0){b.rs=.4+Math.min(1,b.t/.2)*.5;const ox=p.x,oy=p.y,oz=p.z;b.v.y-=3*dt;p.addScaledVector(b.v,dt);
    if(Math.random()<.9)fx(p.x+rand(-.3,.3),p.y+rand(-.3,.3),p.z+rand(-.3,.3),rand(-1,1),rand(-1,1),rand(-1,1),rand(.3,.5),.6,.15,3).col=EBRN;
@@ -2985,6 +3052,7 @@ function earthHud(){const w=earOn()&&state==='play',m=$('mana');
 Object.assign(sfx,{
  earthCast(){tone(110,60,.4,.3,'sawtooth',0,500);nz(.4,300,.6,.3,'lowpass');tone(500,200,.2,.06,'triangle')},
  earthOpen(){tone(70,40,1,.35,'sine');nz(.9,250,.5,.4,'lowpass');nz(.8,900,.8,.12,'bandpass',.1)},
+ quake(){for(let i=0;i<6;i++){nz(.85,110+rand(0,40),.9,.5,'lowpass',i*.75);nz(.7,450,.4,.12,'bandpass',i*.75+.1)}tone(48,30,4.4,.45,'sine')},
  earthBoom(){nz(.9,160,.5,1,'lowpass');tone(70,20,2,.6,'sine');nz(.7,1200,.6,.3,'bandpass',.05);nz(.5,3000,.6,.15,'highpass',.02);tone(140,35,1.2,.3,'sawtooth',.05,300)}});
 function recalcMhp(){P.mhp=Math.round((CL[pCls].hp+(pCls==='fighter'&&clT>0?100:0)+(pCls==='demon'?dmnK:0)+25*(PRK.vita||0)+(BRW.iron?250:0))*(1+eleB('earth',.008)));P.hk=Math.sqrt(P.mhp/100);if(P.hp>P.mhp)P.hp=P.mhp}
 function setClsUI(){const c=CL[pCls];for(let i=0;i<2;i++){const sk=c.sk[i],K=SK[7+i];if(sk){K.n=sk.n;K.cd=sk.cd;K.c=sk.c}
@@ -3288,14 +3356,14 @@ function update(dt){
   z.runB+=((z.type==='runner'||z.sprint>0?1:0)-z.runB)*Math.min(1,dt*5);if(z.t.kite){const sx=-tz*z.strafe,sz=tx*z.strafe;if(dist<9){wx=-tx+sx;wz=-tz+sz}else if(dist<17){wx=sx;wz=sz}}
   if(z.detour>0){z.detour-=dt;const c=z.dsign;[wx,wz]=[-wz*c,wx*c]}
   for(const q of zombies){if(q===z)continue;const ex=z.p.x-q.p.x,ez=z.p.z-q.p.z,e=Math.hypot(ex,ez),rr=z.r+q.r+.25;if(e<rr&&e>0){wx+=ex/e*(rr-e)*2;wz+=ez/e*(rr-e)*2}}
-  const wl=Math.hypot(wx,wz)||1,close=!z.t.ranged&&dist<z.r+(toD?DR.r+.35:zA?zA.r+.35:.55),sp=close?0:z.spd*(WIND.ult?.2:1)*(z.wet?.8:1)*(z.sprint>0?(z.type==='tank'?2.2:1.9):1)*(z.swing>0?.4:1),ka=z.kb>0?Math.min(1,dt*.7):z.leaping>0&&!z.on?0:Math.min(1,dt*(z.on?5:1));
+  const wl=Math.hypot(wx,wz)||1,close=!z.t.ranged&&dist<z.r+(toD?DR.r+.35:zA?zA.r+.35:.55),sp=close?0:z.spd*(WIND.ult?.2:1)*(z.qs>0?.25:1)*(z.wet?.8:1)*(z.sprint>0?(z.type==='tank'?2.2:1.9):1)*(z.swing>0?.4:1),ka=z.kb>0?Math.min(1,dt*.7):z.leaping>0&&!z.on?0:Math.min(1,dt*(z.on?5:1));
   z.v.x+=(wx/wl*sp-z.v.x)*ka;z.v.z+=(wz/wl*sp-z.v.z)*ka;const ox=z.p.x,oz=z.p.z;z.p.x+=z.v.x*dt;z.p.z+=z.v.z*dt;collide(z.p,z.r,z.p.y,.45);
   const zg=groundAt(z.p.x,z.p.z,z.r,z.p.y);z.vy-=22*dt;z.p.y+=z.vy*dt;if(z.p.y<=zg){z.p.y=zg;z.vy=0;z.on=true}else z.on=false;
   const moved=Math.hypot(z.p.x-ox,z.p.z-oz);
   if(sp>0&&moved<sp*dt*.3){z.stuck+=dt;if(z.stuck>.45){z.stuck=0;if(z.on&&z.type!=='tank'&&Math.random()<.6)z.vy=8.6;else{z.detour=rand(.8,1.4);z.dsign=Math.random()<.5?1:-1}}}else z.stuck=Math.max(0,z.stuck-dt);
   let dy=Math.atan2(dx,dz)-z.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));z.yaw+=dy*Math.min(1,dt*6);z.g.position.copy(z.p);z.g.rotation.y=z.yaw;
   z.ph+=moved*2.6/z.s;
-  z.swing=Math.max(0,z.swing-dt);if(z.kb>0)z.kb-=dt;animZ(z,dt*(WIND.ult?.25:1),moved);
+  z.swing=Math.max(0,z.swing-dt);if(z.kb>0)z.kb-=dt;if(z.qs>0)z.qs-=dt;animZ(z,dt*(WIND.ult?.25:1),moved);
   const wzk=WIND.ult?.2:1;z.acd-=dt*wzk;z.cd-=dt*wzk;z.gr-=dt;if(z.gr<0){z.gr=rand(4,9);if(dist<22)sfx.groan(1-dist/22,z.s)}
   if(toD){if(dist<z.r+DR.r+.7&&z.acd<=0){z.acd=1.1;z.swing=.35;z.sprint=0;hurtDragon(z.dmg)}}
   else if(zA){if(dist<z.r+zA.r+.7&&z.acd<=0){z.acd=1.1;z.swing=.35;z.sprint=0;hurtAlly(zA,z.dmg)}}
@@ -3969,6 +4037,17 @@ tl.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedT
 const tend=e=>{for(const t of e.changedTouches){if(t.identifier===joy.id){joy.id=null;joy.x=joy.y=0;jb.style.display='none'}if(t.identifier===look.id)look.id=null;if(touchFire&&t.identifier===touchFire-1){touchFire=false;$('bFire').classList.remove('on')}}};
 tl.addEventListener('touchend',tend);tl.addEventListener('touchcancel',tend);
 }
+</script>
+<script>
+(()=>{const box=document.getElementById('sSum'),menu=document.getElementById('menu');if(!box)return;
+ const pick=(sel,f)=>{const e=document.querySelector(sel+'[aria-checked=true]');return e?f(e):null};
+ const up=()=>{const out=[];const m=pick('.mc',e=>[e.querySelector('b').textContent,e.style.getPropertyValue('--c')]);if(m)out.push(m);
+  if(menu.classList.contains('em')){const b=pick('.ebb',e=>[e.textContent+' boss',e.style.getPropertyValue('--c')]);if(b)out.push(b)}
+  else{const mp=pick('.mapc',e=>[e.querySelector('b').textContent,'#f3c08a']);if(mp)out.push(mp)}
+  const d=pick('.dc',e=>[(e.querySelector('b')||e).textContent,getComputedStyle(e).getPropertyValue('--c')]);if(d)out.push(d);
+  const h=out.map(([t,c])=>'<span style="--c:'+(c||'#f3c08a').trim()+'">'+t.replace(/</g,'&lt;')+'</span>').join('');if(box.innerHTML!==h)box.innerHTML=h};
+ new MutationObserver(up).observe(document.getElementById('pSetup'),{subtree:true,attributes:true,attributeFilter:['aria-checked']});
+ new MutationObserver(up).observe(menu,{attributes:true,attributeFilter:['class','data-step']});up()})();
 </script>
 </body>
 </html>
