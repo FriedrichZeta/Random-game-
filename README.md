@@ -193,3 +193,6 @@ The **Starting round** slider in the setup screen works in Survival, Horde, Boss
 
 ### Real drink and burp sound
 Drink and burp now use a real recording (embedded in `index.html` as two small base64 mp3 clips). The old made-up glug, pour, swallow, ahh and burp sounds are removed. Drink animation is slowed to match the clip: raise bottle, about 3.3 s of gulps, toss, then the burp at about 4.3 s.
+
+### Settings
+New Settings panel (title screen and pause menu): master volume, music volume, sound effects volume, mouse sensitivity, touch sensitivity, dynamic music toggle, and Reset. Saved in the browser.
