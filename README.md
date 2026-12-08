@@ -1,5 +1,7 @@
 # Dusk Arena FPS
 
+![Dusk Arena key art](https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094226_51ccfab9-7338-454e-9a5f-7bcb3a073632.png)
+
 A 3D zombie-survival FPS that runs in the browser. The whole game is one file, `index.html`, built with Three.js.
 
 ## Play
@@ -13,7 +15,7 @@ Open `index.html` in a modern browser. If GitHub Pages is turned on for this rep
 - **Random class:** every run rolls a class (No class 50%, Tank 30%, Assassin 10%, Vampire 5%, Demon 3%, Fighter 2%).
 - **Training mode:** gives you every weapon and skill, and you pick the starting round and class.
 - **Weapons:** unlocked through a gacha chest, as single pulls or 5× pulls.
-  - Includes the Mythic **Dragon Rifle** and the Secret **Void Sword**.
+  - Includes the Mythic **Dragon Rifle**, the Mythic **Storm Wyrm** and the Secret **Void Sword**.
 - **Skills:** Grenade, Shockwave, Heal, Rage, Black Hole, Summon Dragon, and the Void Sword ultimate **Dimension Rift**.
   - Walk into the rift to fight in the **Void realm**.
 - **Melee:** Void Sword, the two-handed Titan Greatsword (Fighter) and dual-wielded Shadow Twin Blades (Assassin), with 3-hit combos. Slash direction follows your mouse flick or WASD.
@@ -71,7 +73,7 @@ Scores are sent from the browser, so a real backend should validate them on the 
 | Mouse | Look |
 | Click | Fire |
 | Right click | Aim / scope |
-| Shift | Sprint |
+| Shift | Sprint (hold while scoped to hold your breath) |
 | C | Slide |
 | Space | Jump |
 | R | Reload |
@@ -196,7 +198,7 @@ The **Starting round** slider in the setup screen works in Survival, Horde, Boss
 Drink and burp now use a real recording (embedded in `index.html` as two small base64 mp3 clips). The old made-up glug, pour, swallow, ahh and burp sounds are removed. Drink animation is slowed to match the clip: raise bottle, about 3.3 s of gulps, toss, then the burp at about 4.3 s.
 
 ### Settings
-New Settings panel (title screen and pause menu): master volume, music volume, sound effects volume, mouse sensitivity, touch sensitivity, dynamic music toggle, and Reset. Saved in the browser.
+New Settings panel (title screen and pause menu): master volume, music volume, sound effects volume, mouse sensitivity, touch sensitivity, cinematic effects (0 turns them off), dynamic music toggle, and Reset. Saved in the browser.
 
 ### Thunder Revolver (Epic)
 New six-shooter from the gacha (Epic pool). 95 damage, pierce 2, 6 rounds, slow 2 s cylinder reload. Layered shot sound (hammer click, sharp crack, body, low thump, long echo tail and a late slap-back reflection), heavy spring recoil, cylinder turns one chamber per shot, all 6 shells drop on reload. The last bullet in the cylinder is a Thunder round: 2× damage, +2 pierce, blue tracer, thunder crack and screen shake.
@@ -210,6 +212,62 @@ Per gun, in the upgrade shop (U). Shown on the gun model.
 - Scope (150): +60% zoom, −30% spread when aiming (not on guns that already have a scope)
 - Silencer (180): quiet shot sound, no muzzle flash, −20% recoil (not on Plasma or Rocket)
 - Ext. Mag (200): +50% magazine
+
+## Realism update
+
+**Graphics**
+- Filmic tone mapping: deeper shadows and highlights that roll off instead of clipping.
+- Bloom on fire, muzzle flashes and glowing items, and a sun glare that buildings and cars block.
+- Colour grading per map: warm desert, teal-shadowed city, cold hospital, blue-grey docks.
+- At low health the screen loses colour and the edges darken.
+- Soft blob shadows under zombies on phones (phones don't draw real shadows).
+- New **Cinematic effects** slider in Settings. The game also turns the effects down on slow devices.
+
+**Gunplay**
+- Aim sway that grows when scoped, moving or out of breath. Hold **Shift** while scoped to steady your aim for about 4 s.
+- Sprinting tires you out: panting and a shakier aim.
+- Magazine rifles and pistols keep a round chambered (30+1). Reloading from empty takes 20% longer.
+- Shotguns, pistols and SMGs lose damage at long range.
+- Each shot tilts the camera slightly.
+
+**Zombies**
+- Varied speeds and a side-to-side weave as they approach. Walkers sometimes trip.
+- Shots make them stagger back, and headshots snap the head back.
+- Leg shots do 75% damage but cripple: a limp, stumbles and up to about 40% slower movement.
+
+**Sound**
+- Footsteps that change with the ground (sand, concrete, tile, metal).
+- Echoes per map, from long desert echoes to tight hospital corridors.
+- Zombie groans carry farther and come from their direction.
+- Heartbeat and muffled hearing at low health. Ears ring after a close explosion.
+
+Also fixes a rare bug where steering in mid-air while your speed was zero broke the player's position.
+
+## Storm Wyrm (Mythic)
+
+![Storm Wyrm key art](https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_093327_c16ea594-42be-41d9-a546-621f8c1635ef.png)
+
+*Key art generated with Higgsfield.*
+
+A dragon-headed lightning cannon from the chest (Mythic, shared 50/50 with the Dragon Rifle). Blue-scaled body, gold horns, glowing eyes and spinning coil rings on the barrel.
+- **Every shot:** an instant lightning bolt (58 damage, more on headshots) that jumps to up to 3 nearby zombies, losing 30% damage per jump. Survivors are shocked: they stumble and crackle with sparks. A bolt that hits a wall arcs to a zombie near the impact.
+- **Every 8th shot:** a **Thunder Wyrm**, a glowing lightning serpent that hunts zombies, zaps anything in reach about 7 times a second and hits whatever it flies through. It ends in a lightning storm with up to 7 strikes from the sky.
+- 16-shot magazine, 96 reserve, 2.1 s reload. Its own thunder-crack shot, chain zaps, wyrm roar and rolling thunder.
+
+## Higgsfield art and announcer
+
+All of this was generated with Higgsfield and is loaded from Higgsfield's image and audio links, so it needs an internet connection. If a file can't load, the game simply goes without it.
+
+- **Title screen:** painted key art behind the logo.
+- **Map cards:** painted scenes for Desert Dusk, Ruined City, Abandoned Hospital and Rustport Docks in the setup screen.
+- **Class portraits:** Tank, Fighter, Assassin, Vampire and Demon portraits in the class reveal card.
+- **Boss banners:** Bloated Brute, The Warden, Colossus, Abomination and Titan each get a short splash banner when they arrive.
+- **Announcer voice:** 15 spoken lines, such as "Get ready. They're rising.", "Boss incoming!", "Wave cleared.", "Mythic weapon!", "Thunder Wyrm!", "Low health. Find cover!", "Second wind!", "New record!" and "You fell." The announcer follows the master and sound-effects volume settings.
+
+| Bosses | |
+| --- | --- |
+| ![Bloated Brute](https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094232_0bb837cf-a13c-481d-99b3-99b620dbffbb.png) | ![The Warden](https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094222_bd664fc4-7603-4038-963d-b22e5bc114e2.png) |
+| ![Colossus](https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094245_ee990688-84dd-4050-beb6-b6ea3e85d6c1.png) | ![Abomination](https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094243_ffca2f66-fba4-4840-a62c-b68583540a1f.png) |
 
 ## Setup screen redesign
 - Wide screens: two-column layout (Mode on the left, Battleground and Difficulty on the right) that fits without scrolling.
