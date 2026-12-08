@@ -199,3 +199,13 @@ New Settings panel (title screen and pause menu): master volume, music volume, s
 
 ### Thunder Revolver (Epic)
 New six-shooter from the gacha (Epic pool). 95 damage, pierce 2, 6 rounds, slow 2 s cylinder reload. Layered shot sound (hammer click, sharp crack, body, low thump, long echo tail and a late slap-back reflection), heavy spring recoil, cylinder turns one chamber per shot, all 6 shells drop on reload. The last bullet in the cylinder is a Thunder round: 2× damage, +2 pierce, blue tracer, thunder crack and screen shake.
+
+### Combat drones
+Buy in the upgrade shop (U): up to 3 drones (350 / 550 / 800 coins). They hover at your sides and back, lock on to the nearest visible zombie within 26 m and shoot it (18 damage, grows each wave). Drone power upgrade: +40% damage per level, up to Lv 4. Lost when the run ends.
+
+### Weapon attachments
+Per gun, in the upgrade shop (U). Shown on the gun model.
+- Laser (120): −45% hip-fire spread, red beam
+- Scope (150): +60% zoom, −30% spread when aiming (not on guns that already have a scope)
+- Silencer (180): quiet shot sound, no muzzle flash, −20% recoil (not on Plasma or Rocket)
+- Ext. Mag (200): +50% magazine
