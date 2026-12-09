@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Dusk Arena FPS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Chakra+Petch:wght@500;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: arcade zombie shooter, hot and urgent, a desert arena at dusk
    IDEA: a stencilled crate label / heads-up display over a sunset, with a loot-box reel
@@ -62,6 +62,69 @@ body:not(.playing) #bossSplash{display:none}
 @media (min-width:1080px) and (min-height:600px) and (max-height:820px){#modes .mc small{display:none}#modes .mc{padding:10px 14px}#modes .mc svg{width:26px;height:26px}#maps .mapc small{display:none}}
 @media (max-width:900px){#bLb,#bEl{display:none}}@media (max-width:560px){#modes{grid-template-columns:1fr!important}#modes .mc{grid-template-columns:auto 1fr;padding:10px 12px}#modes .mc svg{width:28px;height:28px}#modes .mc b{font-size:15px}#modes .mc small{font-size:12px}#sActs{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px}}@media (max-width:760px){#sActs{flex-wrap:wrap}#sSum{order:-1;flex-basis:100%;justify-content:center}#bLb,#bEl{display:none}#bPlay{flex:1}}
 @media (max-height:520px){#sActs{margin:10px -14px -12px;padding:8px 14px 8px;bottom:-12px}#sActs .btn{min-height:40px;padding:6px 14px;font-size:14px}#bPlay{font-size:16px!important;min-width:140px!important}#sSum span{padding:3px 8px;font-size:11px}}
+</style>
+<style>
+/* ===== tactical HUD theme ===== */
+#hud{--tw:#eef1f3;--tg:rgba(238,241,243,.62);--tk:rgba(6,8,10,.62);--ta:#f2c230;font-family:"Rajdhani","Chakra Petch",sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+#hud b,#hpNum,#ammo,#stats b{font-family:"Rajdhani","Russo One",sans-serif!important;font-weight:700!important}
+/* compass */
+#comp{position:absolute;left:50%;top:calc(10px + var(--sa-t));transform:translateX(-50%);width:min(440px,46vw);height:34px;overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+#compS{position:absolute;left:50%;top:0;height:22px;will-change:transform;border-bottom:1px solid rgba(255,255,255,.28)}
+#compS span{position:absolute;top:2px;transform:translateX(-50%);font:600 11px "Rajdhani",sans-serif;color:var(--tg);letter-spacing:.04em}
+#compS span::after{content:"";position:absolute;left:50%;top:15px;width:1px;height:5px;background:rgba(255,255,255,.45)}
+#compS span.c{font-size:15px;font-weight:700;color:var(--tw);top:0}#compS span.c::after{height:7px;top:17px;background:#fff}
+#compS span.m{font-size:12.5px;font-weight:700;color:var(--tw)}
+#compPin{position:absolute;left:50%;top:21px;width:0;height:0;margin-left:-5px;border:5px solid transparent;border-bottom-color:var(--ta)}
+#compDeg{position:absolute;left:50%;top:21px;transform:translateX(-50%);display:none}
+/* skills */
+body:not(.touch) .sk{border-radius:3px!important;background:linear-gradient(180deg,rgba(18,22,26,.72),rgba(6,8,10,.72))!important;border:1px solid rgba(255,255,255,.22)!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+body:not(.touch) .sk.rdy{border-color:var(--c)!important;box-shadow:inset 0 -2px 0 var(--c)}
+body:not(.touch) .sk.on{border-color:#fff!important;box-shadow:inset 0 -3px 0 var(--c),0 0 14px -2px var(--c)}
+body:not(.touch) .sk kbd{background:rgba(0,0,0,.75);border-radius:2px;font-family:"Rajdhani",sans-serif;font-weight:700}
+body:not(.touch) .sk s{font-family:"Rajdhani",sans-serif;font-weight:700;font-size:20px}
+/* health */
+#hpBox{background:linear-gradient(90deg,var(--tk),rgba(6,8,10,0))!important;border:0!important;border-left:3px solid var(--tw)!important;border-radius:0!important;padding:6px 14px 8px!important}
+#hpBox.low{border-left-color:#ff3b1f!important}
+#hpNum{font-size:34px!important;color:var(--tw);letter-spacing:.02em;line-height:1}
+#hpBox small{font:700 11px "Rajdhani",sans-serif!important;letter-spacing:.2em!important;color:var(--tg)}
+#hpBar{height:7px!important;border-radius:0!important;background:rgba(255,255,255,.12)!important;position:relative}
+#hpFill{border-radius:0!important;box-shadow:0 0 10px rgba(255,255,255,.25)!important}
+#hpBar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(6,8,10,.85) calc(10% - 2px) 10%)}
+#clsTag{border-radius:2px!important;font-family:"Rajdhani",sans-serif!important;font-size:11px!important;letter-spacing:.2em!important;background:rgba(0,0,0,.5)!important}
+#mBar{border-radius:0!important;border-width:1px!important;height:6px!important}#mNum{font-family:"Rajdhani",sans-serif!important;font-size:11px!important;top:-4px!important}
+/* ammo */
+#ammoBox{background:linear-gradient(270deg,var(--tk),rgba(6,8,10,0))!important;border:0!important;border-right:3px solid var(--tw)!important;border-radius:0!important;padding:6px 14px 8px 40px!important;min-width:200px}
+#wName{font:700 14px "Rajdhani",sans-serif!important;letter-spacing:.22em!important;text-transform:uppercase}
+#ammo{font-size:54px!important;line-height:.95!important;color:var(--tw);letter-spacing:.01em}
+#ammo span{font-size:24px!important;color:var(--tg);opacity:1!important}
+#magBar{width:100%;min-width:150px;height:4px;background:rgba(255,255,255,.14);margin:6px 0 2px;position:relative}
+#magFill{display:block;height:100%;width:100%;margin-left:auto;background:var(--tw);transition:width .12s}
+#magBar.low #magFill{background:#ff3b1f}
+#rel{font:700 13px "Rajdhani",sans-serif!important;letter-spacing:.18em;text-transform:uppercase;color:var(--ta)!important}
+#inv span{border-radius:2px!important;font-family:"Rajdhani",sans-serif!important;font-weight:700!important;background:rgba(0,0,0,.45)!important;border-color:rgba(255,255,255,.25)!important;box-shadow:inset 0 -2px 0 var(--rc)}
+#inv span.on{background:rgba(255,255,255,.9)!important;color:#0b0d10!important;box-shadow:inset 0 -3px 0 var(--rc)}
+/* stats */
+#stats{background:linear-gradient(90deg,var(--tk),rgba(6,8,10,0))!important;border:0!important;border-radius:0!important;border-left:3px solid #d3282f!important}
+#stats small{font:700 10.5px "Rajdhani",sans-serif!important;letter-spacing:.22em!important;color:var(--tg);opacity:1!important}
+#stats b{font-size:26px!important;color:var(--tw)}#stats b.gold{color:var(--ta)!important}
+#sWave{color:#ff3a3a!important;text-shadow:0 0 14px rgba(255,40,40,.55),0 1px 2px #000}
+#dTag{border-radius:2px!important;font-family:"Rajdhani",sans-serif!important;font-weight:700}
+/* messages & prompts */
+#msg b{font-family:"Rajdhani","Russo One",sans-serif!important;font-weight:700!important;letter-spacing:.14em;text-transform:uppercase;color:var(--tw)!important;text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 24px rgba(0,0,0,.6)!important}
+#msg small{font-family:"Rajdhani",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--ta)}
+#prompt{border-radius:2px!important;border:0!important;border-left:3px solid var(--ta)!important;background:linear-gradient(90deg,rgba(6,8,10,.8),rgba(6,8,10,.45))!important;font-family:"Rajdhani",sans-serif!important;letter-spacing:.06em}
+#prompt kbd{border-radius:2px!important;background:var(--tw)!important}
+#bossBar,#drBar,#alBar{border-radius:0!important;border:0!important;border-left:3px solid #d3282f!important;background:linear-gradient(90deg,rgba(6,8,10,.75),rgba(6,8,10,.25))!important}
+#bossBar .bar,#bossBar .bar i,#drBar .bar,#drBar .bar i,#alBar .bar,#alBar .bar i{border-radius:0!important}
+#bossBar .t,#drBar .t,#alBar .t{font-family:"Rajdhani",sans-serif!important;font-weight:700}
+/* desktop layout: minimap top-left, stats under it */
+body:not(.touch) #radar{left:calc(18px + var(--sa-l));right:auto;top:calc(14px + var(--sa-t));width:150px;height:150px;border-radius:50%;background:rgba(6,8,10,.35);box-shadow:0 0 0 1px rgba(255,255,255,.3),0 0 0 4px rgba(6,8,10,.35)}
+body:not(.touch) #stats{top:calc(176px + var(--sa-t))}
+body:not(.touch) #drBar{top:calc(246px + var(--sa-t))}
+body:not(.touch) #alBar{top:calc(300px + var(--sa-t))}
+body:not(.touch) #voidT{top:calc(52px + var(--sa-t,0px))}
+body.touch #comp{display:none}
+body.touch #ammoBox{min-width:0;padding:4px 10px 5px 24px!important}body.touch #ammo{font-size:30px!important}body.touch #ammo span{font-size:16px!important}body.touch #magBar{min-width:80px;margin:3px 0 0}body.touch #wName{font-size:11px!important}body.touch #hpNum{font-size:22px!important}
 </style>
 </head>
 <body>
@@ -209,6 +272,7 @@ body.touch #stats{gap:14px}body.touch #stats b{font-size:22px}
 body.touch #radar{width:92px;height:92px}
 </style>
 <div id="hud">
+  <div id="comp" aria-hidden="true"><div id="compS"></div><i id="compPin"></i><b id="compDeg">000</b></div>
   <div id="stats">
     <div><small>Score</small><b id="sScore">0</b></div>
     <div><small>Coins</small><b id="sCoin" class="gold">0</b></div>
@@ -219,7 +283,7 @@ body.touch #radar{width:92px;height:92px}
   <canvas id="radar" width="224" height="224"></canvas>
   <div id="brw"></div>
   <div id="hpBox"><div class="row"><span id="hpNum">100</span><small>Health</small><small id="hpMax"></small><span id="clsTag">No Class</span></div><div id="hpBar"><div id="hpFill"></div></div><div id="mana"><div id="mBar"><div id="mFill"></div></div><span id="mNum">0 / 100</span></div></div>
-  <div id="ammoBox"><div id="wName">Pistol</div><div id="ammo">12<span> / 12</span></div><div id="rel"></div><div id="inv"></div></div>
+  <div id="ammoBox"><div id="wName">Pistol</div><div id="ammo">12<span> / 12</span></div><div id="magBar"><i id="magFill"></i></div><div id="rel"></div><div id="inv"></div></div>
   <div id="cross"><i></i><i></i><i></i><i></i><i></i></div>
   <div id="hit"></div>
   <div id="msg"></div><div id="voidT"></div>
@@ -3452,17 +3516,20 @@ function effects(dt){mapEffects(dt);atmTick(dt);fireFxTick(dt);
  lidA+=(lidT-lidA)*Math.min(1,dt*6);lid.rotation.x=-lidA*1.9;beam.material.opacity=.13+Math.sin(T*3)*.04+lidA*.3;chestGlow.material.opacity=.45+Math.sin(T*3)*.15+lidA*.4;
 }
 const rc=$('radar').getContext('2d');let lastHud='';
+const COMPK=3.2;{const s=$('compS'),L={0:'N',45:'NE',90:'E',135:'SE',180:'S',225:'SW',270:'W',315:'NW'};let h='';for(let d=-180;d<=540;d+=15){const a=((d%360)+360)%360,t=L[a];h+=`<span class="${t?(a%90?'m':'c'):''}" style="left:${(d+180)*COMPK}px">${t||a}</span>`}s.innerHTML=h}
+let compLast=-1;function compTick(){const hd=((-P.yaw*180/Math.PI)%360+360)%360,r=Math.round(hd*2)/2;if(r===compLast)return;compLast=r;$('compS').style.transform=`translateX(${-(hd+180)*COMPK}px)`;$('compDeg').textContent=String(Math.round(hd)%360).padStart(3,'0')}
+
 function hud(){
  brwHud();fireHud();
  const d=W[cur],left=zombies.length+(inVoid?voidQ.length:toSpawn.length),a=ammoOf[cur],rs=resOf[cur]||0,key=[score,coins,wave,left,Math.ceil(P.hp),P.mhp,pCls,a,rs,inv.map(id=>(ammoOf[id]||0)+(resOf[id]||0)>0?1:0).join(''),cur,reloading>0,inv.length,lv[cur],nearChest,nearGen,nearBrew,coins>=0&&brwKey,PT?PT.n+'|'+(PT.cd>0?1:0)+'|'+(PT.fin>0?Math.ceil(PT.fin):0):0].join();
  if(key!==lastHud){lastHud=key;$('sScore').textContent=score;$('sCoin').textContent=coins;$('sWave').textContent=wave;$('sLeft').textContent=left;$('hpNum').textContent=Math.ceil(P.hp);$('hpMax').textContent=P.mhp!==100?'/ '+Math.ceil(P.mhp):'';
-  const f=$('hpFill');{const q=P.hp/P.mhp;f.style.width=q*100+'%';f.style.background=q>.5?'#8fe36b':q>.25?'#f2b631':'#ff3b1f'}
+  const f=$('hpFill');{const q=P.hp/P.mhp;f.style.width=q*100+'%';f.style.background=q>.5?'#e9edf0':q>.25?'#f2b631':'#ff3b1f';$('hpBox').classList.toggle('low',q<=.25)}
   const wn=$('wName');wn.textContent=d.n+(lv[cur]>1?' · Lv '+lv[cur]:'');wn.style.color=RAR[d.r].c;
-  $('ammo').firstChild.textContent=d.melee?'∞':a;$('ammo').lastChild.textContent=d.melee?' melee':' / '+rs;$('ammo').style.color=!d.melee&&a+rs<=0?'#ff5a3a':'';$('rel').textContent=d.melee?(swN%3===2?(d.nh||''):''):reloading>0?'Reloading…':a+rs<=0?'Out of ammo':a<=Math.ceil(d.mag/4)&&rs>0?(TOUCH?'Tap RELOAD':'Press R to reload'):a+rs<=Math.ceil(d.mag/2)?'Low ammo':'';
+  $('ammo').firstChild.textContent=d.melee?'∞':a;$('ammo').lastChild.textContent=d.melee?' melee':' / '+rs;$('ammo').style.color=!d.melee&&a+rs<=0?'#ff5a3a':'';{const mf=$('magFill'),q=d.melee?1:Math.max(0,Math.min(1,a/(d.mag||1)));mf.style.width=q*100+'%';mf.parentNode.classList.toggle('low',!d.melee&&q<=.25)}$('rel').textContent=d.melee?(swN%3===2?(d.nh||''):''):reloading>0?'Reloading…':a+rs<=0?'Out of ammo':a<=Math.ceil(d.mag/4)&&rs>0?(TOUCH?'Tap RELOAD':'Press R to reload'):a+rs<=Math.ceil(d.mag/2)?'Low ammo':'';
   $('inv').innerHTML=inv.map((id,i)=>`<span class="${id===cur?'on':''}${(ammoOf[id]||0)+(resOf[id]||0)<=0?' em':''}" style="--rc:${RAR[W[id].r].c}" title="${W[id].n}">${i+1}</span>`).join('');
   const pr=$('prompt'),bc=$('bChest');const gl=nearGen===10?(PT.cd>0?'Crane recharging':'Crane strike'):nearGen>=0?'Start generator':'';const bi=nearBrew>=0?brewInfo(nearBrew):null;pr.classList.toggle('on',nearChest||nearGen>=0||!!bi);bc.classList.toggle('on',nearChest||nearGen>=0||!!bi);bc.textContent=bi?(bi.full?bi.b.n.toUpperCase():`BUY ${bi.b.n.toUpperCase()} · ${bi.p}`):nearGen>=0?gl.toUpperCase():`OPEN CHEST · ${PRICE}`;
   if(bi)pr.innerHTML=bi.full?`${bi.b.n} · ${bi.b.id==='rev'?'all 3 revives bought':'already drunk'}`:coins>=bi.p?`<kbd>E</kbd> Buy ${bi.b.n} · ${bi.p} coins<br><small>${bi.b.d}</small>`:`${bi.b.n} · needs ${bi.p} coins (you have ${coins})<br><small>${bi.b.d}</small>`;else if(nearGen>=0)pr.innerHTML=nearGen===10&&PT.cd>0?gl:`<kbd>E</kbd> ${gl}${PT.fin>0?' · hold out '+Math.ceil(PT.fin)+'s':''}`;else pr.innerHTML=coins>=PRICE?`<kbd>E</kbd> Open weapon chest · ${PRICE} coins`:`Weapon chest · needs ${PRICE} coins (you have ${coins})`}
- $('vig').style.opacity=Math.max(hurtV,P.hp<P.mhp*.3?.35+Math.sin(T*5)*.1:0);$('hit').style.opacity=hitT>0?1:0;
+ compTick();$('vig').style.opacity=Math.max(hurtV,P.hp<P.mhp*.3?.35+Math.sin(T*5)*.1:0);$('hit').style.opacity=hitT>0?1:0;
  const g=(8+heat*26*Math.min(1,d.spr*60)+(Math.hypot(P.vel.x,P.vel.z)>1?10:0)+(P.onGround?0:16)+(d.pel?22:0))*(1-adsB*.45),c=$('cross').children;
  $('cross').style.opacity=d.scope?(adsB>.3?0:1):1-adsB*.35;
  {const so=d.scope&&adsB>.85?1:0;if(so!==scopeOn){scopeOn=so;$('scope').classList.toggle('acog',d.scope===2);$('scope').style.opacity=so}}

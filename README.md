@@ -274,3 +274,10 @@ All of this was generated with Higgsfield and is loaded from Higgsfield's image 
 - Sticky action bar: Deploy is always visible, with chips summarising your mode, map (or boss) and difficulty.
 - Checkmark on the selected mode, Element Boss card spans the full row, player name and music toggle on one line.
 - Phones: one mode per row when upright; Leaderboard/Elements shortcuts hidden on small screens (still on the title screen).
+
+## Tactical HUD
+- Military-shooter style HUD: sharp edges, fading dark panels, condensed Rajdhani font.
+- Compass strip at the top showing your heading (desktop).
+- Desktop: minimap moved to the top-left with the score/coins/wave/zombies strip under it; the wave number is red.
+- Slim segmented health bar, large ammo count with a magazine bar that turns red when low, squared skill buttons.
+- Phones keep their existing layout with the new styling.
