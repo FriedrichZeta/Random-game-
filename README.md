@@ -56,6 +56,10 @@ You have your own house in Metro City, in the garden block right next to where y
 - **Storage chest** (press E): move food, drinks and medicine between your bag and the chest. Things in the chest stay there after you start a new run.
 - The bookshelf and chest are saved in this browser only. Clearing site data empties them.
 
+## Day and night (Metro City)
+- Metro City now has a full day and night cycle: **one day lasts 10 real minutes** and you start at 10:00. The sun crosses the sky, the sky, fog and light turn orange at sunset and dark blue at night with stars and a moon, building windows light up, the street lamps glow and the casino sign sparkles against the dark.
+- The in-game time is shown at the bottom of the radar. **Sleeping in your bed skips to 07:00.**
+
 ## Earning coins: deliveries and taxi (Metro City)
 - **You now start Metro City with 500 coins** (not 99,999) and your coins are saved on your device between runs, so shops, the bar and the casino cashier all cost real money.
 - **Job board:** a wooden notice board next to the fountain park just east of where you start (blue square on the radar). Press **E** to see three delivery offers with a distance, a time limit and a pay. Accept one and follow the blue light beam, the blue radar dot and the timer under the compass to the drop-off point.
