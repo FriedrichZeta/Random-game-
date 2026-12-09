@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Dusk Arena FPS</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1b1520">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dusk Arena">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Chakra+Petch:wght@500;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -4363,5 +4369,6 @@ tl.addEventListener('touchend',tend);tl.addEventListener('touchcancel',tend);
  new MutationObserver(up).observe(document.getElementById('pSetup'),{subtree:true,attributes:true,attributeFilter:['aria-checked']});
  new MutationObserver(up).observe(menu,{attributes:true,attributeFilter:['class','data-step']});up()})();
 </script>
+<script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>
