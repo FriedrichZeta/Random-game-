@@ -66,6 +66,11 @@ You have your own house in Metro City, in the garden block right next to where y
 - Pay is about 25 coins plus 0.8 per metre, **up to +50% for arriving with time to spare**, and **+10% per delivery in a row** (up to +50%). Running out of time or cancelling resets your streak.
 - **Taxi:** open your bag (**U**, or the BAG button) and tap **Call a taxi**. For a few coins it drives you to your house, the Grand Casino, the job board or the Arcade & Cinema.
 
+## Your car (Metro City)
+- A red car is parked on the street in front of your house (the one beside the start). Walk up and press **E** (or the button on touch screens) to get in, and **E** again to get out.
+- **W / S** accelerate and brake or reverse, **A / D** steer (the touch joystick works too). A camera follows behind the car, the speed shows bottom right, and the headlights come on at night.
+- The car is solid: it stops against buildings, bumps other traffic, and pedestrians jump out of the way and complain. Top speed is about 85 km/h.
+
 ## Grand Casino (Metro City)
 A big three-storey casino stands on the central block south-east of the roundabout (across the avenue from the start, a gold square on the radar). It has a dark purple facade with gold trim, lit windows, a GRAND CASINO sign over a gold canopy and red carpet, and CASINO signs on the roof, all framed by chasing marquee bulbs.
 - **Ground floor:** 16 slot machines in four islands, the Casino Bar (cocktail, mocktail, cola and champagne) and a cashier. A greeter by the door tells you what is where.
