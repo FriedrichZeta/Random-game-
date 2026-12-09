@@ -4614,21 +4614,12 @@ const cleanName=v=>String(v==null?'':v).replace(/[<>&"'`\u0000-\u001f]/g,'').rep
 pName=cleanName(pName);if(!pName){pName='Player'+(100+Math.floor(Math.random()*900));try{localStorage.setItem('duskArenaName',pName)}catch(e){}}
 const lbLocal={get(){try{return JSON.parse(localStorage.getItem(LBK))||{}}catch(e){return{}}},set(o){try{localStorage.setItem(LBK,JSON.stringify(o))}catch(e){}}};
 const lbRow=r=>({n:cleanName(r&&r.n)||'Player',s:Math.max(0,+(r&&r.s)||0),w:Math.max(0,+(r&&r.w)||0),k:Math.max(0,+(r&&r.k)||0),c:r&&CL[r.c]?r.c:'none',m:r&&MAPS[r.m]?r.m:'desert',t:+(r&&r.t)||0,me:!!(r&&r.me)});
-/* Online source: your own backend via window.DUSK_LB_API = {submit(diff,entry), top(diff,n)} (both may return promises),
-   otherwise the shared database when the game runs as a Claude artifact. */
-const lbOnline={uid:null,db:null,canWrite:false,
- ready(){return this.p||(this.p=(async()=>{try{
-  if(window.DUSK_LB_API&&window.DUSK_LB_API.top)return true;
-  if(!window.claude||!window.claude.use)return false;
-  const tm=new Promise(r=>setTimeout(()=>r([null,null]),6000)),[db,user]=await Promise.race([Promise.all([window.claude.use('db'),window.claude.use('user')]),tm]);
-  if(!db)return false;this.db=db;this.uid=user&&user.id?await user.id():null;
-  const cw=user&&user.can?await user.can('data.write'):null;this.canWrite=cw!==false&&!!this.uid;return true}catch(e){return false}})())},
- async submit(diff,e){if(!await this.ready())return'off';
-  if(window.DUSK_LB_API&&window.DUSK_LB_API.submit){await window.DUSK_LB_API.submit(diff,e);return'ok'}
-  if(!this.db)return'off';if(!this.canWrite)return'nowrite';const ref=this.db.doc('lb_'+diff+'/'+this.uid),cur=await ref.get();
-  if(cur.exists&&(+cur.data().s||0)>=e.s)return'low';await ref.set({n:e.n,s:e.s,w:e.w,k:e.k,c:e.c,m:e.m,t:e.t});return'ok'},
- async top(diff,n){if(window.DUSK_LB_API&&window.DUSK_LB_API.top)return(await window.DUSK_LB_API.top(diff,n)||[]).map(lbRow);
-  const sn=await this.db.collection('lb_'+diff).orderBy('s','desc').limit(n).get();return sn.docs.map(d=>lbRow(Object.assign({},d.data(),{me:d.id===this.uid})))}};
+/* Online source: only your own backend via window.DUSK_LB_API = {submit(diff,entry), top(diff,n)} (both may return promises).
+   The shared Claude artifact database is switched off for now, so scores are kept on this device. */
+const lbOnline={
+ ready(){return this.p||(this.p=Promise.resolve(!!(window.DUSK_LB_API&&window.DUSK_LB_API.top)))},
+ async submit(diff,e){if(!await this.ready()||!window.DUSK_LB_API.submit)return'off';await window.DUSK_LB_API.submit(diff,e);return'ok'},
+ async top(diff,n){if(!await this.ready())return[];return(await window.DUSK_LB_API.top(diff,n)||[]).map(lbRow)}};
 const lbBoard=(md,d)=>md==='survival'?d:md+'_'+d;
 let lbMd='survival',lbDiff='medium',lbScope='',lbFrom='title',lbTok=0,lbLast=0;
 function lbAdd(diff,e){const all=lbLocal.get(),a=(all[diff]||[]).map(lbRow);a.push(e);a.sort((x,y)=>y.s-x.s||x.t-y.t);const i=a.findIndex(r=>r.t===e.t&&r.s===e.s);all[diff]=a.slice(0,LB_MAX);lbLocal.set(all);return i<LB_MAX?i+1:0}
@@ -4640,13 +4631,13 @@ async function lbRender(){const my=++lbTok,list=$('lbList'),note=$('lbNote');
  document.querySelectorAll('#lbTabs .lbt').forEach(b=>b.setAttribute('aria-selected',b.dataset.d===lbDiff));document.querySelectorAll('#lbMode .lbt').forEach(b=>b.setAttribute('aria-selected',b.dataset.md===lbMd));const bd=lbBoard(lbMd,lbDiff);document.querySelectorAll('#lbScope .lbt').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===lbScope));
  list.textContent='Loading…';note.textContent='';let rows=[],msg='';
  if(lbScope==='online'){if(!await lbOnline.ready())msg='The online leaderboard is not available here. Scores are saved on this device.';
-  else try{rows=await lbOnline.top(bd,20);if(!rows.length)msg='No scores yet. Be the first!';else if(lbOnline.db&&!lbOnline.canWrite)msg='You can view the online board, but this account cannot post scores.'}catch(e){msg='Could not reach the online leaderboard.'}}
+  else try{rows=await lbOnline.top(bd,20);if(!rows.length)msg='No scores yet. Be the first!'}catch(e){msg='Could not reach the online leaderboard.'}}
  else{rows=(lbLocal.get()[bd]||[]).slice(0,20).map(r=>{r=lbRow(r);r.me=!!lbLast&&r.t===lbLast;return r});if(!rows.length)msg='No scores on this device yet. Finish a run to get on the board.'}
  if(my!==lbTok)return;list.textContent='';
  rows.forEach((r,i)=>{const d=document.createElement('div'),rk=document.createElement('span'),nm=document.createElement('span'),cl=document.createElement('i'),sc=document.createElement('b'),sm=document.createElement('small');d.className='lbr'+(r.me?' me':'');rk.className='rk';rk.textContent=i+1;nm.className='nm';nm.textContent=r.n;
   cl.textContent=CL[r.c].n;cl.style.color=CL[r.c].c;nm.appendChild(cl);sc.textContent=r.s.toLocaleString('en-US');sm.textContent=(lbMd==='horde'?'Stage ':'Wave ')+r.w+' · '+r.k+' kills';d.append(rk,nm,sm,sc);list.appendChild(d)});
  note.textContent=msg}
-function lbOpen(from){lbFrom=from;lbDiff=selDiff;lbMd=MODE;showStep('lb');const go=()=>lbRender();if(from==='end')lbScope='device';if(!lbScope){lbScope='device';lbOnline.ready().then(ok=>{if(ok&&$('menu').dataset.step==='lb'&&lbScope==='device'){lbScope='online';lbRender()}})}go()}
+function lbOpen(from){lbFrom=from;$('lbScope').style.display=window.DUSK_LB_API&&window.DUSK_LB_API.top?'':'none';lbDiff=selDiff;lbMd=MODE;showStep('lb');const go=()=>lbRender();if(from==='end')lbScope='device';if(!lbScope){lbScope='device';lbOnline.ready().then(ok=>{if(ok&&$('menu').dataset.step==='lb'&&lbScope==='device'){lbScope='online';lbRender()}})}go()}
 $('lbMode').addEventListener('click',e=>{const b=e.target.closest('.lbt');if(b){lbMd=b.dataset.md;lbRender()}});
 $('lbTabs').addEventListener('click',e=>{const b=e.target.closest('.lbt');if(b){lbDiff=b.dataset.d;lbRender()}});
 $('lbScope').addEventListener('click',e=>{const b=e.target.closest('.lbt');if(b){lbScope=b.dataset.s;lbRender()}});
