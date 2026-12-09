@@ -295,7 +295,7 @@ body.touch #radar{width:92px;height:92px}
   <div id="drBar"><div class="t"><span id="drLv">Dragon guardian</span><b id="drHp">1000</b></div><div class="bar"><i id="drFill"></i></div></div>
 </div>
 <div id="vig"></div><div id="aura"></div><div id="dnl"></div><div id="toasts"></div><div id="wxTag"></div>
-<div id="buff"></div><div id="mbuff"></div><div id="sleepFade"></div><div id="fireOv"></div><div id="fFlash"></div><div id="windOv"></div><div id="waterOv"></div><div id="wFlash"></div><div id="vFade"></div><div id="csk"></div><div id="clsRoll"><div class="cr"><small>Your class</small><b id="crName">…</b><em id="crOdds"></em><ul id="crPerks"></ul></div></div>
+<div id="buff"></div><div id="mbuff"></div><div id="cchipHud"></div><div id="sleepFade"></div><div id="fireOv"></div><div id="fFlash"></div><div id="windOv"></div><div id="waterOv"></div><div id="wFlash"></div><div id="vFade"></div><div id="csk"></div><div id="clsRoll"><div class="cr"><small>Your class</small><b id="crName">…</b><em id="crOdds"></em><ul id="crPerks"></ul></div></div>
 <div id="scope"><i></i></div>
 
 <style>
@@ -439,6 +439,8 @@ body.touch #bossBar{top:calc(70px + var(--sa-t));width:min(320px,40vw)}
 #shL{display:grid;gap:8px;max-height:56vh;overflow:auto;margin:6px 0 10px;text-align:left;scrollbar-width:thin}
 #shNote{min-height:20px;margin-bottom:10px;font-size:14px;color:var(--gold)}
 #shNav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#cchipHud{position:absolute;left:50%;top:calc(76px + var(--sa-t));transform:translateX(-50%);padding:4px 14px;border-radius:20px;background:rgba(40,12,24,.78);border:1px solid rgba(255,210,74,.6);color:#ffd24a;font:700 13px "Chakra Petch",sans-serif;letter-spacing:.08em;display:none;pointer-events:none}#cchipHud.on{display:block}body.shopOn #cchipHud{display:none!important}
+.cashg{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.cashb{display:grid;gap:2px;padding:10px 8px;border-radius:10px;border:2px solid rgba(243,192,138,.5);background:rgba(255,255,255,.05);color:#fff;font:16px "Chakra Petch",sans-serif;cursor:pointer}.cashb b{font:700 16px "Chakra Petch",sans-serif;color:#ffd24a}.cashb small{opacity:.8;font-size:12px}.cashb:disabled{opacity:.4;cursor:default}
 #shL .book{padding:22px 26px;border-radius:14px;background:#f3ead6;color:#2a2018;font:18px/1.6 Georgia,'Times New Roman',serif;min-height:150px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15),0 8px 24px rgba(0,0,0,.45)}
 #shL .book p{margin:0 0 .8em}#shL .empty{padding:26px;text-align:center;opacity:.7}
 body.shopOn #prompt,body.shopOn #bChest{display:none!important}
@@ -477,7 +479,7 @@ body.shopOn #prompt,body.shopOn #bChest{display:none!important}
 .lbtn b{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#d8b048;color:#1a0a10;font:22px "Russo One",sans-serif;flex:none}
 .lbtn:disabled{opacity:.45;cursor:default}
 @media (max-height:560px){#shop{padding:6px;place-items:start center}#shop.cs .pbox h2{font-size:22px;margin:0}#shop.cs .pbox .sub{margin:0 0 6px;font-size:12px}#shop.cs #shL{max-height:none;overflow:visible;margin:2px 0 6px;gap:4px}#shop.cs #shNote{min-height:16px;margin-bottom:6px;font-size:13px}#shop.cs #shNav .btn{min-height:40px;padding:6px 18px;font-size:15px}
-#shL .slotm{padding:8px;max-width:340px}#shL .reel{width:70px;height:76px;font-size:40px}#shL .cwin{margin-top:4px;font-size:16px}#shL .paytab{font-size:12px;gap:2px 10px}#shL .shh{margin:2px 4px 0}.cchip{width:44px;height:44px;font-size:11px;border-width:3px}
+#shL .slotm{padding:8px;max-width:340px}.cashb{padding:5px 6px}.cashb b{font-size:14px}.cashg{gap:5px}#shL .reel{width:70px;height:76px;font-size:40px}#shL .cwin{margin-top:4px;font-size:16px}#shL .paytab{font-size:12px;gap:2px 10px}#shL .shh{margin:2px 4px 0}.cchip{width:44px;height:44px;font-size:11px;border-width:3px}
 #shL .rboard{grid-template-rows:repeat(3,25px) 22px 22px;padding:4px;gap:2px}.rc{font-size:11px}#shL .rtop{margin:0 0 3px}.rball{width:32px;height:32px;font-size:15px;box-shadow:inset 0 0 0 2px #d8b048}.rhist span{width:20px;height:20px;font-size:9px}#shL .shh{font-size:10px}.cchip{width:38px;height:38px}#shop.cs #shNav{position:sticky;bottom:-6px;z-index:2;padding:6px 0 4px;background:linear-gradient(rgba(16,12,24,0),rgba(16,12,24,.96) 30%)}
 .card.bjc,.bjc{width:44px;height:62px;font-size:16px}.bjh{min-height:66px;margin:2px 0}#shL .bjt{padding:6px}.lbtn{padding:6px 12px}.lbtn b{width:34px;height:34px;font-size:16px}.lift{gap:6px}}
 #shL .shh{font:700 12px "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.7;margin:8px 4px 0}
@@ -1673,6 +1675,7 @@ function metroBuild(){const tlLamps=[],tlNodes=[];let curDoors=new Set();INT.len
    for(let k=0;k<14;k++)for(const y of[1.25,1.95])cb(I-.25,I-.12,L+y,L+y+.42,-2.6+k*.42,-2.45+k*.42,[0x3a8a4a,0xc8a040,0x8a2a2a,0xe8e8f0][(k+(y>1.5?1:0))%4]);
    for(const z of[-2.2,-.8,.6,2])cb(4.35,4.75,L,L+.7,z-.2,z+.2,0xa0142a,{solid:1});
    cb(-I,-4.6,L,L+1.1,5,I,0x2a2a2a,{top:GOLD,solid:1});for(let k=0;k<8;k++)cb(-4.65,-4.6,L+1.1,L+2.6,5.1+k*.3,5.14+k*.3,GOLD);
+   CAS.spots.push({k:'cash',x:X-3.7,z:Z+6.2,y:L});sign('CASHIER · CHIPS',3.4,.7,512,106,'bold 54px Georgia,serif',-6,2.9,I-.05,Math.PI);
    npc(-6.3,2.6,Math.PI/2,L,'dealer',['Welcome to the Grand Casino!','Good evening!'],['Slots are on this floor, the tables are upstairs.','The VIP lounge with the Wheel of Fortune is on the top floor.','Take the elevator in the corner, or the stairs.','Please play responsibly.','Try a cocktail at the bar.']);
    npc(6.4,.3,-Math.PI/2,L,'bar',['Welcome to the bar!'],['What will it be?'])}
   /* 1st floor: a roulette table and two blackjack tables */
@@ -4373,7 +4376,7 @@ const MSHOPS={cafe:{n:'Café',i:['coffee','tea','croissant','cake','juice']},sto
  pharmacy:{n:'Pharmacy',i:['pain','band','kit','vit','syrup']},books:{n:'Bookshop',i:['b1','b2','b3','b4','b5','b6']},bar:{n:'Casino Bar',i:['cocktail','mocktail','soda','champagne']}};
 const SHK=['cafe','books','pharmacy','store','books','cafe','pharmacy'];let shI=0;const shopKind=()=>SHK[shI++%SHK.length];
 let BAG={},SHP={v:'',k:'',npc:null,id:null,pg:0,note:''};const READ=new Set(),mSpd={t:0,k:1},bagCount=()=>Object.values(BAG).reduce((a,b)=>a+b,0);
-const HOME_TXT={bed:'Sleep in your bed',shelf:'Browse your bookshelf',stash:'Open your storage chest',slot:'Play the slot machine',vip:'Play the VIP slot · high stakes',roul:'Play roulette',bj:'Play blackjack',get wheel(){return CS.wspin?'The wheel is spinning…':'Spin the Wheel of Fortune · '+csF(WCOST)+' coins'},lift:'Take the elevator'};
+const HOME_TXT={bed:'Sleep in your bed',shelf:'Browse your bookshelf',stash:'Open your storage chest',slot:'Play the slot machine',vip:'Play the VIP slot · high stakes',roul:'Play roulette',bj:'Play blackjack',get wheel(){return CS.wspin?'The wheel is spinning…':'Spin the Wheel of Fortune · '+csF(WCOST)+' chips'},lift:'Take the elevator',cash:'Cashier · buy or cash out chips'};
 let HST=null,LIB=null,sleepT=-99;const homeLoad=()=>{if(!HST){HST=LSget('duskHomeStash',{})||{};LIB=new Set(LSget('duskLibrary',[])||[])}},homeSave=()=>{LSput('duskHomeStash',HST);LSput('duskLibrary',[...LIB])};
 function homeUse(){const k=nearHome;if(!k||state!=='play')return;if(k==='wheel'){wheelSpin();return}if(CS_V[k]){csOpen(k);return}homeLoad();
  if(k==='bed'){if(T-sleepT<8){msg('You are not sleepy','Try again in a moment',1.4);return}sleepT=T;const f=$('sleepFade');f.classList.add('on');setTimeout(()=>f.classList.remove('on'),1500);P.hp=P.mhp;mSpd.k=1.12;mSpd.t=120;msg('Good morning!','Fully rested · walk faster for 2 minutes',2.8);return}
@@ -4411,24 +4414,25 @@ function shopAct(a,id){if(a==='close'){closeUpg();return}if(a.startsWith('c_')){
  else if(a==='prev'){if(SHP.pg>0)SHP.pg--}else if(a==='next'){if(SHP.pg<IT[SHP.id].pg.length-1)SHP.pg++}
  shopRender()}
 $('shop').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;shopAct(b.dataset.a,b.dataset.i)});
-/* ---------- Grand Casino games: slots, VIP slots, roulette, blackjack, Wheel of Fortune and the elevator. Bets use your coins ---------- */
-const CS_V={slot:1,vip:1,roul:1,bj:1,lift:1},SLS=['🍒','🍋','🔔','⭐','💎','7️⃣'],SLW=[30,25,18,13,9,5],SLP=[10,12,20,30,60,250],WCOST=1000;
+/* ---------- Grand Casino games: slots, VIP slots, roulette, blackjack, Wheel of Fortune and the elevator. Bets use your chips ---------- */
+const CS_V={slot:1,vip:1,roul:1,bj:1,lift:1,cash:1},SLS=['🍒','🍋','🔔','⭐','💎','7️⃣'],SLW=[30,25,18,13,9,5],SLP=[10,12,20,30,60,250],WCOST=1000;
+let CHIPS=-1,CHIPS_S=-1;const chipsLoad=()=>{if(CHIPS<0){CHIPS=Math.max(0,Math.floor(+LSget('duskChips',0)||0));CHIPS_S=CHIPS}},CHIPV=10;
 const CS={wspin:false,bm:{slot:10,vip:500,bj:50},bet:10,reels:[5,5,5],spin:false,tok:0,chip:10,rb:{},rhist:[],rnum:null,bj:null,wrot:0,win:0};
 const csF=n=>Math.round(n).toLocaleString('en-US'),csView=()=>state==='upg'&&SHP.v.startsWith('cs_'),csTot=()=>Object.values(CS.rb).reduce((a,b)=>a+b,0);
 const slotRoll=()=>{let t=Math.random()*100;for(let i=0;i<6;i++){t-=SLW[i];if(t<0)return i}return 0},slotPay=vip=>vip?SLP.map((p,i)=>i===5?500:p):SLP;
 const RDEF=k=>k[0]==='n'?{m:36,t:n=>n===+k.slice(1)}:{red:{m:2,t:n=>REDS.has(n)},black:{m:2,t:n=>n>0&&!REDS.has(n)},odd:{m:2,t:n=>n%2===1},even:{m:2,t:n=>n>0&&n%2===0},low:{m:2,t:n=>n>=1&&n<=18},high:{m:2,t:n=>n>=19},d1:{m:3,t:n=>n>=1&&n<=12},d2:{m:3,t:n=>n>=13&&n<=24},d3:{m:3,t:n=>n>=25}}[k];
 const BJR=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],BJS=['♠','♥','♦','♣'],bjCard=()=>({r:Math.random()*13|0,s:Math.random()*4|0}),
  bjVal=h=>{let t=0,a=0;for(const c of h){t+=c.r===0?11:c.r>=9?10:c.r+1;if(c.r===0)a++}while(t>21&&a){t-=10;a--}return t};
-function csRefund(){const t=csTot();if(t&&!CS.spin){coins+=t;CS.rb={}}}
-function csOpen(k){if(state!=='play')return;hideClsRoll();SHP.v='cs_'+k;SHP.k='';SHP.npc=null;SHP.note='';CS.tok++;CS.spin=false;CS.win=0;
+function csRefund(){const t=csTot();if(t&&!CS.spin){CHIPS+=t;CS.rb={}}}
+function csOpen(k){if(state!=='play')return;chipsLoad();hideClsRoll();SHP.v='cs_'+k;SHP.k='';SHP.npc=null;SHP.note='';CS.tok++;CS.spin=false;CS.win=0;
  if(CS.bm[k])CS.bet=CS.bm[k];if(k==='bj'&&CS.bj&&CS.bj.ph!=='play')CS.bj=null;else if(k==='roul'){CS.rb={};CS.rnum=null}
  state='upg';freezeInput();shopRender();$('shop').classList.add('on');document.body.classList.add('shopOn')}
-function csRender(L,T,S,nav,btn){const v=SHP.v.slice(3),hd=`Coins: <b>${csF(coins)}</b>`,pb=(a,t,x='')=>`<button class="btn" type="button" data-a="${a}" ${x}>${t}</button>`,
+function csRender(L,T,S,nav,btn){const v=SHP.v.slice(3),hd=`Chips: <b>${csF(CHIPS)}</b>`,pb=(a,t,x='')=>`<button class="btn" type="button" data-a="${a}" ${x}>${t}</button>`,
   chips=(arr,cur,a,lock)=>'<div class="cchips">'+arr.map(b=>`<button type="button" class="cchip${b===cur?' on':''}" data-a="${a}" data-i="${b}" ${lock?'disabled':''}>${csF(b)}</button>`).join('')+'</div>';
  if(v==='slot'||v==='vip'){const vip=v==='vip',pay=slotPay(vip);T.textContent=vip?'VIP slot machine':'Slot machine';S.innerHTML=hd+' · three of a kind wins · two 🍒 return your bet';
   L.innerHTML=`<div class="slotm${vip?' vip':''}"><div class="reels">${CS.reels.map(r=>`<div class="reel">${SLS[r]}</div>`).join('')}</div><div class="cwin">${CS.win>0?'WIN '+csF(CS.win):'&nbsp;'}</div></div>`
    +'<div class="paytab">'+SLS.map((s,i)=>`<span>${s}${s}${s} <b>×${pay[i]}</b></span>`).join('')+'<span>🍒🍒 <b>×1</b></span></div><div class="shh">Bet</div>'+chips(vip?[500,1000,5000]:[10,50,100],CS.bet,'c_bet',CS.spin);
-  nav.innerHTML=pb('c_spin',CS.spin?'Spinning…':'SPIN · '+csF(CS.bet),CS.spin||coins<CS.bet?'disabled':'')+btn('close','Leave');return}
+  nav.innerHTML=pb('c_spin',CS.spin?'Spinning…':'SPIN · '+csF(CS.bet),CS.spin||CHIPS<CS.bet?'disabled':'')+btn('close','Leave');return}
  if(v==='roul'){const tot=csTot(),lk=CS.spin?'disabled':'',cl=n=>n===0?'z':REDS.has(n)?'r':'b';T.textContent='Roulette';S.innerHTML=hd+` · on the table: <b>${csF(tot)}</b> · pick a chip, then click your bets`;
   const cell=(k,lab,cls,st)=>`<button type="button" class="rc ${cls}" style="${st}" data-a="c_rb" data-i="${k}" ${lk}>${lab}${CS.rb[k]?`<i>${csF(CS.rb[k])}</i>`:''}</button>`;
   let g=cell('n0','0','z','grid-row:1/4;grid-column:1');for(let c=0;c<12;c++)for(let r=0;r<3;r++){const n=c*3+3-r;g+=cell('n'+n,n,cl(n),`grid-row:${r+1};grid-column:${c+2}`)}
@@ -4440,47 +4444,57 @@ function csRender(L,T,S,nav,btn){const v=SHP.v.slice(3),hd=`Coins: <b>${csF(coin
   L.innerHTML=b?`<div class="bjt"><div class="bjl">Dealer · ${b.hide?'?':bjVal(b.d)}</div><div class="bjh">${b.d.map((c,i)=>card(c,b.hide&&i===1)).join('')}</div><div class="bjl">You · ${bjVal(b.p)}${b.bet?' · bet '+csF(b.bet):''}</div><div class="bjh">${b.p.map(c=>card(c)).join('')}</div></div>`
    :'<div class="bjt"><div class="bjh"><div class="bjc back"></div><div class="bjc back"></div></div><div class="bjl">Choose your bet and deal</div></div>';
   if(!play)L.innerHTML+='<div class="shh">Bet</div>'+chips([10,50,100,500],CS.bet,'c_bet',b&&b.ph==='dealer');
-  nav.innerHTML=play?pb('c_hit','Hit')+pb('c_stand','Stand')+btn('c_dbl','Double',b.p.length!==2||coins<b.bet?'disabled':''):pb('c_deal','DEAL · '+csF(CS.bet),coins<CS.bet||(b&&b.ph==='dealer')?'disabled':'')+btn('close','Leave');return}
+  nav.innerHTML=play?pb('c_hit','Hit')+pb('c_stand','Stand')+btn('c_dbl','Double',b.p.length!==2||CHIPS<b.bet?'disabled':''):pb('c_deal','DEAL · '+csF(CS.bet),CHIPS<CS.bet||(b&&b.ph==='dealer')?'disabled':'')+btn('close','Leave');return}
+ if(v==='cash'){chipsLoad();T.textContent='Cashier';S.innerHTML=`Coins: <b>${csF(coins)}</b> · Chips: <b>${csF(CHIPS)}</b> · 1 chip = ${CHIPV} coins, both ways`;
+  const cb=(a,i,top,sub,dis)=>`<button type="button" class="cashb" data-a="${a}" data-i="${i}" ${dis?'disabled':''}><b>${top}</b><small>${sub}</small></button>`,mx=Math.floor(coins/CHIPV);
+  L.innerHTML='<div class="shh">Buy chips with coins</div><div class="cashg">'+[10,100,500,1000].map(n=>cb('c_buy',n,'+'+csF(n)+' chips','−'+csF(n*CHIPV)+' coins',coins<n*CHIPV)).join('')+cb('c_buy','max','Buy max',csF(mx)+' chips',mx<1)+'</div>'
+   +'<div class="shh">Cash out chips for coins</div><div class="cashg">'+[10,100,500,1000].map(n=>cb('c_sell',n,'−'+csF(n)+' chips','+'+csF(n*CHIPV)+' coins',CHIPS<n)).join('')+cb('c_sell','all','Cash out all',csF(CHIPS*CHIPV)+' coins',CHIPS<1)+'</div>';
+  nav.innerHTML=btn('close','Leave');return}
  if(v==='lift'){T.textContent='Elevator';S.textContent='Choose a floor';L.innerHTML='<div class="lift">'+[2,1,0].map(k=>`<button type="button" class="lbtn" data-a="c_lift" data-i="${k}" ${k===CAS.fl?'disabled':''}><b>${['G','1','2'][k]}</b><span>${['Gaming floor · slots and the bar','Table games · roulette and blackjack','VIP lounge · Wheel of Fortune and VIP slots'][k]}${k===CAS.fl?' · you are here':''}</span></button>`).join('')+'</div>';nav.innerHTML=btn('close','Cancel');return}}
-function csSlotSpin(){const vip=SHP.v==='cs_vip',bet=CS.bet,tok=CS.tok;if(CS.spin||coins<bet)return;coins-=bet;CS.spin=true;CS.win=0;SHP.note='';const res=[slotRoll(),slotRoll(),slotRoll()];let stop=0;shopRender();
+function csSlotSpin(){const vip=SHP.v==='cs_vip',bet=CS.bet,tok=CS.tok;if(CS.spin||CHIPS<bet)return;CHIPS-=bet;CS.spin=true;CS.win=0;SHP.note='';const res=[slotRoll(),slotRoll(),slotRoll()];let stop=0;shopRender();
  const draw=()=>{if(tok!==CS.tok||!csView())return;const el=document.querySelectorAll('#shL .reel');CS.reels.forEach((r,k)=>{if(el[k]){el[k].textContent=SLS[r];el[k].classList.toggle('spin',k>=stop)}})};
  const iv=setInterval(()=>{for(let k=stop;k<3;k++)CS.reels[k]=Math.random()*6|0;draw();if(csView())tone(600+Math.random()*400,500,.03,.025,'square')},80);
  [0,1,2].forEach(k=>setTimeout(()=>{stop=k+1;CS.reels[k]=res[k];draw();tone(240,150,.09,.1,'triangle');if(k<2)return;clearInterval(iv);
-  const ch=res.filter(r=>r===0).length,m=res[0]===res[1]&&res[1]===res[2]?slotPay(vip)[res[0]]:ch===2?1:0,win=bet*m;coins+=win;CS.win=win;CS.spin=false;
-  SHP.note=m>=60?'JACKPOT! You won '+csF(win)+' coins!':m>1?'Winner! +'+csF(win)+' coins':m===1?'Two cherries · your bet comes back':pick(['No luck this time.','So close!','Try again?','The house wins this one.']);
+  const ch=res.filter(r=>r===0).length,m=res[0]===res[1]&&res[1]===res[2]?slotPay(vip)[res[0]]:ch===2?1:0,win=bet*m;CHIPS+=win;CS.win=win;CS.spin=false;
+  SHP.note=m>=60?'JACKPOT! You won '+csF(win)+' chips!':m>1?'Winner! +'+csF(win)+' chips':m===1?'Two cherries · your bet comes back':pick(['No luck this time.','So close!','Try again?','The house wins this one.']);
   if(m>1){sfx.coin();if(m>=20)sfx.fanfare(m>=60?4:2)}if(tok===CS.tok&&csView())shopRender()},620+k*380))}
 function csRSpin(){const tot=csTot(),tok=CS.tok;if(CS.spin||!tot)return;CS.spin=true;SHP.note='No more bets!';shopRender();CAS.rv=14;
  const n=Math.random()*37|0,pos=ROUL_ORD.indexOf(n),st=30,s0=((pos-st)%37+37)%37;let t=0;
  for(let i=1;i<=st;i++){t+=30+Math.pow(i/st,3)*260;const num=ROUL_ORD[(s0+i)%37],last=i===st;setTimeout(()=>{const e=$('rball');if(e&&tok===CS.tok&&csView()){e.textContent=num;e.className='rball '+(num===0?'z':REDS.has(num)?'r':'b')}if(csView())tone(1700,1500,.02,.03,'triangle');
-  if(!last)return;let win=0;for(const[k,a]of Object.entries(CS.rb)){const d=RDEF(k);if(d&&d.t(n))win+=a*d.m}coins+=win;CS.rb={};CS.spin=false;CS.rnum=n;CS.rhist.unshift(n);CS.rhist.length=Math.min(CS.rhist.length,12);
-  const col=n===0?'green':REDS.has(n)?'red':'black';SHP.note=`${n} ${col}! `+(win>0?`You win ${csF(win)} coins`+(win>tot?` (+${csF(win-tot)})`:''):'The house takes the table.');if(win>tot)sfx.coin();if(win>=tot*10)sfx.fanfare(3);
+  if(!last)return;let win=0;for(const[k,a]of Object.entries(CS.rb)){const d=RDEF(k);if(d&&d.t(n))win+=a*d.m}CHIPS+=win;CS.rb={};CS.spin=false;CS.rnum=n;CS.rhist.unshift(n);CS.rhist.length=Math.min(CS.rhist.length,12);
+  const col=n===0?'green':REDS.has(n)?'red':'black';SHP.note=`${n} ${col}! `+(win>0?`You win ${csF(win)} chips`+(win>tot?` (+${csF(win-tot)})`:''):'The house takes the table.');if(win>tot)sfx.coin();if(win>=tot*10)sfx.fanfare(3);
   if(tok===CS.tok&&csView())shopRender()},t)}}
-function csDeal(){if(CS.bj&&CS.bj.ph!=='done'||coins<CS.bet)return;coins-=CS.bet;const b=CS.bj={p:[bjCard(),bjCard()],d:[bjCard(),bjCard()],bet:CS.bet,ph:'play',hide:true};SHP.note='';tone(900,700,.05,.06,'triangle');
- if(bjVal(b.p)===21){b.hide=false;b.ph='done';if(bjVal(b.d)===21){coins+=b.bet;SHP.note='Both have blackjack · push, bet returned'}else{coins+=b.bet*2.5;SHP.note='BLACKJACK! You win '+csF(b.bet*1.5)+' coins';sfx.coin();sfx.fanfare(2)}}}
-function csHit(){const b=CS.bj;if(!b||b.ph!=='play')return;b.p.push(bjCard());tone(900,700,.05,.06,'triangle');const v=bjVal(b.p);if(v>21){b.ph='done';b.hide=false;SHP.note='Bust! You lose '+csF(b.bet)+' coins'}else if(v===21)csStand()}
-function csDouble(){const b=CS.bj;if(!b||b.ph!=='play'||b.p.length!==2||coins<b.bet)return;coins-=b.bet;b.bet*=2;b.p.push(bjCard());if(bjVal(b.p)>21){b.ph='done';b.hide=false;SHP.note='Bust on the double! You lose '+csF(b.bet)+' coins'}else csStand()}
+function csDeal(){if(CS.bj&&CS.bj.ph!=='done'||CHIPS<CS.bet)return;CHIPS-=CS.bet;const b=CS.bj={p:[bjCard(),bjCard()],d:[bjCard(),bjCard()],bet:CS.bet,ph:'play',hide:true};SHP.note='';tone(900,700,.05,.06,'triangle');
+ if(bjVal(b.p)===21){b.hide=false;b.ph='done';if(bjVal(b.d)===21){CHIPS+=b.bet;SHP.note='Both have blackjack · push, bet returned'}else{CHIPS+=b.bet*2.5;SHP.note='BLACKJACK! You win '+csF(b.bet*1.5)+' chips';sfx.coin();sfx.fanfare(2)}}}
+function csHit(){const b=CS.bj;if(!b||b.ph!=='play')return;b.p.push(bjCard());tone(900,700,.05,.06,'triangle');const v=bjVal(b.p);if(v>21){b.ph='done';b.hide=false;SHP.note='Bust! You lose '+csF(b.bet)+' chips'}else if(v===21)csStand()}
+function csDouble(){const b=CS.bj;if(!b||b.ph!=='play'||b.p.length!==2||CHIPS<b.bet)return;CHIPS-=b.bet;b.bet*=2;b.p.push(bjCard());if(bjVal(b.p)>21){b.ph='done';b.hide=false;SHP.note='Bust on the double! You lose '+csF(b.bet)+' chips'}else csStand()}
 function csStand(){const b=CS.bj,tok=CS.tok;if(!b||b.ph!=='play')return;b.ph='dealer';b.hide=false;SHP.note='Dealer plays…';
  const step=()=>{if(bjVal(b.d)<17){b.d.push(bjCard());if(csView()&&tok===CS.tok){tone(900,700,.05,.06,'triangle');shopRender()}setTimeout(step,550);return}
-  const p=bjVal(b.p),d=bjVal(b.d);b.ph='done';if(d>21||p>d){coins+=b.bet*2;SHP.note=(d>21?'Dealer busts! ':'You win! ')+'+'+csF(b.bet)+' coins';sfx.coin()}else if(p===d){coins+=b.bet;SHP.note='Push · bet returned'}else SHP.note='Dealer wins with '+d+'.';
+  const p=bjVal(b.p),d=bjVal(b.d);b.ph='done';if(d>21||p>d){CHIPS+=b.bet*2;SHP.note=(d>21?'Dealer busts! ':'You win! ')+'+'+csF(b.bet)+' chips';sfx.coin()}else if(p===d){CHIPS+=b.bet;SHP.note='Push · bet returned'}else SHP.note='Dealer wins with '+d+'.';
   if(csView()&&tok===CS.tok)shopRender()};setTimeout(step,500)}
 /* Wheel of Fortune: press E at the wheel and the big wheel on the wall spins by itself, no menu. The result appears as a message */
-function wheelSpin(){if(CS.wspin||!CAS.ww)return;if(coins<WCOST){msg('Not enough coins','The wheel costs '+csF(WCOST)+' coins',1.8);return}
- coins-=WCOST;CS.wspin=true;const n=WSEG.length,sgr=6.2832/n,i=Math.random()*n|0,a0=CAS.ww.rotation.z,tw=((i*sgr-a0)%6.2832+6.2832)%6.2832,a1=a0+6.2832*5+tw+(Math.random()-.5)*sgr*.6,d=5200;
+function wheelSpin(){if(CS.wspin||!CAS.ww)return;chipsLoad();if(CHIPS<WCOST){msg('Not enough chips','The wheel costs '+csF(WCOST)+' chips · buy chips at the cashier',2.4);return}
+ CHIPS-=WCOST;CS.wspin=true;const n=WSEG.length,sgr=6.2832/n,i=Math.random()*n|0,a0=CAS.ww.rotation.z,tw=((i*sgr-a0)%6.2832+6.2832)%6.2832,a1=a0+6.2832*5+tw+(Math.random()-.5)*sgr*.6,d=5200;
  CAS.w3={a0,a1,t0:performance.now(),d,ti:null};msg('Spinning…','Good luck!',2);
- setTimeout(()=>{const m=WSEG[i],win=WCOST*m;coins+=win;CS.wspin=false;if(mapId!=='metro')return;
-  if(m>=10)msg('MEGA WIN! ×10','+'+csF(win)+' coins!',3.4);else if(m>1)msg('×'+m+' · You win!','+'+csF(win)+' coins',3);else if(m===1)msg('×1','Your coins come back',2.6);else if(m>0)msg('×'+m,csF(win)+' coins back',2.6);else msg('Zero!','Better luck next spin',2.6);
+ setTimeout(()=>{const m=WSEG[i],win=WCOST*m;CHIPS+=win;CS.wspin=false;if(mapId!=='metro')return;
+  if(m>=10)msg('MEGA WIN! ×10','+'+csF(win)+' chips!',3.4);else if(m>1)msg('×'+m+' · You win!','+'+csF(win)+' chips',3);else if(m===1)msg('×1','Your chips come back',2.6);else if(m>0)msg('×'+m,csF(win)+' chips back',2.6);else msg('Zero!','Better luck next spin',2.6);
   if(m>1){sfx.coin();sfx.fanfare(m>=10?4:2)}},d+80)}
 function csLift(k){closeUpg();const f=$('sleepFade');f.classList.add('on');tone(660,660,.12,.06,'sine');
  setTimeout(()=>{if(CAS.x==null)return;P.pos.set(CAS.x+4.6,CASL[k],CAS.z-6.4);P.vel.set(0,0,0);P.vy=0;tone(1318,1318,.25,.1,'sine');tone(1046,1046,.4,.1,'sine',.2)},500);setTimeout(()=>f.classList.remove('on'),900)}
 function csAct(a,id){const n=+id;
+ if(a==='c_buy'||a==='c_sell'){chipsLoad();const buy=a==='c_buy',k=id==='max'?Math.floor(coins/CHIPV):id==='all'?CHIPS:n;
+  if(buy){if(k<1||coins<k*CHIPV){SHP.note='Not enough coins.'}else{coins-=k*CHIPV;CHIPS+=k;SHP.note='You bought '+csF(k)+' chips for '+csF(k*CHIPV)+' coins.';sfx.coin()}}
+  else{if(k<1||CHIPS<k){SHP.note='Not enough chips.'}else{CHIPS-=k;coins+=k*CHIPV;SHP.note='You cashed out '+csF(k)+' chips for '+csF(k*CHIPV)+' coins.';sfx.coin()}}
+  shopRender();return}
  if(a==='c_spin')return csSlotSpin();if(a==='c_rspin')return csRSpin();if(a==='c_lift')return csLift(n);
  if(a==='c_bet'){if(!CS.spin&&!(CS.bj&&CS.bj.ph==='dealer'))CS.bet=CS.bm[SHP.v.slice(3)]=n}
  else if(a==='c_chip')CS.chip=n;
- else if(a==='c_rb'){if(CS.spin||!RDEF(id))return;if(coins<CS.chip)SHP.note='Not enough coins for that chip.';else{coins-=CS.chip;CS.rb[id]=(CS.rb[id]||0)+CS.chip;SHP.note='';tone(1400,1200,.04,.05,'triangle')}}
+ else if(a==='c_rb'){if(CS.spin||!RDEF(id))return;if(CHIPS<CS.chip)SHP.note='Not enough chips for that bet.';else{CHIPS-=CS.chip;CS.rb[id]=(CS.rb[id]||0)+CS.chip;SHP.note='';tone(1400,1200,.04,.05,'triangle')}}
  else if(a==='c_rclr'){csRefund();SHP.note='Bets returned.'}
  else if(a==='c_deal')csDeal();else if(a==='c_hit')csHit();else if(a==='c_stand')csStand();else if(a==='c_dbl')csDouble();
  shopRender()}
-function shopHud(){const e=$('mbuff'),on=mSpd.t>0,tx=on?'⚡ Energised · '+Math.ceil(mSpd.t)+' s':'';if(e._t!==tx){e._t=tx;e.textContent=tx;e.classList.toggle('on',on)}}
+function shopHud(){const ch=$('cchipHud'),cs=CAS.fl>=0&&state==='play'&&CAS.x!=null;if(cs)chipsLoad();const ct=cs?'🎰 '+csF(CHIPS)+' chips':'';if(ch._t!==ct){ch._t=ct;ch.textContent=ct;ch.classList.toggle('on',cs)}if(CHIPS>=0&&CHIPS!==CHIPS_S){CHIPS_S=CHIPS;LSput('duskChips',CHIPS)}
+ const e=$('mbuff'),on=mSpd.t>0,tx=on?'⚡ Energised · '+Math.ceil(mSpd.t)+' s':'';if(e._t!==tx){e._t=tx;e.textContent=tx;e.classList.toggle('on',on)}}
 /* ---------- Metro City traffic: cars and buses on a lane grid, working lights, yielding, horns ---------- */
 const TRL=[-95,-64,-32,0,32,64,95],TD=[[1,0],[0,1],[-1,0],[0,-1]],TLO=2.4,TRR=7,veh=[],trG=new THREE.Group(),_tp=[0,0],_trQ=new THREE.Quaternion(),_trP=new THREE.Vector3(),_trS=new THREE.Vector3(),_trM=new THREE.Matrix4(),_trY=new THREE.Vector3(0,1,0);
 const TRO={x:new Float32Array(400),z:new Float32Array(400),r:new Float32Array(400),o:new Int16Array(400)},TRBR=new THREE.Color(0xff2418),TRDIM=new THREE.Color(0x6a1410);

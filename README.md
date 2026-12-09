@@ -62,12 +62,14 @@ A big three-storey casino stands on the central block south-east of the roundabo
 - **1st floor:** a roulette table with a spinning wheel and two blackjack tables, each with a dealer.
 - **2nd floor (VIP lounge):** a Wheel of Fortune on the wall, four gold high-stakes slots, a VIP bar and sofas.
 - Two staircases (ground to 1st along the north wall, 1st to 2nd along the south wall) and an elevator in the north-east corner that takes you to any floor.
-- Walk up to a machine or table and press **E** (or tap the button on touch screens) to play. Every game uses your coins:
-  - **Slots:** bets 10, 50 or 100 (VIP slots 500, 1,000 or 5,000). Three of a kind pays from ×10 (cherries) up to ×250 for 7-7-7 (×500 on VIP slots); two cherries return your bet.
+- **Chips:** every casino game is played with casino chips, not coins. **1 chip = 10 coins**, both ways. Visit the **Cashier** (the counter in the south-west corner of the ground floor) and press **E** to buy chips with your coins or cash them out again (10, 100, 500, 1,000 or all). Your chips are saved on your device, even after you start a new run, and a small counter at the top of the screen shows your chips while you are inside the casino.
+- Walk up to a machine or table and press **E** (or tap the button on touch screens) to play. All bets and wins are in chips:
+  - **Slots:** bets 10, 50 or 100 chips (VIP slots 500, 1,000 or 5,000). Three of a kind pays from ×10 (cherries) up to ×250 for 7-7-7 (×500 on VIP slots); two cherries return your bet.
   - **Roulette:** European wheel (0–36). Pick a chip (10–500) and click as many bets as you like: single numbers pay 35 to 1, dozens 2 to 1, red/black, odd/even and 1–18/19–36 pay 1 to 1. Clearing your bets or leaving the table gives back any bets that have not been spun.
   - **Blackjack:** hit, stand or double. The dealer stands on 17, blackjack pays 3 to 2 and ties are a push.
-  - **Wheel of Fortune:** 1,000 coins a spin for ×0, ×0.5, ×1, ×2 or ×10. There is no menu: press E (or tap the button) at the wheel and the big wheel on the wall spins for about five seconds with a ticking sound. The result and your winnings appear as a message.
+  - **Wheel of Fortune:** 1,000 chips (10,000 coins) a spin for ×0, ×0.5, ×1, ×2 or ×10. There is no menu: press E (or tap the button) at the wheel and the big wheel on the wall spins for about five seconds with a ticking sound. The result and your winnings appear as a message.
   - The slot, roulette and blackjack screens shrink to fit short phone screens in landscape, and the Spin / Leave buttons stay visible.
+- The bars still sell drinks for coins.
 
 ## Roundabout fountain (Metro City)
 The central roundabout now has a fountain: a stone basin with a pedestal, an upper bowl and a spire. A jet of water shoots up from the top and streams pour off the bowl into the basin, with a gently shimmering water surface. It is solid, so you walk around it, and the coloured gems still ring the grass around it.
