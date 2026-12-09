@@ -56,6 +56,18 @@ You have your own house in Metro City, in the garden block right next to where y
 - **Storage chest** (press E): move food, drinks and medicine between your bag and the chest. Things in the chest stay there after you start a new run.
 - The bookshelf and chest are saved in this browser only. Clearing site data empties them.
 
+## Grand Casino (Metro City)
+A big three-storey casino stands on the central block south-east of the roundabout (across the avenue from the start, a gold square on the radar). It has a dark purple facade with gold trim, lit windows, a GRAND CASINO sign over a gold canopy and red carpet, and CASINO signs on the roof, all framed by chasing marquee bulbs.
+- **Ground floor:** 16 slot machines in four islands, the Casino Bar (cocktail, mocktail, cola and champagne) and a cashier. A greeter by the door tells you what is where.
+- **1st floor:** a roulette table with a spinning wheel and two blackjack tables, each with a dealer.
+- **2nd floor (VIP lounge):** a Wheel of Fortune on the wall, four gold high-stakes slots, a VIP bar and sofas.
+- Two staircases (ground to 1st along the north wall, 1st to 2nd along the south wall) and an elevator in the north-east corner that takes you to any floor.
+- Walk up to a machine or table and press **E** (or tap the button on touch screens) to play. Every game uses your coins:
+  - **Slots:** bets 10, 50 or 100 (VIP slots 500, 1,000 or 5,000). Three of a kind pays from ×10 (cherries) up to ×250 for 7-7-7 (×500 on VIP slots); two cherries return your bet.
+  - **Roulette:** European wheel (0–36). Pick a chip (10–500) and click as many bets as you like: single numbers pay 35 to 1, dozens 2 to 1, red/black, odd/even and 1–18/19–36 pay 1 to 1. Clearing your bets or leaving the table gives back any bets that have not been spun.
+  - **Blackjack:** hit, stand or double. The dealer stands on 17, blackjack pays 3 to 2 and ties are a push.
+  - **Wheel of Fortune:** 1,000 coins a spin for ×0, ×0.5, ×1, ×2 or ×10. The wheel on the wall spins along with the one on screen.
+
 ## Roundabout fountain (Metro City)
 The central roundabout now has a fountain: a stone basin with a pedestal, an upper bowl and a spire. A jet of water shoots up from the top and streams pour off the bowl into the basin, with a gently shimmering water surface. It is solid, so you walk around it, and the coloured gems still ring the grass around it.
 
