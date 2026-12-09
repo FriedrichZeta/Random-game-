@@ -272,6 +272,13 @@ A dragon-headed lightning cannon from the chest (Mythic, shared 50/50 with the D
 - Thunder Revolver: the cylinder swings out, the gun flicks up to dump the shells, the cylinder spins as it reloads and snaps shut.
 - Plasma Ray swaps its energy cell, Dragon Minigun swaps its ammo box, and the Rocket Launcher gets a new rocket pushed into the front of the tube (the tube is empty while you have no rockets).
 
+## Void Sword buff (Secret tier)
+- Damage 160 → **340** (Titan Greatsword: 230), faster swings and the **longest reach** of any blade.
+- **Every swing** now fires a small void wave (60% damage) that flies about 16 m.
+- **Every 3rd swing** fires **three big void waves** in a fan (150% damage each, about 33 m).
+- Lifesteal: each hit heals 1 HP, each kill heals 8 HP (sword and waves).
+- Dimension Rift scales with the new damage (6× = 2,040 per hit).
+
 ## Offline play
 - The 3D engine (three.js) is built directly into `index.html`, so the game is one self-contained file that runs with no internet, even when opened from a file manager or an archive app.
 - Google Fonts and the Higgsfield art/announcer are optional extras; offline, the game uses its default fonts and built-in icons.
