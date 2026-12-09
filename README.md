@@ -54,6 +54,16 @@ Metro City has no zombies, but it is no longer empty: about 38 townsfolk (22 on 
 - Only people close to a gunshot (about 11 m, 5 m with a silencer) or an explosion panic and run away shouting. Shoot someone and they yell, run, and scare off anyone within 14 m of them. They calm down and go back to walking after a few seconds. Bullets don't hurt them.
 - They show up as blue dots on the radar (yellow while they are fleeing).
 
+## Metro City traffic
+Metro City has live traffic: about 32 cars and 4 buses (18 and 2 on phones) drive the whole road grid, the outer ring road and the central roundabout.
+- They keep to the right-hand lane, go straight or turn at junctions, slow down in corners and keep a safe gap to the vehicle ahead. Brake lights come on when they slow down.
+- **Working traffic lights** on all 24 crossings cycle green, yellow and red. Cars stop at the white line on red. Side streets joining the outer ring road give way to ring traffic.
+- Cars stop for you and for townsfolk in the road, and honk if you block them. They never run anyone over.
+- Shoot a car and it honks and speeds away for a few seconds. Any townsfolk near the shot panic too.
+- Pedestrians wait to cross while cars are moving nearby.
+- Traffic shows as orange squares on the radar.
+- The outer ring road no longer has parked cars on it, so there is a clear lane for traffic.
+
 ## Controls (desktop)
 
 | Key | Action |
