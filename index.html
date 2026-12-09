@@ -1624,7 +1624,7 @@ const W={
  storm:{n:'Storm Wyrm',r:5,mx:96,zoom:1.5,dmg:58,rate:.26,mag:16,rt:2.1,spr:.003,kick:.032,glow:0x7fe6ff,tr:0x9fe8ff,snd:'z',zap:1,chain:3,wyrm:8,off:[.01,-.012,-.12],tip2:'Lightning bolts chain to 3 more zombies and shock them · every 8th shot unleashes a Thunder Wyrm'},
  void:{n:'Void Sword',r:6,melee:1,cut:1,nh:'Next: triple void wave',dmg:340,rate:.34,swf:.9,rch:1.5,mag:1,mx:0,rt:1,spr:0,kick:0,zoom:1,glow:0xb35bff,snd:'v',tip:'Damage 340 · Longest reach · Cuts buildings · Every swing fires a void wave · Every 3rd swing fires 3 big waves · Hits heal 1 HP, kills heal 8 HP'},
  great:{n:'Titan Greatsword',r:5,cls:1,melee:1,cut:1,dmg:230,rate:.5,swf:1.4,rch:1.3,ps:.64,mag:1,mx:0,rt:1,spr:0,kick:0,zoom:1,glow:0xffa83a,tc:0xffa050,snd:'v',nh:'Next: ground slam',tip:'Damage 230 · Huge cleave · Cuts buildings · Every 3rd swing slams the ground · Kills heal 4 HP'},
- twin:{n:'Shadow Twin Blades',r:5,cls:1,melee:1,dmg:70,rate:.2,swf:.55,rch:.8,ps:.85,mag:1,mx:0,rt:1,spr:0,kick:0,zoom:1,glow:0xb06bff,snd:'v',nh:'Next: lunge strike',tip:'Damage 70 · Very fast strikes · Every 3rd swing lunges forward · Kills heal 4 HP'},
+ twin:{n:'Shadow Twin Blades',r:5,cls:1,melee:1,dmg:110,rate:.17,swf:.5,rch:1.05,ps:.85,mag:1,mx:0,rt:1,spr:0,kick:0,zoom:1,glow:0xb06bff,snd:'v',nh:'Next: shadow dash',tip:'Damage 110 · Very fast strikes · 25% chance of a double-damage critical · Every 3rd swing dashes forward through zombies for double damage while untouchable · Kills heal 6 HP'},
  revolver:{n:'Thunder Revolver',r:3,bs:420,mx:36,zoom:1.45,dmg:95,pierce:2,rate:.42,mag:6,rt:2,spr:.0025,kick:.075,glow:0x7fd8ff,tr:0xfff0c0,snd:'k',off:[-.035,.035,-.09],tip2:'Last bullet is a Thunder round: 2× damage, +2 pierce'},
  rocket:{n:'Rocket Launcher',r:4,mx:12,zoom:1.4,dmg:240,boom:4.8,rate:1,mag:4,rt:2.2,spr:.002,kick:.05,glow:0xff4a2a,snd:'r',off:[.04,-.05,.06]}
 };
@@ -2440,12 +2440,12 @@ function hudUlt(i){const own=inv.includes('dragon'),alive=!!DR.g&&!DR.dead,cd=sk
 let swT=0,swDir=1,swHeavy=false,swHit=false,swN=0,swMult=1;const voidW=[],_m1=new V3(),_m2=new V3();
 function meleeHit(d){if(!d||!d.melee)return;const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),R=(swHeavy?4.2:3.5)*(d.rch||1),dmg=d.dmg*swMult*(swHeavy?1.6:1),ey=camera.position.y;let hits=0,kn=0;
  for(const z of zombies.slice()){if(z.rise>0)continue;const dx=z.p.x-P.pos.x,dz=z.p.z-P.pos.z,dd=Math.hypot(dx,dz)||.01;if(dd>R+z.r||Math.abs(z.p.y+z.s-ey)>2.6)continue;if(dd>z.r+.4&&(dx*fx+dz*fz)/dd<(swHeavy?.25:.4))continue;
-  const k=hurtZ(z,dmg,_m1.set(dx/dd,0,dz/dd),false);hits++;if(k)kn++;else{z.v.x+=dx/dd*(swHeavy?9:5);z.v.z+=dz/dd*(swHeavy?9:5)}
+  const cr=cur==='twin'&&Math.random()<.25;if(cr)burst(_m2.set(z.p.x,z.p.y+z.s*1.2,z.p.z),0xe0b0ff,10,6,.5);const k=hurtZ(z,cr?dmg*2:dmg,_m1.set(dx/dd,0,dz/dd),false);hits++;if(k)kn++;else{z.v.x+=dx/dd*(swHeavy?9:5);z.v.z+=dz/dd*(swHeavy?9:5)}
   _m2.set(z.p.x,z.p.y+z.s*1.1,z.p.z);burst(_m2,d.glow||0xb35bff,8,5,.4);burst(_m2,0x7fb050,5,4,.35)}
  for(const pr of props){const dx=pr.p.x-P.pos.x,dz=pr.p.z-P.pos.z,dd=Math.hypot(dx,dz)||.01;if(dd>R+.6||(dx*fx+dz*fz)/dd<.3)continue;pImpulse(pr,null,_m1.set(fx,.35,fz).multiplyScalar(pr.m*(swHeavy?9:5)));if(pr.ex&&!pr.fuse){pr.hp-=dmg;if(pr.hp<=0)pr.fuse=.1}}
  const cut=d.cut?swordCut(R,swHeavy?.2:.35,swHeavy):0;
  if(hits||cut){hitStop=swHeavy?.09:.055;shake=Math.max(shake,swHeavy?.35:.18)}
- if(hits){hitT=.18;$('hit').className=kn?'k':'';sfx.hit();const vd=cur==='void';if(kn||vd)P.hp=Math.min(P.mhp,P.hp+((vd?8:4)*kn+(vd?hits-kn:0))*P.hk)}
+ if(hits){hitT=.18;$('hit').className=kn?'k':'';sfx.hit();const vd=cur==='void';if(kn||vd)P.hp=Math.min(P.mhp,P.hp+((vd?8:cur==='twin'?6:4)*kn+(vd?hits-kn:0))*P.hk)}
  if(swHeavy)heavyFx(d,fx,fz);else if(cur==='void')voidWave(fx,fz,d.dmg*swMult*.6,.7,.55)}
 function voidWave(fx,fz,dmg,sc=1,life=.9,quiet=false){const m=new THREE.Group(),mt=c=>new THREE.MeshBasicMaterial({color:c,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),
   a=new THREE.Mesh(new THREE.RingGeometry(1,1.4,28,1,0,Math.PI),mt(0x9a3cff)),b=new THREE.Mesh(new THREE.RingGeometry(1.08,1.22,28,1,0,Math.PI),mt(0xf0dcff));
@@ -3458,7 +3458,10 @@ function updAllies(dt){for(let i=allies.length-1;i>=0;i--){const a=allies[i];
   a.acd-=dt;if(fight&&dist<reach&&a.acd<=0){a.acd=a.rate;a.swing=.35;allyStrike(a,tg)}}}
 /* class weapons */
 function heavyFx(d,fx,fz){if(cur==='void'){for(const a of[-.24,0,.24]){const c=Math.cos(a),n=Math.sin(a);voidWave(fx*c-fz*n,fx*n+fz*c,d.dmg*swMult*1.5,1.3,1.1,a!==0)}}else if(cur==='great')greatSlam(fx,fz,d.dmg*swMult*1.1);
- else if(cur==='twin'){P.vel.x+=fx*14;P.vel.z+=fz*14;for(let i=0;i<6;i++)burst(_c2.set(P.pos.x-fx*.6+rand(-.4,.4),P.pos.y+rand(.2,1.4),P.pos.z-fz*.6+rand(-.4,.4)),0xb07bff,2,3,.4)}}
+ else if(cur==='twin'){P.vel.x+=fx*18;P.vel.z+=fz*18;invT=Math.max(invT,.45);let kd=0;
+  for(const z of zombies.slice()){if(z.rise>0)continue;const dx=z.p.x-P.pos.x,dz=z.p.z-P.pos.z,t=dx*fx+dz*fz,sd=Math.abs(dx*fz-dz*fx);if(t<-.5||t>8||sd>1.5+z.r||Math.abs(z.p.y-P.pos.y)>2.5)continue;
+   if(hurtZ(z,d.dmg*swMult*2,_m1.set(fx,0,fz),false))kd++;burst(_c2.set(z.p.x,z.p.y+z.s,z.p.z),0xb07bff,10,6,.45)}if(kd)P.hp=Math.min(P.mhp,P.hp+6*kd*P.hk);
+  for(let i=0;i<6;i++)burst(_c2.set(P.pos.x-fx*.6+rand(-.4,.4),P.pos.y+rand(.2,1.4),P.pos.z-fz*.6+rand(-.4,.4)),0xb07bff,2,3,.4)}}
 function greatSlam(fx,fz,dmg){const c=new V3(P.pos.x+fx*2.8,P.pos.y+.1,P.pos.z+fz*2.8),R=6.5;sfx.shock&&sfx.shock();shake=Math.max(shake,.6);hitStop=Math.max(hitStop,.1);
  const rm=new THREE.Mesh(new THREE.RingGeometry(.8,1,48),rAdd(0xffb040));rm.rotation.x=-Math.PI/2;rm.position.set(c.x,c.y+.1,c.z);scene.add(rm);rings.push({m:rm,t:0,R});
  debris(c,0x5a5048,TOUCH?6:12,7);burst(c,0xffa030,16,8,.6);glow(_c2.set(c.x,c.y+.6,c.z),12,.4,0xffa030);scorch(c,2.2);
