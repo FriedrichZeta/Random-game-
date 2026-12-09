@@ -64,6 +64,14 @@ Metro City has live traffic: about 32 cars and 4 buses (18 and 2 on phones) driv
 - Traffic shows as orange squares on the radar.
 - The outer ring road no longer has parked cars on it, so there is a clear lane for traffic.
 
+## Enterable buildings (Metro City)
+All 32 main buildings in Metro City have a real door you can walk through. Look for the sign above it.
+- **Four kinds of interior:** cafés (bar, tables, espresso machines), markets (shelves, fridges, checkout), office lobbies (reception desk, elevators, columns, sofas) and apartments (living room, kitchen, bedroom).
+- Every interior has a person inside who waves, greets you and chats when you press **E**. They stay at their post, and a gunshot only makes them complain.
+- Walls and furniture are solid and block you and your shots. A banner shows the building type when you step inside.
+- Only the ground floor can be entered. The floors above are solid for now.
+- The sidewalk in front of each door is kept clear of lamps, benches and bins.
+
 ## Controls (desktop)
 
 | Key | Action |
