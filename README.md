@@ -255,3 +255,7 @@ A dragon-headed lightning cannon from the chest (Mythic, shared 50/50 with the D
 - Desktop: minimap moved to the top-left with the score/coins/wave/zombies strip under it; the wave number is red.
 - Slim segmented health bar, large ammo count with a magazine bar that turns red when low, squared skill buttons.
 - Phones keep their existing layout with the new styling.
+
+## Offline play
+- The 3D engine (`three.min.js`) is now bundled next to `index.html`, so the game runs with no internet. Keep both files together. If the local file is missing it falls back to the CDN.
+- Google Fonts and the Higgsfield art/announcer are optional extras; offline, the game uses its default fonts and built-in icons.
