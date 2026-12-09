@@ -1573,6 +1573,15 @@ function metroBuild(){const tlLamps=[],tlNodes=[];let curDoors=new Set();INT.len
  /* roundabout with the golden chest in the middle */
  B('stone',M.stone,new THREE.RingGeometry(4.6,5,40).rotateX(-Math.PI/2),0,0,mtx(0,.12,0),false);B('grass',M.grass,new THREE.RingGeometry(2.2,4.6,40).rotateX(-Math.PI/2),0,0,mtx(0,.04,0),false);B('plz',M.plaza,new THREE.CircleGeometry(2.2,32).rotateX(-Math.PI/2),0,0,mtx(0,.03,0),false);
  for(let i=0;i<10;i++){const a=i/10*6.283,fi=i%4;part('fl'+fi,M.flow[fi],ICO,0,0,0,Math.cos(a)*3.4,.15,Math.sin(a)*3.4,.4,.25,.4)}
+ /* central fountain: stone basin, pedestal, upper bowl, animated water jets (see fountTick) */
+ {part('stone',M.stone,new THREE.CylinderGeometry(2.15,2.25,.7,32),0,0,0,0,.35,0,1,1,1);part('stone',M.stone,new THREE.CylinderGeometry(.3,.45,1.2,16),0,0,0,0,1.3,0,1,1,1);
+  part('stone',M.stone,new THREE.CylinderGeometry(1.15,.5,.32,28),0,0,0,0,1.95,0,1,1,1);part('water',M.water,new THREE.CylinderGeometry(.98,.98,.05,24),0,0,0,0,2.12,0,1,1,1);
+  part('stone',M.stone,new THREE.CylinderGeometry(.1,.18,.7,12),0,0,0,0,2.47,0,1,1,1);part('stone',M.stone,new THREE.SphereGeometry(.17,12,8),0,0,0,0,2.88,0,1,1,1);addCol(0,0,4.4,4.4,.7);addCol(0,0,.9,.9,3);
+  const bw=new THREE.Mesh(new THREE.CircleGeometry(1.85,32).rotateX(-Math.PI/2),M.water.clone());bw.position.set(0,.72,0);world.add(bw);
+  const N=72,pos=new Float32Array(N*3),dr=[];for(let i=0;i<N;i++){const j=i-20;dr.push(i<20?{k:0,a:Math.random()*6.283,ph:i/20}:{k:1,a:(j%16)/16*6.283,ph:j/52})}
+  const dc=document.createElement('canvas');dc.width=dc.height=32;{const g=dc.getContext('2d'),rg=g.createRadialGradient(16,16,3,16,16,15);rg.addColorStop(0,'rgba(255,255,255,1)');rg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=rg;g.fillRect(0,0,32,32)}const dropT=new THREE.CanvasTexture(dc);
+  const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));const pts=new THREE.Points(pg,new THREE.PointsMaterial({map:dropT,color:0xcfeaff,size:.34,transparent:true,opacity:.95,depthWrite:false}));pts.frustumCulled=false;world.add(pts);
+  mapFx.push({type:'fount',pts,pos,dr,bw})}
  /* traffic lights at the corners of every crossing */
  for(const rx of RD)for(const rz of RD){if(!rx&&!rz)continue;const nd={x:rx,z:rz,off:(RD.indexOf(rx)*7+RD.indexOf(rz)*11)%26,ph:-1,lamps:[]};tlNodes.push(nd);
   signal(rx+7.1,rz+7.1,-1,0,nd,1);signal(rx-7.1,rz-7.1,1,0,nd,1);signal(rx-7.1,rz+7.1,0,-1,nd,0);signal(rx+7.1,rz-7.1,0,1,nd,0)}
@@ -1680,11 +1689,16 @@ function buildMap(id){if(!MAPS[id])id='desert';const M=MAPS[id];
  M.build();try{atmBuild(id)}catch(e){}
  CH.set(M.chest[0],0,M.chest[1]);chest.position.copy(CH);chest.visible=!M.peace;if(!M.peace){solids.push(chestBase);addCol(CH.x,CH.z,1.3,.8,.95)}
  brewPlace(M);buildGrid();spawnProps(id)}
+/* water drops of the roundabout fountain: a centre jet rising from the spire and streams pouring off the upper bowl into the basin */
+function fountTick(f){const p=f.pos,N=f.dr.length;for(let i=0;i<N;i++){const d=f.dr[i],t=(T*(d.k?.7:.9)+d.ph)%1;let r,y;
+  if(d.k){r=1+.9*t;y=2.15*(1-t)+.75*t+2*t*(1-t)}else{r=.55*t;y=2.9+6*t*(1-t)}
+  p[i*3]=Math.cos(d.a)*r;p[i*3+1]=y;p[i*3+2]=Math.sin(d.a)*r}
+ f.pts.geometry.attributes.position.needsUpdate=true;f.bw.material.opacity=.78+Math.sin(T*1.7)*.05}
 function mapEffects(dt){if(cityDec.length)cityDecTick();if(mapId==='port')portTick(dt);if((mapId==='port'||mapId==='metro')&&!inVoid){const M=MAPS[mapId],q=M.shR>80?10:6,sx=Math.round(P.pos.x/q)*q,sz=Math.round(P.pos.z/q)*q;sunL.target.position.set(sx,0,sz);sunL.position.copy(M.sunDir||SUN).multiplyScalar(M.shD||60).add(sunL.target.position);sunL.target.updateMatrixWorld()}for(const f of mapFx){if(f.type==='fire'){const k=.8+Math.sin(T*17+f.ph)*.12+Math.sin(T*9.3+f.ph*2)*.1;f.sp.forEach((s,i)=>{s.scale.set(f.sz[i]*k,f.sz[i]*k*1.5,1);s.position.y=f.y+i*.25+Math.sin(T*6+i+f.ph)*.05});if(f.light)f.light.intensity=1.3*k}
   else if(f.type==='flick'){const q=Math.sin(T*23+f.ph)*Math.sin(T*7.3+f.ph*2),o=Math.sin(T*.9+f.ph)>.93?.15:1,k=(.85+.15*q)*o;f.light.intensity=f.base*k;f.gs.material.opacity=.5*k}
   else if(f.type==='alarm'){f.light.intensity=(Math.sin(T*3)>.55?2.2:0)*(waveBreak>0?0:1)}
   else if(f.type==='glow'){let k=1;if(f.bad){const q=Math.sin(T*19+f.ph)*Math.sin(T*5.3+f.ph);k=q>.5?.12:1}f.s.material.opacity=f.base*k*(.92+.08*Math.sin(T*7+f.ph))}
-  else if(f.type==='pond'){f.m.material.emissiveIntensity=1;f.m.material.opacity=.82+Math.sin(T*1.3)*.05}else if(f.type==='sea'){f.t.offset.x+=dt*.004;f.t.offset.y+=dt*.0016}
+  else if(f.type==='pond'){f.m.material.emissiveIntensity=1;f.m.material.opacity=.82+Math.sin(T*1.3)*.05}else if(f.type==='sea'){f.t.offset.x+=dt*.004;f.t.offset.y+=dt*.0016}else if(f.type==='fount')fountTick(f)
   else if(f.type==='blink'){f.m.emissiveIntensity=((T*f.rate+f.ph)%1)<.5?f.base:.04}
   else if(f.type==='neon'){f.m.emissiveIntensity=Math.sin(T*.7+f.ph)>.9?(Math.sin(T*40)>0?1:.12):1}
   else{f.acc+=dt;if(f.acc>f.rate&&smokes.length<(TOUCH?28:70)){f.acc=0;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeT,transparent:true,depthWrite:false,opacity:0}));s.position.set(f.x+rand(-.3,.3),f.y,f.z+rand(-.3,.3));s.userData={l:0,m:rand(5,8),b:f.big,v:rand(.8,1.6),dx:rand(.2,.6)};s.scale.setScalar(f.big);scene.add(s);smokes.push(s)}}}
@@ -4064,7 +4078,7 @@ function npcFace(sk){if(npcFaces[sk])return npcFaces[sk];const c=document.create
 const npcGeo=(()=>{const b=(w,h,d,oy=0)=>new THREE.BoxGeometry(w,h,d).translate(0,oy,0);return{leg:b(.2,.8,.22,-.4),arm:b(.12,.6,.14,-.3),torso:b(.46,.58,.26),head:b(.3,.3,.3),hair:b(.33,.12,.33),back:b(.33,.28,.1),side:b(.05,.2,.3),cap:b(.33,.1,.33),brim:b(.3,.03,.18),pack:b(.3,.4,.14),dress:b(.5,.4,.3)}})();
 const NPC_SKIN=[0xf1c8a0,0xe0ac80,0xc68b5e,0x9a6a44,0x6b4429,0xfadcbc],NPC_SHIRT=[0xc84a4a,0x3b6fb5,0x3f9a5a,0xe0b030,0x8a5aa8,0xe8e8e8,0x2a2a30,0xd8782a,0x2fa3a3,0xcc6a9a,0x5a7a3a],NPC_PANTS=[0x2a3550,0x3a3a3e,0x5a4a3a,0x1e2a44,0x6a6a70,0x7a6a50],NPC_HAIR=[0x201810,0x4a3020,0x8a6a3a,0xc8a050,0x666666,0xb04a2a,0x111111];
 const NPC_HI=['Hello there!','Nice weather today!','Welcome to Metro City!','Lovely day for a walk.','Good to see a friendly face.','No weapons here, just peace.','Morning!','Stay safe out there!','Have a great day!','Hi! Enjoying the city?'];
-const NPC_TALK=['The fountain park is lovely.','The roundabout gets busy at noon.','I love this city. So quiet.','Traffic lights never change here.','Good thing you came unarmed.','There are no zombies in town. Thank goodness.','The skyline looks great at dusk.','Best coffee is by the plaza.','Watch out for the parked cars.','I just moved here last week.','Ever been to the docks? Scary place.','Nice outfit. Very tactical.'];
+const NPC_TALK=['The fountain park is lovely.','The fountain on the roundabout is lovely.','I love this city. So quiet.','Traffic lights never change here.','Good thing you came unarmed.','There are no zombies in town. Thank goodness.','The skyline looks great at dusk.','Best coffee is by the plaza.','Watch out for the parked cars.','I just moved here last week.','Ever been to the docks? Scary place.','Nice outfit. Very tactical.'];
 const NPC_FEAR=['Aaah!','Run!','Gun!','Help!','Get down!','Not again!','Somebody call the police!','Run for cover!'];
 const npcBubT={},npcHitG=new THREE.BoxGeometry(.6,1.8,.5),npcHitM=new THREE.MeshBasicMaterial({visible:false});
 function npcBub(txt){if(npcBubT[txt])return npcBubT[txt];const c=document.createElement('canvas'),x=c.getContext('2d'),f='bold 28px system-ui,Arial,sans-serif';x.font=f;const w=Math.ceil(x.measureText(txt).width)+36,h=54;c.width=w;c.height=h;x.font=f;
@@ -4154,7 +4168,7 @@ const IT={
  syrup:{n:'Cough syrup',p:7,ic:'🧴',k:'med',d:'Soothes a sore throat. Tastes awful.',tx:'Blegh! But your throat feels better.'},
  b1:{n:'A Walk Through Metro City',p:9,ic:'📘',k:'book',d:'A short guide to the city.',pg:[
   'Metro City is laid out on a grid of six by six blocks, wrapped in a wide ring road. Walk its sidewalks and you will pass glass towers, brick apartments and shop rows with striped awnings in every colour.',
-  'At the very centre sits a roundabout. The cars always stop for the lights, and the lights never seem to be wrong. The locals say that is the real secret of the city.',
+  'At the very centre sits a roundabout with a sparkling fountain. The cars always stop for the lights, and the lights never seem to be wrong. The locals say that is the real secret of the city.',
   'If you ever get lost, look up. The tall landmark tower can be seen from nearly every street. Walk toward it and you will always find your way back.']},
  b2:{n:'The Last Lighthouse',p:12,ic:'📕',k:'book',d:'A short story about a keeper and a storm.',pg:[
   'Mara had kept the light on Gull Rock for thirty winters. Every evening she climbed the one hundred and twelve steps, wound the clockwork and lit the great lamp, and every evening the sea answered with a slow grey sigh.',

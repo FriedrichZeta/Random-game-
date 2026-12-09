@@ -47,6 +47,9 @@ Open `index.html` in a modern browser. If GitHub Pages is turned on for this rep
 
 
 
+## Roundabout fountain (Metro City)
+The central roundabout now has a fountain: a stone basin with a pedestal, an upper bowl and a spire. A jet of water shoots up from the top and streams pour off the bowl into the basin, with a gently shimmering water surface. It is solid, so you walk around it, and the coloured gems still ring the grass around it.
+
 ## Solid traffic (Metro City)
 Cars and buses are now solid. You and the townsfolk can no longer walk or stand inside a vehicle: anyone overlapping a car body is pushed out to the nearest side, and the vehicle stops dead. Cars also brake much harder when a person steps out in front of them, instead of sliding through.
 
