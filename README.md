@@ -64,6 +64,16 @@ Metro City has live traffic: about 32 cars and 4 buses (18 and 2 on phones) driv
 - Traffic shows as orange squares on the radar.
 - The outer ring road no longer has parked cars on it, so there is a clear lane for traffic.
 
+## Metro City shops
+Metro City has no weapons, so the shopkeepers inside the enterable buildings sell everyday things instead. Walk up to the person behind the counter and press **E** (on phones tap the **SHOP** button).
+- **Café** (4): coffee, green tea, croissant, cheesecake, orange juice.
+- **Market** (5): water, sandwich, apple, chips, energy drink.
+- **Pharmacy** (4): painkillers, bandages, first-aid kit, vitamins, cough syrup.
+- **Bookshop** (4): six short books you can really read, page by page (use the on-screen buttons or the left/right arrow keys): a city guide, a lighthouse story, a gardening book, a recipe book, a stargazing book and a book of poems. You can only buy each book once.
+- Press **U** (the **BAG** button on phones) to open your bag. Books have a **Read** button; food, drinks and medicine have **Eat / Drink / Take**.
+- Medicine restores health. Coffee, energy drinks and vitamins give a short walking-speed boost, shown at the top of the screen.
+- Everything is paid for with your coins. The bag is emptied when you start a new run.
+
 ## Enterable buildings (Metro City)
 All 32 main buildings in Metro City have a real door you can walk through. Look for the sign above it.
 - **Four kinds of interior:** cafés (bar, tables, espresso machines), markets (shelves, fridges, checkout), office lobbies (reception desk, elevators, columns, sofas) and apartments (living room, kitchen, bedroom).
@@ -285,8 +295,8 @@ A dragon-headed lightning cannon from the chest (Mythic, shared 50/50 with the D
 - New fifth battleground: a huge, clean, intact city of 200 × 200 m, about 2.5× the size of Ruined City.
 - 6 × 6 blocks on a road grid with a ring road: glass skyscrapers, a 100 m landmark tower, offices, brick apartments, shop rows with named storefronts and awnings, parks with fountains, a plaza and parking lots.
 - Bright daytime look: high sun with long-range shadows, light haze, and a distant skyline behind the city wall.
-- Streets are full of parked cars, trees, street lamps, traffic lights, benches, bins, hydrants, bus shelters, crosswalks and lane markings. The golden chest sits on the central roundabout.
-- No zombies on this map in any mode: every weapon is unlocked, ammo is infinite and you start with 99,999 coins.
+- Streets are full of parked cars, trees, street lamps, traffic lights, benches, bins, hydrants, bus shelters, crosswalks and lane markings. 
+- No zombies on this map in any mode, and you are **unarmed**: no weapons, no golden chest, no grenades or skills, no upgrade menu, and the ammo box, crosshair and fire/reload buttons are hidden. It is a pure walk-around-and-chat city. You still start with 99,999 coins for the drink machines.
 - Buildings cannot be destroyed, so the city stays clean.
 
 ## Reload animations
