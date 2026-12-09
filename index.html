@@ -464,8 +464,8 @@ body.shopOn #prompt,body.shopOn #bChest{display:none!important}
 .rhist{display:flex;gap:4px;flex-wrap:wrap}.rhist span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 12px "Chakra Petch",sans-serif}
 #shL .bjt{padding:12px;border-radius:14px;background:radial-gradient(#1a7a42,#0b4a24);box-shadow:inset 0 0 0 3px #d8b048}
 .bjh{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;min-height:88px;margin:6px 0}
-.card{width:60px;height:86px;border-radius:7px;background:#fff;color:#161616;font:700 21px Georgia,serif;display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.4)}
-.card.red{color:#c01c1c}.card.back{background:repeating-linear-gradient(45deg,#a0142a 0 6px,#7a0e20 6px 12px);box-shadow:inset 0 0 0 4px #fff,0 3px 8px rgba(0,0,0,.4)}
+.bjc{width:60px;height:86px;border-radius:7px;background:#fff;color:#161616;font:700 21px Georgia,serif;display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.bjc.red{color:#c01c1c}.bjc.back{background:repeating-linear-gradient(45deg,#a0142a 0 6px,#7a0e20 6px 12px);box-shadow:inset 0 0 0 4px #fff,0 3px 8px rgba(0,0,0,.4)}
 .bjl{font:700 13px "Chakra Petch",sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.85;text-align:center}
 .fw{position:relative;width:270px;height:270px;margin:16px auto 4px}
 .fwd{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 6px #d8b048,0 8px 30px rgba(0,0,0,.6)}
@@ -4432,9 +4432,9 @@ function csRender(L,T,S,nav,btn){const v=SHP.v.slice(3),hd=`Coins: <b>${csF(coin
   [['low','1–18'],['even','EVEN'],['red','RED'],['black','BLACK'],['odd','ODD'],['high','19–36']].forEach(([k,l],i)=>g+=cell(k,l,'o'+(k==='red'?' r':k==='black'?' b':''),`grid-row:5;grid-column:${2+i*2}/span 2`));
   const n=CS.rnum;L.innerHTML=`<div class="rtop"><div class="rball ${n==null?'':cl(n)}" id="rball">${n==null?'?':n}</div><div class="rhist">${CS.rhist.map(h=>`<span class="${cl(h)}">${h}</span>`).join('')}</div></div><div class="rboard">${g}</div><div class="shh">Chip · numbers pay 35 to 1 · dozens 2 to 1 · colours, odd/even and halves 1 to 1</div>`+chips([10,50,100,500],CS.chip,'c_chip',CS.spin);
   nav.innerHTML=pb('c_rspin',CS.spin?'No more bets…':'SPIN',CS.spin||!tot?'disabled':'')+btn('c_rclr','Clear bets',CS.spin||!tot?'disabled':'')+btn('close','Leave');return}
- if(v==='bj'){const b=CS.bj,play=b&&b.ph==='play',card=(c,h)=>h?'<div class="card back"></div>':`<div class="card${c.s===1||c.s===2?' red':''}">${BJR[c.r]}${BJS[c.s]}</div>`;T.textContent='Blackjack';S.innerHTML=hd+' · dealer stands on 17 · blackjack pays 3 to 2';
+ if(v==='bj'){const b=CS.bj,play=b&&b.ph==='play',card=(c,h)=>h?'<div class="bjc back"></div>':`<div class="bjc${c.s===1||c.s===2?' red':''}">${BJR[c.r]}${BJS[c.s]}</div>`;T.textContent='Blackjack';S.innerHTML=hd+' · dealer stands on 17 · blackjack pays 3 to 2';
   L.innerHTML=b?`<div class="bjt"><div class="bjl">Dealer · ${b.hide?'?':bjVal(b.d)}</div><div class="bjh">${b.d.map((c,i)=>card(c,b.hide&&i===1)).join('')}</div><div class="bjl">You · ${bjVal(b.p)}${b.bet?' · bet '+csF(b.bet):''}</div><div class="bjh">${b.p.map(c=>card(c)).join('')}</div></div>`
-   :'<div class="bjt"><div class="bjh"><div class="card back"></div><div class="card back"></div></div><div class="bjl">Choose your bet and deal</div></div>';
+   :'<div class="bjt"><div class="bjh"><div class="bjc back"></div><div class="bjc back"></div></div><div class="bjl">Choose your bet and deal</div></div>';
   if(!play)L.innerHTML+='<div class="shh">Bet</div>'+chips([10,50,100,500],CS.bet,'c_bet',b&&b.ph==='dealer');
   nav.innerHTML=play?pb('c_hit','Hit')+pb('c_stand','Stand')+btn('c_dbl','Double',b.p.length!==2||coins<b.bet?'disabled':''):pb('c_deal','DEAL · '+csF(CS.bet),coins<CS.bet||(b&&b.ph==='dealer')?'disabled':'')+btn('close','Leave');return}
  if(v==='wheel'){const n=WSEG.length,sg=360/n;T.textContent='Wheel of Fortune';S.innerHTML=hd+` · ${csF(WCOST)} coins a spin · win up to ×10`;
