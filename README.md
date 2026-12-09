@@ -47,6 +47,15 @@ Open `index.html` in a modern browser. If GitHub Pages is turned on for this rep
 
 
 
+## Your house (Metro City)
+You have your own house in Metro City, in the garden block right next to where you start (on your left as you spawn). It shows as a green house icon on the radar.
+- A single-storey brick house with a red tile roof, a chimney, a HOME sign, a white picket fence with a gate, a garden path, flowers, trees and a mailbox.
+- Inside: living room with sofa, TV and rug; kitchen with counter, sink and fridge; dining table; bedroom; bookshelf; storage chest.
+- **Bed** (press E): sleep to restore full health and get a 2-minute walking-speed boost.
+- **Bookshelf** (press E): every book you buy at a Bookshop is added here for good, and you can read it any time, even in later runs.
+- **Storage chest** (press E): move food, drinks and medicine between your bag and the chest. Things in the chest stay there after you start a new run.
+- The bookshelf and chest are saved in this browser only. Clearing site data empties them.
+
 ## Roundabout fountain (Metro City)
 The central roundabout now has a fountain: a stone basin with a pedestal, an upper bowl and a spire. A jet of water shoots up from the top and streams pour off the bowl into the basin, with a gently shimmering water surface. It is solid, so you walk around it, and the coloured gems still ring the grass around it.
 

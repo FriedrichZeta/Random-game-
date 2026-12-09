@@ -295,7 +295,7 @@ body.touch #radar{width:92px;height:92px}
   <div id="drBar"><div class="t"><span id="drLv">Dragon guardian</span><b id="drHp">1000</b></div><div class="bar"><i id="drFill"></i></div></div>
 </div>
 <div id="vig"></div><div id="aura"></div><div id="dnl"></div><div id="toasts"></div><div id="wxTag"></div>
-<div id="buff"></div><div id="mbuff"></div><div id="fireOv"></div><div id="fFlash"></div><div id="windOv"></div><div id="waterOv"></div><div id="wFlash"></div><div id="vFade"></div><div id="csk"></div><div id="clsRoll"><div class="cr"><small>Your class</small><b id="crName">…</b><em id="crOdds"></em><ul id="crPerks"></ul></div></div>
+<div id="buff"></div><div id="mbuff"></div><div id="sleepFade"></div><div id="fireOv"></div><div id="fFlash"></div><div id="windOv"></div><div id="waterOv"></div><div id="wFlash"></div><div id="vFade"></div><div id="csk"></div><div id="clsRoll"><div class="cr"><small>Your class</small><b id="crName">…</b><em id="crOdds"></em><ul id="crPerks"></ul></div></div>
 <div id="scope"><i></i></div>
 
 <style>
@@ -442,6 +442,8 @@ body.touch #bossBar{top:calc(70px + var(--sa-t));width:min(320px,40vw)}
 #shL .book{padding:22px 26px;border-radius:14px;background:#f3ead6;color:#2a2018;font:18px/1.6 Georgia,'Times New Roman',serif;min-height:150px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15),0 8px 24px rgba(0,0,0,.45)}
 #shL .book p{margin:0 0 .8em}#shL .empty{padding:26px;text-align:center;opacity:.7}
 body.shopOn #prompt,body.shopOn #bChest{display:none!important}
+#sleepFade{position:fixed;inset:0;background:#05040a;opacity:0;pointer-events:none;transition:opacity .6s;z-index:6}#sleepFade.on{opacity:1}
+#shL .shh{font:700 12px "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.7;margin:8px 4px 0}
 #mbuff{position:absolute;left:50%;top:calc(46px + var(--sa-t));transform:translateX(-50%);padding:4px 14px;border-radius:20px;background:rgba(27,21,32,.7);border:1px solid rgba(243,192,138,.4);font:700 13px "Chakra Petch",sans-serif;letter-spacing:.08em;display:none;pointer-events:none}#mbuff.on{display:block}
 .pbox{width:min(860px,100%);text-align:center}
 .pbox h2{font:34px "Russo One",sans-serif;letter-spacing:.04em;margin:0 0 4px}.pbox .sub{opacity:.75;margin:0 0 16px;font-size:14px}
@@ -1384,7 +1386,7 @@ function brewTex(b,k){const cv=document.createElement('canvas');cv.width=256;cv.
 /* ---------- Metro City: huge, clean, intact city · free roam, no zombies ---------- */
 let MC=null;const MSUN=new V3(-.42,.8,-.46).normalize(),PEACE=()=>!!(MAPS[mapId]&&MAPS[mapId].peace);
 /* ---------- Metro City interiors: main buildings have a door, a hollow furnished ground floor and an occupant ---------- */
-let INT=[],BLD=[],curBld=null,INM=null;
+let INT=[],BLD=[],curBld=null,INM=null,nearHome=null;const HOME={x:null,z:null,spots:[]},HOMEB=[-16,16],homeZone=(x,z)=>mapId==='metro'&&Math.abs(x-HOMEB[0])<9.6&&Math.abs(z-HOMEB[1])<9.6;
 const IN_T=.5,IN_DW=1.3,IN_DH=2.8,IN_SH=[.82,.7,1,.72,.92,.6],SIDES=[[1,0],[-1,0],[0,1],[0,-1]],inSignM={},inSignG=new THREE.PlaneGeometry(2.4,.6);
 const hc3=c=>[(c>>16&255)/255,(c>>8&255)/255,(c&255)/255],INN=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 const IN_FV=[(a,b,c,d,e,f)=>[[b,c,f],[b,c,e],[b,d,e],[b,d,f]],(a,b,c,d,e,f)=>[[a,c,e],[a,c,f],[a,d,f],[a,d,e]],(a,b,c,d,e,f)=>[[a,d,f],[b,d,f],[b,d,e],[a,d,e]],(a,b,c,d,e,f)=>[[a,c,e],[b,c,e],[b,c,f],[a,c,f]],(a,b,c,d,e,f)=>[[a,c,f],[b,c,f],[b,d,f],[a,d,f]],(a,b,c,d,e,f)=>[[b,c,e],[a,c,e],[a,d,e],[b,d,e]]];
@@ -1397,7 +1399,7 @@ function inGeoG(L){const g=new THREE.BufferGeometry(),p=[],n=[],uv=[],ix=[];let 
  g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);return g}
 function inSign(label,x,z,nx,nz,E){let m=inSignM[label];if(!m){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.fillStyle='#1d2430';g.fillRect(0,0,256,64);g.strokeStyle='#e8c070';g.lineWidth=4;g.strokeRect(3,3,250,58);g.fillStyle='#f4e6c0';g.font='bold 32px system-ui,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(label,128,34);m=inSignM[label]=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)})}
  const o=new THREE.Mesh(inSignG,m);o.position.set(x+nx*(E/2+.04),3.4,z+nz*(E/2+.04));o.rotation.y=Math.atan2(nx,nz);world.add(o)}
-const IN_NAMES={books:['BOOKSHOP','BOOK NOOK','BOOKS'],pharmacy:['PHARMACY','CHEMIST','DRUG STORE'],cafe:['CAFE','COFFEE HOUSE','BISTRO'],store:['MARKET','GROCERY','CORNER STORE'],lobby:['OFFICES','CITY TOWER','BUSINESS CENTRE'],apartment:['APARTMENTS','RESIDENCE']};
+const IN_NAMES={home:['HOME'],books:['BOOKSHOP','BOOK NOOK','BOOKS'],pharmacy:['PHARMACY','CHEMIST','DRUG STORE'],cafe:['CAFE','COFFEE HOUSE','BISTRO'],store:['MARKET','GROCERY','CORNER STORE'],lobby:['OFFICES','CITY TOWER','BUSINESS CENTRE'],apartment:['APARTMENTS','RESIDENCE']};
 const IN_LINES={books:{hi:['Welcome! Browse as long as you like.','Hello! Looking for a good read?'],talk:['Press E at the counter to see what is on the shelves.','A good book is the best company.','Try the lighthouse story. Everyone loves it.','We have poems, recipes and star charts.','Shh... people are reading.']},
  pharmacy:{hi:['Welcome to the pharmacy.','Hello! How can I help?'],talk:['Feeling unwell? We have bandages and painkillers.','Take painkillers only when you need them.','A first-aid kit is always a good idea.','Vitamins are on special today.','Drink plenty of water.']},
  cafe:{hi:['Welcome in!','Fresh coffee, just brewed!'],talk:['What can I get you?','The espresso is the best in Metro City.','Sorry, the croissants sold out.','Sit anywhere you like.','No zombies here. Just good coffee.']},
@@ -1406,7 +1408,7 @@ const IN_LINES={books:{hi:['Welcome! Browse as long as you like.','Hello! Lookin
  apartment:{hi:['Oh! Hello there.','Come in, make yourself at home.'],talk:['I was just about to make tea.','Nice neighbourhood, isn\'t it?','Mind the cat.','The walls are thin. Keep it down.','I love the quiet in this city.']}};
 function inBuild(x,z,w,d,h,fm,kind,sd,u){
  const[nx,nz]=sd,T=IN_T,B={x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2},E=nz?d:w,LAT=nz?w:d,Hf=E/2-T,W=LAT-2*T,D=E-2*T,lx=nz,lz=-nx,hw=W/2,
-  pal={books:[0xf0e6d6,0x9a7a52,0x86663f],pharmacy:[0xf2f6f6,0xdfeae8,0xcfe0dc],cafe:[0xf0e4d0,0x8a6a4a,0x7a5a3c],store:[0xeceff2,0xd8dce0,0xc4c8ce],lobby:[0xe4e6ea,0xd2d5db,0xb4b8c0],apartment:[0xf2ead8,0xa88a64,0x98794f]}[kind],
+  pal={home:[0xf3ece0,0xb08a5e,0xa58055],books:[0xf0e6d6,0x9a7a52,0x86663f],pharmacy:[0xf2f6f6,0xdfeae8,0xcfe0dc],cafe:[0xf0e4d0,0x8a6a4a,0x7a5a3c],store:[0xeceff2,0xd8dce0,0xc4c8ce],lobby:[0xe4e6ea,0xd2d5db,0xb4b8c0],apartment:[0xf2ead8,0xa88a64,0x98794f]}[kind],
   wallC=hc3(pal[0]),FA=[0,1,2,3,4,5].map(inAcc),IA=inAcc(),rgb=hc3;
  const P=(a,b)=>[x+nx*(Hf-b)+lx*a,z+nz*(Hf-b)+lz*a];
  const I=(a0,a1,b0,b1,y0,y1,col,solid=true)=>{const p=P(a0,b0),q=P(a1,b1),X0=Math.min(p[0],q[0]),X1=Math.max(p[0],q[0]),Z0=Math.min(p[1],q[1]),Z1=Math.max(p[1],q[1]),c=rgb(col);
@@ -1450,6 +1452,19 @@ function inBuild(x,z,w,d,h,fm,kind,sd,u){
   for(const a of[-hw/2,hw/2])I(a-.45,a+.45,D/2-.45,D/2+.45,0,3.55,0xd8d4cc);
   for(const s of[-1,1]){const a0=s>0?hw-3.7:-hw+.9,a1=s>0?hw-.9:-hw+3.7;I(a0,a1,2.4,3.3,0,.5,s>0?0x3a5a8a:0x8a3030);I(a0,a1,3.2,3.5,.5,1,s>0?0x3a5a8a:0x8a3030);I(a0+.5,a1-.5,4.3,5,0,.42,0xa07850)}
   plant(-hw+.5,.8);plant(hw-.5,.8);plant(-hw+.5,D-.8);plant(hw-.5,D-.8);occ(0,D-3.3)}
+ else if(kind==='home'){
+  /* open-plan house: living room front-left, kitchen front-right, bedroom, bookshelf and storage chest at the back */
+  I(-1,1,.3,1.5,.16,.18,0x7a4a3a,false);I(-3.7,-.6,2,4.8,.16,.175,0xc8a878,false);
+  I(-hw+.1,-hw+1,2,4.6,0,.45,0x3f6a8a);I(-hw+.1,-hw+.35,2,4.6,.45,1.05,0x3f6a8a);I(-hw+.1,-hw+1,1.8,2,0,.75,0x355a75);I(-hw+.1,-hw+1,4.6,4.8,0,.75,0x355a75);
+  I(-2.9,-2.1,2.8,3.8,0,.42,0x8a5a3a);I(-1.25,-.85,2.4,4.2,0,.55,0x3a2a20);I(-1.12,-.98,2.55,4.05,.55,1.45,0x111418,false);
+  I(hw-.7,hw,1.2,4.4,0,.95,0xe8e4dc);I(hw-.72,hw,1.2,4.4,.95,1.02,0x3a3a3a,false);I(hw-.6,hw-.1,2.4,3,1.02,1.06,0xb8c0c8,false);
+  I(hw-.8,hw,4.5,5.3,0,2.05,0xeef0f2);I(hw-.83,hw-.8,4.65,5.15,1.15,1.22,0x888c90,false);tbl(1.6,3);
+  I(-hw+.2,-hw+2.2,D-2.3,D-.1,0,.5,0x5a3a24);I(-hw+.25,-hw+2.15,D-2.25,D-.15,.5,.68,0xf4f0e8,false);I(-hw+.25,-hw+2.15,D-2.25,D-.95,.68,.74,0x4a7ab0,false);
+  I(-hw+.4,-hw+2,D-.8,D-.25,.68,.86,0xffffff,false);I(-hw+.2,-hw+2.2,D-.15,D-.05,0,1.25,0x5a3a24);I(-hw+2.4,-hw+2.9,D-.6,D-.1,0,.55,0x8a5a3a);I(-hw+2.5,-hw+2.8,D-.5,D-.2,.55,.88,0xffe8a0,false);
+  I(-.9,.9,D-.45,D-.05,0,2.1,0x6a4a2e);{const bc=[0x8a2a2a,0x2a4a7a,0x3a6a3a,0xc8a040,0x7a3a8a];for(let r=0;r<4;r++)for(let k=0;k<8;k++){const y=.22+r*.48;I(-.8+k*.2,-.62+k*.2,D-.5,D-.45,y,y+.3+((k*7+r)%3)*.03,bc[(k+r*2)%5],false)}}
+  I(2.2,3.6,D-1,D-.2,0,.6,0x7a4a24);I(2.15,3.65,D-1.05,D-.15,.6,.72,0x5a3418);I(2.8,3,D-1.08,D-1.04,.38,.6,0xd8b040,false);
+  plant(-hw+.5,.8);plant(hw-.5,.8);plant(hw-.5,D-.5);
+  const sp=(k,a,b)=>{const q=P(a,b);HOME.spots.push({k,x:q[0],z:q[1]})};sp('bed',-hw+2.7,D-1.9);sp('shelf',0,D-1.2);sp('stash',2.9,D-1.8);HOME.x=x;HOME.z=z}
  else{
   const pb=D*.6,wc=0xf2ead8;I(-hw,-1,pb,pb+.2,0,3.55,wc);I(1,hw,pb,pb+.2,0,3.55,wc);
   I(-3.4,-.6,pb-1.8,pb-1,0,.5,0x4a6a8a);I(-3.4,-.6,pb-1,pb-.6,.5,1,0x4a6a8a);I(-3,-1,pb-3.4,pb-2.6,0,.45,0xa07850);I(-hw+.2,-hw+.8,pb-3.4,pb-1.2,0,.6,0x2a2a30);I(-hw+.3,-hw+.45,pb-3.2,pb-1.4,.6,1.3,0x101418,false);
@@ -1459,9 +1474,9 @@ function inBuild(x,z,w,d,h,fm,kind,sd,u){
  /* meshes */
  const m=new THREE.Mesh(inGeoG(FA),fm);m.castShadow=m.receiveShadow=true;world.add(m);solids.push(m);
  INM=INM||new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide});const im=new THREE.Mesh(inGeo(IA,true),INM);world.add(im);solids.push(im);
- inSign(pick(IN_NAMES[kind]),x,z,nx,nz,E);BLD.push({nx,nz,cx:x,cz:z,E,kind,x0:B.x0+T,x1:B.x1-T,z0:B.z0+T,z1:B.z1-T,name:{cafe:'Café',store:'Market',books:'Bookshop',pharmacy:'Pharmacy',lobby:'Office lobby',apartment:'Apartment'}[kind]})}
-function bldTick(){let b=null;if(P.pos.y<2.5)for(const q of BLD)if(P.pos.x>q.x0&&P.pos.x<q.x1&&P.pos.z>q.z0&&P.pos.z<q.z1){b=q;break}
- if(b!==curBld){curBld=b;if(b)msg(b.name,MSHOPS[b.kind]?'Press E at the counter to shop · U opens your bag':'Talk to the person inside · press E',2.6)}}
+ inSign(pick(IN_NAMES[kind]),x,z,nx,nz,E);BLD.push({nx,nz,cx:x,cz:z,E,kind,x0:B.x0+T,x1:B.x1-T,z0:B.z0+T,z1:B.z1-T,name:{home:'Your house',cafe:'Café',store:'Market',books:'Bookshop',pharmacy:'Pharmacy',lobby:'Office lobby',apartment:'Apartment'}[kind]})}
+function bldTick(){nearHome=null;if(curBld&&curBld.kind==='home'){let bd=1.5;for(const q of HOME.spots){const dd=Math.hypot(P.pos.x-q.x,P.pos.z-q.z);if(dd<bd){bd=dd;nearHome=q.k}}}let b=null;if(P.pos.y<2.5)for(const q of BLD)if(P.pos.x>q.x0&&P.pos.x<q.x1&&P.pos.z>q.z0&&P.pos.z<q.z1){b=q;break}
+ if(b!==curBld){curBld=b;if(b)msg(b.name,b.kind==='home'?'Welcome home! Sleep, read your books or store your things':MSHOPS[b.kind]?'Press E at the counter to shop · U opens your bag':'Talk to the person inside · press E',2.6)}}
 /* traffic lights: one shared cycle, each crossing has its own offset. Lamps are one instanced mesh recoloured on phase change */
 let TLM=null,TLN=[],TLK={};
 const TLC=[new THREE.Color(0xff3a2a),new THREE.Color(0xffc030),new THREE.Color(0x35ff80)],TLOFF=new THREE.Color(0x1c1c1c);
@@ -1507,7 +1522,7 @@ function metroMats(){if(MC)return MC;const C=cityInit(),L=o=>new THREE.MeshLambe
   carB:[0xc8ccd0,0x1c1e22,0xf2f2ee,0x9e1f1c,0x2b4f86,0x6b6f74,0x2f5a3a,0xe0b020].map(c=>PS({color:c},70,0x555555)),carG:PS({color:0x1d2630},95,0x99aabb),
   lineW:L({color:0xf2f0ea}),lineY:L({color:0xe2b83a}),tlGo:em(0x30ff70,1.2),sign:L({color:0x1f5fa8}),c8:new THREE.CylinderGeometry(.5,.5,1,8),c5:new THREE.CylinderGeometry(.5,.5,1,5)};
  return MC}
-function metroBuild(){const tlLamps=[],tlNodes=[];let curDoors=new Set();INT.length=0;BLD.length=0;curBld=null;const ent=(x,z,w,d,h,fm,kind,sd)=>{curDoors.add(sd[0]+','+sd[1]);inBuild(x,z,w,d,h,fm,kind,sd,8)};const M=metroMats(),C=CM,UB=C.UB,UC=M.c8,ICO=C.ICO;BAT=new Map();cityDec.length=0;
+function metroBuild(){const tlLamps=[],tlNodes=[];let curDoors=new Set();INT.length=0;BLD.length=0;curBld=null;HOME.spots.length=0;HOME.x=null;const ent=(x,z,w,d,h,fm,kind,sd)=>{curDoors.add(sd[0]+','+sd[1]);inBuild(x,z,w,d,h,fm,kind,sd,8)};const M=metroMats(),C=CM,UB=C.UB,UC=M.c8,ICO=C.ICO;BAT=new Map();cityDec.length=0;
  const BC=[-80,-48,-16,16,48,80],RD=[-64,-32,0,32,64],RR=95,few=TOUCH?.6:1;
  const ck=(x,z)=>(x<0?0:1)+(z<0?0:2),B=(k,m,geo,x,z,mt,sh=true)=>bAdd(k+'|'+ck(x,z),m,geo,mt,null,sh);
  const pt=(x,z,ry,lx,lz)=>[x+lx*Math.cos(ry)+lz*Math.sin(ry),z-lx*Math.sin(ry)+lz*Math.cos(ry)];
@@ -1533,6 +1548,22 @@ function metroBuild(){const tlLamps=[],tlNodes=[];let curDoors=new Set();INT.len
   for(const h of[1.8,3.4]){part('tlb',C.tlBox,UB,x,z,ry,0,4.75,h,.36,1.05,.36);const[lx,lz]=pt(x,z,ry,.19,h);[.32,0,-.32].forEach((dy,k)=>tlLamps.push({nd,axis,k,x:lx,y:4.75+dy,z:lz,ry}))}addCol(x,z,.4,.4,5)};
  const shelter=(x,z,ry)=>{for(const s of[-1.5,1.5])for(const t of[-.5,.4])part('metal',C.metal,UB,x,z,ry,s,1.25,t,.08,2.5,.08);part('metal',C.metal,UB,x,z,ry,0,2.52,0,3.4,.08,1.4);part('cglass',C.glassT,UB,x,z,ry,0,1.4,-.55,2.9,1.9,.03);
   part('wood',C.wood,UB,x,z,ry,0,.48,-.25,2.4,.07,.42);part('sign',M.sign,UB,x,z,ry,1.9,2.3,.6,.06,.5,.5);part('metal',C.metal,UB,x,z,ry,1.9,1.1,.6,.06,2.2,.06);col(x,z,ry,3.4,1.4,2.5)};
+ const homeBlock=(x,z)=>{slab(x,z,M.pave,'walk');/* lawn around the house only, so it does not cover the floor inside */for(const[x0,x1,z0,z1]of[[-8,-4,-8,8],[7,8,-8,8],[-4,7,-8,-5],[-4,7,5,8]])B('grass',M.grass,boxGeo(x1-x0,.04,z1-z0,4),x,z,mtx(x+(x0+x1)/2,.17,z+(z0+z1)/2));
+  /* single-storey brick house, door facing the road to the east, pitched tile roof with a chimney */
+  const hx=x+1.5,w=11,d=10,H=4,ov=.6,tn=.45,rise=w/2*tn,run=w/2+ov,L=Math.hypot(run,run*tn),ang=Math.atan(tn),HR=M.hroof||(M.hroof=new THREE.MeshLambertMaterial({color:0x9c3b2c})),HW=M.hwall||(M.hwall=new THREE.MeshLambertMaterial({color:0xe9e0cf})),HF=M.hfence||(M.hfence=new THREE.MeshLambertMaterial({color:0xf4f4f0}));
+  ent(hx,z,w,d,H,M.brick,'home',[1,0]);
+  part('hwall',HW,new THREE.CylinderGeometry(1,1,1,3).rotateX(-Math.PI/2),hx,z,0,0,H+rise/3,0,w/1.732,rise/1.5,d);
+  for(const s of[-1,1])part('hroof',HR,UB,hx,z,0,s*run/2,H+rise-run*tn/2+.1,0,L,.16,d+1,0,-s*ang);
+  part('hroof',HR,UB,hx,z,0,0,H+rise+.12,0,.34,.14,d+1.05);part('brickC',C.bark,UB,hx,z,0,-2,H+rise*.5+.9,-2.6,.75,2.6,.75);
+  B('path',M.plaza,boxGeo(3,.05,2.4,3),x,z,mtx(x+8.5,.19,z));
+  /* white picket fence round the garden with a gate in front */
+  const rail=(ax,az,bx,bz)=>{const cx=(ax+bx)/2,cz=(az+bz)/2,lx=Math.abs(bx-ax)+.06,lz=Math.abs(bz-az)+.06;for(const y of[.35,.75])part('hfence',HF,UB,x,z,0,cx,y,cz,lx,.07,lz);
+   const n=Math.max(1,Math.round(Math.hypot(bx-ax,bz-az)/1.1));for(let i=0;i<=n;i++)part('hfence',HF,UB,x,z,0,ax+(bx-ax)*i/n,.48,az+(bz-az)*i/n,.09,.96,.09);addCol(x+cx,z+cz,lx+.08,lz+.08,.95)};
+  const F=7.6;rail(-F,-F,-F,F);rail(-F,-F,F,-F);rail(-F,F,F,F);rail(F,-F,F,-1.3);rail(F,1.3,F,F);
+  part('hfence',HF,UB,x,z,0,F,.6,-1.3,.2,1.2,.2);part('hfence',HF,UB,x,z,0,F,.6,1.3,.2,1.2,.2);
+  part('metal',C.metal,UB,x,z,0,F+1.9,.6,2,.08,1.2,.08);part('mailbox',M.mailbox||(M.mailbox=new THREE.MeshLambertMaterial({color:0xb8322a})),UB,x,z,0,F+1.9,1.28,2,.5,.3,.3);addCol(x+F+1.9,z+2,.3,.3,1.4);
+  tree(x-6.2,z-5.6,1.05);tree(x-6.2,z+5.6,.95);
+  for(const sz of[-1,1])for(let i=0;i<6;i++)part('fl'+(i%4),M.flow[i%4],ICO,x,z,0,hx-x-4.2+i*1.7,.25,sz*5.6,.32,.22,.32)};
  const planter=(x,z,r=1.1)=>{part('stone',M.stone,UC,x,z,0,0,.3,0,r*2,.6,r*2);part('grass',M.grass,UC,x,z,0,0,.61,0,r*1.8,.02,r*1.8);for(let i=0;i<5;i++){const a=rand(0,6.3),d=rand(0,r*.6),fi=Math.random()*4|0;part('fl'+fi,M.flow[fi],ICO,x,z,0,Math.cos(a)*d,.72,Math.sin(a)*d,.22,.16,.22)}addCol(x,z,r*2,r*2,.6)};
  const fountain=(x,z)=>{part('stone',M.stone,new THREE.CylinderGeometry(3,3.2,.6,28),x,z,0,0,.3,0,1,1,1);part('water',M.water,new THREE.CylinderGeometry(2.75,2.75,.05,28),x,z,0,0,.55,0,1,1,1);part('stone',M.stone,UC,x,z,0,0,1.1,0,.6,1.6,.6);part('stone',M.stone,new THREE.CylinderGeometry(1.1,.4,.35,20),x,z,0,0,1.9,0,1,1,1);part('water',M.water,new THREE.CylinderGeometry(.95,.95,.05,20),x,z,0,0,2.05,0,1,1,1);addCol(x,z,6,6,.6);addCol(x,z,.7,.7,2.1)};
  /* ground-floor storefronts, lobbies and awnings on the faces that look onto the street */
@@ -1560,8 +1591,8 @@ function metroBuild(){const tlLamps=[],tlNodes=[];let curDoors=new Set();INT.len
  const inner=['glass','glass','glass','glass','glass','office','office','office','office','white','plaza'],outer=['brick','brick','brick','brick','shops','shops','shops','shops','shops','office','office','white','white','stucco','stucco','stucco','parking','parking','park','park'];
  const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};shuf(inner);shuf(outer);
  for(const cz of BC)for(const cx of BC){curDoors=new Set();const ring=Math.max(Math.abs(cx),Math.abs(cz));let t;
-  if(ring===16)t='cpark';else if(cx===48&&cz===-48)t='land';else t=ring===48?inner.pop():outer.pop();
-  if(t==='cpark')park(cx,cz,Math.abs(cx)===Math.abs(cz)&&cx*cz>0);else if(t==='park')park(cx,cz,false);else if(t==='plaza')plazaB(cx,cz);else if(t==='parking')parking(cx,cz);
+  if(cx===HOMEB[0]&&cz===HOMEB[1])t='home';else if(ring===16)t='cpark';else if(cx===48&&cz===-48)t='land';else t=ring===48?inner.pop():outer.pop();
+  if(t==='home')homeBlock(cx,cz);else if(t==='cpark')park(cx,cz,Math.abs(cx)===Math.abs(cz)&&cx*cz>0);else if(t==='park')park(cx,cz,false);else if(t==='plaza')plazaB(cx,cz);else if(t==='parking')parking(cx,cz);
   else{slab(cx,cz,M.pave,'walk');if(t==='land')tower(cx,cz,true);else if(t==='glass')tower(cx,cz,false);else if(t==='office')office(cx,cz);else if(t==='white')white(cx,cz);else if(t==='brick')brick(cx,cz);else if(t==='shops')shops(cx,cz);else stucco(cx,cz)}
   /* sidewalk furniture + parked cars on every side */
   for(const[nx,nz]of[[1,0],[-1,0],[0,1],[0,-1]]){const ax=nz?1:0,az=nx?1:0,ry=Math.atan2(nx,nz),at=(o,t)=>[cx+nx*o+ax*t,cz+nz*o+az*t],green=t==='cpark'||t==='park',dr=curDoors.has(nx+','+nz);
@@ -1601,12 +1632,12 @@ function metroBuild(){const tlLamps=[],tlNodes=[];let curDoors=new Set();INT.len
 MAPS.metro={name:'Metro City',A:100,peace:true,sunDir:MSUN,shR:TOUCH?72:100,shD:150,shF:330,sky:[0x2f64b4,0xc4dcf0,0xdce2e8],fog:TOUCH?[0xc8d6e4,40,180]:[0xc8d6e4,55,280],hemi:[0xdde8ff,0x625e56,.95],sun:[0xfff0d8,1.3],ground:null,chest:[0,0],start:[0,14],yaw:0,cam:[34,46],
  pre(){metroMats();this.ground=MC.asph},build(){metroBuild()}};
 function peaceKit(){/* unarmed: 'pistol' is only a hidden placeholder so the weapon code keeps a valid item; fire/reload/skills/chest/upgrades are blocked while PEACE() */inv=['pistol'];lv={pistol:1};ammoOf={pistol:12};resOf={pistol:36};
- coins=99999;wave=0;waveBreak=0;toSpawn=[];bhCharges=0;CUS=false;equip('pistol');document.body.classList.add('unarmed');$('bUp').textContent='BAG';if(G)G.g.visible=false;lastHud='';msg(MAPS[mapId].name,'Free roam · no weapons · shops sell food, medicine & books · U = bag',4)}
+ coins=99999;wave=0;waveBreak=0;toSpawn=[];bhCharges=0;CUS=false;equip('pistol');document.body.classList.add('unarmed');$('bUp').textContent='BAG';if(G)G.g.visible=false;lastHud='';msg(MAPS[mapId].name,'No weapons · your house is on your left · shops sell food, medicine & books · U = bag',4.5)}
 function brewPlace(M){const ST=M.start||[0,0];BM.length=0;buildGrid();const reach=()=>{const R=new Uint8Array(GN*GN),q=fq;let h=0,t=0,n=0;const s=gi(ST[0],ST[1]);if(s<0||grid[s])return{R,n:0};R[s]=1;q[t++]=s;
   while(h<t){const c=q[h++],ci=c%GN,cj=(c/GN)|0;n++;for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){const ni=ci+di,nj=cj+dj;if(ni<0||nj<0||ni>=GN||nj>=GN)continue;const m=nj*GN+ni;if(R[m]||grid[m])continue;R[m]=1;q[t++]=m}}return{R,n}};
  let base=reach();const cand=[],step=2;
  for(let x=-A+5;x<=A-5;x+=step)for(let z=-A+5;z<=A-5;z+=step){const c=gi(x,z);if(c<0||!base.R[c])continue;
-  if(Math.hypot(x-ST[0],z-ST[1])<8||Math.hypot(x-M.chest[0],z-M.chest[1])<6)continue;
+  if(Math.hypot(x-ST[0],z-ST[1])<8||Math.hypot(x-M.chest[0],z-M.chest[1])<6||homeZone(x,z))continue;
   let free=0,tot=0;for(let dj=-2;dj<=2;dj++)for(let di=-2;di<=2;di++){const m=gi(x+di,z+dj);tot++;if(m>=0&&!grid[m])free++}
   if(free<tot-1)continue;cand.push([x,z])}
  const TG=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(([a,b])=>[a*A,b*A]),used=[],off=(MAPS_ORDER.indexOf(mapId)+4)%4;
@@ -2296,7 +2327,7 @@ function addProp(kind,x,z,y0,yaw){const k=propKit()[kind],g=k.make(),h=new V3(..
  g.position.copy(pr.p);g.rotation.y=yaw;scene.add(g);g.traverse(o=>{if(o.isMesh){o.userData.prop=pr;propMeshes.push(o)}});pExt(pr);props.push(pr);return pr}
 function propFloor(x,z,r){let y=0;for(const b of boxes){if(x+r<=b.x0||x-r>=b.x1||z+r<=b.z0||z-r>=b.z1)continue;if(b.top>.3)return -1;y=Math.max(y,b.top)}return y}
 function spawnProps(id){clearProps();const L=id==='metro'?[['cone',16],['crate',5],['drum',4],['tire',4],['xbarrel',3]]:id==='port'?[['xbarrel',14],['drum',8],['crate',12],['tire',6],['cone',6]]:id==='city'?[['xbarrel',7],['drum',4],['tire',6],['cone',9],['crate',4]]:id==='hospital'?[['xbarrel',5],['drum',3],['crate',6],['cone',3]]:[['crate',6],['xbarrel',5],['drum',3]],sc=TOUCH?.65:1;
- for(const[kind,n]of L)for(let c=0,tries=0;c<Math.round(n*sc)&&tries<500;tries++){const x=rand(-A+4,A-4),z=rand(-A+4,A-4);if(Math.hypot(x,z)<7||Math.hypot(x-CH.x,z-CH.z)<3)continue;
+ for(const[kind,n]of L)for(let c=0,tries=0;c<Math.round(n*sc)&&tries<500;tries++){const x=rand(-A+4,A-4),z=rand(-A+4,A-4);if(Math.hypot(x,z)<7||Math.hypot(x-CH.x,z-CH.z)<3||homeZone(x,z))continue;
   const y0=propFloor(x,z,.7);if(y0<0||props.some(q=>Math.hypot(q.p.x-x,q.p.z-z)<1.5))continue;addProp(kind,x,z,y0,rand(0,6.28));c++;
   if(kind==='xbarrel'&&Math.random()<.5){const a=rand(0,6.28),x2=x+Math.cos(a)*.72,z2=z+Math.sin(a)*.72,y2=propFloor(x2,z2,.4);if(y2>=0){addProp('xbarrel',x2,z2,y2,0);c++}}}}
 function pImpulse(pr,pt,J){pr.v.addScaledVector(J,1/pr.m);if(pt){_pv.subVectors(pt,pr.p).cross(J);pr.w.addScaledVector(_pv,1/(pr.m*.12))}pr.sleep=false;pr.st=0}
@@ -3794,7 +3825,7 @@ function update(dt){
  nearChest=!PEACE()&&Math.hypot(P.pos.x-CH.x,P.pos.z-CH.z)<2.6;
  nearGen=-1;if(mapId==='port'&&PT&&!nearChest){for(let i=0;i<PT.gens.length;i++){const g=PT.gens[i];if(!g.on&&Math.hypot(P.pos.x-g.x,P.pos.z-g.z)<3.4){nearGen=i;break}}if(nearGen<0&&PT.craneOn&&Math.hypot(P.pos.x-PT.panel.x,P.pos.z-PT.panel.z)<3)nearGen=10}
  nearBrew=nearChest||nearGen>=0?-1:brewNear();
- if(PEACE()){npcTick(dt);trTick(dt);tlTick();bldTick()}else nearNpc=null;
+ if(PEACE()){npcTick(dt);trTick(dt);tlTick();bldTick()}else nearNpc=nearHome=null;
  hurtV=Math.max(0,hurtV-dt*1.4);hitT-=dt;
 }
 function effects(dt){mapEffects(dt);atmTick(dt);fireFxTick(dt);
@@ -3815,14 +3846,14 @@ let compLast=-1;function compTick(){const hd=((-P.yaw*180/Math.PI)%360+360)%360,
 
 function hud(){
  brwHud();fireHud();shopHud();
- const d=W[cur],left=zombies.length+(inVoid?voidQ.length:toSpawn.length),a=ammoOf[cur],rs=resOf[cur]||0,key=[score,coins,wave,left,Math.ceil(P.hp),P.mhp,pCls,a,rs,inv.map(id=>(ammoOf[id]||0)+(resOf[id]||0)>0?1:0).join(''),cur,reloading>0,inv.length,lv[cur],nearChest,nearGen,nearBrew,nearNpc?nearNpc.shop||1:0,coins>=0&&brwKey,PT?PT.n+'|'+(PT.cd>0?1:0)+'|'+(PT.fin>0?Math.ceil(PT.fin):0):0].join();
+ const d=W[cur],left=zombies.length+(inVoid?voidQ.length:toSpawn.length),a=ammoOf[cur],rs=resOf[cur]||0,key=[score,coins,wave,left,Math.ceil(P.hp),P.mhp,pCls,a,rs,inv.map(id=>(ammoOf[id]||0)+(resOf[id]||0)>0?1:0).join(''),cur,reloading>0,inv.length,lv[cur],nearChest,nearGen,nearBrew,nearNpc?nearNpc.shop||1:0,nearHome,coins>=0&&brwKey,PT?PT.n+'|'+(PT.cd>0?1:0)+'|'+(PT.fin>0?Math.ceil(PT.fin):0):0].join();
  if(key!==lastHud){lastHud=key;$('sScore').textContent=score;$('sCoin').textContent=coins;$('sWave').textContent=wave;$('sLeft').textContent=left;$('hpNum').textContent=Math.ceil(P.hp);$('hpMax').textContent=P.mhp!==100?'/ '+Math.ceil(P.mhp):'';
   const f=$('hpFill');{const q=P.hp/P.mhp;f.style.width=q*100+'%';f.style.background=q>.5?'#e9edf0':q>.25?'#f2b631':'#ff3b1f';$('hpBox').classList.toggle('low',q<=.25)}
   const wn=$('wName');wn.textContent=d.n+(lv[cur]>1?' · Lv '+lv[cur]:'');wn.style.color=RAR[d.r].c;
   $('ammo').firstChild.textContent=d.melee?'∞':a;$('ammo').lastChild.textContent=d.melee?' melee':' / '+rs;$('ammo').style.color=!d.melee&&a+rs<=0?'#ff5a3a':'';{const mf=$('magFill'),q=d.melee?1:Math.max(0,Math.min(1,a/(d.mag||1)));mf.style.width=q*100+'%';mf.parentNode.classList.toggle('low',!d.melee&&q<=.25)}$('rel').textContent=d.melee?(swN%3===2?(d.nh||''):''):reloading>0?'Reloading…':a+rs<=0?'Out of ammo':a<=Math.ceil(d.mag/4)&&rs>0?(TOUCH?'Tap RELOAD':'Press R to reload'):a+rs<=Math.ceil(d.mag/2)?'Low ammo':'';
   $('inv').innerHTML=inv.map((id,i)=>`<span class="${id===cur?'on':''}${(ammoOf[id]||0)+(resOf[id]||0)<=0?' em':''}" style="--rc:${RAR[W[id].r].c}" title="${W[id].n}">${i+1}</span>`).join('');
-  const pr=$('prompt'),bc=$('bChest');const gl=nearGen===10?(PT.cd>0?'Crane recharging':'Crane strike'):nearGen>=0?'Start generator':'';const bi=nearBrew>=0?brewInfo(nearBrew):null;pr.classList.toggle('on',nearChest||nearGen>=0||!!bi||(!TOUCH&&!!nearNpc));bc.classList.toggle('on',nearChest||nearGen>=0||!!bi||!!(TOUCH&&nearNpc&&nearNpc.shop));bc.textContent=bi?(bi.full?bi.b.n.toUpperCase():`BUY ${bi.b.n.toUpperCase()} · ${bi.p}`):nearGen>=0?gl.toUpperCase():nearNpc&&nearNpc.shop?'SHOP · '+MSHOPS[nearNpc.shop].n.toUpperCase():`OPEN CHEST · ${PRICE}`;
-  if(bi)pr.innerHTML=bi.full?`${bi.b.n} · ${bi.b.id==='rev'?'all 3 revives bought':'already drunk'}`:coins>=bi.p?`<kbd>E</kbd> Buy ${bi.b.n} · ${bi.p} coins<br><small>${bi.b.d}</small>`:`${bi.b.n} · needs ${bi.p} coins (you have ${coins})<br><small>${bi.b.d}</small>`;else if(nearGen>=0)pr.innerHTML=nearGen===10&&PT.cd>0?gl:`<kbd>E</kbd> ${gl}${PT.fin>0?' · hold out '+Math.ceil(PT.fin)+'s':''}`;else if(nearNpc)pr.innerHTML=nearNpc.shop?`<kbd>E</kbd> Shop at the ${MSHOPS[nearNpc.shop].n}`:'<kbd>E</kbd> Talk to the local';else pr.innerHTML=coins>=PRICE?`<kbd>E</kbd> Open weapon chest · ${PRICE} coins`:`Weapon chest · needs ${PRICE} coins (you have ${coins})`}
+  const pr=$('prompt'),bc=$('bChest');const gl=nearGen===10?(PT.cd>0?'Crane recharging':'Crane strike'):nearGen>=0?'Start generator':'';const bi=nearBrew>=0?brewInfo(nearBrew):null;pr.classList.toggle('on',nearChest||nearGen>=0||!!bi||(!TOUCH&&(!!nearNpc||!!nearHome)));bc.classList.toggle('on',nearChest||nearGen>=0||!!bi||!!(TOUCH&&nearNpc&&nearNpc.shop)||!!(TOUCH&&nearHome));bc.textContent=bi?(bi.full?bi.b.n.toUpperCase():`BUY ${bi.b.n.toUpperCase()} · ${bi.p}`):nearGen>=0?gl.toUpperCase():nearHome?HOME_TXT[nearHome].toUpperCase():nearNpc&&nearNpc.shop?'SHOP · '+MSHOPS[nearNpc.shop].n.toUpperCase():`OPEN CHEST · ${PRICE}`;
+  if(bi)pr.innerHTML=bi.full?`${bi.b.n} · ${bi.b.id==='rev'?'all 3 revives bought':'already drunk'}`:coins>=bi.p?`<kbd>E</kbd> Buy ${bi.b.n} · ${bi.p} coins<br><small>${bi.b.d}</small>`:`${bi.b.n} · needs ${bi.p} coins (you have ${coins})<br><small>${bi.b.d}</small>`;else if(nearGen>=0)pr.innerHTML=nearGen===10&&PT.cd>0?gl:`<kbd>E</kbd> ${gl}${PT.fin>0?' · hold out '+Math.ceil(PT.fin)+'s':''}`;else if(nearHome)pr.innerHTML='<kbd>E</kbd> '+HOME_TXT[nearHome];else if(nearNpc)pr.innerHTML=nearNpc.shop?`<kbd>E</kbd> Shop at the ${MSHOPS[nearNpc.shop].n}`:'<kbd>E</kbd> Talk to the local';else pr.innerHTML=coins>=PRICE?`<kbd>E</kbd> Open weapon chest · ${PRICE} coins`:`Weapon chest · needs ${PRICE} coins (you have ${coins})`}
  compTick();$('vig').style.opacity=Math.max(hurtV,P.hp<P.mhp*.3?.35+Math.sin(T*5)*.1:0);$('hit').style.opacity=hitT>0?1:0;
  const g=(8+heat*26*Math.min(1,d.spr*60)+(Math.hypot(P.vel.x,P.vel.z)>1?10:0)+(P.onGround?0:16)+(d.pel?22:0))*(1-adsB*.45),c=$('cross').children;
  $('cross').style.opacity=d.scope?(adsB>.3?0:1):1-adsB*.35;
@@ -3832,8 +3863,8 @@ function hud(){
  const S=224,R=S/2,sc=R/40,sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);rc.clearRect(0,0,S,S);
  rc.fillStyle='rgba(27,21,32,.55)';rc.beginPath();rc.arc(R,R,R-2,0,7);rc.fill();rc.strokeStyle='rgba(243,192,138,.5)';rc.lineWidth=3;rc.stroke();
  rc.strokeStyle='rgba(243,192,138,.2)';rc.beginPath();rc.arc(R,R,R/2,0,7);rc.stroke();
- const dot=(x,z,col,s,sq)=>{const dx=x-P.pos.x,dz=z-P.pos.z;let px=(dx*cy-dz*sy)*sc,py=(dx*sy+dz*cy)*sc;const d2=Math.hypot(px,py);if(d2>R-10){px*=(R-10)/d2;py*=(R-10)/d2}rc.fillStyle=col;rc.beginPath();if(sq)rc.rect(R+px-s,R+py-s,s*2,s*2);else rc.arc(R+px,R+py,s,0,7);rc.fill()};
- dot(CH.x,CH.z,'#ffc83a',8,1);for(const k of pickups)dot(k.g.position.x,k.g.position.z,k.bh?'#c07bff':k.ammo?'#f2c94c':'#45d66b',k.bh?7:5,!k.bh);
+ const dot=(x,z,col,s,sq)=>{const dx=x-P.pos.x,dz=z-P.pos.z;let px=(dx*cy-dz*sy)*sc,py=(dx*sy+dz*cy)*sc;const d2=Math.hypot(px,py);if(d2>R-10){px*=(R-10)/d2;py*=(R-10)/d2}rc.fillStyle=col;rc.beginPath();if(sq===2){rc.moveTo(R+px,R+py-s*1.25);rc.lineTo(R+px+s,R+py-s*.2);rc.lineTo(R+px+s,R+py+s);rc.lineTo(R+px-s,R+py+s);rc.lineTo(R+px-s,R+py-s*.2);rc.closePath()}else if(sq)rc.rect(R+px-s,R+py-s,s*2,s*2);else rc.arc(R+px,R+py,s,0,7);rc.fill()};
+ if(!PEACE())dot(CH.x,CH.z,'#ffc83a',8,1);else if(HOME.x!=null)dot(HOME.x,HOME.z,'#5fe08a',7,2);for(const k of pickups)dot(k.g.position.x,k.g.position.z,k.bh?'#c07bff':k.ammo?'#f2c94c':'#45d66b',k.bh?7:5,!k.bh);
  hudSkills();
  for(const z of zombies)dot(z.p.x,z.p.z,z.elite?'#c06bff':z.type==='spitter'?'#8cff4a':'#ff4a2a',z.type==='tank'||z.elite?9:6);
  for(const a of allies)if(!a.hid)dot(a.p.x,a.p.z,'#5ff0ff',a.kind==='demon'?9:5);
@@ -4194,11 +4225,17 @@ const MSHOPS={cafe:{n:'Café',i:['coffee','tea','croissant','cake','juice']},sto
  pharmacy:{n:'Pharmacy',i:['pain','band','kit','vit','syrup']},books:{n:'Bookshop',i:['b1','b2','b3','b4','b5','b6']}};
 const SHK=['cafe','books','pharmacy','store','books','cafe','pharmacy'];let shI=0;const shopKind=()=>SHK[shI++%SHK.length];
 let BAG={},SHP={v:'',k:'',npc:null,id:null,pg:0,note:''};const READ=new Set(),mSpd={t:0,k:1},bagCount=()=>Object.values(BAG).reduce((a,b)=>a+b,0);
+const HOME_TXT={bed:'Sleep in your bed',shelf:'Browse your bookshelf',stash:'Open your storage chest'};
+let HST=null,LIB=null,sleepT=-99;const homeLoad=()=>{if(!HST){HST=LSget('duskHomeStash',{})||{};LIB=new Set(LSget('duskLibrary',[])||[])}},homeSave=()=>{LSput('duskHomeStash',HST);LSput('duskLibrary',[...LIB])};
+function homeUse(){const k=nearHome;if(!k||state!=='play')return;homeLoad();
+ if(k==='bed'){if(T-sleepT<8){msg('You are not sleepy','Try again in a moment',1.4);return}sleepT=T;const f=$('sleepFade');f.classList.add('on');setTimeout(()=>f.classList.remove('on'),1500);P.hp=P.mhp;mSpd.k=1.12;mSpd.t=120;msg('Good morning!','Fully rested · walk faster for 2 minutes',2.8);return}
+ hideClsRoll();SHP.v=k;SHP.k='';SHP.npc=null;SHP.note='';state='upg';freezeInput();shopRender();$('shop').classList.add('on');document.body.classList.add('shopOn')}
 function shopOpen(kind,npc){if(state!=='play'||!MSHOPS[kind])return;hideClsRoll();SHP.v='shop';SHP.k=kind;SHP.npc=npc;SHP.note='';state='upg';freezeInput();shopRender();$('shop').classList.add('on');document.body.classList.add('shopOn')}
 function bagOpen(){if(state!=='play')return;hideClsRoll();SHP.v='bag';SHP.k='';SHP.npc=null;SHP.note='';state='upg';freezeInput();shopRender();$('shop').classList.add('on');document.body.classList.add('shopOn')}
 function shopRender(){const L=$('shL'),T=$('shT'),S=$('shS'),nav=$('shNav'),btn=(a,t,x='',i='')=>`<button class="btn alt" type="button" data-a="${a}" data-i="${i}" ${x}>${t}</button>`;
  const row=(id,b)=>{const t=IT[id];return `<div class="ur"><div class="ui" style="font-size:38px;text-align:center">${t.ic}</div><div class="un"><b>${t.n}${BAG[id]&&t.k!=='book'?' · ×'+BAG[id]:''}${READ.has(id)?' · read ✓':''}</b><small>${t.d}</small></div><div class="ub">${b}</div></div>`};
  $('shNote').textContent=SHP.note;
+ if(SHP.v==='shelf'||SHP.v==='stash')return homeRender(L,T,S,nav,btn,row);
  if(SHP.v==='read'){const t=IT[SHP.id],n=t.pg.length;T.textContent=t.n;S.textContent='Page '+(SHP.pg+1)+' of '+n;L.innerHTML='<div class="book">'+t.pg[SHP.pg].split('\n').map(l=>`<p>${l}</p>`).join('')+'</div>';
   nav.innerHTML=btn('prev','← Previous',SHP.pg<=0?'disabled':'')+btn('next','Next →',SHP.pg>=n-1?'disabled':'')+btn('back','Close book');return}
  if(SHP.v==='bag'){T.textContent='Your bag';S.innerHTML=`Coins: <b>${coins}</b> · ${bagCount()} item${bagCount()===1?'':'s'} · press <kbd>U</kbd> or Esc to close`;
@@ -4207,11 +4244,21 @@ function shopRender(){const L=$('shL'),T=$('shT'),S=$('shS'),nav=$('shNav'),btn=
  const sh=MSHOPS[SHP.k];T.textContent=sh.n;S.innerHTML=`Coins: <b>${coins}</b> · Bag: ${bagCount()} item${bagCount()===1?'':'s'} · press <kbd>U</kbd> for your bag`;
  L.innerHTML=sh.i.map(id=>{const t=IT[id],own=t.k==='book'&&BAG[id];return row(id,`<button class="upb" type="button" data-a="buy" data-i="${id}" ${own||coins<t.p?'disabled':''}><span>${own?'Owned':'Buy'}</span><em>${t.p} coins</em></button>`)}).join('');
  nav.innerHTML=btn('bag','Open bag')+btn('close','Leave')}
+function homeRender(L,T,S,nav,btn,row){homeLoad();const nOf=o=>Object.values(o).reduce((a,b)=>a+b,0),rw=(id,n,b)=>{const t=IT[id];return `<div class="ur"><div class="ui" style="font-size:38px;text-align:center">${t.ic}</div><div class="un"><b>${t.n}${n>1?' · ×'+n:''}</b><small>${t.d}</small></div><div class="ub">${b}</div></div>`};
+ if(SHP.v==='shelf'){const ids=Object.keys(IT).filter(i=>LIB.has(i));T.textContent='Your bookshelf';S.textContent=ids.length+' of '+Object.keys(IT).filter(i=>IT[i].k==='book').length+' books · every book you buy is kept here for good';
+  L.innerHTML=ids.length?ids.map(id=>row(id,`<button class="upb" type="button" data-a="readlib" data-i="${id}"><span>Read</span></button>`)).join(''):'<div class="empty">Your shelf is empty. Buy books at a Bookshop and they will appear here.</div>';nav.innerHTML=btn('close','Close');return}
+ const bag=Object.keys(BAG).filter(i=>BAG[i]>0&&IT[i].k!=='book'),st=Object.keys(HST).filter(i=>HST[i]>0&&IT[i]);T.textContent='Storage chest';S.textContent='Things stored here stay here, even after you start a new run';
+ const rowB=(id,n,a,lbl)=>rw(id,n,`<button class="upb" type="button" data-a="${a}" data-i="${id}"><span>${lbl}</span></button>`);
+ L.innerHTML='<div class="shh">In your bag · '+nOf(Object.fromEntries(bag.map(i=>[i,BAG[i]])))+'</div>'+(bag.length?bag.map(id=>rowB(id,BAG[id],'store','Store')).join(''):'<div class="empty">Nothing to store. Books go on your bookshelf.</div>')
+  +'<div class="shh">In the chest · '+nOf(Object.fromEntries(st.map(i=>[i,HST[i]])))+'</div>'+(st.length?st.map(id=>rowB(id,HST[id],'take','Take')).join(''):'<div class="empty">The chest is empty.</div>');
+ nav.innerHTML=btn('close','Close')}
 function shopAct(a,id){if(a==='close'){closeUpg();return}
- if(a==='buy'){const t=IT[id];if(!t||coins<t.p||(t.k==='book'&&BAG[id]))return;coins-=t.p;BAG[id]=(BAG[id]||0)+1;sfx.coin();SHP.note='Bought '+t.n+' · '+t.p+' coins. '+pick(['Thank you!','Enjoy!','Come again!','Good choice!'])}
- else if(a==='use'){const t=IT[id];if(!t||!BAG[id])return;if(t.k==='book'){SHP.v='read';SHP.id=id;SHP.pg=0;READ.add(id)}
+ if(a==='store'||a==='take'){homeLoad();const from=a==='store'?BAG:HST,to=a==='store'?HST:BAG;if(!from[id])return;if(--from[id]<=0)delete from[id];to[id]=(to[id]||0)+1;homeSave();SHP.note=(a==='store'?'Stored ':'Took ')+IT[id].n+'.';shopRender();return}
+ if(a==='readlib'){homeLoad();if(!LIB.has(id))return;SHP.v='read';SHP.id=id;SHP.pg=0;SHP.ret='shelf';READ.add(id);shopRender();return}
+ if(a==='buy'){const t=IT[id];if(!t||coins<t.p||(t.k==='book'&&BAG[id]))return;coins-=t.p;BAG[id]=(BAG[id]||0)+1;if(t.k==='book'){homeLoad();LIB.add(id);homeSave()}sfx.coin();SHP.note='Bought '+t.n+' · '+t.p+' coins. '+pick(['Thank you!','Enjoy!','Come again!','Good choice!'])}
+ else if(a==='use'){const t=IT[id];if(!t||!BAG[id])return;if(t.k==='book'){SHP.v='read';SHP.id=id;SHP.pg=0;SHP.ret='bag';READ.add(id)}
   else{if(--BAG[id]<=0)delete BAG[id];if(t.heal)P.hp=Math.min(P.mhp,P.hp+t.heal);if(t.spd){mSpd.k=t.spd[0];mSpd.t=t.spd[1]}sfx.swap();SHP.note=t.tx+(t.heal?' Health restored.':'')+(t.spd?' Speed boost for '+t.spd[1]+' s.':'')}}
- else if(a==='bag'||a==='back'){SHP.v='bag';SHP.note=''}
+ else if(a==='bag'){SHP.v='bag';SHP.note=''}else if(a==='back'){SHP.v=SHP.ret||'bag';SHP.note=''}
  else if(a==='prev'){if(SHP.pg>0)SHP.pg--}else if(a==='next'){if(SHP.pg<IT[SHP.id].pg.length-1)SHP.pg++}
  shopRender()}
 $('shop').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;shopAct(b.dataset.a,b.dataset.i)});
@@ -4843,7 +4890,7 @@ function updAura(dt){const on=state==='play'&&pCls!=='none',act=(clT>0||orbT>0||
 /* ---------- input: desktop ---------- */
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cvs;if(locked){hadLock=true;skipMove=2}else if(hadLock&&state==='play'){hadLock=false;pause()}else hadLock=false});
 addEventListener('keydown',e=>{keys[e.code]=true;if(state==='gacha'){if(e.code==='Digit1')spin(1);else if(e.code==='Digit5')spin(5);else if(e.code==='Enter'&&!$('gOk').disabled&&!(document.activeElement&&/gSpin/.test(document.activeElement.id)))closeGacha();return}if(state!=='play')return;
- if(!e.repeat){const fi=FSK.findIndex(k=>k.key===e.code);if(fi>=0)fireUse(fi)}if(e.code==='KeyC'&&!e.repeat)slideQ=true;if(!e.repeat){const si=SK.findIndex(k=>k.key===e.code);if(si>=0)useSkill(si)}if(e.code==='KeyR')reload();if(e.code==='KeyE'){if(nearChest)openChest();else if(nearGen>=0)portUse(nearGen);else if(nearBrew>=0)brewBuy(nearBrew);else if(nearNpc)npcTalk()}if(e.code==='KeyQ'&&prevW)equip(prevW);
+ if(!e.repeat){const fi=FSK.findIndex(k=>k.key===e.code);if(fi>=0)fireUse(fi)}if(e.code==='KeyC'&&!e.repeat)slideQ=true;if(!e.repeat){const si=SK.findIndex(k=>k.key===e.code);if(si>=0)useSkill(si)}if(e.code==='KeyR')reload();if(e.code==='KeyE'){if(nearChest)openChest();else if(nearGen>=0)portUse(nearGen);else if(nearBrew>=0)brewBuy(nearBrew);else if(nearHome)homeUse();else if(nearNpc)npcTalk()}if(e.code==='KeyQ'&&prevW)equip(prevW);
  const n=/^Digit([1-8])$/.exec(e.code);if(n&&inv[n[1]-1])equip(inv[n[1]-1]);
  if(e.code==='Space'){jumpQ=true;e.preventDefault()}if(e.code==='KeyN')skipWave();if(e.code==='KeyP'||(e.code==='Escape'&&!locked))pause()});
 addEventListener('keyup',e=>keys[e.code]=false);
@@ -4869,7 +4916,7 @@ tl.addEventListener('touchstart',e=>{e.preventDefault();initAudio();for(const t 
   else if(el&&el.id==='bScope'){adsTog=!adsTog}
   else if(el&&el.id==='bReload'){reload();flashBtn(el)}
   else if(el&&el.id==='bSwap'){cycle(1);flashBtn(el)}
-  else if(el&&el.id==='bChest'){if(nearBrew>=0&&!nearChest&&nearGen<0)brewBuy(nearBrew);else if(nearGen>=0&&!nearChest)portUse(nearGen);else if(nearNpc)npcTalk();else openChest()}
+  else if(el&&el.id==='bChest'){if(nearBrew>=0&&!nearChest&&nearGen<0)brewBuy(nearBrew);else if(nearGen>=0&&!nearChest)portUse(nearGen);else if(nearHome)homeUse();else if(nearNpc)npcTalk();else openChest()}
   else if(el&&el.id==='bPause')pause();
   else if(el&&el.id==='bUp')openUpg();
   else if(t.clientX<innerWidth*.45&&joy.id===null){joy.id=t.identifier;joy.sx=t.clientX;joy.sy=t.clientY;jb.style.display='block';jb.style.left=t.clientX+'px';jb.style.top=t.clientY+'px';kn.style.transform='';$('joyHint').style.display='none'}
