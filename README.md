@@ -66,6 +66,14 @@ You have your own house in Metro City, in the garden block right next to where y
 - Pay is about 25 coins plus 0.8 per metre, **up to +50% for arriving with time to spare**, and **+10% per delivery in a row** (up to +50%). Running out of time or cancelling resets your streak.
 - **Taxi:** open your bag (**U**, or the BAG button) and tap **Call a taxi**. For a few coins it drives you to your house, the Grand Casino, the job board or the Arcade & Cinema.
 
+## Decorate your house (Metro City)
+- Inside your house there are six places to decorate. Walk up to one and press **E** (or the button on touch screens): a shop screen lists what fits there.
+  - **Front wall, left and right:** painting, retro poster, wall clock (shows your real time), mounted deer head, neon sign.
+  - **Corners, left and right:** floor lamp, big palm, aquarium, marble statue.
+  - **Middle of the room:** round rug, blue carpet, grand piano, pool table (the piano, pool table, aquarium and statue are solid).
+  - **Ceiling:** ceiling fan, chandelier, disco ball (the fan and disco ball spin).
+- Items cost coins. Swapping or removing one refunds half of its price. Your furniture is saved on this device and is still there after you start a new run.
+
 ## Your car (Metro City)
 - A red car is parked on the street in front of your house (the one beside the start). Walk up and press **E** (or the button on touch screens) to get in, and **E** again to get out.
 - **W / S** accelerate and brake or reverse, **A / D** steer (the touch joystick works too). A camera follows behind the car, the speed shows bottom right, and the headlights come on at night.
