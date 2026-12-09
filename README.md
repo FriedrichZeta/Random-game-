@@ -279,6 +279,12 @@ A dragon-headed lightning cannon from the chest (Mythic, shared 50/50 with the D
 - Lifesteal: each hit heals 1 HP, each kill heals 8 HP (sword and waves).
 - Dimension Rift scales with the new damage (6× = 2,040 per hit).
 
+## Shadow Twin Blades buff
+- Damage 70 → **110**, faster strikes (0.2 s → 0.17 s) and longer reach (×0.8 → ×1.05).
+- **Critical hits:** 25% chance per hit to deal double damage (white-purple spark).
+- **Shadow dash** (every 3rd swing): a longer lunge that cuts through every zombie in an 8 m line for double damage, and you are untouchable for 0.45 s while dashing.
+- Kills heal 6 HP (was 4), including dash kills.
+
 ## Offline play
 - The 3D engine (three.js) is built directly into `index.html`, so the game is one self-contained file that runs with no internet, even when opened from a file manager or an archive app.
 - Google Fonts and the Higgsfield art/announcer are optional extras; offline, the game uses its default fonts and built-in icons.
