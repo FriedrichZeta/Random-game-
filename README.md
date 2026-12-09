@@ -47,6 +47,9 @@ Open `index.html` in a modern browser. If GitHub Pages is turned on for this rep
 
 
 
+## Solid traffic (Metro City)
+Cars and buses are now solid. You and the townsfolk can no longer walk or stand inside a vehicle: anyone overlapping a car body is pushed out to the nearest side, and the vehicle stops dead. Cars also brake much harder when a person steps out in front of them, instead of sliding through.
+
 ## Metro City townsfolk
 Metro City has no zombies, but it is no longer empty: about 38 townsfolk (22 on phones) walk the sidewalks, cross at the crosswalks and stop to look around.
 - Each one has a random look: skin tone, hair or cap, shirt and trousers, and sometimes a dress or backpack.

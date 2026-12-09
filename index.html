@@ -4269,14 +4269,19 @@ function trTick(dt){if(inVoid||!veh.length)return;const n=veh.length,ox=TRO.x,oz
   else if(trYield(c.ni,c.nj,c.d)){if(rem<1.2&&c.v<.3)c.wait+=dt;else if(rem>=1.2)c.wait=0;stop=c.wait<1.2||!trClearNode(c.ni,c.nj,c)}
   if(stop)vl=Math.min(vl,Math.sqrt(10*Math.max(0,rem-.3)));
   if(c.turn&&c.s<c.sEx)vl=Math.min(vl,c.rd?6:5.5);if(c.ghost>0)vl=Math.min(vl,4);
-  const dv=vl-c.v;if(dv>0)c.v=Math.min(vl,c.v+(c.v<3?4:3)*dt);else c.v=Math.max(vl,c.v-11*dt);c.brake=dv<-.25||c.v<.3;
+  const dv=vl-c.v;if(dv>0)c.v=Math.min(vl,c.v+(c.v<3?4:3)*dt);else c.v=Math.max(vl,c.v-(blk===-2||blk===-3?34:11)*dt);c.brake=dv<-.25||c.v<.3;
   if(c.v<.2&&(blk!==-9||stop)){c.blockT+=dt;if(blk>=-3&&blk<0&&c.blockT>2.2&&c.hornCD<=0){c.hornCD=8;trHorn(c.x,c.z,true)}if(blk>=0&&c.turn&&c.s>1&&c.s<c.sEx+1&&c.blockT>6){c.ghost=3.5;c.blockT=0}}else c.blockT=0;
   c.s+=c.v*dt;
   if(c.s>=c.len){if(stop&&c.v<1.5){c.s=c.len;c.v=0}else{const carry=c.s-c.len;trLeg(c,c.ni,c.nj,c.d,trChoose(c.ni,c.nj,c.d,c.bus));c.s=carry}}
   trPos(c,c.s);c.x=_tp[0];c.z=_tp[1];trPos(c,c.s+2.5);c.yaw+=npcAng(Math.atan2(_tp[0]-c.x,_tp[1]-c.z)-c.yaw)*Math.min(1,dt*9);
   _trP.set(c.x,0,c.z);_trQ.setFromAxisAngle(_trY,c.yaw);_trS.setScalar(c.sc);_trM.compose(_trP,_trQ,_trS);const S=c.S,i=c.idx;
   S.body.setMatrixAt(i,_trM);S.glass.setMatrixAt(i,_trM);S.wheel.setMatrixAt(i,_trM);S.head.setMatrixAt(i,_trM);S.tail.setMatrixAt(i,_trM);S.tail.setColorAt(i,c.brake?TRBR:TRDIM)}
+ trSolid(P.pos,.45,true);for(const q of npcs)if(!q.stay)trSolid(q,.4,false);
  for(const S of trSets){if(!S.list.length)continue;for(const k of['body','glass','wheel','head','tail'])S[k].instanceMatrix.needsUpdate=true;S.tail.instanceColor.needsUpdate=true}}
+/* vehicles are solid: anyone overlapping a car or bus body is pushed out along the shallowest side, and the vehicle stops dead */
+function trSolid(o,rad,isP){for(const c of veh){const hl=c.hl*c.sc+rad,hw=(c.bus?1.3:1)*c.sc+rad,dx=o.x-c.x,dz=o.z-c.z;if(dx*dx+dz*dz>(hl+hw)*(hl+hw))continue;
+  if(isP&&o.y>(c.bus?2.7:1.5))continue;const sy=Math.sin(c.yaw),cy=Math.cos(c.yaw),lf=dx*sy+dz*cy,ls=dx*cy-dz*sy,pf=hl-Math.abs(lf),ps=hw-Math.abs(ls);if(pf<=0||ps<=0)continue;
+  const m=ps<pf?[cy,-sy,ps*(ls<0?-1:1)]:[sy,cy,pf*(lf<0?-1:1)];o.x+=m[0]*m[2];o.z+=m[1]*m[2];c.v=0;c.brake=true}}
 function clearWorld(){npcClear();trClear();drnHide();clearClass();if(inVoid||stashZ.length)voidCleanup();for(const s of sinkV){scene.remove(s.z.g);disposeZ(s.z)}sinkV.length=0;killDragon();ultT=0;for(const r of rifts)killRift(r);rifts.length=0;zombies.forEach(disposeZ);corpses.forEach(c=>disposeZ(c.z));for(const l of[zombies,corpses,orbs,pickups,coinFx,rockets,grens,rings,bhs,bhP,voidW,slashFx,slices,riftP]){for(const o of l)scene.remove(o.g||o.m||o);l.length=0}}
 function reset(){BRW.speed=BRW.iron=BRW.fury=BRW.rev=BRW.rb=0;fireReset();clearWorld();resetRogue();if(mapDamaged)buildMap(mapId);clearHoles();spawnProps(mapId);landD=leanR=swX=swY=lastYaw=lastPitch=0;Object.assign(P,{rec:0,hp:100,vy:0,yaw:0,pitch:0,onGround:true});adsHeld=adsTog=sprintTog=slideQ=false;slideT=slideCD=adsB=spB=slideB=0;eyeH=EYE;{const st=MAPS[mapId].start;P.pos.set(st?st[0]:0,0,st?st[1]:0);P.yaw=MAPS[mapId].yaw||0;if(mapId==='port')portReset()}P.vel.set(0,0,0);
  score=kills=wave=coins=coinTotal=0;toSpawn=[];reloading=0;heat=0;hurtV=0;waveBreak=2.5;lastHud='';lidT=0;
