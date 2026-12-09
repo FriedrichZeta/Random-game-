@@ -66,6 +66,15 @@ You have your own house in Metro City, in the garden block right next to where y
 - Pay is about 25 coins plus 0.8 per metre, **up to +50% for arriving with time to spare**, and **+10% per delivery in a row** (up to +50%). Running out of time or cancelling resets your streak.
 - **Taxi:** open your bag (**U**, or the BAG button) and tap **Call a taxi**. For a few coins it drives you to your house, the Grand Casino, the job board or the Arcade & Cinema.
 
+## Arcade & Cinema (Metro City)
+A purple building with a big neon sign stands on the central block south-west of the roundabout (door on the east side, a cyan square on the taxi list). Inside, the front hall has four playable arcade cabinets and the back is a small cinema.
+- **Arcade games** cost **10 chips** (the same chips as the casino; buy them at the casino cashier, or the machine sells 20 chips for 200 coins when you run out). Press **E** at a cabinet. Arrow keys / WASD, mouse, touch and an on-screen pad all work.
+  - **Snake:** 4 chips for every apple.
+  - **Whack-a-Mole:** 30 seconds, 1 chip per mole, +10 chips for 20 or more.
+  - **Memory Match:** find all 8 pairs; fewer moves pay more (up to 60 chips).
+  - **Brick Breaker:** 1 chip per brick, +15 for clearing the wall, 3 lives. Mouse or touch moves the paddle, Space or a click launches.
+- **Cinema:** buy a ticket at the counter for **30 coins**, pick one of three 45-second films (Night Drive, Voyage to the Rings, Rain over Metro) and you are seated in the middle row while it plays on the big screen with music.
+
 ## Decorate your house (Metro City)
 - Inside your house there are six places to decorate. Walk up to one and press **E** (or the button on touch screens): a shop screen lists what fits there.
   - **Front wall, left and right:** painting, retro poster, wall clock (shows your real time), mounted deer head, neon sign.
