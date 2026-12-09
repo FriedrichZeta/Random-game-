@@ -256,6 +256,14 @@ A dragon-headed lightning cannon from the chest (Mythic, shared 50/50 with the D
 - Slim segmented health bar, large ammo count with a magazine bar that turns red when low, squared skill buttons.
 - Phones keep their existing layout with the new styling.
 
+## Metro City (free roam)
+- New fifth battleground: a huge, clean, intact city of 200 × 200 m, about 2.5× the size of Ruined City.
+- 6 × 6 blocks on a road grid with a ring road: glass skyscrapers, a 100 m landmark tower, offices, brick apartments, shop rows with named storefronts and awnings, parks with fountains, a plaza and parking lots.
+- Bright daytime look: high sun with long-range shadows, light haze, and a distant skyline behind the city wall.
+- Streets are full of parked cars, trees, street lamps, traffic lights, benches, bins, hydrants, bus shelters, crosswalks and lane markings. The golden chest sits on the central roundabout.
+- No zombies on this map in any mode: every weapon is unlocked, ammo is infinite and you start with 99,999 coins.
+- Buildings cannot be destroyed, so the city stays clean.
+
 ## Offline play
 - The 3D engine (three.js) is built directly into `index.html`, so the game is one self-contained file that runs with no internet, even when opened from a file manager or an archive app.
 - Google Fonts and the Higgsfield art/announcer are optional extras; offline, the game uses its default fonts and built-in icons.
