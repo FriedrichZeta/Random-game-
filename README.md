@@ -268,7 +268,7 @@ A dragon-headed lightning cannon from the chest (Mythic, shared 50/50 with the D
 - Every gun now has a real reload instead of a simple dip.
 - Magazine guns (pistol, SMG, assault rifle, Dragon Rifle, Storm Wyrm): the gun cants, the old magazine drops out, the left hand brings a new one up and slaps it in, then racks the charging handle or slide.
 - Eagle Sniper: magazine swap, then the bolt lifts, pulls back and closes.
-- Storm Shotgun: the hand feeds shells into the loading port one by one, then works the pump.
+- Storm Shotgun: loads only the shells you are missing, one at a time (1 missing = 1 shell, about 0.8 s). Each shell counts the moment it goes in, the pump is only worked when the gun was empty, and pulling the trigger with shells loaded stops the reload so you can shoot.
 - Thunder Revolver: the cylinder swings out, the gun flicks up to dump the shells, the cylinder spins as it reloads and snaps shut.
 - Plasma Ray swaps its energy cell, Dragon Minigun swaps its ammo box, and the Rocket Launcher gets a new rocket pushed into the front of the tube (the tube is empty while you have no rockets).
 
