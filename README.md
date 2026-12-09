@@ -47,6 +47,13 @@ Open `index.html` in a modern browser. If GitHub Pages is turned on for this rep
 
 
 
+## Metro City townsfolk
+Metro City has no zombies, but it is no longer empty: about 38 townsfolk (22 on phones) walk the sidewalks, cross at the crosswalks and stop to look around.
+- Each one has a random look: skin tone, hair or cap, shirt and trousers, and sometimes a dress or backpack.
+- Walk up to one and they turn, wave and say hello. Press **E** next to one to chat.
+- Fire a gun or set off an explosion and everyone nearby panics and runs away shouting, then goes back to walking after a few seconds. Bullets pass through them, so nobody gets hurt.
+- They show up as blue dots on the radar (yellow while they are fleeing).
+
 ## Controls (desktop)
 
 | Key | Action |
