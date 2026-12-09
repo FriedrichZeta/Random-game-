@@ -257,11 +257,11 @@ A dragon-headed lightning cannon from the chest (Mythic, shared 50/50 with the D
 - Phones keep their existing layout with the new styling.
 
 ## Offline play
-- The 3D engine (`three.min.js`) is now bundled next to `index.html`, so the game runs with no internet. Keep both files together. If the local file is missing it falls back to the CDN.
+- The 3D engine (three.js) is built directly into `index.html`, so the game is one self-contained file that runs with no internet, even when opened from a file manager or an archive app.
 - Google Fonts and the Higgsfield art/announcer are optional extras; offline, the game uses its default fonts and built-in icons.
 
 ## Install on your phone (works offline)
 - The game is now an installable app (PWA). Open the game's web address **once while online**, then in your browser menu choose **Add to Home screen** (Android Chrome: *Install app*; iPhone Safari: Share → *Add to Home Screen*). After that it opens from the icon and plays with no internet.
-- The first visit saves the game files (`index.html`, `three.min.js`, icons). Fonts and the Higgsfield art/announcer are saved the first time they load, so open the game once online and play a bit.
-- Needs the game served over **https** (for example GitHub Pages). Opening `index.html` as a local file does not install, but still runs offline because the engine is bundled.
+- The first visit saves the game files (`index.html` and the icons). Fonts and the Higgsfield art/announcer are saved the first time they load, so open the game once online and play a bit.
+- Needs the game served over **https** (for example GitHub Pages). Opening `index.html` as a local file does not install, but it still runs offline because the engine is inside the file.
 - When you change the game files, bump `CACHE` in `sw.js` (for example `dusk-v2`) so phones refresh. Online, `index.html` always loads the newest version first.
