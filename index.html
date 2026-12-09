@@ -295,7 +295,7 @@ body.touch #radar{width:92px;height:92px}
   <div id="drBar"><div class="t"><span id="drLv">Dragon guardian</span><b id="drHp">1000</b></div><div class="bar"><i id="drFill"></i></div></div>
 </div>
 <div id="vig"></div><div id="aura"></div><div id="dnl"></div><div id="toasts"></div><div id="wxTag"></div>
-<div id="buff"></div><div id="mbuff"></div><div id="cchipHud"></div><div id="sleepFade"></div><div id="fireOv"></div><div id="fFlash"></div><div id="windOv"></div><div id="waterOv"></div><div id="wFlash"></div><div id="vFade"></div><div id="csk"></div><div id="clsRoll"><div class="cr"><small>Your class</small><b id="crName">…</b><em id="crOdds"></em><ul id="crPerks"></ul></div></div>
+<div id="buff"></div><div id="mbuff"></div><div id="cchipHud"></div><div id="jobHud"></div><div id="sleepFade"></div><div id="fireOv"></div><div id="fFlash"></div><div id="windOv"></div><div id="waterOv"></div><div id="wFlash"></div><div id="vFade"></div><div id="csk"></div><div id="clsRoll"><div class="cr"><small>Your class</small><b id="crName">…</b><em id="crOdds"></em><ul id="crPerks"></ul></div></div>
 <div id="scope"><i></i></div>
 
 <style>
@@ -439,7 +439,7 @@ body.touch #bossBar{top:calc(70px + var(--sa-t));width:min(320px,40vw)}
 #shL{display:grid;gap:8px;max-height:56vh;overflow:auto;margin:6px 0 10px;text-align:left;scrollbar-width:thin}
 #shNote{min-height:20px;margin-bottom:10px;font-size:14px;color:var(--gold)}
 #shNav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-#cchipHud{position:absolute;left:50%;top:calc(76px + var(--sa-t));transform:translateX(-50%);padding:4px 14px;border-radius:20px;background:rgba(40,12,24,.78);border:1px solid rgba(255,210,74,.6);color:#ffd24a;font:700 13px "Chakra Petch",sans-serif;letter-spacing:.08em;display:none;pointer-events:none}#cchipHud.on{display:block}body.shopOn #cchipHud{display:none!important}
+#cchipHud{position:absolute;left:50%;top:calc(76px + var(--sa-t));transform:translateX(-50%);padding:4px 14px;border-radius:20px;background:rgba(40,12,24,.78);border:1px solid rgba(255,210,74,.6);color:#ffd24a;font:700 13px "Chakra Petch",sans-serif;letter-spacing:.08em;display:none;pointer-events:none}#cchipHud.on{display:block}#jobHud{position:absolute;left:50%;top:calc(110px + var(--sa-t));transform:translateX(-50%);padding:4px 14px;border-radius:20px;background:rgba(8,32,44,.78);border:1px solid rgba(71,224,255,.7);color:#7fe8ff;font:700 13px "Chakra Petch",sans-serif;letter-spacing:.06em;display:none;pointer-events:none;white-space:nowrap}#jobHud.on{display:block}body.shopOn #jobHud{display:none!important}body.shopOn #cchipHud{display:none!important}
 .cashg{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.cashb{display:grid;gap:2px;padding:10px 8px;border-radius:10px;border:2px solid rgba(243,192,138,.5);background:rgba(255,255,255,.05);color:#fff;font:16px "Chakra Petch",sans-serif;cursor:pointer}.cashb b{font:700 16px "Chakra Petch",sans-serif;color:#ffd24a}.cashb small{opacity:.8;font-size:12px}.cashb:disabled{opacity:.4;cursor:default}
 #shL .book{padding:22px 26px;border-radius:14px;background:#f3ead6;color:#2a2018;font:18px/1.6 Georgia,'Times New Roman',serif;min-height:150px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15),0 8px 24px rgba(0,0,0,.45)}
 #shL .book p{margin:0 0 .8em}#shL .empty{padding:26px;text-align:center;opacity:.7}
@@ -1425,7 +1425,7 @@ function brewTex(b,k){const cv=document.createElement('canvas');cv.width=256;cv.
 /* ---------- Metro City: huge, clean, intact city · free roam, no zombies ---------- */
 let MC=null;const MSUN=new V3(-.42,.8,-.46).normalize(),PEACE=()=>!!(MAPS[mapId]&&MAPS[mapId].peace);
 /* ---------- Metro City interiors: main buildings have a door, a hollow furnished ground floor and an occupant ---------- */
-let INT=[],BLD=[],curBld=null,INM=null,nearHome=null;const HOME={x:null,z:null,spots:[]},HOMEB=[-16,16],CASB=[16,-16],CASL=[.15,5.15,10.15],CAS={x:null,z:null,spots:[],fl:-1,rw:null,ww:null,rv:.3,w3:null},homeZone=(x,z)=>mapId==='metro'&&((Math.abs(x-HOMEB[0])<9.6&&Math.abs(z-HOMEB[1])<9.6)||(Math.abs(x-CASB[0])<10.6&&Math.abs(z-CASB[1])<10.6));
+let INT=[],BLD=[],curBld=null,INM=null,nearHome=null;const HOME={x:null,z:null,spots:[]},HOMEB=[-16,16],CASB=[16,-16],JOBK={x:null,z:null},ARC={x:null,z:null,dx:0,dz:0,spots:[]},CASL=[.15,5.15,10.15],CAS={x:null,z:null,spots:[],fl:-1,rw:null,ww:null,rv:.3,w3:null},homeZone=(x,z)=>mapId==='metro'&&((Math.abs(x-HOMEB[0])<9.6&&Math.abs(z-HOMEB[1])<9.6)||(Math.abs(x-CASB[0])<10.6&&Math.abs(z-CASB[1])<10.6));
 const REDS=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]),ROUL_ORD=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26],WSEG=[0,1,0,2,0,.5,0,0,0,.5,0,.5,0,1,0,10],WCOL={0:'#20161e',.5:'#e86a20',1:'#e8b020',2:'#2a8ad0',10:'#d01a3a'};
 const IN_T=.5,IN_DW=1.3,IN_DH=2.8,IN_SH=[.82,.7,1,.72,.92,.6],SIDES=[[1,0],[-1,0],[0,1],[0,-1]],inSignM={},inSignG=new THREE.PlaneGeometry(2.4,.6);
 const hc3=c=>[(c>>16&255)/255,(c>>8&255)/255,(c&255)/255],INN=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
@@ -1516,6 +1516,7 @@ function inBuild(x,z,w,d,h,fm,kind,sd,u){
  INM=INM||new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide});const im=new THREE.Mesh(inGeo(IA,true),INM);world.add(im);solids.push(im);
  inSign(pick(IN_NAMES[kind]),x,z,nx,nz,E);BLD.push({nx,nz,cx:x,cz:z,E,kind,x0:B.x0+T,x1:B.x1-T,z0:B.z0+T,z1:B.z1-T,name:{home:'Your house',cafe:'Café',store:'Market',books:'Bookshop',pharmacy:'Pharmacy',lobby:'Office lobby',apartment:'Apartment'}[kind]})}
 function bldTick(){nearHome=null;if(curBld&&curBld.kind==='home'){let bd=1.5;for(const q of HOME.spots){const dd=Math.hypot(P.pos.x-q.x,P.pos.z-q.z);if(dd<bd){bd=dd;nearHome=q.k}}}
+  if(JOBK.x!=null&&P.pos.y<2&&Math.hypot(P.pos.x-(JOBK.x-1),P.pos.z-JOBK.z)<2.3)nearHome='jobs';
  if(CAS.x!=null){const inC=Math.abs(P.pos.x-CAS.x)<7.4&&Math.abs(P.pos.z-CAS.z)<7.4,f=inC?(P.pos.y>9.4?2:P.pos.y>4.4?1:0):-1;if(inC){let bd=1.25;for(const q of CAS.spots){if(Math.abs(P.pos.y-q.y)>1.2)continue;const dd=Math.hypot(P.pos.x-q.x,P.pos.z-q.z);if(dd<bd){bd=dd;nearHome=q.k}}}
   if(f!==CAS.fl){const was=CAS.fl;CAS.fl=f;if(f>=0)msg(['Grand Casino','Grand Casino · 1st floor','Grand Casino · VIP lounge'][f],['Slot machines and the bar · tables upstairs · elevator in the corner','Roulette and blackjack','Wheel of Fortune, high-stakes slots and the VIP bar'][f],2.6);else if(was>=0)msg('Thanks for visiting!','Come back soon',1.6)}}let b=null;if(P.pos.y<2.5)for(const q of BLD)if(P.pos.x>q.x0&&P.pos.x<q.x1&&P.pos.z>q.z0&&P.pos.z<q.z1){b=q;break}
  if(b!==curBld){curBld=b;if(b)msg(b.name,b.kind==='home'?'Welcome home! Sleep, read your books or store your things':MSHOPS[b.kind]?'Press E at the counter to shop · U opens your bag':'Talk to the person inside · press E',2.6)}}
@@ -1564,7 +1565,7 @@ function metroMats(){if(MC)return MC;const C=cityInit(),L=o=>new THREE.MeshLambe
   carB:[0xc8ccd0,0x1c1e22,0xf2f2ee,0x9e1f1c,0x2b4f86,0x6b6f74,0x2f5a3a,0xe0b020].map(c=>PS({color:c},70,0x555555)),carG:PS({color:0x1d2630},95,0x99aabb),
   lineW:L({color:0xf2f0ea}),lineY:L({color:0xe2b83a}),tlGo:em(0x30ff70,1.2),sign:L({color:0x1f5fa8}),c8:new THREE.CylinderGeometry(.5,.5,1,8),c5:new THREE.CylinderGeometry(.5,.5,1,5)};
  return MC}
-function metroBuild(){const tlLamps=[],tlNodes=[];let curDoors=new Set();INT.length=0;BLD.length=0;curBld=null;HOME.spots.length=0;HOME.x=null;CAS.spots.length=0;CAS.x=null;CAS.fl=-1;CAS.rw=CAS.ww=null;const ent=(x,z,w,d,h,fm,kind,sd)=>{curDoors.add(sd[0]+','+sd[1]);inBuild(x,z,w,d,h,fm,kind,sd,8)};const M=metroMats(),C=CM,UB=C.UB,UC=M.c8,ICO=C.ICO;BAT=new Map();cityDec.length=0;
+function metroBuild(){const tlLamps=[],tlNodes=[];let curDoors=new Set();INT.length=0;BLD.length=0;curBld=null;HOME.spots.length=0;HOME.x=null;JOBK.x=null;if(JOB.cur)jobEnd();CAS.spots.length=0;CAS.x=null;CAS.fl=-1;CAS.rw=CAS.ww=null;const ent=(x,z,w,d,h,fm,kind,sd)=>{curDoors.add(sd[0]+','+sd[1]);inBuild(x,z,w,d,h,fm,kind,sd,8)};const M=metroMats(),C=CM,UB=C.UB,UC=M.c8,ICO=C.ICO;BAT=new Map();cityDec.length=0;
  const BC=[-80,-48,-16,16,48,80],RD=[-64,-32,0,32,64],RR=95,few=TOUCH?.6:1;
  const ck=(x,z)=>(x<0?0:1)+(z<0?0:2),B=(k,m,geo,x,z,mt,sh=true)=>bAdd(k+'|'+ck(x,z),m,geo,mt,null,sh);
  const pt=(x,z,ry,lx,lz)=>[x+lx*Math.cos(ry)+lz*Math.sin(ry),z-lx*Math.sin(ry)+lz*Math.cos(ry)];
@@ -1704,6 +1705,15 @@ function metroBuild(){const tlLamps=[],tlNodes=[];let curDoors=new Set();INT.len
    const ww=new THREE.Mesh(new THREE.CircleGeometry(1.8,64),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));ww.position.set(X+I-.2,LV[2]+2.3,Z+.6);ww.rotation.y=-Math.PI/2;world.add(ww);CAS.ww=ww;
    const rim=new THREE.Mesh(new THREE.TorusGeometry(1.84,.07,8,64),new THREE.MeshBasicMaterial({color:0xd8b048}));rim.position.copy(ww.position);rim.rotation.y=-Math.PI/2;world.add(rim)}
   CAS.x=X;CAS.z=Z;mapFx.push({type:'casino',bulbs,n:bp.length,t:0,step:0,dim})};
+ /* Job board: a wooden notice board by the fountain park near the start. Press E to take a delivery job */
+ const jobKiosk=(kx,kz)=>{const wm=M.jwood||(M.jwood=new THREE.MeshLambertMaterial({color:0x6a4a2c})),rm=M.jroof||(M.jroof=new THREE.MeshLambertMaterial({color:0x9e2a2a}));
+  const c=document.createElement('canvas');c.width=512;c.height=384;const g=c.getContext('2d');g.fillStyle='#c79a5b';g.fillRect(0,0,512,384);g.fillStyle='#2a1a0c';g.fillRect(0,0,512,74);g.fillStyle='#ffd24a';g.font='bold 54px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText('JOB BOARD',256,40);
+  const nc=['#fff6c8','#ffd0d0','#cfe8ff','#d8ffd0'];for(let i=0;i<8;i++){const x=30+(i%4)*118,y=100+Math.floor(i/4)*130;g.save();g.translate(x+50,y+55);g.rotate((i*37%11-5)*.025);g.fillStyle=nc[i%4];g.fillRect(-50,-55,100,110);g.fillStyle='#a02020';g.beginPath();g.arc(0,-48,6,0,7);g.fill();g.fillStyle='#444';for(let l=0;l<5;l++)g.fillRect(-38,-30+l*16,60+(l*13%30)-20,4);g.restore()}
+  g.fillStyle='#14341a';g.font='bold 26px Arial';g.fillText('DELIVERIES · TAXI VIA BAG',256,365);
+  const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.8),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));sg.position.set(kx-.09,1.75,kz);sg.rotation.y=-Math.PI/2;world.add(sg);
+  part('jwood',wm,UB,kx,kz,0,0,1.75,0,.14,1.9,2.5);for(const s of[-1,1])part('jwood',wm,UB,kx,kz,0,0,.85,s*1.15,.2,1.7,.2);part('jroof',rm,UB,kx,kz,0,-.05,2.85,0,.9,.12,2.8);
+  addCol(kx,kz,.5,2.6,2.9);JOBK.x=kx;JOBK.z=kz};
+ jobKiosk(7.6,9.8);
  const planter=(x,z,r=1.1)=>{part('stone',M.stone,UC,x,z,0,0,.3,0,r*2,.6,r*2);part('grass',M.grass,UC,x,z,0,0,.61,0,r*1.8,.02,r*1.8);for(let i=0;i<5;i++){const a=rand(0,6.3),d=rand(0,r*.6),fi=Math.random()*4|0;part('fl'+fi,M.flow[fi],ICO,x,z,0,Math.cos(a)*d,.72,Math.sin(a)*d,.22,.16,.22)}addCol(x,z,r*2,r*2,.6)};
  const fountain=(x,z)=>{part('stone',M.stone,new THREE.CylinderGeometry(3,3.2,.6,28),x,z,0,0,.3,0,1,1,1);part('water',M.water,new THREE.CylinderGeometry(2.75,2.75,.05,28),x,z,0,0,.55,0,1,1,1);part('stone',M.stone,UC,x,z,0,0,1.1,0,.6,1.6,.6);part('stone',M.stone,new THREE.CylinderGeometry(1.1,.4,.35,20),x,z,0,0,1.9,0,1,1,1);part('water',M.water,new THREE.CylinderGeometry(.95,.95,.05,20),x,z,0,0,2.05,0,1,1,1);addCol(x,z,6,6,.6);addCol(x,z,.7,.7,2.1)};
  /* ground-floor storefronts, lobbies and awnings on the faces that look onto the street */
@@ -1772,7 +1782,9 @@ function metroBuild(){const tlLamps=[],tlNodes=[];let curDoors=new Set();INT.len
 MAPS.metro={name:'Metro City',A:100,peace:true,sunDir:MSUN,shR:TOUCH?72:100,shD:150,shF:330,sky:[0x2f64b4,0xc4dcf0,0xdce2e8],fog:TOUCH?[0xc8d6e4,40,180]:[0xc8d6e4,55,280],hemi:[0xdde8ff,0x625e56,.95],sun:[0xfff0d8,1.3],ground:null,chest:[0,0],start:[0,14],yaw:0,cam:[34,46],
  pre(){metroMats();this.ground=MC.asph},build(){metroBuild()}};
 function peaceKit(){/* unarmed: 'pistol' is only a hidden placeholder so the weapon code keeps a valid item; fire/reload/skills/chest/upgrades are blocked while PEACE() */inv=['pistol'];lv={pistol:1};ammoOf={pistol:12};resOf={pistol:36};
- coins=99999;wave=0;waveBreak=0;toSpawn=[];bhCharges=0;CUS=false;equip('pistol');document.body.classList.add('unarmed');$('bUp').textContent='BAG';if(G)G.g.visible=false;lastHud='';msg(MAPS[mapId].name,'No weapons · your house is on your left · shops sell food, medicine & books · U = bag',4.5)}
+
+ if(mapId==='metro'){const sv=LSget('duskMetroCoins',null);coins=sv==null?500:Math.max(0,Math.floor(+sv)||0);JOB.coinSave=coins;JOB.streak=0}else coins=99999;
+ wave=0;waveBreak=0;toSpawn=[];bhCharges=0;CUS=false;equip('pistol');document.body.classList.add('unarmed');$('bUp').textContent='BAG';if(G)G.g.visible=false;lastHud='';msg(MAPS[mapId].name,mapId==='metro'?'Earn coins with deliveries at the job board · your house is on your left · U = bag':'No weapons · your house is on your left · shops sell food, medicine & books · U = bag',4.5)}
 function brewPlace(M){const ST=M.start||[0,0];BM.length=0;buildGrid();const reach=()=>{const R=new Uint8Array(GN*GN),q=fq;let h=0,t=0,n=0;const s=gi(ST[0],ST[1]);if(s<0||grid[s])return{R,n:0};R[s]=1;q[t++]=s;
   while(h<t){const c=q[h++],ci=c%GN,cj=(c/GN)|0;n++;for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){const ni=ci+di,nj=cj+dj;if(ni<0||nj<0||ni>=GN||nj>=GN)continue;const m=nj*GN+ni;if(R[m]||grid[m])continue;R[m]=1;q[t++]=m}}return{R,n}};
  let base=reach();const cand=[],step=2;
@@ -3972,7 +3984,7 @@ function update(dt){
  nearChest=!PEACE()&&Math.hypot(P.pos.x-CH.x,P.pos.z-CH.z)<2.6;
  nearGen=-1;if(mapId==='port'&&PT&&!nearChest){for(let i=0;i<PT.gens.length;i++){const g=PT.gens[i];if(!g.on&&Math.hypot(P.pos.x-g.x,P.pos.z-g.z)<3.4){nearGen=i;break}}if(nearGen<0&&PT.craneOn&&Math.hypot(P.pos.x-PT.panel.x,P.pos.z-PT.panel.z)<3)nearGen=10}
  nearBrew=nearChest||nearGen>=0?-1:brewNear();
- if(PEACE()){npcTick(dt);trTick(dt);tlTick();bldTick()}else nearNpc=nearHome=null;
+ if(PEACE()){npcTick(dt);trTick(dt);tlTick();bldTick();jobTick(dt)}else nearNpc=nearHome=null;
  hurtV=Math.max(0,hurtV-dt*1.4);hitT-=dt;
 }
 function effects(dt){mapEffects(dt);atmTick(dt);fireFxTick(dt);
@@ -4011,7 +4023,7 @@ function hud(){
  rc.fillStyle='rgba(27,21,32,.55)';rc.beginPath();rc.arc(R,R,R-2,0,7);rc.fill();rc.strokeStyle='rgba(243,192,138,.5)';rc.lineWidth=3;rc.stroke();
  rc.strokeStyle='rgba(243,192,138,.2)';rc.beginPath();rc.arc(R,R,R/2,0,7);rc.stroke();
  const dot=(x,z,col,s,sq)=>{const dx=x-P.pos.x,dz=z-P.pos.z;let px=(dx*cy-dz*sy)*sc,py=(dx*sy+dz*cy)*sc;const d2=Math.hypot(px,py);if(d2>R-10){px*=(R-10)/d2;py*=(R-10)/d2}rc.fillStyle=col;rc.beginPath();if(sq===2){rc.moveTo(R+px,R+py-s*1.25);rc.lineTo(R+px+s,R+py-s*.2);rc.lineTo(R+px+s,R+py+s);rc.lineTo(R+px-s,R+py+s);rc.lineTo(R+px-s,R+py-s*.2);rc.closePath()}else if(sq)rc.rect(R+px-s,R+py-s,s*2,s*2);else rc.arc(R+px,R+py,s,0,7);rc.fill()};
- if(!PEACE())dot(CH.x,CH.z,'#ffc83a',8,1);else{if(HOME.x!=null)dot(HOME.x,HOME.z,'#5fe08a',7,2);if(CAS.x!=null)dot(CAS.x,CAS.z,'#ffd24a',6,1)}for(const k of pickups)dot(k.g.position.x,k.g.position.z,k.bh?'#c07bff':k.ammo?'#f2c94c':'#45d66b',k.bh?7:5,!k.bh);
+ if(!PEACE())dot(CH.x,CH.z,'#ffc83a',8,1);else{if(JOB.cur)dot(JOB.cur.x,JOB.cur.z,'#47e0ff',8,1);else if(JOBK.x!=null)dot(JOBK.x,JOBK.z,'#8fd0ff',5,1);if(HOME.x!=null)dot(HOME.x,HOME.z,'#5fe08a',7,2);if(CAS.x!=null)dot(CAS.x,CAS.z,'#ffd24a',6,1)}for(const k of pickups)dot(k.g.position.x,k.g.position.z,k.bh?'#c07bff':k.ammo?'#f2c94c':'#45d66b',k.bh?7:5,!k.bh);
  hudSkills();
  for(const z of zombies)dot(z.p.x,z.p.z,z.elite?'#c06bff':z.type==='spitter'?'#8cff4a':'#ff4a2a',z.type==='tank'||z.elite?9:6);
  for(const a of allies)if(!a.hid)dot(a.p.x,a.p.z,'#5ff0ff',a.kind==='demon'?9:5);
@@ -4376,9 +4388,9 @@ const MSHOPS={cafe:{n:'Café',i:['coffee','tea','croissant','cake','juice']},sto
  pharmacy:{n:'Pharmacy',i:['pain','band','kit','vit','syrup']},books:{n:'Bookshop',i:['b1','b2','b3','b4','b5','b6']},bar:{n:'Casino Bar',i:['cocktail','mocktail','soda','champagne']}};
 const SHK=['cafe','books','pharmacy','store','books','cafe','pharmacy'];let shI=0;const shopKind=()=>SHK[shI++%SHK.length];
 let BAG={},SHP={v:'',k:'',npc:null,id:null,pg:0,note:''};const READ=new Set(),mSpd={t:0,k:1},bagCount=()=>Object.values(BAG).reduce((a,b)=>a+b,0);
-const HOME_TXT={bed:'Sleep in your bed',shelf:'Browse your bookshelf',stash:'Open your storage chest',slot:'Play the slot machine',vip:'Play the VIP slot · high stakes',roul:'Play roulette',bj:'Play blackjack',get wheel(){return CS.wspin?'The wheel is spinning…':'Spin the Wheel of Fortune · '+csF(WCOST)+' chips'},lift:'Take the elevator',cash:'Cashier · buy or cash out chips'};
+const HOME_TXT={bed:'Sleep in your bed',shelf:'Browse your bookshelf',stash:'Open your storage chest',slot:'Play the slot machine',vip:'Play the VIP slot · high stakes',roul:'Play roulette',bj:'Play blackjack',get wheel(){return CS.wspin?'The wheel is spinning…':'Spin the Wheel of Fortune · '+csF(WCOST)+' chips'},lift:'Take the elevator',cash:'Cashier · buy or cash out chips',jobs:'Open the job board'};
 let HST=null,LIB=null,sleepT=-99;const homeLoad=()=>{if(!HST){HST=LSget('duskHomeStash',{})||{};LIB=new Set(LSget('duskLibrary',[])||[])}},homeSave=()=>{LSput('duskHomeStash',HST);LSput('duskLibrary',[...LIB])};
-function homeUse(){const k=nearHome;if(!k||state!=='play')return;if(k==='wheel'){wheelSpin();return}if(CS_V[k]){csOpen(k);return}homeLoad();
+function homeUse(){const k=nearHome;if(!k||state!=='play')return;if(k==='jobs'){jobOpen();return}if(k==='wheel'){wheelSpin();return}if(CS_V[k]){csOpen(k);return}homeLoad();
  if(k==='bed'){if(T-sleepT<8){msg('You are not sleepy','Try again in a moment',1.4);return}sleepT=T;const f=$('sleepFade');f.classList.add('on');setTimeout(()=>f.classList.remove('on'),1500);P.hp=P.mhp;mSpd.k=1.12;mSpd.t=120;msg('Good morning!','Fully rested · walk faster for 2 minutes',2.8);return}
  hideClsRoll();SHP.v=k;SHP.k='';SHP.npc=null;SHP.note='';state='upg';freezeInput();shopRender();$('shop').classList.add('on');document.body.classList.add('shopOn')}
 function shopOpen(kind,npc){if(state!=='play'||!MSHOPS[kind])return;hideClsRoll();SHP.v='shop';SHP.k=kind;SHP.npc=npc;SHP.note='';state='upg';freezeInput();shopRender();$('shop').classList.add('on');document.body.classList.add('shopOn')}
@@ -4386,13 +4398,13 @@ function bagOpen(){if(state!=='play')return;hideClsRoll();SHP.v='bag';SHP.k='';S
 function shopRender(){const L=$('shL'),T=$('shT'),S=$('shS'),nav=$('shNav'),btn=(a,t,x='',i='')=>`<button class="btn alt" type="button" data-a="${a}" data-i="${i}" ${x}>${t}</button>`;
  const row=(id,b)=>{const t=IT[id];return `<div class="ur"><div class="ui" style="font-size:38px;text-align:center">${t.ic}</div><div class="un"><b>${t.n}${BAG[id]&&t.k!=='book'?' · ×'+BAG[id]:''}${READ.has(id)?' · read ✓':''}</b><small>${t.d}</small></div><div class="ub">${b}</div></div>`};
  $('shNote').textContent=SHP.note;
- $('shop').classList.toggle('cs',SHP.v.startsWith('cs_'));if(SHP.v.startsWith('cs_'))return csRender(L,T,S,nav,btn);
+ $('shop').classList.toggle('cs',SHP.v.startsWith('cs_')||SHP.v.startsWith('jb_'));if(SHP.v.startsWith('cs_'))return csRender(L,T,S,nav,btn);if(SHP.v.startsWith('jb_'))return jobRender(L,T,S,nav,btn);
  if(SHP.v==='shelf'||SHP.v==='stash')return homeRender(L,T,S,nav,btn,row);
  if(SHP.v==='read'){const t=IT[SHP.id],n=t.pg.length;T.textContent=t.n;S.textContent='Page '+(SHP.pg+1)+' of '+n;L.innerHTML='<div class="book">'+t.pg[SHP.pg].split('\n').map(l=>`<p>${l}</p>`).join('')+'</div>';
   nav.innerHTML=btn('prev','← Previous',SHP.pg<=0?'disabled':'')+btn('next','Next →',SHP.pg>=n-1?'disabled':'')+btn('back','Close book');return}
  if(SHP.v==='bag'){T.textContent='Your bag';S.innerHTML=`Coins: <b>${coins}</b> · ${bagCount()} item${bagCount()===1?'':'s'} · press <kbd>U</kbd> or Esc to close`;
   const ids=Object.keys(BAG).filter(i=>BAG[i]>0);L.innerHTML=ids.length?ids.map(id=>row(id,`<button class="upb" type="button" data-a="use" data-i="${id}"><span>${IT[id].k==='book'?'Read':IT[id].k==='med'?'Take':IT[id].k==='drink'?'Drink':'Eat'}</span></button>`)).join(''):'<div class="empty">Your bag is empty. Visit a shop and buy something.</div>';
-  nav.innerHTML=btn('close','Close bag');return}
+  nav.innerHTML=(PEACE()?btn('j_phone','📱 Call a taxi'):'')+btn('close','Close bag');return}
  const sh=MSHOPS[SHP.k];T.textContent=sh.n;S.innerHTML=`Coins: <b>${coins}</b> · Bag: ${bagCount()} item${bagCount()===1?'':'s'} · press <kbd>U</kbd> for your bag`;
  L.innerHTML=sh.i.map(id=>{const t=IT[id],own=t.k==='book'&&BAG[id];return row(id,`<button class="upb" type="button" data-a="buy" data-i="${id}" ${own||coins<t.p?'disabled':''}><span>${own?'Owned':'Buy'}</span><em>${t.p} coins</em></button>`)}).join('');
  nav.innerHTML=btn('bag','Open bag')+btn('close','Leave')}
@@ -4404,7 +4416,7 @@ function homeRender(L,T,S,nav,btn,row){homeLoad();const nOf=o=>Object.values(o).
  L.innerHTML='<div class="shh">In your bag · '+nOf(Object.fromEntries(bag.map(i=>[i,BAG[i]])))+'</div>'+(bag.length?bag.map(id=>rowB(id,BAG[id],'store','Store')).join(''):'<div class="empty">Nothing to store. Books go on your bookshelf.</div>')
   +'<div class="shh">In the chest · '+nOf(Object.fromEntries(st.map(i=>[i,HST[i]])))+'</div>'+(st.length?st.map(id=>rowB(id,HST[id],'take','Take')).join(''):'<div class="empty">The chest is empty.</div>');
  nav.innerHTML=btn('close','Close')}
-function shopAct(a,id){if(a==='close'){closeUpg();return}if(a.startsWith('c_')){csAct(a,id);return}
+function shopAct(a,id){if(a==='close'){closeUpg();return}if(a.startsWith('c_')){csAct(a,id);return}if(a.startsWith('j_')){if(a==='j_phone'){SHP.v='jb_taxi';SHP.note='';shopRender();return}jobAct(a,id);return}
  if(a==='store'||a==='take'){homeLoad();const from=a==='store'?BAG:HST,to=a==='store'?HST:BAG;if(!from[id])return;if(--from[id]<=0)delete from[id];to[id]=(to[id]||0)+1;homeSave();SHP.note=(a==='store'?'Stored ':'Took ')+IT[id].n+'.';shopRender();return}
  if(a==='readlib'){homeLoad();if(!LIB.has(id))return;SHP.v='read';SHP.id=id;SHP.pg=0;SHP.ret='shelf';READ.add(id);shopRender();return}
  if(a==='buy'){const t=IT[id];if(!t||coins<t.p||(t.k==='book'&&BAG[id]))return;coins-=t.p;BAG[id]=(BAG[id]||0)+1;if(t.k==='book'){homeLoad();LIB.add(id);homeSave()}sfx.coin();SHP.note='Bought '+t.n+' · '+t.p+' coins. '+pick(['Thank you!','Enjoy!','Come again!','Good choice!'])}
@@ -4493,7 +4505,43 @@ function csAct(a,id){const n=+id;
  else if(a==='c_rclr'){csRefund();SHP.note='Bets returned.'}
  else if(a==='c_deal')csDeal();else if(a==='c_hit')csHit();else if(a==='c_stand')csStand();else if(a==='c_dbl')csDouble();
  shopRender()}
-function shopHud(){const ch=$('cchipHud'),cs=CAS.fl>=0&&state==='play'&&CAS.x!=null;if(cs)chipsLoad();const ct=cs?'🎰 '+csF(CHIPS)+' chips':'';if(ch._t!==ct){ch._t=ct;ch.textContent=ct;ch.classList.toggle('on',cs)}if(CHIPS>=0&&CHIPS!==CHIPS_S){CHIPS_S=CHIPS;LSput('duskChips',CHIPS)}
+/* ---------- Jobs and taxi: earn coins by delivering packages across Metro City · phone taxi in your bag ---------- */
+const JOB={cur:null,offers:[],done:0,earned:0,streak:0,loaded:false,coinSave:-1};
+const JN1=['Maple','Cedar','Harbor','Lantern','Copper','Willow'],JN2=['Court','Row','Walk','Yard','Terrace','Mews'],BCX=[-80,-48,-16,16,48,80];
+const jobLoad=()=>{if(!JOB.loaded){const o=LSget('duskJobs',{})||{};JOB.done=+o.done||0;JOB.earned=+o.earned||0;JOB.loaded=true}},jobSave=()=>LSput('duskJobs',{done:JOB.done,earned:JOB.earned});
+const jobClock=t=>{t=Math.max(0,Math.ceil(t));return (t/60|0)+':'+String(t%60).padStart(2,'0')};
+function jobGen(){const out=[],sides=[[1,0],[-1,0],[0,1],[0,-1]],all=[];for(let i=0;i<6;i++)for(let j=0;j<6;j++)all.push([i,j]);
+ const mk=(i,j)=>{const cx=BCX[i],cz=BCX[j],sd=sides[Math.random()*4|0],t=(Math.random()-.5)*6,x=cx+sd[0]*8.3+(sd[1]?t:0),z=cz+sd[1]*8.3+(sd[0]?t:0),d=Math.hypot(x-P.pos.x,z-P.pos.z);
+  return{x,z,d,name:JN1[i]+' '+JN2[j]+' '+(2+(Math.random()*90|0))}};
+ const cand=all.map(([i,j])=>mk(i,j)).filter(o=>o.d>22);
+ for(const[lo,hi]of[[22,80],[80,150],[150,300]]){let c=cand.filter(o=>o.d>=lo&&o.d<hi&&!out.includes(o));if(!c.length)c=cand.filter(o=>!out.includes(o));const o=c[Math.random()*c.length|0];if(o)out.push(o)}
+ for(const o of out){o.pay=Math.round(25+o.d*.8);o.t=Math.round(18+o.d*.26)}return out}
+function jobOpen(){if(state!=='play')return;jobLoad();hideClsRoll();if(!JOB.cur)JOB.offers=jobGen();SHP.v='jb_board';SHP.note='';state='upg';freezeInput();shopRender();$('shop').classList.add('on');document.body.classList.add('shopOn')}
+function jobStart(o){if(JOB.cur)return;const g=new THREE.Group(),bm=new THREE.Mesh(new THREE.CylinderGeometry(.7,.7,46,20,1,true),new THREE.MeshBasicMaterial({color:0x47e0ff,transparent:true,opacity:.25,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide})),ring=new THREE.Mesh(new THREE.RingGeometry(1.5,2.2,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x47e0ff,transparent:true,opacity:.7,depthWrite:false}));
+ bm.position.y=23;ring.position.y=.2;g.add(bm,ring);g.position.set(o.x,0,o.z);world.add(g);JOB.cur={x:o.x,z:o.z,y:.15,name:o.name,pay:o.pay,t:o.t,t0:o.t,d0:o.d,g,bm,ring}}
+function jobEnd(){const J=JOB.cur;if(J&&J.g){world.remove(J.g);J.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}JOB.cur=null}
+function jobDone(){const J=JOB.cur;jobLoad();const f=Math.max(0,J.t/J.t0),streak=Math.min(5,JOB.streak),pay=Math.round(J.pay*(1+.5*f)*(1+.1*streak));coins+=pay;JOB.done++;JOB.earned+=pay;JOB.streak++;jobSave();jobEnd();sfx.coin();sfx.fanfare(2);
+ msg('Delivered! +'+pay+' coins',(f>.5?'Lightning fast · ':'')+(streak?'streak bonus +'+streak*10+'% · ':'')+JOB.done+(JOB.done===1?' delivery':' deliveries')+' so far',3.4)}
+function jobFail(){jobEnd();JOB.streak=0;msg('Too slow!','The customer cancelled the delivery',3)}
+function jobTick(dt){const J=JOB.cur;if(!J)return;J.t-=dt;J.bm.material.opacity=.22+Math.sin(T*3)*.06;J.ring.scale.setScalar(1+Math.sin(T*3)*.08);
+ if(Math.hypot(J.x-P.pos.x,J.z-P.pos.z)<2.6&&Math.abs(P.pos.y-J.y)<3)jobDone();else if(J.t<=0)jobFail()}
+const TAXI=()=>{const L=[{n:'Your house',x:-6.9,z:16},{n:'Grand Casino',x:6.9,z:-16},{n:'Job board',x:JOBK.x!=null?JOBK.x-1.7:0,z:JOBK.z!=null?JOBK.z:14}];if(ARC.x!=null)L.push({n:'Arcade & Cinema',x:ARC.dx,z:ARC.dz});return L.map(o=>Object.assign(o,{p:Math.round(10+Math.hypot(o.x-P.pos.x,o.z-P.pos.z)*.25)}))};
+function jobRender(L,T,S,nav,btn){const v=SHP.v;
+ if(v==='jb_taxi'){T.textContent='Taxi';S.innerHTML=`Coins: <b>${csF(coins)}</b> · the driver takes you straight there`;
+  L.innerHTML=TAXI().map((o,i)=>`<div class="ur"><div class="ui" style="font-size:38px;text-align:center">🚕</div><div class="un"><b>${o.n}</b><small>About ${Math.round(Math.hypot(o.x-P.pos.x,o.z-P.pos.z))} m away</small></div><div class="ub"><button class="upb" type="button" data-a="j_taxi" data-i="${i}" ${coins<o.p?'disabled':''}><span>Ride</span><em>${o.p} coins</em></button></div></div>`).join('');nav.innerHTML=btn('bag','Back to bag')+btn('close','Close');return}
+ jobLoad();T.textContent='Job board';S.innerHTML=`Coins: <b>${csF(coins)}</b> · ${JOB.done} ${JOB.done===1?'delivery':'deliveries'} done · ${csF(JOB.earned)} coins earned`;const J=JOB.cur;
+ if(J){L.innerHTML=`<div class="ur"><div class="ui" style="font-size:38px;text-align:center">📦</div><div class="un"><b>Delivering to ${J.name}</b><small>${Math.round(Math.hypot(J.x-P.pos.x,J.z-P.pos.z))} m away · ${jobClock(J.t)} left · pays up to ${Math.round(J.pay*1.5)} coins. Follow the blue light.</small></div><div class="ub"><button class="upb" type="button" data-a="j_cancel"><span>Cancel</span></button></div></div>`;nav.innerHTML=btn('close','Back to the street');return}
+ L.innerHTML='<div class="shh">Pick a delivery · beat the clock for up to +50% · back-to-back deliveries add a streak bonus</div>'+JOB.offers.map((o,i)=>`<div class="ur"><div class="ui" style="font-size:38px;text-align:center">${['📦','📮','🎁'][i]}</div><div class="un"><b>${o.name}</b><small>${Math.round(o.d)} m · ${jobClock(o.t)} · pays ${o.pay}+ coins</small></div><div class="ub"><button class="upb" type="button" data-a="j_take" data-i="${i}"><span>Accept</span></button></div></div>`).join('');
+ nav.innerHTML=btn('j_new','New offers')+btn('close','Leave')}
+function jobAct(a,id){const n=+id;
+ if(a==='j_take'){const o=JOB.offers[n];if(o){jobStart(o);closeUpg();msg('Delivery accepted','Head to '+o.name+' · '+jobClock(o.t)+' on the clock',3)}return}
+ if(a==='j_cancel'){jobEnd();JOB.streak=0;SHP.note='Delivery cancelled.';JOB.offers=jobGen()}
+ else if(a==='j_new')JOB.offers=jobGen();
+ else if(a==='j_taxi'){const o=TAXI()[n];if(!o||coins<o.p)return;coins-=o.p;closeUpg();const f=$('sleepFade');f.classList.add('on');tone(520,520,.1,.06,'sine');
+  setTimeout(()=>{P.pos.set(o.x,groundAt(o.x,o.z,.4,30),o.z);collide(P.pos,.4,P.pos.y,.45);P.pos.y=groundAt(P.pos.x,P.pos.z,.4,30);P.vel.set(0,0,0);P.vy=0;tone(880,880,.2,.08,'sine')},500);setTimeout(()=>{f.classList.remove('on');msg('You have arrived',o.n,2)},1100);return}
+ shopRender()}
+function shopHud(){const jh=$('jobHud'),J=JOB.cur,jt=J&&state==='play'?'📦 '+J.name+' · '+Math.round(Math.hypot(J.x-P.pos.x,J.z-P.pos.z))+' m · '+jobClock(J.t):'';if(jh._t!==jt){jh._t=jt;jh.textContent=jt;jh.classList.toggle('on',!!jt)}if(PEACE()&&mapId==='metro'&&JOB.coinSave>=0&&coins!==JOB.coinSave){JOB.coinSave=coins;LSput('duskMetroCoins',coins)}
+ const ch=$('cchipHud'),cs=CAS.fl>=0&&state==='play'&&CAS.x!=null;if(cs)chipsLoad();const ct=cs?'🎰 '+csF(CHIPS)+' chips':'';if(ch._t!==ct){ch._t=ct;ch.textContent=ct;ch.classList.toggle('on',cs)}if(CHIPS>=0&&CHIPS!==CHIPS_S){CHIPS_S=CHIPS;LSput('duskChips',CHIPS)}
  const e=$('mbuff'),on=mSpd.t>0,tx=on?'⚡ Energised · '+Math.ceil(mSpd.t)+' s':'';if(e._t!==tx){e._t=tx;e.textContent=tx;e.classList.toggle('on',on)}}
 /* ---------- Metro City traffic: cars and buses on a lane grid, working lights, yielding, horns ---------- */
 const TRL=[-95,-64,-32,0,32,64,95],TD=[[1,0],[0,1],[-1,0],[0,-1]],TLO=2.4,TRR=7,veh=[],trG=new THREE.Group(),_tp=[0,0],_trQ=new THREE.Quaternion(),_trP=new THREE.Vector3(),_trS=new THREE.Vector3(),_trM=new THREE.Matrix4(),_trY=new THREE.Vector3(0,1,0);

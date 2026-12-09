@@ -56,6 +56,12 @@ You have your own house in Metro City, in the garden block right next to where y
 - **Storage chest** (press E): move food, drinks and medicine between your bag and the chest. Things in the chest stay there after you start a new run.
 - The bookshelf and chest are saved in this browser only. Clearing site data empties them.
 
+## Earning coins: deliveries and taxi (Metro City)
+- **You now start Metro City with 500 coins** (not 99,999) and your coins are saved on your device between runs, so shops, the bar and the casino cashier all cost real money.
+- **Job board:** a wooden notice board next to the fountain park just east of where you start (blue square on the radar). Press **E** to see three delivery offers with a distance, a time limit and a pay. Accept one and follow the blue light beam, the blue radar dot and the timer under the compass to the drop-off point.
+- Pay is about 25 coins plus 0.8 per metre, **up to +50% for arriving with time to spare**, and **+10% per delivery in a row** (up to +50%). Running out of time or cancelling resets your streak.
+- **Taxi:** open your bag (**U**, or the BAG button) and tap **Call a taxi**. For a few coins it drives you to your house, the Grand Casino, the job board or the Arcade & Cinema.
+
 ## Grand Casino (Metro City)
 A big three-storey casino stands on the central block south-east of the roundabout (across the avenue from the start, a gold square on the radar). It has a dark purple facade with gold trim, lit windows, a GRAND CASINO sign over a gold canopy and red carpet, and CASINO signs on the roof, all framed by chasing marquee bulbs.
 - **Ground floor:** 16 slot machines in four islands, the Casino Bar (cocktail, mocktail, cola and champagne) and a cashier. A greeter by the door tells you what is where.
