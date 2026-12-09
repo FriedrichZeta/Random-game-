@@ -64,6 +64,16 @@ Metro City has live traffic: about 32 cars and 4 buses (18 and 2 on phones) driv
 - Traffic shows as orange squares on the radar.
 - The outer ring road no longer has parked cars on it, so there is a clear lane for traffic.
 
+## Metro City shops
+Metro City has no weapons, so the shopkeepers inside the enterable buildings sell everyday things instead. Walk up to the person behind the counter and press **E** (on phones tap the **SHOP** button).
+- **Café** (4): coffee, green tea, croissant, cheesecake, orange juice.
+- **Market** (5): water, sandwich, apple, chips, energy drink.
+- **Pharmacy** (4): painkillers, bandages, first-aid kit, vitamins, cough syrup.
+- **Bookshop** (4): six short books you can really read, page by page (use the on-screen buttons or the left/right arrow keys): a city guide, a lighthouse story, a gardening book, a recipe book, a stargazing book and a book of poems. You can only buy each book once.
+- Press **U** (the **BAG** button on phones) to open your bag. Books have a **Read** button; food, drinks and medicine have **Eat / Drink / Take**.
+- Medicine restores health. Coffee, energy drinks and vitamins give a short walking-speed boost, shown at the top of the screen.
+- Everything is paid for with your coins. The bag is emptied when you start a new run.
+
 ## Enterable buildings (Metro City)
 All 32 main buildings in Metro City have a real door you can walk through. Look for the sign above it.
 - **Four kinds of interior:** cafés (bar, tables, espresso machines), markets (shelves, fridges, checkout), office lobbies (reception desk, elevators, columns, sofas) and apartments (living room, kitchen, bedroom).
