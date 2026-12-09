@@ -285,8 +285,8 @@ A dragon-headed lightning cannon from the chest (Mythic, shared 50/50 with the D
 - New fifth battleground: a huge, clean, intact city of 200 × 200 m, about 2.5× the size of Ruined City.
 - 6 × 6 blocks on a road grid with a ring road: glass skyscrapers, a 100 m landmark tower, offices, brick apartments, shop rows with named storefronts and awnings, parks with fountains, a plaza and parking lots.
 - Bright daytime look: high sun with long-range shadows, light haze, and a distant skyline behind the city wall.
-- Streets are full of parked cars, trees, street lamps, traffic lights, benches, bins, hydrants, bus shelters, crosswalks and lane markings. The golden chest sits on the central roundabout.
-- No zombies on this map in any mode: every weapon is unlocked, ammo is infinite and you start with 99,999 coins.
+- Streets are full of parked cars, trees, street lamps, traffic lights, benches, bins, hydrants, bus shelters, crosswalks and lane markings. 
+- No zombies on this map in any mode, and you are **unarmed**: no weapons, no golden chest, no grenades or skills, no upgrade menu, and the ammo box, crosshair and fire/reload buttons are hidden. It is a pure walk-around-and-chat city. You still start with 99,999 coins for the drink machines.
 - Buildings cannot be destroyed, so the city stays clean.
 
 ## Reload animations
