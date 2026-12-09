@@ -262,12 +262,7 @@ All of this was generated with Higgsfield and is loaded from Higgsfield's image 
 - **Map cards:** painted scenes for Desert Dusk, Ruined City, Abandoned Hospital and Rustport Docks in the setup screen.
 - **Class portraits:** Tank, Fighter, Assassin, Vampire and Demon portraits in the class reveal card.
 - **Boss banners:** Bloated Brute, The Warden, Colossus, Abomination and Titan each get a short splash banner when they arrive.
-- **Announcer voice:** 15 spoken lines, such as "Get ready. They're rising.", "Boss incoming!", "Wave cleared.", "Mythic weapon!", "Thunder Wyrm!", "Low health. Find cover!", "Second wind!", "New record!" and "You fell." The announcer follows the master and sound-effects volume settings.
-
-| Bosses | |
-| --- | --- |
-| ![Bloated Brute](https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094232_0bb837cf-a13c-481d-99b3-99b620dbffbb.png) | ![The Warden](https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094222_bd664fc4-7603-4038-963d-b22e5bc114e2.png) |
-| ![Colossus](https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094245_ee990688-84dd-4050-beb6-b6ea3e85d6c1.png) | ![Abomination](https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094243_ffca2f66-fba4-4840-a62c-b68583540a1f.png) |
+- **Announcer voice:** 15 spoken lines, such as "Get ready. They're rising.", "Boss incoming!", "Wave cleared.", "Mythic weapon!", "Thunder Wyrm!", "Low health. Find cover!", "Second wind!", "New record!" and "You fell." The announcer follows the master and sound-effects volume settings 
 
 ## Setup screen redesign
 - Wide screens: two-column layout (Mode on the left, Battleground and Difficulty on the right) that fits without scrolling.
