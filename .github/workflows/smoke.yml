@@ -122,5 +122,3 @@ jobs:
           npx playwright install --with-deps chromium
       - name: AI bench
         run: node tests/ai.mjs .
-        env:
-          AI_DUMP: hospital
