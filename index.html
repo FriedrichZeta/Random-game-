@@ -2093,7 +2093,7 @@ function flowDir(p,tx,tz){const c=gi(p.x,p.z);if(c<0)return false;const ci=c%GN,
   if(di&&dj&&(grid[cj*GN+ni]||grid[nj*GN+ci]))continue;const dot=(di*tx+dj*tz)/Math.hypot(di,dj);if(f<best||(f===best&&bi>=0&&dot>bd)){best=f;bd=dot;bi=n}}
  if(bi<0)return false;fdir.set((bi%GN)-A+.5-p.x,0,((bi/GN)|0)-A+.5-p.z);const l=Math.hypot(fdir.x,fdir.z)||1;fdir.x/=l;fdir.z/=l;return true}
 /* pathing: a straight walk when the grid line is clear, otherwise the farthest flow-field cell in sight (no zig-zag along grid cells) */
-function gLine(x0,z0,x1,z1){const dx=x1-x0,dz=z1-z0,n=Math.ceil(Math.max(Math.abs(dx),Math.abs(dz))*2);for(let i=1;i<=n;i++){const c=gi(x0+dx*i/n,z0+dz*i/n);if(c<0||grid[c])return false}return true}
+function gLine(x0,z0,x1,z1,r=.4){const dx=x1-x0,dz=z1-z0,L=Math.hypot(dx,dz);if(L<.01)return true;const n=Math.ceil(L*3),px=-dz/L*r,pz=dx/L*r;for(let i=1;i<=n;i++){const x=x0+dx*i/n,z=z0+dz*i/n;for(let s=-1;s<=1;s++){const c=gi(x+px*s,z+pz*s);if(c<0||grid[c])return false}}return true}
 function flowNext(c,tx,tz){const ci=c%GN,cj=(c/GN)|0;let best=flow[c]>=0?flow[c]:1e9,bd=-2,bi=-1;
  for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const ni=ci+di,nj=cj+dj;if(ni<0||nj<0||ni>=GN||nj>=GN)continue;const n=nj*GN+ni,f=flow[n];if(f<0)continue;
   if(di&&dj&&(grid[cj*GN+ni]||grid[nj*GN+ci]))continue;const dot=(di*tx+dj*tz)/Math.hypot(di,dj);if(f<best||(f===best&&bi>=0&&dot>bd)){best=f;bd=dot;bi=n}}return bi}
@@ -2102,7 +2102,7 @@ function flowLook(p,tx,tz){let c=gi(p.x,p.z);if(c<0)return false;let far=-1;for(
 const _zw={x:0,z:0},_zr={x:0,z:0},AI={classic:false,st:{stuck:0,spawn:0,near:0,seen:0,minD:1e9}};
 /* Metro City traffic: zombies steer round moving cars and are pushed out of them (cars are not walls on the grid) */
 function zCars(z,w){if(mapId!=='metro'||AI.classic||!TRO.nv)return;const ox=TRO.x,oz=TRO.z,orr=TRO.r;for(let m=0;m<TRO.nv;m++){const dx=z.p.x-ox[m],dz=z.p.z-oz[m],rr=orr[m]+z.r,d2=dx*dx+dz*dz;if(d2>(rr+1.6)*(rr+1.6))continue;const d=Math.sqrt(d2)||.01;
- if(w){const k=(rr+1.6-d)/1.6;w.x+=dx/d*k*1.6;w.z+=dz/d*k*1.6}else if(d<rr){z.p.x+=dx/d*(rr-d);z.p.z+=dz/d*(rr-d)}}}
+ if(w){const k=(rr+1.6-d)/1.6,wl=Math.hypot(w.x,w.z)||1,ux=w.x/wl,uz=w.z/wl;if(-(dx*ux+dz*uz)>0){const sd=dx*uz-dz*ux>=0?1:-1;w.x+=uz*sd*k*2;w.z-=ux*sd*k*2}if(d<rr+.3){w.x+=dx/d*k;w.z+=dz/d*k}}else if(d<rr){z.p.x+=dx/d*(rr-d);z.p.z+=dz/d*(rr-d)}}}
 /* AI director: more pressure while the player is doing well, a breather when health is low, spawns out of sight */
 const DIR={st:0,kr:0,relax:0,cd:0,mode:'build',
  reset(){this.st=0;this.kr=0;this.relax=0;this.cd=0;this.mode='build'},
@@ -4166,7 +4166,7 @@ function update(dt){
   const dx=ax-z.p.x,dz=az-z.p.z,dist=Math.hypot(dx,dz)||.001,tx=dx/dist,tz=dz/dist;
   z.flash=Math.max(0,z.flash-dt*6);if(z.flash>0||z.wasF){const f=z.flash;for(const m of z.mats)m.emissive.setRGB(f*.8,f*.5,f*.3);z.wasF=f>0}
   if(z.rise>0){z.rise-=dt;z.p.y=-2*z.s*Math.max(0,z.rise/1.1);z.g.position.copy(z.p);z.yaw=Math.atan2(dx,dz);z.g.rotation.y=z.yaw;animZ(z,dt,0);z.aL.s.rotation.x=z.aR.s.rotation.x=-2.9-z.t.lean+Math.min(1,1-z.rise/1.1)*1.45;continue}
-  let wx=tx,wz=tz;if(!toD&&!zA&&dist>4.5&&!(z.t.kite&&dist<17)){if(AI.classic){if(flowDir(z.p,tx,tz)){wx=fdir.x;wz=fdir.z}}else{z.ft=(z.ft||0)-dt;if(z.ft<=0){z.ft=.18;z.fx=tx;z.fz=tz;if(!(dist<48&&gLine(z.p.x,z.p.z,ax,az))&&flowLook(z.p,tx,tz)){z.fx=fdir.x;z.fz=fdir.z}}wx=z.fx;wz=z.fz}}
+  let wx=tx,wz=tz;if(!toD&&!zA&&dist>4.5&&!(z.t.kite&&dist<17)){if(AI.classic){if(flowDir(z.p,tx,tz)){wx=fdir.x;wz=fdir.z}}else{z.ft=(z.ft||0)-dt;if(z.ft<=0){z.ft=.12;z.fx=tx;z.fz=tz;if(!(dist<48&&gLine(z.p.x,z.p.z,ax,az))&&flowLook(z.p,tx,tz)){z.fx=fdir.x;z.fz=fdir.z}}wx=z.fx;wz=z.fz}}
   if(z.canSprint){z.scd-=dt;if(z.sprint>0)z.sprint-=dt;else if(z.scd<=0&&dist<17&&dist>3){z.sprint=rand(2,3.5);z.scd=rand(5,9);sfx.scream(clamp(1-dist/30,.1,1),z.s)}}
   z.runB+=((z.type==='runner'||z.sprint>0?1:0)-z.runB)*Math.min(1,dt*5);if(z.t.kite){const sx=-tz*z.strafe,sz=tx*z.strafe;if(dist<9){wx=-tx+sx;wz=-tz+sz}else if(dist<17){wx=sx;wz=sz}}
   z.hold=false;if(!toD&&!zA&&!AI.classic&&(z.t.heal||z.t.boom||z.type==='gunner')){const w=zRole(z,dt,dist,tx,tz);if(w){wx=w.x;wz=w.z}}
@@ -4177,7 +4177,7 @@ function update(dt){
   z.v.x+=(wx/wl*sp-z.v.x)*ka;z.v.z+=(wz/wl*sp-z.v.z)*ka;const ox=z.p.x,oz=z.p.z;z.p.x+=z.v.x*dt;z.p.z+=z.v.z*dt;collide(z.p,z.r,z.p.y,.45);if(TRO.nv)zCars(z,null);
   const zg=groundAt(z.p.x,z.p.z,z.r,z.p.y);z.vy-=22*dt;z.p.y+=z.vy*dt;if(z.p.y<=zg){z.p.y=zg;z.vy=0;z.on=true}else z.on=false;
   const moved=Math.hypot(z.p.x-ox,z.p.z-oz);
-  if(sp>0&&moved<sp*dt*.3){z.stuck+=dt;if(z.stuck>.45){z.stuck=0;AI.st.stuck++;if(z.on&&z.type!=='tank'&&Math.random()<.6)z.vy=8.6;else{z.detour=rand(.8,1.4);z.dsign=Math.random()<.5?1:-1;if(!AI.classic){const l=gi(z.p.x-tz*1.5,z.p.z+tx*1.5),r=gi(z.p.x+tz*1.5,z.p.z-tx*1.5),lf=l>=0&&!grid[l],rf=r>=0&&!grid[r];if(lf!==rf)z.dsign=lf?1:-1}}}}else z.stuck=Math.max(0,z.stuck-dt);
+  if(sp>0&&!(z.lw>0)&&moved<sp*dt*.3){z.stuck+=dt;if(z.stuck>.45){z.stuck=0;z.ft=0;AI.st.stuck++;if(z.on&&z.type!=='tank'&&Math.random()<.6)z.vy=8.6;else{z.detour=rand(.8,1.4);z.dsign=Math.random()<.5?1:-1;if(!AI.classic){const l=gi(z.p.x-tz*1.5,z.p.z+tx*1.5),r=gi(z.p.x+tz*1.5,z.p.z-tx*1.5),lf=l>=0&&!grid[l],rf=r>=0&&!grid[r];if(lf!==rf)z.dsign=lf?1:-1}}}}else z.stuck=Math.max(0,z.stuck-dt);
   let dy=Math.atan2(dx,dz)-z.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));z.yaw+=dy*Math.min(1,dt*6);z.g.position.copy(z.p);z.g.rotation.y=z.yaw;
   z.ph+=moved*2.6/z.s;
   z.swing=Math.max(0,z.swing-dt);if(z.kb>0)z.kb-=dt;if(z.qs>0)z.qs-=dt;if(dist<10||onScreen(z.p.x,z.p.y+z.s,z.p.z,1.6*z.s)){animZ(z,dt*(WIND.ult?.25:1),moved);RL.zPose(z,dt)}
@@ -4283,7 +4283,7 @@ const onScreen=(x,y,z,r)=>{LOD.sp.center.set(x,y,z);LOD.sp.radius=r;return LOD.f
 /* for developers (tests/ai.mjs): run the game's own update without drawing and count how zombies move; classic=true uses the pre-Fase-4 AI */
 window.__duskAI={bench(sec,o={}){const c0=AI.classic,classic=!!o.classic;AI.classic=classic;let tel=0,lead=1e9,bph=0,bt=0;DIR.reset();AI.st={stuck:0,spawn:0,near:0,seen:0,minD:1e9};if(mapId==='metro'&&!ZN.on)znStart();
  const born=new Map(),reach=[],h=1/30,md={build:0,peak:0,relax:0};let st=0,car=0;let hs=0;for(let i=0;i<sec*30;i++){invT=1e9;if(o.lowHp){const f=i/(sec*30);if(f>.3&&f<.55)P.hp=Math.min(P.hp,P.mhp*.3);else if(f>=.55)P.hp=P.mhp}const sp0=AI.st.spawn,ho=DIR.hold();T+=h;st+=h;update(h);if(ho)hs+=AI.st.spawn-sp0;md[DIR.mode]=(md[DIR.mode]||0)+h;const bz=bossZ;if(bz&&bz.b){const b=bz.b;if(b.tt>0&&!b.wasT){tel++;lead=Math.min(lead,b.td)}b.wasT=b.tt>0;if(b.sl>0&&!b.wasS){tel++;lead=Math.min(lead,b.sl)}b.wasS=b.sl>0;bph=Math.max(bph,b.ph);if(o.boss&&(bt+=h)>4){bt=0;hurtZ(bz,bz.hp0*.09,null,false)}}
-  for(const z of zombies.slice()){if(z.rise>0||z.t.boss)continue;if(!born.has(z))born.set(z,st);if(TRO.nv)for(let m=0;m<TRO.nv;m++){if(Math.hypot(z.p.x-TRO.x[m],z.p.z-TRO.z[m])<TRO.r[m]+z.r-.35){car+=h;break}}
+  for(const z of zombies.slice()){if(z.rise>0||z.t.boss)continue;if(!born.has(z))born.set(z,st);if(TRO.nv&&z.on)for(let m=0;m<TRO.nv;m++){if(Math.hypot(z.p.x-TRO.x[m],z.p.z-TRO.z[m])<TRO.r[m]+z.r-.35){car+=h;break}}
    if(!z.t.ranged&&!z.t.heal&&Math.hypot(z.p.x-P.pos.x,z.p.z-P.pos.z)<3){reach.push(st-born.get(z));hurtZ(z,1e9,null,false)}}}
  invT=0;AI.classic=c0;reach.sort((a,b)=>a-b);const n=Math.max(1,born.size);
  return{zombies:born.size,reached:reach.length,reachMedian:reach.length?+reach[reach.length>>1].toFixed(1):null,reachMean:reach.length?+(reach.reduce((a,b)=>a+b,0)/reach.length).toFixed(1):null,stuckPerZombie:+(AI.st.stuck/n).toFixed(2),
