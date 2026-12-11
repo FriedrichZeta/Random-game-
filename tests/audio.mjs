@@ -67,12 +67,13 @@ const au = (page, f, ...a) => page.evaluate(([f, a]) => window.__duskAudio[f](..
   for (const k of ['ui', 'amb', 'dlg']) await au(page, 'set', k, 100);
 
   // ducking for the radio
-  // Metro City draws slowly on CI's software renderer, so wait for the duck instead of a fixed time
-  await au(page, 'radio', 3);
-  await page.waitForFunction(() => window.__duskAudio.state().duck <= .3, null, { timeout: 8000 }).catch(() => {});
+  // Metro City draws slowly on CI's software renderer: one frame can take seconds, and a 3 s broadcast could start and
+  // end between two checks. So this broadcast is 12 s long, and the checks poll on a timer instead of once per frame.
+  await au(page, 'radio', 12);
+  await page.waitForFunction(() => window.__duskAudio.state().duck <= .3, null, { timeout: 12000, polling: 100 }).catch(() => {});
   a = await au(page, 'state');
   check(a.duck <= .3 && a.dk.includes('radio'), `music ducks under the radio broadcast (duck ${a.duck}, ${a.dk.join(', ')}; music gain ${a.gain.duck})`);
-  await page.waitForFunction(() => window.__duskAudio.state().duck >= .99, null, { timeout: 15000 }).catch(() => {});
+  await page.waitForFunction(() => window.__duskAudio.state().duck >= .99, null, { timeout: 30000, polling: 250 }).catch(() => {});
   await wait(1500);
   a = await au(page, 'state');
   check(a.duck >= .99 && !a.dk.includes('radio'), `music comes back after the broadcast (duck ${a.duck}, music gain ${a.gain.duck})`);
@@ -112,7 +113,7 @@ for (const map of Object.keys(WANT)) {
   }
   if (map === 'desert') {
     await au(page, 'boss');
-    await page.waitForFunction(() => window.__duskAudio.state().duck <= .3, null, { timeout: 8000 }).catch(() => {});
+    await page.waitForFunction(() => window.__duskAudio.state().duck <= .3, null, { timeout: 8000, polling: 100 }).catch(() => {});
     const a = await au(page, 'state');
     check(a.duck <= .3 && a.dk.includes('boss'), `music ducks when a boss arrives (duck ${a.duck}, ${a.dk.join(', ')})`);
     // a groan only plays within 40 m, and on slow CI frames the wave can stay further away than that for the whole wait,
