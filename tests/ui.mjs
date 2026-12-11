@@ -57,11 +57,14 @@ const visible = (page, sel) => page.evaluate(s => { const e = document.querySele
   await wait(1500);
   const p0 = await page.evaluate(() => window.__duskUI.pos());
   await page.keyboard.down('KeyW'); await wait(1500); const pm = await page.evaluate(() => window.__duskUI.pos());
-  await page.keyboard.down('KeyD'); await wait(2500); await page.keyboard.up('KeyD'); await page.keyboard.up('KeyW'); await wait(1300);
+  await page.keyboard.down('KeyD'); await wait(2500); await page.keyboard.up('KeyD'); await page.keyboard.up('KeyW');
+  // the game clock runs slower than real time on CI's software renderer, so wait for the step change instead of a fixed time
+  const step = k => page.waitForFunction(k => window.__duskUI.tut().k === k, k, { timeout: 30000 }).catch(() => {});
+  await step('look');
   const p1 = await page.evaluate(() => window.__duskUI.pos());
   t = await tut(page);
   check(t.k === 'look', `walking with W and D finishes the Move step (now on: ${t.k}; ${JSON.stringify(p0)} → ${JSON.stringify(pm)} → ${JSON.stringify(p1)})`);
-  for (const k of ['look', 'shoot', 'reload', 'skill']) { await page.evaluate(k => window.__duskUI.tutEv(k), k); await wait(1100); }
+  for (const [k, next] of [['look', 'shoot'], ['shoot', 'reload'], ['reload', 'skill'], ['skill', 'chest']]) { await step(k); await page.evaluate(k => window.__duskUI.tutEv(k), k); await step(next); }
   t = await tut(page);
   check(t.k === 'chest', `look, shoot, reload and skill steps move on (now on: ${t.k})`);
   const tutText = await page.textContent('#tut');
