@@ -2,6 +2,15 @@
 
 What changed in Dusk Arena FPS, newest first. Numbers in brackets are pull requests. Details of each feature are in the [README](README.md).
 
+## Phase 10b: cascaded shadow maps on the big maps (2026-12-11)
+
+- At **High** and **High-** on a computer, Metro City, Ruined City and Rustport Docks use three cascaded shadow maps instead of one sun shadow map. Shadows near you are two to three times sharper (about 3 cm per shadow texel instead of 6 to 10 cm), and they now reach 170 m in Metro City (was 100 m) and about 105-118 m in Ruined City and Rustport Docks (was 58 m).
+- The cascades follow the Metro City sun and moon, blend across their seams, and work with the Phase 10a materials. Lambert materials that are not converted share the sun equally across the three cascades.
+- Cost control: the middle and far cascades are redrawn every second and third frame, and only bigger objects cast into them. High- uses 1024 px cascades.
+- Medium, Low, phones and the other maps keep the single shadow map. Switching the graphics setting (or Auto stepping down) turns the cascades off and takes their shader off every material.
+- New test `tests/csm.mjs`.
+- `src/game/renderer/csm.js` is ported from the three.js r128 `examples/jsm/csm` code (MIT).
+
 ## Phase 10a: realistic materials at High (2026-12-11)
 
 - At **High** and **High-** on a computer, the world's matte materials are swapped for physically based ones (`MeshStandardMaterial`): every kind of surface has its own roughness and metalness (brick, concrete, stucco, asphalt, paving, sand, sandstone, wood, tiles, hospital floor, dock steel, containers, car paint, chrome, gold, glass, casino carpet, fabric, leaves), with a matte default for anything else.
