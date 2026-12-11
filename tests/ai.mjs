@@ -36,6 +36,7 @@ async function run(map, mode, opts) {
   await page.click('#bPlay');
   await page.waitForFunction(() => document.body.classList.contains('playing'), null, { timeout: 60000 });
   const r = await page.evaluate(([s, o]) => window.__duskAI.bench(s, o), [opts.sec || SEC, opts]);
+  if (process.env.AI_DUMP && process.env.AI_DUMP.split(',').includes(map)) r.dump = await page.evaluate(() => window.__duskAI.dump ? window.__duskAI.dump() : []);
   await ctx.close();
   return r;
 }
@@ -50,6 +51,7 @@ for (const map of MAPS) {
   for (const classic of [true, false]) {
     const r = await run(map, map === 'metro' ? 'survival' : 'horde', { classic, dir: false });
     console.log(`${map.padEnd(9)} ${classic ? 'old AI' : 'new AI'}  ${fmt(r, map)}`);
+    if (r.dump) console.log('  zombies left (type, distance, x y z, speed, wall, flow, flags):\n    ' + r.dump.join('\n    '));
     if (!classic && r.spawnsUnder12m > 0) { failed = true; console.log(`  FAIL: ${r.spawnsUnder12m} spawn(s) closer than 12 m to the player`); }
   }
 }
