@@ -22,6 +22,8 @@ A 3D zombie-survival FPS that runs in the browser. The whole game ships as one f
 - [Graphics, sound and performance](#graphics-sound-and-performance)
 - [Saves and stability](#saves-and-stability)
 - [For developers](#for-developers)
+- [Contributing](#contributing)
+- [License](#license)
 
 ## Play
 
@@ -620,3 +622,13 @@ Also fixes a rare bug where steering in mid-air while your speed was zero broke 
 ### Changelog
 
 What changed in each phase is in [CHANGELOG.md](CHANGELOG.md).
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome, in English or Bahasa Indonesia. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to set up, build, test and open a pull request. Issues labelled `good first issue` are a good place to start.
+
+## License
+
+Dusk Arena FPS is released under the [MIT License](LICENSE).
+
+It bundles [three.js](https://threejs.org) r128, which is also under the MIT License (copyright 2010-2021 three.js authors).
