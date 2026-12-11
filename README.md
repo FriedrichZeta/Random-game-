@@ -591,7 +591,7 @@ Also fixes a rare bug where steering in mid-air while your speed was zero broke 
 - **One save for everything:** settings, best scores, coins, guns, skins, missions and the rest now live in one save entry (`dusk.save`, with a version number). Your old progress is copied in automatically the first time you open this version, and the old entries are kept as a backup.
 - **Export / Import:** Settings → **Save data**. Tap **Export** to copy your save as a text, and paste it on another device (or after clearing the browser) and tap **Import** to get your progress back. The game reloads after an import.
 - **Private browsing:** if the browser blocks storage (for example Safari private mode), the game still plays; it just cannot keep progress after you close it.
-- **Errors no longer freeze the game silently:** if something goes wrong, a screen says *Terjadi error, ketuk untuk memuat ulang* with the error text. Tap it to reload.
+- **Errors no longer freeze the game silently:** if something goes wrong, a screen says *Something went wrong. Tap to reload* with the error text. Tap it to reload.
 - **Less memory when you switch maps:** the old map's textures, models and materials are now freed when you switch maps or start a new run, so going back and forth no longer slowly fills your phone's memory.
 - **Metro City on desktop:** fixed a shader error that made some shiny surfaces fail to draw.
 

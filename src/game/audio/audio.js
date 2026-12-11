@@ -1,7 +1,7 @@
 /* ---------- audio ---------- */
 let ac=null,nbuf,master;
 let mbus=null;
-/* mixer (Fase 8): effects go to master; interface, ambience, voices and music have their own buses. OB sends the next sounds to another bus or to a 3D panner */
+/* mixer (Phase 8): effects go to master; interface, ambience, voices and music have their own buses. OB sends the next sounds to another bus or to a 3D panner */
 let OB=null;
 const MIX={ui:null,amb:null,dlg:null,duck:null,dk:{},dg:1},S3={on:[],max:TOUCH?6:12,steal:0,drop:0,n:0},SURF=[],_lf=new THREE.Vector3();
 function initAudio(){if(ac){ac.resume&&ac.resume();return}try{try{ac=new(window.AudioContext||window.webkitAudioContext)({latencyHint:.04})}catch(e){ac=new(window.AudioContext||window.webkitAudioContext)()}nbuf=ac.createBuffer(1,ac.sampleRate*.9,ac.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;master=ac.createGain();master.gain.value=.45;const cmp=ac.createDynamicsCompressor();cmp.threshold.value=-14;cmp.knee.value=6;cmp.ratio.value=6;cmp.attack.value=.002;cmp.release.value=.15;const lim=ac.createDynamicsCompressor();lim.threshold.value=-4;lim.knee.value=2;lim.ratio.value=16;lim.attack.value=.002;lim.release.value=.12;AUD.lp=ac.createBiquadFilter();AUD.lp.type='lowpass';AUD.lp.frequency.value=20000;AUD.lp.Q.value=.5;master.connect(AUD.lp);AUD.lp.connect(cmp);AUD.cmp=cmp;mbus=ac.createGain();mbus.connect(cmp);cmp.connect(lim);lim.connect(ac.destination);

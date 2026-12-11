@@ -1,4 +1,4 @@
-// Zombie AI check for Dusk Arena (Fase 4). For each map it starts a Horde run (zombies keep coming; Metro City: Survival with Zombie Night), then runs the game's own
+// Zombie AI check for Dusk Arena (Phase 4). For each map it starts a Horde run (zombies keep coming; Metro City: Survival with Zombie Night), then runs the game's own
 // update loop for a fixed stretch of game time without drawing (window.__duskAI.bench), with the player
 // standing still and unhurt. Zombies that reach the player are removed, so waves keep coming. It reports how
 // long zombies take to reach the player, how often they get stuck, where they spawn, and (Metro City,

@@ -1,4 +1,4 @@
-// Graphics checks (Fase 7) and screenshots printed into the log:
+// Graphics checks (Phase 7) and screenshots printed into the log:
 //  - every map starts and draws without page errors or shader errors, on desktop and on a phone,
 //  - Metro City: what is in the upper-left sky at the start, and how close the nearest cars are,
 //  - zombies up close.

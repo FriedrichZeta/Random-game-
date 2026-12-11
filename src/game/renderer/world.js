@@ -4,16 +4,16 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,TOUCH?1.5:2));
 renderer.setSize(innerWidth,innerHeight);renderer.autoClear=false;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;renderer.shadowMap.enabled=!TOUCH;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const cvs=renderer.domElement;$('game').appendChild(cvs);
-/* Fase 7 bloom: neon, lamps, muzzle flash and skills are drawn brighter than everything else only while the HDR bloom pass runs,
+/* Phase 7 bloom: neon, lamps, muzzle flash and skills are drawn brighter than everything else only while the HDR bloom pass runs,
    so they are the things that glow. Registered materials get their colour (or emissive) scaled; transient effects scale theirs when made. */
-/* Fase 7 fake ambient occlusion: a wall gets darker over its lowest 2.6 m, where it meets the pavement, the way light is blocked in that corner.
+/* Phase 7 fake ambient occlusion: a wall gets darker over its lowest 2.6 m, where it meets the pavement, the way light is blocked in that corner.
    Done in the shader from the world height instead of vertex colours: the facade materials are shared by thousands of merged boxes,
    so this needs no extra vertex data and costs one multiply per pixel. Only for plain (not instanced) meshes. */
 function aoMat(m,k=.62,h=2.6){if(!m||m.userData.ao)return m;m.userData.ao=1;const K=k.toFixed(2),Hh=h.toFixed(2);
  m.onBeforeCompile=s=>{s.vertexShader='varying float vAoY;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n\tvAoY=(modelMatrix*vec4(transformed,1.)).y;');
   s.fragmentShader='varying float vAoY;\n'+s.fragmentShader.replace('#include <fog_fragment>','gl_FragColor.rgb*=mix('+K+',1.,smoothstep(.1,'+Hh+',vAoY));\n\t#include <fog_fragment>')};
  m.customProgramCacheKey=()=>'ao'+K+Hh;return m}
-/* Fase 7 LOD. Detail you cannot see from far away is switched off by distance, checked three times a second:
+/* Phase 7 LOD. Detail you cannot see from far away is switched off by distance, checked three times a second:
    building interiors (seen only through the door), and tree crowns, which go from three crowns near you to one crown far away. */
 const LODD={l:[],t:0,add(o,x,z,r){this.l.push({o,x,z,r2:r*r});return o},clear(){this.l.length=0;TRE.l.length=0;TRE.im=null},
  tick(px,pz){const n=performance.now();if(n-this.t<330)return;this.t=n;for(const e of this.l){const dx=e.x-px,dz=e.z-pz;e.o.visible=dx*dx+dz*dz<e.r2}treeLod(px,pz)}};

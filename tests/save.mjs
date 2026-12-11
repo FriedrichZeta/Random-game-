@@ -96,7 +96,7 @@ const saveData = page => page.evaluate(() => { try { return JSON.parse(localStor
   await page.evaluate(() => setTimeout(() => { throw new Error('smoke test error'); }));
   await page.waitForSelector('#errBox', { timeout: 10000 }).catch(() => {});
   const t = await page.textContent('#errBox').catch(() => '');
-  check(/Terjadi error, ketuk untuk memuat ulang/.test(t) && /smoke test error/.test(t), 'an uncaught error shows the reload overlay with the error text');
+  check(/Something went wrong. Tap to reload/.test(t) && /smoke test error/.test(t), 'an uncaught error shows the reload overlay with the error text');
   await ctx.close();
 }
 

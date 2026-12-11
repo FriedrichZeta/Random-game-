@@ -3,7 +3,7 @@
  function show(msg){if(shown)return;shown=true;try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}
   const d=document.createElement('div');d.id='errBox';d.setAttribute('role','alertdialog');
   d.style.cssText='position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:rgba(10,8,14,.94);color:#fff;font:16px/1.4 system-ui,sans-serif;text-align:center;cursor:pointer';
-  const h=document.createElement('b');h.textContent='Terjadi error, ketuk untuk memuat ulang';h.style.fontSize='20px';
+  const h=document.createElement('b');h.textContent='Something went wrong. Tap to reload';h.style.fontSize='20px';
   const p=document.createElement('pre');p.textContent=String(msg).slice(0,600);p.style.cssText='max-width:90vw;max-height:40vh;overflow:auto;white-space:pre-wrap;font:12px/1.4 monospace;opacity:.75;margin:0';
   d.append(h,p);d.addEventListener('click',()=>location.reload());(document.body||document.documentElement).appendChild(d)}
  addEventListener('error',e=>{if(e.target&&e.target!==window)return;const m=e.message||'';

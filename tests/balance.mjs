@@ -1,5 +1,5 @@
 // Balance report for Dusk Arena, no browser needed.
-// Reads the BALANCE object from index.html, prints the tables used in the Fase 5 PR and checks the rules that keep the game fair:
+// Reads the BALANCE object from index.html, prints the tables used in the Phase 5 PR and checks the rules that keep the game fair:
 //  - stacked attack and defense bonuses stay under each difficulty's cap and floor,
 //  - the gacha pity guarantees a Mythic or Secret within `pity` spins,
 //  - every casino game returns less than it takes, and the arcade can't pay out more than its prize pool,
