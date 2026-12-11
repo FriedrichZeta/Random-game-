@@ -1,9 +1,10 @@
-// Zombie AI check for Dusk Arena (Fase 4). For each map it starts a Survival run, then runs the game's own
+// Zombie AI check for Dusk Arena (Fase 4). For each map it starts a Horde run (zombies keep coming; Metro City: Survival with Zombie Night), then runs the game's own
 // update loop for a fixed stretch of game time without drawing (window.__duskAI.bench), with the player
 // standing still and unhurt. Zombies that reach the player are removed, so waves keep coming. It reports how
 // long zombies take to reach the player, how often they get stuck, where they spawn, and (Metro City,
 // during Zombie Night) how long zombies spend inside moving cars. Each map runs twice: with the old AI
 // (classic) and with the new one, in the same build, so the numbers compare like for like.
+// With the new AI the player's health is held at 30% for a stretch, to check that the director gives a breather.
 // A Boss Rush run checks that every big boss attack is announced at least 0.8 s ahead and that phase two starts.
 //
 //   node tests/ai.mjs [folder with index.html]      (default: this repository)
@@ -14,7 +15,7 @@ import { serve, launch } from './lib.mjs';
 
 const ROOT = process.argv[2] || join(dirname(fileURLToPath(import.meta.url)), '..');
 const MAPS = (process.env.AI_MAPS || 'desert,city,hospital,port,metro').split(',');
-const SEC = +(process.env.AI_SECONDS || 60);
+const SEC = +(process.env.AI_SECONDS || 120);
 const server = await serve(ROOT);
 const browser = await launch();
 const errors = [];
@@ -37,14 +38,16 @@ async function run(map, mode, opts) {
   return r;
 }
 
-const fmt = r => `zombies ${r.zombies}, reached ${r.reached} (median ${r.reachMedian}s, mean ${r.reachMean}s), stuck ${r.stuckPerZombie}/zombie, ` +
+const fmt = (r, map) => `zombies ${r.zombies}, reached ${r.reached} (median ${r.reachMedian}s, mean ${r.reachMean}s), stuck ${r.stuckPerZombie}/zombie, ` +
   `spawns ${r.spawns} (closest ${r.minSpawnDist} m, under 12 m ${r.spawnsUnder12m}, in view ${r.spawnsInView})` +
-  (r.carOverlapSec ? `, inside cars ${r.carOverlapSec} zombie·s` : '') + `, director ${JSON.stringify(r.director)}`;
+  (map === 'metro' ? `, deep inside cars ${r.carOverlapSec} zombie·s` : '') + `, director ${JSON.stringify(r.director)}` + (r.director.relax ? `, spawns during breather ${r.spawnsWhileRelax}` : '');
 
 for (const map of MAPS) {
   for (const classic of [true, false]) {
-    const r = await run(map, 'survival', { classic });
-    console.log(`${map.padEnd(9)} ${classic ? 'old AI' : 'new AI'}  ${fmt(r)}`);
+    const r = await run(map, map === 'metro' ? 'survival' : 'horde', { classic, lowHp: !classic });
+    console.log(`${map.padEnd(9)} ${classic ? 'old AI' : 'new AI'}  ${fmt(r, map)}`);
+    if (!classic && !r.director.relax) { failed = true; console.log('  FAIL: no breather while health was held at 30%'); }
+    if (!classic && r.spawnsWhileRelax > 0) { failed = true; console.log(`  FAIL: ${r.spawnsWhileRelax} zombie(s) spawned during the breather`); }
     if (!classic && r.spawnsUnder12m > 0) { failed = true; console.log(`  FAIL: ${r.spawnsUnder12m} spawn(s) closer than 12 m to the player`); }
   }
 }
