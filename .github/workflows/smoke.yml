@@ -7,6 +7,21 @@ on:
   workflow_dispatch:
 
 jobs:
+  build:
+    # index.html is built from src/ (node build.mjs). This fails if someone edited one without the other.
+    name: build (index.html matches src/)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install esbuild
+        run: npm install --no-audit --no-fund esbuild@0.24.2 --no-save
+      - name: Build src/ and compare with index.html
+        run: npm run check
+
   smoke:
     # Software rendering is slow (about 2 frames/s), so each map runs in its own job in parallel.
     name: smoke (${{ matrix.map }})
