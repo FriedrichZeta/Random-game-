@@ -25,8 +25,10 @@ if (process.argv[2] === '--compare') {
     console.log(`${k.padEnd(26)}${x.luma.toFixed(1).padStart(6)} → ${y.luma.toFixed(1).padEnd(6)} (${db >= 0 ? '+' : ''}${db.toFixed(1)}%)   ${x.ms.toFixed(0).padStart(5)} → ${y.ms.toFixed(0).padEnd(5)} (${dt >= 0 ? '+' : ''}${dt.toFixed(0)}%)`);
     check(Math.abs(db) <= 10, `${k}: average brightness within 10% (${db.toFixed(1)}%)`);
   }
+  // the shadow-map pass (depth shaders) only draws in the frames where the shadow is refreshed, so it is left out of this comparison
+  const surf = l => JSON.stringify((l || []).filter(n => !/^Mesh(Depth|Distance)Material$/.test(n)));
   for (const k of ['phone', 'medium']) {
-    const same = JSON.stringify(a.shaders[k]) === JSON.stringify(b.shaders[k]);
+    const same = surf(a.shaders[k]) === surf(b.shaders[k]);
     check(same, `${k}: the same shaders draw as before ${same ? '' : JSON.stringify(a.shaders[k]) + ' vs ' + JSON.stringify(b.shaders[k])}`);
   }
   if (b.switching) {
