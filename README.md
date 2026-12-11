@@ -12,7 +12,7 @@ A 3D zombie-survival FPS that runs in the browser. The whole game ships as one f
 - [Modes](#modes)
 - [Maps](#maps)
 - [Metro City](#metro-city)
-  - [Overview](#overview) · [Enterable buildings](#enterable-buildings) · [Your house](#your-house) · [Decorate your house](#decorate-your-house) · [Day and night](#day-and-night) · [Livelier nights](#livelier-nights) · [Townsfolk](#townsfolk) · [Shops](#shops) · [Grand Casino](#grand-casino) · [Arcade & Cinema](#arcade--cinema) · [Earning coins: deliveries and taxi](#earning-coins-deliveries-and-taxi) · [Your car](#your-car) · [Traffic](#traffic) · [Solid traffic](#solid-traffic) · [Roundabout fountain](#roundabout-fountain) · [Police and wanted level](#police-and-wanted-level) · [Gun Shop](#gun-shop) · [Zombie Night](#zombie-night) · [Graphics upgrade](#graphics-upgrade)
+  - [Overview](#overview) · [Enterable buildings](#enterable-buildings) · [Your house](#your-house) · [Decorate your house](#decorate-your-house) · [Day and night](#day-and-night) · [Livelier nights](#livelier-nights) · [Townsfolk](#townsfolk) · [Shops](#shops) · [Grand Casino](#grand-casino) · [Arcade & Cinema](#arcade--cinema) · [Earning coins: deliveries and taxi](#earning-coins-deliveries-and-taxi) · [Your car](#your-car) · [Traffic](#traffic) · [Solid traffic](#solid-traffic) · [Roundabout fountain](#roundabout-fountain) · [Police and wanted level](#police-and-wanted-level) · [Gun Shop](#gun-shop) · [Metro Arms](#metro-arms) · [Zombie Night](#zombie-night) · [Graphics upgrade](#graphics-upgrade)
 - [Classes and elements](#classes-and-elements)
 - [Weapons](#weapons)
 - [Brew machines](#brew-machines)
@@ -147,7 +147,7 @@ The **Starting round** slider in the setup screen works in Survival, Horde, Boss
 - 6 × 6 blocks on a road grid with a ring road: glass skyscrapers, a 100 m landmark tower, offices, brick apartments, shop rows with named storefronts and awnings, parks with fountains, a plaza and parking lots.
 - Bright daytime look: high sun with long-range shadows, light haze, and a distant skyline behind the city wall.
 - Streets are full of parked cars, trees, street lamps, traffic lights, benches, bins, hydrants, bus shelters, crosswalks and lane markings. 
-- No zombies on this map in any mode, and you are **unarmed**: no weapons, no golden chest, no grenades or skills, no upgrade menu, and the ammo box, crosshair and fire/reload buttons are hidden. It is a pure walk-around-and-chat city. You still start with 99,999 coins for the drink machines.
+- No zombies on this map in any mode, and you start **unarmed**: no golden chest, no grenades or skills, no upgrade menu, and the ammo box, crosshair and fire/reload buttons are hidden until you buy a gun at a Gun Shop or Metro Arms. It is a pure walk-around-and-chat city. You still start with 99,999 coins for the drink machines.
 - Buildings cannot be destroyed, so the city stays clean.
 
 ### Enterable buildings
@@ -279,18 +279,28 @@ Metro City now has a police force. Drive recklessly and the cops come after you.
 
 ### Gun Shop
 
-A few of the city's shops are now gun shops. Look for a GUN SHOP, ARMS & AMMO or THE ARMORY sign, or a small red square on the radar.
+A few of the city's shops are gun shops. Look for a GUN SHOP, ARMS & AMMO or THE ARMORY sign, or a small red square on the radar.
 - Talk to the person behind the counter (press **E**, or **SHOP** on phones) to buy guns with your coins: Thunder Revolver (350), Lightning SMG (600), Assault Rifle (900) and Eagle Sniper (1,300).
-- **City law:** the guns stay in the shop safe until an outbreak. When Zombie Night starts at 22:00 you get every gun you own, with full ammo, next to the police pistol and shotgun. They are taken back at dawn and handed out again next outbreak.
-- Buy one during Zombie Night and it is yours right away.
-- Guns you own are saved on this device.
+- **Guns are yours to carry at any time,** day or night, not only on Zombie Night. You get a gun the moment you buy it, with full ammo, and you can switch between your guns with the number keys or the scroll wheel.
+- **Ammo:** every gun shop sells a full refill for each gun you own (10% of the gun's price, at least 15 coins), or **Refill all** at once. Zombies still drop ammo on Zombie Night.
+- Guns you own are saved on this device. Every new run starts with all of them and full ammo.
+- Before you buy your first gun you are unarmed, as before.
+- **Police:** shooting at a townsperson outside Zombie Night gives you a wanted level. Bullets still don't hurt them.
+
+### Metro Arms
+
+The biggest gun store in town stands in the block just west of your house, across the street (a big red square on the radar, and a stop on the taxi list). Look for the red METRO ARMS sign.
+- **Showroom:** gun racks on both walls, two glass display cases and a long counter. Talk to the clerk (press **E**, or **SHOP** on phones) to buy guns and ammo.
+- **More guns than any other shop:** everything a normal Gun Shop sells, plus Pistol (150), Storm Shotgun (500), Dragon Minigun (2,200), Plasma Ray (2,800) and Rocket Launcher (3,500).
+- **Shooting range** through the doorway at the back: four lanes with eight steel targets. A hit knocks a target down with a ping, and it springs back up after a moment. Practice only: the range pays nothing and does not bring the police.
+- City goals: **Armed and ready** (own 4 guns, 1,000 coins) and **Full arsenal** (own all 9 guns sold at Metro Arms, 3,000 coins).
 
 ### Zombie Night
 
 Some nights the dead break into Metro City.
 - **Warning:** at 21:00 an emergency radio broadcast and a siren tell you that an outbreak is coming. The first night of a run always has one; after that, about every other night does.
 - **The outbreak (22:00 to 05:00):** zombies come in from all sides of the city, and more of them arrive as the night goes on: walkers, runners, leapers, bloaters, spitters and the odd tank. They show as red dots on the radar.
-- **Emergency weapons:** the police hand out a pistol and a shotgun with spare ammo, plus every gun you bought at a Gun Shop (number keys or scroll to switch). Zombies drop coins, ammo and health as usual. The weapons are taken back at dawn.
+- **Emergency weapons:** the police hand out a pistol and a shotgun with spare ammo, and every gun you own is reloaded (number keys or scroll to switch). Zombies drop coins, ammo and health as usual. At dawn the police take their pistol and shotgun back; your own guns stay with you.
 - **Your car:** you can't shoot from the car, but you can run zombies over. Tanks slow you down a lot.
 - **Townsfolk** run from any zombie that comes near and shout for help.
 - **No sleeping and no taxis** while the outbreak lasts.
@@ -605,6 +615,7 @@ Also fixes a rare bug where steering in mid-air while your speed was zero broke 
 - `tests/save.mjs` checks that old saves move into `dusk.save`, that Export and Import work, that the game plays when storage is blocked, and that an uncaught error shows the reload screen. Run it with `node tests/save.mjs`.
 - `tests/memory.mjs` counts live WebGL textures, buffers and shader programs while switching Desert ↔ Metro City and then playing in Metro City. Run `node tests/memory.mjs` (or `node tests/memory.mjs some/folder` for another copy of the game). GitHub runs it on the base branch and on the pull request so the numbers can be compared.
 - `tests/perf.mjs` plays a few seconds on every map and prints draw calls and triangles per frame, the F3 overlay numbers, and for Metro City the most repeated draws (candidates for instancing). Run `node tests/perf.mjs` (or with a folder, like the memory test). GitHub runs it before and after each change.
+- `tests/arms.mjs` checks Metro Arms: the store, clerk and range targets are built, buying gives the gun at once by day with full ammo, ammo refills cost the right price, a shot knocks a range target down, guns are saved for the next run, and Zombie Night adds and then takes back only the police guns. Run `node tests/arms.mjs`.
 
 ### Changelog
 

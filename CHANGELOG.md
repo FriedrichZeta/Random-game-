@@ -2,6 +2,16 @@
 
 What changed in Dusk Arena FPS, newest first. Numbers in brackets are pull requests. Details of each feature are in the [README](README.md).
 
+## Metro Arms: a big gun store, and guns at any time (2026-12-11)
+
+- **Metro Arms**, a new big gun store in the block just west of your house: a showroom with gun racks, glass display cases and a counter, and a four-lane shooting range at the back with eight knock-down targets. It is on the radar and the taxi list.
+- It sells the four Gun Shop guns plus Pistol (150), Storm Shotgun (500), Dragon Minigun (2,200), Plasma Ray (2,800) and Rocket Launcher (3,500).
+- **Guns you buy are yours to carry at any time in Metro City**, not only on Zombie Night. Every gun shop also sells ammo refills (10% of the gun's price, at least 15 coins).
+- On Zombie Night the police pistol and shotgun are added and your guns are reloaded; at dawn only the police guns are taken back.
+- Shooting at a townsperson outside Zombie Night gives you a wanted level.
+- New City goal **Full arsenal** (own all 9 guns, 3,000 coins); **Armed and ready** now asks for any 4 guns.
+- New test `tests/arms.mjs` and a CI job for it.
+
 ## Delivery pay lowered (2026-12-11)
 
 - Metro City deliveries pay 25 coins plus 0.5 per metre (was 0.8), with the same speed and streak bonuses. A long delivery with a full streak now pays about 272 coins instead of 405, and steady delivering earns about 15,000 to 18,500 coins an hour instead of 23,000 to 24,000.

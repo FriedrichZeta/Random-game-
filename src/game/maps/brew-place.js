@@ -1,7 +1,7 @@
 function peaceKit(){znReset();/* unarmed: 'pistol' is only a hidden placeholder so the weapon code keeps a valid item; fire/reload/skills/chest/upgrades are blocked while PEACE() */inv=['pistol'];lv={pistol:1};ammoOf={pistol:12};resOf={pistol:36};
 
  if(mapId==='metro'){const sv=LSget('duskMetroCoins',null);coins=sv==null?BALANCE.metro.start:Math.max(0,Math.floor(+sv)||0);setTimeout(()=>state==='play'&&mapId==='metro'&&goalsCheck(),3000);JOB.coinSave=coins;JOB.streak=0}else coins=99999;
- wave=0;waveBreak=0;toSpawn=[];bhCharges=0;CUS=false;equip('pistol');document.body.classList.add('unarmed');$('bUp').textContent='BAG';if(G)G.g.visible=false;lastHud='';msg(MAPS[mapId].name,mapId==='metro'?'Earn coins with deliveries at the job board · your house is on your left · U = bag':'No weapons · your house is on your left · shops sell food, medicine & books · U = bag',4.5)}
+ wave=0;waveBreak=0;toSpawn=[];bhCharges=0;CUS=false;equip('pistol');document.body.classList.add('unarmed');$('bUp').textContent='BAG';if(G)G.g.visible=false;lastHud='';msg(MAPS[mapId].name,mapId==='metro'?'Earn coins with deliveries at the job board · your house is on your left · U = bag':'No weapons · your house is on your left · shops sell food, medicine & books · U = bag',4.5);gunArm(true)}
 function brewPlace(M){const ST=M.start||[0,0];BM.length=0;buildGrid();const reach=()=>{const R=new Uint8Array(GN*GN),q=fq;let h=0,t=0,n=0;const s=gi(ST[0],ST[1]);if(s<0||grid[s])return{R,n:0};R[s]=1;q[t++]=s;
   while(h<t){const c=q[h++],ci=c%GN,cj=(c/GN)|0;n++;for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){const ni=ci+di,nj=cj+dj;if(ni<0||nj<0||ni>=GN||nj>=GN)continue;const m=nj*GN+ni;if(R[m]||grid[m])continue;R[m]=1;q[t++]=m}}return{R,n}};
  let base=reach();const cand=[],step=2;

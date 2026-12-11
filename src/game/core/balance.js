@@ -31,7 +31,10 @@ const BALANCE={
  element:{fireAtk:.006,earthDef:.002,earthHp:.008,windSpd:.0025,windRate:.003,maxLevel:100,costBase:5},
  /* Metro City economy (coins) */
  metro:{start:500,chipValue:10,film:30,
+  /* gun shops: guns: sold in every gun shop · armory: extra guns only at Metro Arms · ammo: a full refill of one gun costs
+     this share of its price (at least ammoMin) */
   guns:{revolver:350,smg:600,ar:900,sniper:1300},
+  armory:{pistol:150,shotgun:500,minigun:2200,plasma:2800,rocket:3500},ammo:.1,ammoMin:15,
   job:{base:25,perM:.5,timeBase:18,timePerM:.26,fastBonus:.5,streakStep:.1,streakMax:5},
   night:{base:150,perKill:3,koShare:.2,koFlat:40},police:{perStar:60,flat:40},
   casino:{slotW:[30,25,18,13,9,5],slotPay:[10,12,20,30,60,250],vipTop:500,wheelCost:1000,wheel:[0,1,0,2,0,.5,0,0,0,.5,0,.5,0,1,0,10]},
@@ -46,7 +49,8 @@ const BALANCE={
    {id:'n1',n:'Night watch',d:'Survive a Zombie Night',k:'nights',need:1,r:300},
    {id:'n5',n:'Night veteran',d:'Survive 5 Zombie Nights',k:'nights',need:5,r:1500},
    {id:'n20',n:'Dawn keeper',d:'Survive 20 Zombie Nights',k:'nights',need:20,r:5000},
-   {id:'guns',n:'Armed and ready',d:'Own every gun in the gun shop',k:'guns',need:4,r:1000},
+   {id:'guns',n:'Armed and ready',d:'Own 4 guns',k:'guns',need:4,r:1000},
+   {id:'arsenal',n:'Full arsenal',d:'Own every gun sold at Metro Arms',k:'guns',need:9,r:3000},
    {id:'home',n:'Home sweet home',d:'Decorate all 6 spots in your home',k:'decor',need:6,r:1000},
    {id:'key',n:'Key to the City',d:'Earn 100,000 coins from deliveries',k:'earned',need:100000,r:10000}]},
  /* one wave's numbers for a difficulty: multipliers on health, damage and coins, zombies (before mode modifiers), tanks, elite chance */

@@ -23,7 +23,7 @@ function goalsHtml(){gdLoad();const G=BALANCE.metro.goals,n=G.filter(g=>GDONE.ha
 function jobFail(){jobEnd();JOB.streak=0;msg('Too slow!','The customer cancelled the delivery',3)}
 function jobTick(dt){const J=JOB.cur;if(!J)return;J.t-=dt;J.bm.material.opacity=.22+Math.sin(T*3)*.06;J.ring.scale.setScalar(1+Math.sin(T*3)*.08);
  if(Math.hypot(J.x-P.pos.x,J.z-P.pos.z)<2.6&&Math.abs(P.pos.y-J.y)<3)jobDone();else if(J.t<=0)jobFail()}
-const TAXI=()=>{const L=[{n:'Your house',x:-6.9,z:16},{n:'Grand Casino',x:6.9,z:-16},{n:'Job board',x:JOBK.x!=null?JOBK.x-1.7:0,z:JOBK.z!=null?JOBK.z:14}];if(ARC.x!=null)L.push({n:'Arcade & Cinema',x:ARC.dx,z:ARC.dz});return L.map(o=>Object.assign(o,{p:Math.round(10+Math.hypot(o.x-P.pos.x,o.z-P.pos.z)*.25)}))};
+const TAXI=()=>{const L=[{n:'Your house',x:-6.9,z:16},{n:'Grand Casino',x:6.9,z:-16},{n:'Job board',x:JOBK.x!=null?JOBK.x-1.7:0,z:JOBK.z!=null?JOBK.z:14}];if(ARC.x!=null)L.push({n:'Arcade & Cinema',x:ARC.dx,z:ARC.dz});if(ARMS.x!=null)L.push({n:'Metro Arms',x:ARMS.dx,z:ARMS.dz});return L.map(o=>Object.assign(o,{p:Math.round(10+Math.hypot(o.x-P.pos.x,o.z-P.pos.z)*.25)}))};
 function jobRender(L,T,S,nav,btn){const v=SHP.v;
  if(v==='jb_taxi'){T.textContent='Taxi';S.innerHTML=`Coins: <b>${csF(coins)}</b> · the driver takes you straight there`;
   L.innerHTML=TAXI().map((o,i)=>`<div class="ur"><div class="ui" style="font-size:38px;text-align:center">🚕</div><div class="un"><b>${o.n}</b><small>About ${Math.round(Math.hypot(o.x-P.pos.x,o.z-P.pos.z))} m away</small></div><div class="ub"><button class="upb" type="button" data-a="j_taxi" data-i="${i}" ${coins<o.p?'disabled':''}><span>Ride</span><em>${o.p} coins</em></button></div></div>`).join('');nav.innerHTML=btn('bag','Back to bag')+btn('close','Close');return}
