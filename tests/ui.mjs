@@ -108,6 +108,8 @@ const visible = (page, sel) => page.evaluate(s => { const e = document.querySele
   // reload with the new key
   await page.evaluate(() => { window.__duskUI.coins(500); });
   await page.mouse.move(640, 360); await page.mouse.down(); await wait(500); await page.mouse.up();
+  // on a slow software renderer the shots may not have left the magazine yet, so make sure there is room to reload
+  await page.evaluate(() => window.__duskUI.spend());
   const r0 = await page.evaluate(() => document.getElementById('rel').textContent);
   await page.keyboard.press('KeyY'); await wait(150);
   const r1 = await page.evaluate(() => document.getElementById('rel').textContent);

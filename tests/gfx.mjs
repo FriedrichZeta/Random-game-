@@ -63,13 +63,30 @@ for (const map of (process.env.GFX_MAPS || 'metro,desert,city,hospital,port,colo
     const hits = await gfx(page, 'probe', -1, -0.1, 0.15, 1, 14);
     console.log('     upper-left of the start view (object · hits · y range · last point · colour):');
     for (const h of hits.slice(0, 12)) console.log(`       ${h.k} · ${h.n} · y ${h.y[0]}..${h.y[1]} · ${h.p.join(',')} · #${h.col}${h.map ? ' map' : ''} · in ${h.par}`);
+    const low = hits.filter(h => /^bat:(leaf|trunk)/.test(h.k) && h.y[0] < 2.4);
+    check(low.length === 0, `no tree crown hangs at head height over the start (${low.map(h => h.k + ' y' + h.y[0]).join(', ') || 'none'})`);
     const cars = await gfx(page, 'cars', 14);
     console.log('     cars within 14 m of the start:', JSON.stringify(cars));
+    const near = cars.filter(c => c[0] !== 'traffic' && c[3] < 6);
+    check(near.length === 0, `no parked car within 6 m of the start (${JSON.stringify(near)})`);
+    const hv = await gfx(page, 'heavy', 16);
+    console.log(`     heaviest meshes: ${hv.cnt} visible meshes, ${hv.tot} vertices/indices in all`);
+    for (const e of hv.top) console.log(`       ${e.k} · ${e.v} · ${e.m} mesh(es) · ${e.sh} cast shadows`);
+    console.log('     bloom boost:', JSON.stringify(await gfx(page, 'glow')));
+    await gfx(page, 'at', -6, 6); await gfx(page, 'look', -0.785, 0.18); await wait(1800); await shot(page, 'metro-casino-noon');
+    await gfx(page, 'hour', 18.9); await wait(2500); await shot(page, 'metro-casino-dusk');
+    await gfx(page, 'hour', 21.5); await wait(2500); await shot(page, 'metro-casino-night');
+    await gfx(page, 'hour', 12.5); { const st = await page.evaluate(() => window.__duskUI.pos()); void st; }
+    await gfx(page, 'at', -7.9, 16.6);
     for (const [i, y] of [[1, Math.PI / 2], [2, Math.PI], [3, -Math.PI / 2]]) { await gfx(page, 'look', y, 0.12); await wait(1800); await shot(page, `metro-noon-${i}`); }
     await gfx(page, 'look', 0, 0); await gfx(page, 'hour', 21.5); await wait(3000); await shot(page, 'metro-night');
   } else {
     await wait(1500); await shot(page, `${map}`);
-    if (map === 'desert') { await gfx(page, 'zombie', 'walker', 3.2); await gfx(page, 'zombie', 'runner', 4.5); await wait(1500); await shot(page, 'zombies-close'); }
+    if (map === 'desert') {
+      for (const [t, d] of [['walker', 3.2], ['runner', 4.5], ['walker', 5.5], ['walker', 6.5], ['runner', 7.5]]) await gfx(page, 'zombie', t, d);
+      await wait(1500); await shot(page, 'zombies-close');
+      const hv = await gfx(page, 'heavy', 6); console.log(`     desert: ${hv.cnt} visible meshes, ${hv.tot} vertices/indices`);
+    } else { const hv = await gfx(page, 'heavy', 6); console.log(`     ${map}: ${hv.cnt} visible meshes, ${hv.tot} vertices/indices`); }
   }
   await ctx.close();
 }
