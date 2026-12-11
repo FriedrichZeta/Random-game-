@@ -430,3 +430,9 @@ A dragon-headed lightning cannon from the chest (Mythic, shared 50/50 with the D
 - The first visit saves the game files (`index.html` and the icons). Fonts and the Higgsfield art/announcer are saved the first time they load, so open the game once online and play a bit.
 - Needs the game served over **https** (for example GitHub Pages). Opening `index.html` as a local file does not install, but it still runs offline because the engine is inside the file.
 - When you change the game files, bump `CACHE` in `sw.js` (for example `dusk-v2`) so phones refresh. Online, `index.html` always loads the newest version first.
+
+## Smoke test (for developers)
+- Fixed: after the realism update the title screen stayed on **Loading…** and Start could not be pressed. The game starts normally again.
+- `tests/smoke.mjs` opens the game in headless Chromium with software WebGL, checks that Start turns on within 10 seconds, then plays every map and mode for 8 seconds each and fails on any uncaught page error. Screenshots go to `tests/artifacts/`.
+- Run it locally with `npm install`, `npx playwright install --with-deps chromium`, then `npm test`. Set `SMOKE_ONLY=metro:survival` to run one combination.
+- GitHub runs the same test on every pull request (`.github/workflows/smoke.yml`). Do not merge a pull request whose smoke test fails.

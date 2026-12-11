@@ -1,0 +1,12 @@
+{
+  "name": "dusk-arena",
+  "private": true,
+  "description": "Dusk Arena FPS. The game is index.html; this file only holds the smoke test tooling.",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/smoke.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.49.1"
+  }
+}
