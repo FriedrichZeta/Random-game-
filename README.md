@@ -434,6 +434,15 @@ A dragon-headed lightning cannon from the chest (Mythic, shared 50/50 with the D
 - **Less memory when you switch maps:** the old map's textures, models and materials are now freed when you switch maps or start a new run, so going back and forth no longer slowly fills your phone's memory.
 - **Metro City on desktop:** fixed a shader error that made some shiny surfaces fail to draw.
 
+## Smarter zombies and pacing
+- **Pathfinding:** zombies walk straight at you when the way is clear and otherwise follow the map's route around buildings, so they no longer zig-zag or pile up against walls. In Metro City during Zombie Night they also step around moving cars instead of walking through them.
+- **Pacing:** the game watches how you are doing. While you are healthy and racking up kills, zombies arrive faster; when your health drops low, new zombies hold back for a few seconds so you can recover. New zombies always rise out of your sight and never right next to you. Press F3 to see the current pace in the performance overlay.
+- **Leapers** crouch, glow and screech for half a second before they jump.
+- **Gunners** take cover behind walls and crates, then lean out to shoot.
+- **Medics** stay behind the pack, out of easy reach, while they heal it.
+- **Bloaters** walk inside the horde, so popping one early also hurts the zombies around it.
+- **Bosses:** every big attack is announced at least 0.8 seconds ahead (a growing glow and a rising sound, a red ring before a ground slam). At half health a boss enters phase two: it calls reinforcements, speeds up and starts charging at you along a red line on the ground.
+
 ## Combat feel
 - **Hit markers that tell you what happened:** white for a body hit, gold for a headshot, red for a kill, each with its own sound.
 - **Headshots depend on the gun:** the Eagle Sniper does ×3 to the head, the Thunder Revolver ×2.5, the Pistol ×2.2, rifles about ×1.8, the SMG and Minigun ×1.5–1.6, the Storm Shotgun ×1.4 per pellet. Rockets do the same damage anywhere.
