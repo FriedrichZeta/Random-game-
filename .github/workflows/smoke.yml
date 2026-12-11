@@ -141,3 +141,21 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Caps, pity, arcade pool and City goals in the game
         run: node tests/balance-game.mjs
+
+  ui:
+    # Fase 6: tutorial, Settings (FOV, invert Y, key remap, colour-blind mode, HUD size, subtitles), pause screen,
+    # the Metro City HUD and phone layouts (44 px buttons, no overlap, safe-area insets).
+    name: ui and onboarding
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Tutorial, settings, pause screen, prompts, Metro HUD and phone layouts
+        run: node tests/ui.mjs

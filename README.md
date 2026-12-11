@@ -201,7 +201,7 @@ All 32 main buildings in Metro City have a real door you can walk through. Look 
 | C | Slide |
 | Space | Jump |
 | R | Reload |
-| E | Open chest |
+| E | Interact (chest, brew machine, door, car, person) |
 | M | Music on/off |
 | U | Weapon upgrades |
 | 1–8 / scroll | Switch weapon |
@@ -214,6 +214,9 @@ All 32 main buildings in Metro City have a real door you can walk through. Look 
 | Z | Dimension Rift (Void Sword) |
 | H / J | Class skills |
 | Esc / P | Pause |
+| Backspace | Skip the tutorial |
+
+Move, jump, sprint, slide, reload, interact, last weapon, upgrades and pause can be changed in Settings > Controls. The table shows the default keys.
 
 ### Ruined City HD
 - 512px facades (brick, stucco, panel, stone) with lit windows, storefronts with neon signs, awnings
@@ -322,7 +325,7 @@ The **Starting round** slider in the setup screen works in Survival, Horde, Boss
 Drink and burp now use a real recording (embedded in `index.html` as two small base64 mp3 clips). The old made-up glug, pour, swallow, ahh and burp sounds are removed. Drink animation is slowed to match the clip: raise bottle, about 3.3 s of gulps, toss, then the burp at about 4.3 s.
 
 ### Settings
-New Settings panel (title screen and pause menu): master volume, music volume, sound effects volume, mouse sensitivity, touch sensitivity, cinematic effects (0 turns them off), dynamic music toggle, and Reset. Saved in the browser.
+New Settings panel (title screen and pause menu): master volume, music volume, sound effects volume, mouse sensitivity, touch sensitivity, cinematic effects (0 turns them off), dynamic music toggle, and Reset. Field of view, invert Y, key remapping, colour-blind mode, HUD size and subtitles were added later (see UI, controls and onboarding). Saved in the browser.
 
 ### Thunder Revolver (Epic)
 New six-shooter from the gacha (Epic pool). 95 damage, pierce 2, 6 rounds, slow 2 s cylinder reload. Layered shot sound (hammer click, sharp crack, body, low thump, long echo tail and a late slap-back reflection), heavy spring recoil, cylinder turns one chamber per shot, all 6 shells drop on reload. The last bullet in the cylinder is a Thunder round: 2× damage, +2 pierce, blue tracer, thunder crack and screen shake.
@@ -479,6 +482,16 @@ A dragon-headed lightning cannon from the chest (Mythic, shared 50/50 with the D
 - **Arcade prize pool:** all four cabinets share a prize pool of 300 chips that refills 5 chips a minute, also while the game is closed. A great run still pays, but the arcade can no longer be farmed for unlimited coins. The cabinet shows how many chips are left in the pool.
 - **City goals:** the job board lists nine long-term goals (deliveries, Zombie Nights survived, every gun, a fully decorated house, and 100,000 coins earned from deliveries). Each pays once, from 250 to 10,000 coins. Goals you already reached in an older save are paid the next time you visit Metro City.
 - `tests/balance.mjs` prints the balance tables (difficulty, waves 1 to 100, caps, gacha, casino return, arcade, Metro City income per hour) and checks the rules above. `tests/balance-game.mjs` checks the caps, the pity, the arcade pool and the City goals in the running game.
+
+## UI, controls and onboarding
+- **Tutorial:** a new player's first arena game starts a short tutorial of about two minutes: move, look, shoot, reload, use a skill, open a weapon chest and pick a perk. Each step moves on when you do it, or by itself after a short while. Skip it with Backspace, the Skip button on touch screens, or Skip tutorial on the pause screen. It shows once (saved as `duskTut`), never in Metro City, and players with an older save that already has a best score do not get it. Settings has a **Replay tutorial** button.
+- **Metro City HUD:** while the city is peaceful, the top bar hides Wave and Zombies and shows the time and your current goal instead (your delivery and its timer, a warning before Zombie Night, or the next City goal). Wave and Zombies come back for Zombie Night.
+- **One way to interact:** every interaction prompt reads the same way, for example "E — Get in your car", and uses the key you set. On touch screens the one gold button shows the same words with a tap icon and changes with what is near you (chest, brew machine, door, car, job board, shop, townsfolk).
+- **New settings:** field of view (60° to 100°, aiming still zooms in from there), invert look up and down (mouse and touch), key remapping (keys used by skills, 1 to 8 and Esc are refused; picking a key that is already used swaps the two actions), colour-blind mode (red-green or blue-yellow; changes the map dots, the health bar and the danger colours), HUD and text size (80% to 140%) and subtitles. Older settings keep their values and the new ones start at their defaults. Key bindings are saved on their own as `duskKeys`.
+- **Subtitles:** on by default. The announcer lines, the Zombie Night radio broadcast and townsfolk who talk near you are shown as text at the bottom of the screen (at the top on touch screens). The announcer subtitles describe each line rather than quote it word for word.
+- **Pause screen:** shows your current goal, the controls (your own keys on desktop, the buttons on touch screens), and Back to menu, Settings and Resume.
+- **Phones:** the gold interaction button moved next to the other buttons so it no longer covers the aim button. Every touch button is at least 44 px, none overlap, and all keep clear of the notch and rounded corners (safe-area insets).
+- `tests/ui.mjs` checks all of this in the running game, on desktop and on three phone sizes. Run it with `node tests/ui.mjs`.
 
 ## Smoke test (for developers)
 - Fixed: after the realism update the title screen stayed on **Loading…** and Start could not be pressed. The game starts normally again.
