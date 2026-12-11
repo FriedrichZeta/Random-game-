@@ -14,6 +14,7 @@ metro/interiors.js
 renderer/reflections.js
 metro/car-kit.js
 metro/materials.js
+renderer/pbr.js
 metro/build.js
 maps/brew-place.js
 player/drink.js
