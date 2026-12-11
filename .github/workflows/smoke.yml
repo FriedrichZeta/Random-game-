@@ -7,6 +7,21 @@ on:
   workflow_dispatch:
 
 jobs:
+  build:
+    # index.html is built from src/ (node build.mjs). This fails if someone edited one without the other.
+    name: build (index.html matches src/)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install esbuild
+        run: npm install --no-audit --no-fund esbuild@0.24.2 --no-save
+      - name: Build src/ and compare with index.html
+        run: npm run check
+
   smoke:
     # Software rendering is slow (about 2 frames/s), so each map runs in its own job in parallel.
     name: smoke (${{ matrix.map }})
@@ -159,3 +174,44 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Tutorial, settings, pause screen, prompts, Metro HUD and phone layouts
         run: node tests/ui.mjs
+
+  gfx:
+    # Fase 7: every map drawn on desktop and phone without page or shader errors; screenshots go to the artifacts and the log.
+    name: graphics and screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Draw every map, Metro City start checks, zombies up close
+        run: node tests/gfx.mjs
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: graphics-screenshots
+          path: tests/artifacts/
+          if-no-files-found: ignore
+
+  audio:
+    # Fase 8: mixer buses and sliders, music ducking for the radio and bosses, capped 3D voices, footsteps by surface.
+    name: audio
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Buses, ducking, 3D voices and footsteps on every map
+        run: node tests/audio.mjs

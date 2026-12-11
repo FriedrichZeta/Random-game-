@@ -1,0 +1,68 @@
+# Changelog
+
+What changed in Dusk Arena FPS, newest first. Numbers in brackets are pull requests. Details of each feature are in the [README](README.md).
+
+## Delivery pay lowered (2026-12-11)
+
+- Metro City deliveries pay 25 coins plus 0.5 per metre (was 0.8), with the same speed and streak bonuses. A long delivery with a full streak now pays about 272 coins instead of 405, and steady delivering earns about 15,000 to 18,500 coins an hour instead of 23,000 to 24,000.
+
+## Phase 9: code health and documentation (2026-12-11)
+
+- The game code moved out of `index.html` into 82 small files under `src/`, grouped by area (core, save, renderer, input, player, weapons, enemies, skills, maps, metro, ui, audio, progress).
+- `build.mjs` joins them with esbuild back into the same single offline `index.html`. The built file is byte for byte the same as before, so nothing changes for players.
+- A new CI check fails a pull request whose `index.html` is not the build of `src/`.
+- README: one copy of Brew machines instead of two (the first was cut off), every Metro City section under one heading, a table of contents, and a section for developers.
+- This changelog.
+
+## Phase 8: audio [#27] (2026-12-11)
+
+- Separate volume buses for music, sound effects, interface sounds, ambience and voices, with three new sliders. Old saves copy the old sound effects volume into them.
+- Music ducks during the Zombie Night radio warning, when a boss appears, while the announcer speaks and when a nearby townsperson talks.
+- 3D sound (HRTF) for zombies, gunfire, explosions and drones, capped at 12 voices on a computer and 6 on a phone.
+- Footsteps by surface: sand, asphalt, stone, grass, hospital tiles, dock metal, container and car roofs, wood and casino carpet.
+- Townsfolk and the radio speak with a generated mumble under the subtitles.
+
+## Phase 7: graphics and atmosphere [#26] (2026-12-11)
+
+- A colour palette, fog and light per map, light bloom for neon, lamps, muzzle flash and skills, and fake ambient occlusion where walls meet the ground.
+- Metro City windows reflect the sky and show curtains by day and warm rooms at night. You now start on the sidewalk by your house instead of on the road between cars, with no tree crown hanging over the start.
+- Zombies vary in clothing, colour and size, blend walk and attack, and show wounds where they are hit.
+- Distance-based detail (LOD) for buildings and trees.
+
+## Phase 6: UI, UX and onboarding [#25] (2026-12-11)
+
+- A two-minute skippable tutorial, a Metro City HUD with clock, money and goal outside Zombie Night, one context button on touch screens and uniform interaction prompts.
+- New settings: field of view, invert Y, key remapping, colour-blind modes, HUD and text size, and subtitles. A pause screen with controls and the current goal. Safe-area layout and 44 px buttons on phones.
+
+## Fix: guns not visible in the hand [#24] (2026-12-11)
+
+## Phase 5: balance and economy [#23] (2026-12-11)
+
+- All important numbers in one `BALANCE` object, a cap on stacked multipliers, gacha odds and a Mythic pity, Metro City income checked against prices, and a wave 1–100 curve per difficulty.
+
+## Phase 4: smarter zombies and pacing [#22] (2026-12-11)
+
+- Pathfinding around buildings and cars, an AI director that spawns out of sight and gives breaks when you are hurt, role behaviour for Leaper, Gunner, Medic and Bloater, and boss attacks announced at least 0.8 s ahead with a second phase at half health.
+
+## Phase 3: combat feel [#21] (2026-12-11)
+
+- Hit markers and sounds for hit, headshot and kill, headshot damage per weapon, zombie hit reactions, hit-stop, screen shake with an off switch, a damage direction arc, low-health vignette and heartbeat, touch aim assist, and a distinct recoil, spread and reload per gun.
+
+## Phase 2: performance [#20] (2026-12-11)
+
+- Graphics presets (Auto, High, Medium, Low), an F3 overlay, cheaper far-away AI, bulk-drawn townsfolk and reused effects.
+
+## Phase 1: stability and memory [#19] (2026-12-11)
+
+- GPU memory is freed when the map changes, similar materials are shared, all saves live in one `dusk.save` entry with Export and Import, and an uncaught error shows a tap-to-reload message.
+
+## Phase 0: the game starts again [#18] (2026-12-11)
+
+- Fixed the title screen that stayed on Loading after #16. Added the Playwright smoke test that plays every map and mode on every pull request.
+
+## Before the phases
+
+- Metro City: livelier nights with lamp light, wet roads and windows that go dark [#17], Zombie Night and the Gun Shop [#16], unarmed free roam with shops, a bag, books and medicine [#15], townsfolk [#13], and the map itself [#8].
+- Weapons: Void Sword [#11] and Shadow Twin Blades [#12] buffs, the shotgun reloads only missing shells [#10], reload animations for every gun [#9].
+- Offline: three.js inside `index.html` [#5] [#7] and an installable app for phones [#6].
+- Tactical HUD and the Tank shield [#3] [#4], the Earthquake skill and a new setup screen [#2], bug fixes, the realism update and the Storm Wyrm [#1].
