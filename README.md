@@ -88,6 +88,15 @@ A purple building with a big neon sign stands on the central block south-west of
 - **W / S** accelerate and brake or reverse, **A / D** steer (the touch joystick works too). A camera follows behind the car, the speed shows bottom right, and the headlights come on at night.
 - The car is solid: it stops against buildings, bumps other traffic, and pedestrians jump out of the way and complain. Top speed is about 85 km/h.
 
+## Police and wanted level (Metro City)
+Metro City now has a police force. Drive recklessly and the cops come after you.
+- **What gets you wanted:** hitting a pedestrian with your car (big), running a red light, crashing into a traffic car, or ramming a police car. Each one adds "heat"; more heat means more stars, up to five. The stars show at the top right (left of the radar on phones) with a flashing red and blue glow.
+- **The chase:** one police car per star (three at most on phones) spawns far away and drives the real road grid to find you, then cuts straight across when it can see you. Sirens and a flashing light bar give them away, and they show as flashing red and blue squares on the radar. Traffic stops for them and they push townsfolk out of the way. They are a little slower than your car at 1 star and about as fast as you at 5 stars, and they speed up if you leave them far behind.
+- **Ramming:** police cars are solid. If one rams you, your car slows down. You are **busted** if a police car stays within about 6 m of you while you are crawling or stopped (an arrest bar fills under the stars), which is also what happens if you step out of your car with them nearby.
+- **Busted:** you pay a fine of **40 coins plus 60 per star** (never more than you have), a delivery job in progress is cancelled, and you are released at the city centre. Your car stays where you left it.
+- **Getting away:** stay out of sight of the police and far from them (about 8 seconds with no police within 42 m) and the heat drains and the stars drop. Or duck into any building: police cannot enter, the arrest bar stops, and your wanted level cools down slowly while you hide. When the last star goes, the cops drive off.
+- **No taxi while you are wanted:** the driver will not stop for you. The number of times you have been busted is saved on this device.
+
 ## Grand Casino (Metro City)
 A big three-storey casino stands on the central block south-east of the roundabout (across the avenue from the start, a gold square on the radar). It has a dark purple facade with gold trim, lit windows, a GRAND CASINO sign over a gold canopy and red carpet, and CASINO signs on the roof, all framed by chasing marquee bulbs.
 - **Ground floor:** 16 slot machines in four islands, the Casino Bar (cocktail, mocktail, cola and champagne) and a cashier. A greeter by the door tells you what is where.
