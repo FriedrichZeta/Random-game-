@@ -583,7 +583,7 @@ Also fixes a rare bug where steering in mid-air while your speed was zero broke 
 ### Smoother on phones (performance)
 
 - **Graphics setting:** Settings → **Graphics**: *Auto* (default), *High*, *Medium* or *Low*. Low and Medium use a lower screen resolution, smaller shadows, fewer townsfolk, cars and weather particles, and turn off glow (Low also turns off the extra screen effects). *Auto* starts on High and steps down by itself when the game stays below about 55 FPS on a computer or 40 FPS on a phone for 3 seconds.
-- **Performance overlay:** press **F3**, or tap the screen with **three fingers** on a phone, to show FPS, milliseconds per frame, the slowest frame, draw calls, triangles, textures and the current graphics level. Do the same again to hide it.
+- **Performance overlay:** press **F3**, or on a phone pause the game and tap the screen with **three fingers**, to show FPS, milliseconds per frame, the slowest frame, draw calls, triangles, textures and the current graphics level. Do the same again to hide it.
 - **Far-away people, cars and zombies** now think a few times per second instead of every frame, and stop animating when they are off screen. Up close they behave exactly as before.
 - **Metro City townsfolk are drawn in bulk:** all arms, legs, heads and hats of the same kind are now drawn together instead of one by one, which removes about half of Metro City's draw calls. They look and move the same.
 - **Fewer hiccups in fights:** sparks, smoke, debris, glows, bullet tracers and shell casings are now reused instead of being created and thrown away every shot.
@@ -593,7 +593,7 @@ Also fixes a rare bug where steering in mid-air while your speed was zero broke 
 - **One save for everything:** settings, best scores, coins, guns, skins, missions and the rest now live in one save entry (`dusk.save`, with a version number). Your old progress is copied in automatically the first time you open this version, and the old entries are kept as a backup.
 - **Export / Import:** Settings → **Save data**. Tap **Export** to copy your save as a text, and paste it on another device (or after clearing the browser) and tap **Import** to get your progress back. The game reloads after an import.
 - **Private browsing:** if the browser blocks storage (for example Safari private mode), the game still plays; it just cannot keep progress after you close it.
-- **Errors no longer freeze the game silently:** if something goes wrong, a screen says *Terjadi error, ketuk untuk memuat ulang* with the error text. Tap it to reload.
+- **Errors no longer freeze the game silently:** if something goes wrong, a screen says *Something went wrong. Tap to reload* with the error text. Tap it to reload.
 - **Less memory when you switch maps:** the old map's textures, models and materials are now freed when you switch maps or start a new run, so going back and forth no longer slowly fills your phone's memory.
 - **Metro City on desktop:** fixed a shader error that made some shiny surfaces fail to draw.
 
@@ -623,6 +623,11 @@ Also fixes a rare bug where steering in mid-air while your speed was zero broke 
 
 What changed in each phase is in [CHANGELOG.md](CHANGELOG.md).
 
+## License
+
+Dusk Arena FPS is released under the [MIT License](LICENSE). You may use, copy, change and share it, also commercially, as long as the copyright notice and the license text stay with it.
+
+The game includes [three.js](https://threejs.org/) inside `index.html`. three.js is © 2010-2021 Three.js Authors and is also under the MIT License; its notice is kept in the file.
 ## Contributing
 
 Bug reports, ideas and pull requests are welcome, in English or Bahasa Indonesia. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to set up, build, test and open a pull request. Issues labelled `good first issue` are a good place to start.

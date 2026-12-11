@@ -1,4 +1,4 @@
-// Balance checks inside the running game (Fase 5):
+// Balance checks inside the running game (Phase 5):
 //  - Extreme: the strongest build is held at the attack cap and the damage floor, and the pause screen shows both,
 //  - gacha: 3,000 spins never wait more than the pity for a Mythic or Secret, and the chest shows the odds,
 //  - Metro City: the arcade prize pool starts full and City goals pay once, no page errors anywhere.

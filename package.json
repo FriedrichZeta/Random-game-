@@ -1,6 +1,7 @@
 {
   "name": "dusk-arena",
   "private": true,
+  "license": "MIT",
   "description": "Dusk Arena FPS. Players get index.html, built from src/ by build.mjs; this file holds the build and test tooling.",
   "license": "MIT",
   "type": "module",

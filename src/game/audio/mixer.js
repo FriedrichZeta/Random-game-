@@ -1,4 +1,4 @@
-/* ---------- mixer, ducking, 3D sound and voices (Fase 8) ---------- */
+/* ---------- mixer, ducking, 3D sound and voices (Phase 8) ---------- */
 function mixInit(){if(!ac||MIX.ui||!AUD.cmp)return;const mk=to=>{const g=ac.createGain();g.connect(to);return g};
  MIX.ui=mk(AUD.cmp);MIX.dlg=mk(AUD.cmp);MIX.amb=mk(AUD.lp);MIX.duck=mk(AUD.cmp);try{mbus.disconnect()}catch(e){}mbus.connect(MIX.duck);stApply()}
 {const o=initAudio;initAudio=function(){const r=o.apply(this,arguments);try{mixInit()}catch(e){}return r}}

@@ -1,4 +1,4 @@
-// Audio checks (Fase 8):
+// Audio checks (Phase 8):
 //  - separate buses for effects, music, interface, ambience and voices, each with its own Settings slider,
 //  - the music ducks for the radio broadcast and when a boss arrives, then comes back,
 //  - 3D sound (HRTF panners) for zombies and shots, with a cap on how many play at once,

@@ -1,4 +1,4 @@
-// UI, UX and onboarding checks (Fase 6), in the running game:
+// UI, UX and onboarding checks (Phase 6), in the running game:
 //  - old settings load with the new options at their defaults (FOV, HUD size, invert Y, colour-blind mode, subtitles),
 //  - a new player gets the tutorial, it moves on when they act, and Skip saves that it was seen,
 //  - Settings: FOV, invert Y, key remap (reserved keys refused), colour-blind mode, HUD size and subtitles work,

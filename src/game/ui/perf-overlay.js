@@ -6,7 +6,7 @@ renderer.info.autoReset=false;
 const LOD={f:0,k:6,near:40,zfar:55,cfar:80,fr:new THREE.Frustum(),m:new THREE.Matrix4(),sp:new THREE.Sphere()};
 function lodFrame(){LOD.f++;LOD.m.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);LOD.fr.setFromProjectionMatrix(LOD.m)}
 const onScreen=(x,y,z,r)=>{LOD.sp.center.set(x,y,z);LOD.sp.radius=r;return LOD.fr.intersectsSphere(LOD.sp)};
-/* for developers (tests/ai.mjs): run the game's own update without drawing and count how zombies move; classic=true uses the pre-Fase-4 AI */
+/* for developers (tests/ai.mjs): run the game's own update without drawing and count how zombies move; classic=true uses the pre-Phase-4 AI */
 window.__duskBal={B:BALANCE,diff:id=>{setDiff(id);return DF.n},
  maxBuild(){const sv={c:pCls,t:clT,k:PRK,b:{...BRW},eq:ELS.eq,own:{...ELS.own}},r={cap:DF.atkCap,floor:DF.dmgFloor,dup20:dupM(20)};clT=5;BRW.fury=1;BRW.iron=1;
   pCls='assassin';PRK={power:8};ELS.own.fire=100;ELS.eq='fire';r.atk=atkM();r.atkRaw=atkRaw();
@@ -41,5 +41,6 @@ window.__duskPerf={inv(){const by=new Map(),top=new Map(),idx=new Map();scene.ch
   by.set(k,(by.get(k)||0)+1);top.set(t,(top.get(t)||0)+1)});
  const s=m=>[...m].sort((a,b)=>b[1]-a[1]);return{objects:s(top).slice(0,15),kinds:s(by).slice(0,30)}}};
 addEventListener('keydown',e=>{if(e.code==='F3'&&!e.repeat){e.preventDefault();PF.toggle()}});
-{let t3=0;addEventListener('touchstart',e=>{if(e.touches.length===3&&performance.now()-t3>600){t3=performance.now();PF.toggle()}},{passive:true})}
+/* three fingers only work on the pause screen: during play, one finger walks, one looks and one shoots, so three touches are normal */
+{let t3=0;addEventListener('touchstart',e=>{if(state==='pause'&&e.touches.length===3&&performance.now()-t3>600){t3=performance.now();PF.toggle()}},{passive:true})}
 let last=performance.now();
