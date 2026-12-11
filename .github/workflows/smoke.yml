@@ -8,8 +8,14 @@ on:
 
 jobs:
   smoke:
+    # Software rendering is slow (about 2 frames/s), so each map runs in its own job in parallel.
+    name: smoke (${{ matrix.map }})
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        map: [desert, city, hospital, port, metro, colosseum]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,10 +27,12 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Run smoke test (every map and mode, no page errors allowed)
         run: npm test
+        env:
+          SMOKE_MAPS: ${{ matrix.map }}
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: smoke-screenshots
+          name: smoke-screenshots-${{ matrix.map }}
           path: tests/artifacts/
           if-no-files-found: ignore

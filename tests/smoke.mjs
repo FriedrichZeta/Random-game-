@@ -8,6 +8,7 @@
 // Options (environment variables):
 //   SMOKE_SECONDS   seconds to play each run (default 8)
 //   SMOKE_ONLY      comma list to limit runs, e.g. "metro:survival,desert:horde"
+//   SMOKE_MAPS      comma list of maps to run, e.g. "metro" or "colosseum" (Element Boss)
 //   SMOKE_SHOTS     folder for screenshots (default tests/artifacts)
 import { chromium } from 'playwright';
 import http from 'node:http';
@@ -22,7 +23,8 @@ const MAPS = ['desert', 'city', 'hospital', 'port', 'metro'];
 const MODES = ['survival', 'training', 'horde', 'bossrush'];
 // Element Boss always plays in the Colosseum, whichever map is picked, so it runs once.
 const RUNS = [...MAPS.flatMap(m => MODES.map(mode => [m, mode])), ['colosseum', 'elem']];
-const ONLY = (process.env.SMOKE_ONLY || '').split(',').map(s => s.trim()).filter(Boolean);
+const list = v => (v || '').split(',').map(s => s.trim()).filter(Boolean);
+const ONLY = list(process.env.SMOKE_ONLY), ONLY_MAPS = list(process.env.SMOKE_MAPS);
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const server = http.createServer(async (req, res) => {
@@ -82,6 +84,7 @@ const fps = page => page.evaluate(() => new Promise(r => { let n = 0; const t = 
 for (const [map, mode] of RUNS) {
   const label = `${map}:${mode}`;
   if (ONLY.length && !ONLY.includes(label)) continue;
+  if (ONLY_MAPS.length && !ONLY_MAPS.includes(map)) continue;
   const { ctx, page, errors } = await open(label);
   let info = '';
   if (!errors.length) {
