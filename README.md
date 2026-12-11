@@ -88,6 +88,13 @@ A purple building with a big neon sign stands on the central block south-west of
 - **W / S** accelerate and brake or reverse, **A / D** steer (the touch joystick works too). A camera follows behind the car, the speed shows bottom right, and the headlights come on at night.
 - The car is solid: it stops against buildings, bumps other traffic, and pedestrians jump out of the way and complain. Top speed is about 85 km/h.
 
+## Graphics upgrade (Metro City)
+- **Filmic colour:** the whole game now uses filmic (ACES) tone mapping, so bright highlights roll off softly instead of blowing out. Every map has its own exposure, set so its original mood (warm desert, dark hospital, dusk docks) is kept.
+- **Real sky:** Metro City has drifting procedural clouds that are lit by the sun, glow orange at sunset and fade at night.
+- **Reflections:** a small baked environment map (sky, clouds and a skyline) is reflected by car paint, car glass and the glass towers. The reflections fade out at night. Phones skip them and use matte paint to stay fast.
+- **New car model:** every car (your car, parked and moving traffic, and the police cars) now uses a shaped body with rounded edges, wheel arches, tyres with rims, window pillars, mirrors, bumpers, a grille and headlight and taillight units. Police cars add black door panels, a POLICE livery and a roof light bar.
+- **Better roads:** the asphalt is darker, with coarse grain, cracks, patches and oil stains.
+
 ## Police and wanted level (Metro City)
 Metro City now has a police force. Drive recklessly and the cops come after you.
 - **What gets you wanted:** hitting a pedestrian with your car (big), running a red light, crashing into a traffic car, or ramming a police car. Each one adds "heat"; more heat means more stars, up to five. The stars show at the top right (left of the radar on phones) with a flashing red and blue glow.
