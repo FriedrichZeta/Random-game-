@@ -1,0 +1,60 @@
+/* ---------- Decorate your house (Metro City): buy furniture for wall, corners, floor and ceiling spots · saved on this device ---------- */
+const DEC={g:null,fr:null,s:null,m:{},bx:{},cm:null,cb:null,spin:[]};
+const DSLOT=[
+ {id:'wl',cat:'wall',lab:'Left wall',a:-2.9,b:.1,sa:-2.9,sb:1.6},{id:'wr',cat:'wall',lab:'Right wall',a:2.9,b:.1,sa:2.9,sb:1.6},
+ {id:'fl',cat:'corner',lab:'Left corner',a:-3.7,b:5.9,sa:-2.9,sb:5.3},{id:'fr',cat:'corner',lab:'Right corner',a:3.7,b:5.9,sa:2.9,sb:5.3},
+ {id:'fc',cat:'floor',lab:'Middle of the room',a:0,b:6.9,sa:0,sb:5.6},{id:'cc',cat:'ceil',lab:'Ceiling',a:0,b:4.7,sa:0,sb:3.9}];
+const DITEMS={
+ wall:[{id:'paint',n:'Landscape painting',ic:'🖼️',p:150,d:'A framed countryside view.'},{id:'poster',n:'Retro poster',ic:'📜',p:60,d:'Bright and cheap.'},{id:'clock',n:'Wall clock',ic:'🕰️',p:90,d:'Shows the real time of day.'},{id:'deer',n:'Mounted deer head',ic:'🦌',p:300,d:'A very serious trophy.'},{id:'neon',n:'Neon sign',ic:'💡',p:250,d:'Glows pink at night.'}],
+ corner:[{id:'lamp',n:'Floor lamp',ic:'🪔',p:60,d:'Warm light in the corner.'},{id:'plant',n:'Big palm',ic:'🪴',p:80,d:'Needs no watering.'},{id:'tank',n:'Aquarium',ic:'🐠',p:400,d:'Glowing blue, with a goldfish.'},{id:'statue',n:'Marble statue',ic:'🗿',p:600,d:'Looks expensive.'}],
+ floor:[{id:'rug1',n:'Round red rug',ic:'🔴',p:100,d:'Soft and flat.'},{id:'rug2',n:'Blue carpet',ic:'🟦',p:220,d:'Gold trim.'},{id:'piano',n:'Grand piano',ic:'🎹',p:1200,d:'Solid. Walk around it.'},{id:'pool',n:'Pool table',ic:'🎱',p:1500,d:'Solid. Green felt.'}],
+ ceil:[{id:'fan',n:'Ceiling fan',ic:'🌀',p:200,d:'Spins slowly.'},{id:'chand',n:'Chandelier',ic:'✨',p:500,d:'Gold with warm bulbs.'},{id:'disco',n:'Disco ball',ic:'🪩',p:350,d:'Turns and sparkles.'}]};
+const dItem=(cat,id)=>(DITEMS[cat]||[]).find(i=>i.id===id);
+const dMats={};const dMat=(c,emi)=>{const k=c+(emi?'e':'');return dMats[k]||(dMats[k]=emi?new THREE.MeshBasicMaterial({color:c}):new THREE.MeshLambertMaterial({color:c}))};
+function dAdd(m){DEC.g.add(m);DEC.cm.push(m);return m}
+function dBox(a0,a1,b0,b1,y0,y1,col,o={}){const f=DEC.fr,p=f.P(a0,b0),q=f.P(a1,b1),X0=Math.min(p[0],q[0]),X1=Math.max(p[0],q[0]),Z0=Math.min(p[1],q[1]),Z1=Math.max(p[1],q[1]);
+ const m=new THREE.Mesh(new THREE.BoxGeometry(X1-X0,y1-y0,Z1-Z0),dMat(col,o.e));m.position.set((X0+X1)/2,(y0+y1)/2,(Z0+Z1)/2);dAdd(m);
+ if(o.s&&y0<1.8){const bx={x0:X0,x1:X1,z0:Z0,z1:Z1,y0,top:y1};boxes.push(bx);DEC.cb.push(bx)}return m}
+function dCyl(a,b,r,y0,y1,col,o={}){const p=DEC.fr.P(a,b),m=new THREE.Mesh(new THREE.CylinderGeometry(o.r2==null?r:o.r2,r,y1-y0,o.seg||16),dMat(col,o.e));m.position.set(p[0],(y0+y1)/2,p[1]);dAdd(m);
+ if(o.s){const bx={x0:p[0]-r,x1:p[0]+r,z0:p[1]-r,z1:p[1]+r,y0,top:y1};boxes.push(bx);DEC.cb.push(bx)}return m}
+function dSph(a,b,r,y,col,o={}){const p=DEC.fr.P(a,b),m=new THREE.Mesh(o.ico?new THREE.IcosahedronGeometry(r,1):new THREE.SphereGeometry(r,14,10),o.mat||dMat(col,o.e));m.position.set(p[0],y,p[1]);dAdd(m);return m}
+function dPane(a,b,w,h,y0,draw,px=256){const f=DEC.fr,p=f.P(a,b),c=document.createElement('canvas');c.width=px;c.height=Math.round(px*h/w);draw(c.getContext('2d'),c.width,c.height);const t=new THREE.CanvasTexture(c);
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}));m.position.set(p[0],y0+h/2,p[1]);m.rotation.y=Math.atan2(-f.nx,-f.nz);m.userData.tex=t;m.userData.cv=c;m.userData.dr=draw;dAdd(m);return m}
+function dClockDraw(g,w,h){const d=new Date(),mi=d.getMinutes(),hr=(d.getHours()%12)+mi/60;g.fillStyle='#f4f0e8';g.fillRect(0,0,w,h);g.fillStyle='#222';for(let i=0;i<12;i++){const t=i/12*6.283;g.fillRect(w/2+Math.sin(t)*w*.4-3,h/2-Math.cos(t)*h*.4-3,6,6)}
+ g.strokeStyle='#111';g.lineCap='round';for(const[ang,len,wd]of[[hr/12*6.283,.24,8],[mi/60*6.283,.36,5]]){g.lineWidth=wd;g.beginPath();g.moveTo(w/2,h/2);g.lineTo(w/2+Math.sin(ang)*w*len,h/2-Math.cos(ang)*h*len);g.stroke()}g.fillStyle='#c0392b';g.beginPath();g.arc(w/2,h/2,5,0,7);g.fill()}
+const dFace=(a,b,w,h,y0,col)=>dBox(a-w/2,a+w/2,b-.03,b+.03,y0,y0+h,col);
+const DBUILD={
+ paint:(a,b)=>{dFace(a,b+.03,1.5,1.1,1.35,0x5a3a1c);dPane(a,b+.07,1.34,.94,1.43,(g,w,h)=>{const s=g.createLinearGradient(0,0,0,h*.6);s.addColorStop(0,'#5aa0e0');s.addColorStop(1,'#bfe0f8');g.fillStyle=s;g.fillRect(0,0,w,h);g.fillStyle='#ffe27a';g.beginPath();g.arc(w*.75,h*.25,h*.1,0,7);g.fill();g.fillStyle='#6a9a5a';g.beginPath();g.moveTo(0,h*.7);g.quadraticCurveTo(w*.3,h*.38,w*.6,h*.66);g.quadraticCurveTo(w*.8,h*.5,w,h*.7);g.lineTo(w,h);g.lineTo(0,h);g.fill();g.fillStyle='#3a7a3a';g.fillRect(0,h*.78,w,h*.22);g.fillStyle='#fff';g.fillRect(w*.18,h*.55,w*.1,h*.2);g.fillStyle='#c0392b';g.beginPath();g.moveTo(w*.17,h*.55);g.lineTo(w*.23,h*.45);g.lineTo(w*.29,h*.55);g.fill()})},
+ poster:(a,b)=>{dFace(a,b+.03,.9,1.2,1.3,0xf2efe6);dPane(a,b+.07,.8,1.1,1.35,(g,w,h)=>{g.fillStyle='#e8584a';g.fillRect(0,0,w,h);g.fillStyle='#ffd24a';g.beginPath();g.arc(w/2,h*.4,w*.3,0,7);g.fill();g.fillStyle='#2a1a3a';g.fillRect(0,h*.62,w,h*.38);g.fillStyle='#ffd24a';g.font='bold '+Math.round(h*.1)+'px sans-serif';g.textAlign='center';g.fillText('METRO',w/2,h*.78);g.fillText('CITY',w/2,h*.92)},200)},
+ clock:(a,b)=>{dFace(a,b+.03,.8,.8,1.5,0x3a2a1a);const m=dPane(a,b+.07,.7,.7,1.55,dClockDraw,200);DEC.spin.push({k:'clock',m,last:-1})},
+ deer:(a,b)=>{dFace(a,b+.03,.8,.8,1.35,0x5a3a1c);dBox(a-.2,a+.2,b+.05,b+.4,1.55,1.95,0x8a5a3a);dBox(a-.08,a+.08,b+.3,b+.55,1.6,1.8,0x9a6a48);dBox(a-.03,a+.03,b+.52,b+.58,1.68,1.74,0x111111,{});
+  for(const s of[-1,1]){dBox(a+s*.17-.02,a+s*.17+.02,b+.1,b+.14,1.95,2.45,0xe8dcc0);dBox(a+s*.27-.02,a+s*.27+.02,b+.1,b+.14,2.25,2.55,0xe8dcc0);dBox(a+s*.12-.1,a+s*.12+.1,b+.1,b+.14,2.2,2.24,0xe8dcc0)}},
+ neon:(a,b)=>{dFace(a,b+.03,1.5,.7,1.5,0x14101c);dPane(a,b+.07,1.4,.6,1.55,(g,w,h)=>{g.fillStyle='#14101c';g.fillRect(0,0,w,h);g.shadowColor='#ff3fa4';g.shadowBlur=18;g.fillStyle='#ff8ad0';g.font='bold '+Math.round(h*.55)+'px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('CHILL',w/2,h/2);g.shadowBlur=6;g.fillText('CHILL',w/2,h/2)},300)},
+ lamp:(a,b)=>{dCyl(a,b,.26,0,.06,0x222428);dCyl(a,b,.035,.06,1.55,0x3a3a40);dCyl(a,b,.32,1.45,1.85,0xfff0b0,{r2:.18,e:1})},
+ plant:(a,b)=>{dCyl(a,b,.33,0,.55,0x8a5a3a,{r2:.27,s:1});dCyl(a,b,.55,.55,1.35,0x2f8a3a,{r2:.12});dSph(a,b,.4,1.55,0x3fa04a);dSph(a+.1,b-.05,.3,1.95,0x4fb858)},
+ tank:(a,b)=>{dBox(a-.55,a+.55,b-.35,b+.35,0,.7,0x5a3a24,{s:1});const g=dBox(a-.5,a+.5,b-.3,b+.3,.7,1.35,0x5ab8e8);g.material=new THREE.MeshLambertMaterial({color:0x5ab8e8,transparent:true,opacity:.5,emissive:0x1a5a88});dBox(a-.52,a+.52,b-.32,b+.32,1.35,1.4,0x222428);dBox(a-.5,a+.5,b-.3,b+.3,.7,.78,0xd8c890);dBox(a-.12,a+.14,b-.04,b+.04,1.0,1.1,0xff8a1a,{e:1});dBox(a+.14,a+.2,b-.02,b+.02,1.03,1.08,0xff8a1a,{e:1});dBox(a-.3,a-.2,b-.1,b+.1,.78,1.1,0x2f9a4a)},
+ statue:(a,b)=>{dBox(a-.32,a+.32,b-.32,b+.32,0,.8,0xd8d4cc,{s:1});dCyl(a,b,.2,.8,1.45,0xf4f2ee,{r2:.13});dSph(a,b,.15,1.6,0xf4f2ee);dBox(a-.32,a-.2,b-.04,b+.04,1.15,1.35,0xf4f2ee);dBox(a+.2,a+.32,b-.04,b+.04,1.2,1.4,0xf4f2ee)},
+ rug1:(a,b)=>{dCyl(a,b,1.3,.16,.19,0x9a2a3a,{seg:28});dCyl(a,b,1,.19,.2,0xe0b040,{seg:28});dCyl(a,b,.8,.2,.21,0x9a2a3a,{seg:28})},
+ rug2:(a,b)=>{dBox(a-1.3,a+1.3,b-.9,b+.9,.16,.18,0x2a4a8a);dBox(a-1.2,a+1.2,b-.8,b+.8,.18,.19,0xd8b040);dBox(a-1.1,a+1.1,b-.7,b+.7,.19,.2,0x7a1a2a);dBox(a-.5,a+.5,b-.25,b+.25,.2,.21,0xd8b040)},
+ piano:(a,b)=>{dBox(a-.85,a+.85,b-.4,b+.5,.45,.95,0x15161a,{s:1});dBox(a-.85,a+.85,b-.1,b+.5,.95,1.02,0x15161a);dBox(a-.8,a+.8,b-.5,b-.1,.72,.78,0xf2f2f2);dBox(a-.85,a-.75,b-.4,b-.2,0,.45,0x15161a);dBox(a+.75,a+.85,b-.4,b-.2,0,.45,0x15161a);dBox(a-.1,a+.1,b+.3,b+.4,0,.45,0x15161a);dBox(a-.4,a+.4,b-1.1,b-.65,.4,.5,0x6a3a1a,{s:1});dBox(a-.4,a-.3,b-1.1,b-.65,0,.4,0x6a3a1a);dBox(a+.3,a+.4,b-1.1,b-.65,0,.4,0x6a3a1a)},
+ pool:(a,b)=>{dBox(a-1.2,a+1.2,b-.65,b+.65,.65,.9,0x1f7a3a,{s:1});dBox(a-1.3,a+1.3,b-.75,b-.6,.65,.98,0x5a3418);dBox(a-1.3,a+1.3,b+.6,b+.75,.65,.98,0x5a3418);dBox(a-1.3,a-1.15,b-.75,b+.75,.65,.98,0x5a3418);dBox(a+1.15,a+1.3,b-.75,b+.75,.65,.98,0x5a3418);
+  for(const sa of[-1,1])for(const sb of[-1,1])dBox(a+sa*1.1-.08,a+sa*1.1+.08,b+sb*.6-.08,b+sb*.6+.08,0,.65,0x3a2210);for(const[x,z,c]of[[-.6,0,0xffffff],[.3,.1,0xd02a2a],[.45,-.15,0xe0c020],[.6,.05,0x2a4ad0],[.75,-.1,0x222222]])dCyl(a+x,b+z,.06,.9,.96,c,{seg:10})},
+ fan:(a,b)=>{dCyl(a,b,.04,3.1,3.55,0x888c94);const g=new THREE.Group(),p=DEC.fr.P(a,b);g.position.set(p[0],3.1,p[1]);for(let i=0;i<4;i++){const bl=new THREE.Mesh(new THREE.BoxGeometry(1.1,.02,.2),dMat(0x8a5a3a));bl.position.set(Math.cos(i*1.571)*.65,0,Math.sin(i*1.571)*.65);bl.rotation.y=-i*1.571;g.add(bl)}
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.16,12),dMat(0x3a3a3a));g.add(hub);DEC.g.add(g);DEC.cm.push(g);DEC.spin.push({k:'rot',o:g,w:3.2})},
+ chand:(a,b)=>{dCyl(a,b,.015,2.7,3.55,0x888c94);dCyl(a,b,.55,2.45,2.53,0xd8b040,{seg:20});dCyl(a,b,.3,2.53,2.7,0xd8b040,{r2:.08});for(let i=0;i<6;i++){const t=i/6*6.283;dCyl(a+Math.cos(t)*.5,b+Math.sin(t)*.5,.05,2.53,2.78,0xfff2c0,{e:1,r2:.03,seg:8})}},
+ disco:(a,b)=>{dCyl(a,b,.012,2.9,3.55,0x888c94);const s=dSph(a,b,.32,2.6,0,{ico:1,mat:new THREE.MeshLambertMaterial({color:0xcfd8e6,emissive:0x556677,flatShading:true})});DEC.spin.push({k:'rot',o:s,w:1.4})}};
+function decClear(id){for(const m of DEC.m[id]||[]){DEC.g.remove(m);m.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.userData&&o.userData.tex){o.userData.tex.dispose();o.material.dispose()}})}
+ for(const b of DEC.bx[id]||[]){const i=boxes.indexOf(b);if(i>=0)boxes.splice(i,1)}DEC.m[id]=[];DEC.bx[id]=[];DEC.spin=DEC.spin.filter(s=>s.slot!==id)}
+function decPlace(sl){const id=sl.id;decClear(id);const it=DEC.s[id];if(!it||!DBUILD[it])return;DEC.cm=[];DEC.cb=[];const n0=DEC.spin.length;DBUILD[it](sl.a,sl.b);for(let i=n0;i<DEC.spin.length;i++)DEC.spin[i].slot=id;DEC.m[id]=DEC.cm;DEC.bx[id]=DEC.cb;DEC.cm=DEC.cb=null}
+function decLoad(){if(!DEC.s){DEC.s=LSget('duskDecor',{})||{}}}
+function decBuildAll(fr){DEC.fr=fr;DEC.g=new THREE.Group();world.add(DEC.g);DEC.m={};DEC.bx={};DEC.spin=[];decLoad();for(const sl of DSLOT)decPlace(sl)}
+function decTick(dt){if(!DEC.g||!DEC.spin.length)return;for(const s of DEC.spin){if(s.k==='rot')s.o.rotation.y+=s.w*dt;else if(s.k==='clock'){const mi=new Date().getMinutes();if(mi!==s.last){s.last=mi;const u=s.m.userData;u.dr(u.cv.getContext('2d'),u.cv.width,u.cv.height);u.tex.needsUpdate=true}}}}
+function decOpen(i){if(state!=='play')return;decLoad();hideClsRoll();SHP.v='dc_view';SHP.id=i;SHP.k='';SHP.npc=null;SHP.note='';state='upg';freezeInput();shopRender();$('shop').classList.add('on');document.body.classList.add('shopOn')}
+function decRender(L,T,S,nav,btn){const sl=DSLOT[SHP.id],cur=DEC.s[sl.id],ci=cur&&dItem(sl.cat,cur);T.textContent='Decorate · '+sl.lab;S.innerHTML=`Coins: <b>${csF(coins)}</b> · placed: <b>${ci?ci.n:'nothing'}</b> · swapping or removing refunds half`;
+ L.innerHTML=DITEMS[sl.cat].map(it=>{const on=cur===it.id;return `<div class="ur"><div class="ui" style="font-size:38px;text-align:center">${it.ic}</div><div class="un"><b>${it.n}</b><small>${it.d}</small></div><div class="ub"><button class="upb" type="button" data-a="d_buy" data-i="${it.id}" ${on||coins<it.p?'disabled':''}><span>${on?'Placed':'Place'}</span><em>${it.p} coins</em></button></div></div>`}).join('');
+ nav.innerHTML=(ci?btn('d_rem',`Remove (+${Math.floor(ci.p/2)})`):'')+btn('close','Done')}
+function decAct(a,id){const sl=DSLOT[SHP.id],cur=DEC.s[sl.id],ci=cur&&dItem(sl.cat,cur);
+ if(a==='d_buy'){const it=dItem(sl.cat,id);if(!it||cur===id)return;const refund=ci?Math.floor(ci.p/2):0;if(coins+refund<it.p)return;coins+=refund-it.p;DEC.s[sl.id]=id;SHP.note='Placed '+it.n+'.';tone(660,990,.12,.07,'sine')}
+ else if(a==='d_rem'&&ci){coins+=Math.floor(ci.p/2);delete DEC.s[sl.id];SHP.note='Removed '+ci.n+' · refunded '+Math.floor(ci.p/2)+' coins.'}
+ else return;decPlace(sl);LSput('duskDecor',DEC.s);LSput('duskMetroCoins',coins);goalsCheck();shopRender()}
+for(let i=0;i<DSLOT.length;i++)Object.defineProperty(HOME_TXT,'dc'+i,{get(){const sl=DSLOT[i],c=DEC.s&&DEC.s[sl.id],it=c&&dItem(sl.cat,c);return 'Decorate · '+sl.lab+(it?' ('+it.n+')':'')}});
