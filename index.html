@@ -4655,7 +4655,7 @@ function annc(k,pri=1){const a=VO.a[k];if(!a||state==='menu')return;const v=(ST.
 
 function loop(now){requestAnimationFrame(loop);if(TUT.vis&&state!=='play')tutVis(false);renderer.info.reset();const raw=(now-last)/1000,dt=Math.min(raw,.05);last=now;qTick(raw);lodFrame();if(QL.sh>1&&!TOUCH&&++QL.f%QL.sh===0)renderer.shadowMap.needsUpdate=true;
  if(state==='play'){let gd=dt;if(hitStop>0){hitStop-=dt;gd*=.15}T+=gd;update(gd);effects(gd);hud();tutTick(gd)}
- else if(camera.fov!==75){camera.fov=ST.fov;camera.updateProjectionMatrix();senK=1;if(state==='gacha'||state==='pause'||state==='perk'||state==='upg')camera.rotation.z=0;if(G)G.g.visible=true;if(state==='gacha')T+=dt,effects(dt)}
+ else if(camera.fov!==ST.fov){camera.fov=ST.fov;camera.updateProjectionMatrix();senK=1;if(state==='gacha'||state==='pause'||state==='perk'||state==='upg')camera.rotation.z=0;if(G)G.g.visible=true;if(state==='gacha')T+=dt,effects(dt)}
  else if(state==='gacha'){T+=dt;effects(dt)}
  else if(state!=='pause'&&state!=='perk'&&state!=='upg'){T+=dt;const a=T*.08,cm=MAPS[mapId].cam;camera.position.set(Math.sin(a)*cm[0],cm[1],Math.cos(a)*cm[0]);camera.lookAt(0,1.5,0);effects(dt)}
  sky.position.copy(camera.position);if(state!=='play')RL.idle(dt);const pp=PP.on();if(pp)PP.begin();else renderer.clear();renderer.render(scene,camera);
@@ -5460,7 +5460,7 @@ $('tutSkip').addEventListener('click',()=>tutEnd(true));
 {const o=offerPerk;offerPerk=function(){const r=o.apply(this,arguments);if(TUT.on&&state==='perk')$('pSub').textContent+=TOUCH?' · Tap a card to take it.':' · Press 1, 2 or 3, or click a card.';return r}}
 {const o=pickPerk;pickPerk=function(i){const w=state,r=o.apply(this,arguments);if(TUT.on&&w==='perk'&&state!=='perk')tutEv('perk');return r}}
 /* test hooks for tests/ui.mjs */
-window.__duskUI={ST,KB,KBD_DEF,tut:()=>({on:TUT.on,vis:TUT.vis,i:TUT.i,k:TUTS[TUT.i]&&TUTS[TUT.i].k,n:TUTS.length,flag:SV.get('duskTut')}),tutEv,tutSkip:()=>tutEnd(true),
+window.__duskUI={get ST(){return ST},KB,KBD_DEF,tut:()=>({on:TUT.on,vis:TUT.vis,i:TUT.i,k:TUTS[TUT.i]&&TUTS[TUT.i].k,n:TUTS.length,flag:SV.get('duskTut')}),tutEv,tutSkip:()=>tutEnd(true),
  goal:()=>curGoal(),calm:()=>document.body.classList.contains('calm'),zn:on=>{ZN.on=!!on;lastHud='';return ZN.on},sub:(w,t)=>{subShow(w,t,5);return $('subs').textContent},
  toChest:()=>{P.pos.x=CH.x+1.3;P.pos.z=CH.z;lastHud='';return[CH.x,CH.z]},pause:()=>{pause();return{info:$('eInfo').innerText,btns:[...$('eActs').querySelectorAll('button')].map(b=>b.textContent)}},
  fov:()=>camera.fov,touch:TOUCH,coins:n=>{coins=n;lastHud='';return coins},apply:()=>{stApply();stSave()},keyName,KN};
