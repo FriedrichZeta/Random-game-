@@ -108,12 +108,19 @@ Metro City now has a police force. Drive recklessly and the cops come after you.
 Some nights the dead break into Metro City.
 - **Warning:** at 21:00 an emergency radio broadcast and a siren tell you that an outbreak is coming. The first night of a run always has one; after that, about every other night does.
 - **The outbreak (22:00 to 05:00):** zombies come in from all sides of the city, and more of them arrive as the night goes on: walkers, runners, leapers, bloaters, spitters and the odd tank. They show as red dots on the radar.
-- **Emergency weapons:** the police hand out a pistol and a shotgun with spare ammo (1 / 2 or scroll to switch). Zombies drop coins, ammo and health as usual. The weapons are taken back at dawn.
+- **Emergency weapons:** the police hand out a pistol and a shotgun with spare ammo, plus every gun you bought at a Gun Shop (number keys or scroll to switch). Zombies drop coins, ammo and health as usual. The weapons are taken back at dawn.
 - **Your car:** you can't shoot from the car, but you can run zombies over. Tanks slow you down a lot.
 - **Townsfolk** run from any zombie that comes near and shout for help.
 - **No sleeping and no taxis** while the outbreak lasts.
 - **Survive until 05:00:** you get 150 coins plus 3 per zombie you killed that night, and your count of nights survived goes up (saved on this device).
 - **Knocked out:** if your health runs out you are not killed. A stranger drags you to safety, you wake at the city centre at 07:00, and you lose 20% of your coins plus 40.
+
+## Gun Shop (Metro City)
+A few of the city's shops are now gun shops. Look for a GUN SHOP, ARMS & AMMO or THE ARMORY sign, or a small red square on the radar.
+- Talk to the person behind the counter (press **E**, or **SHOP** on phones) to buy guns with your coins: Thunder Revolver (350), Lightning SMG (600), Assault Rifle (900) and Eagle Sniper (1,300).
+- **City law:** the guns stay in the shop safe until an outbreak. When Zombie Night starts at 22:00 you get every gun you own, with full ammo, next to the police pistol and shotgun. They are taken back at dawn and handed out again next outbreak.
+- Buy one during Zombie Night and it is yours right away.
+- Guns you own are saved on this device.
 
 ## Grand Casino (Metro City)
 A big three-storey casino stands on the central block south-east of the roundabout (across the avenue from the start, a gold square on the radar). It has a dark purple facade with gold trim, lit windows, a GRAND CASINO sign over a gold canopy and red carpet, and CASINO signs on the roof, all framed by chasing marquee bulbs.
