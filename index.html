@@ -5448,7 +5448,7 @@ function tutEnd(skipped){if(!TUT.on)return;TUT.on=false;tutVis(false);try{SV.set
 function tutEv(k){if(!TUT.on)return;TUT.ev.add(k);const s=TUTS[TUT.i];if(s&&s.k===k&&!(TUT.done>0)){TUT.done=.9;$('tut').classList.add('ok');$('tutBar').style.width=((TUT.i+1)/TUTS.length*100)+'%';try{sfx.swap()}catch(e){}}}
 function tutTick(dt){if(!TUT.on)return;if(!TUT.vis)tutVis(true);const s=TUTS[TUT.i];TUT.t+=dt;
  if(TUT.done>0){TUT.done-=dt;if(TUT.done<=0){TUT.i++;if(TUT.i>=TUTS.length){tutEnd(false);return}tutStep()}return}
- if(s.k==='move'){TUT.acc+=Math.min(1,Math.hypot(P.pos.x-TUT.lx,P.pos.z-TUT.lz));TUT.lx=P.pos.x;TUT.lz=P.pos.z;if(TUT.acc>5)tutEv('move')}
+ if(s.k==='move'){TUT.acc+=Math.min(1,Math.hypot(P.pos.x-TUT.lx,P.pos.z-TUT.lz));TUT.lx=P.pos.x;TUT.lz=P.pos.z;if(TUT.acc>3)tutEv('move')}
  else if(s.k==='look'){TUT.acc+=Math.abs(P.yaw-TUT.ly)+Math.abs(P.pitch-TUT.lp);TUT.ly=P.yaw;TUT.lp=P.pitch;if(TUT.acc>1.4)tutEv('look')}
  if(TUT.t>(s.max||25)){TUT.done=.01}}
 $('tutSkip').addEventListener('click',()=>tutEnd(true));

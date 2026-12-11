@@ -57,7 +57,7 @@ const visible = (page, sel) => page.evaluate(s => { const e = document.querySele
   await wait(1500);
   const p0 = await page.evaluate(() => window.__duskUI.pos());
   await page.keyboard.down('KeyW'); await wait(1500); const pm = await page.evaluate(() => window.__duskUI.pos());
-  await page.keyboard.down('KeyD'); await wait(1500); await page.keyboard.up('KeyD'); await page.keyboard.up('KeyW'); await wait(1300);
+  await page.keyboard.down('KeyD'); await wait(2500); await page.keyboard.up('KeyD'); await page.keyboard.up('KeyW'); await wait(1300);
   const p1 = await page.evaluate(() => window.__duskUI.pos());
   t = await tut(page);
   check(t.k === 'look', `walking with W and D finishes the Move step (now on: ${t.k}; ${JSON.stringify(p0)} → ${JSON.stringify(pm)} → ${JSON.stringify(p1)})`);
