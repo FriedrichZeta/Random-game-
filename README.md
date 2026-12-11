@@ -452,6 +452,7 @@ A dragon-headed lightning cannon from the chest (Mythic, shared 50/50 with the D
 - **Where the hit came from:** a red arc around the crosshair points at whatever just hurt you and fades in about a second.
 - **Settings → Screen shake** (0 turns it off) and **Settings → Aim assist (touch)**: on touch screens aiming slows down over a zombie, up to 60% at 100%. Default 50%.
 - **Guns feel more different:** each gun aims down sights at its own speed (Pistol fastest, Minigun and Sniper slowest) and some drift sideways while firing (Assault Rifle and Minigun pull right, Dragon Rifle pulls left).
+- Fixed: after the combat feel update most guns (pistol, SMG, rifle, shotgun, sniper and others) were invisible in your hands. They are drawn again, and the smoke test now holds every weapon on every map and fails if one has no valid position.
 
 ## Smoother on phones (performance)
 - **Graphics setting:** Settings → **Graphics**: *Auto* (default), *High*, *Medium* or *Low*. Low and Medium use a lower screen resolution, smaller shadows, fewer townsfolk, cars and weather particles, and turn off glow (Low also turns off the extra screen effects). *Auto* starts on High and steps down by itself when the game stays below about 55 FPS on a computer or 40 FPS on a phone for 3 seconds.

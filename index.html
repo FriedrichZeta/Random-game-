@@ -2194,11 +2194,11 @@ const W={
  revolver:{n:'Thunder Revolver',r:3,bs:420,mx:36,zoom:1.45,dmg:95,pierce:2,rate:.42,mag:6,rt:2,spr:.0025,kick:.075,glow:0x7fd8ff,tr:0xfff0c0,snd:'k',off:[-.035,.035,-.09],tip2:'Last bullet is a Thunder round: 2× damage, +2 pierce'},
  rocket:{n:'Rocket Launcher',r:4,mx:12,zoom:1.4,dmg:240,boom:4.8,rate:1,mag:4,rt:2.2,spr:.002,kick:.05,glow:0xff4a2a,snd:'r',off:[.04,-.05,.06]}
 };
-/* feel per weapon: hs = headshot damage multiplier, ads = how fast it aims down sights (higher is faster),
+/* feel per weapon: hs = headshot damage multiplier, adsS = how fast it aims down sights (higher is faster; `ads` is the aim offset [x,y,z] in the view),
    rx = sideways recoil drift (positive pulls right). Weapons without an entry keep the old values (head ×2). */
-for(const[k,v]of Object.entries({pistol:{hs:2.2,ads:16},smg:{hs:1.6,ads:15},ar:{hs:1.8,ads:11,rx:.12},shotgun:{hs:1.4,ads:13},
- sniper:{hs:3,ads:7},minigun:{hs:1.5,ads:6,rx:.18},plasma:{hs:1.8,ads:11},dragon:{hs:1.9,ads:10,rx:-.1},storm:{hs:2,ads:10},
- revolver:{hs:2.5,ads:13,rx:.08},rocket:{hs:1,ads:8}}))Object.assign(W[k],v);
+for(const[k,v]of Object.entries({pistol:{hs:2.2,adsS:16},smg:{hs:1.6,adsS:15},ar:{hs:1.8,adsS:11,rx:.12},shotgun:{hs:1.4,adsS:13},
+ sniper:{hs:3,adsS:7},minigun:{hs:1.5,adsS:6,rx:.18},plasma:{hs:1.8,adsS:11},dragon:{hs:1.9,adsS:10,rx:-.1},storm:{hs:2,adsS:10},
+ revolver:{hs:2.5,adsS:13,rx:.08},rocket:{hs:1,adsS:8}}))Object.assign(W[k],v);
 const std=(c,m,r,o)=>{const col=new THREE.Color(c),sp=col.clone().lerp(new THREE.Color(0xffffff),.55).multiplyScalar(.08+m*.75);return new THREE.MeshPhongMaterial(Object.assign({color:col.multiplyScalar(1-m*.35),specular:sp,shininess:6+(1-r)*(1-r)*140},o))};
 const woodT=tex(128,(g,s)=>{g.fillStyle='#7a4a28';g.fillRect(0,0,s,s);for(let i=0;i<46;i++){g.strokeStyle=`rgba(${Math.random()<.5?'40,20,8':'160,100,60'},${rand(.15,.35)})`;g.lineWidth=rand(1,3);g.beginPath();let y=rand(0,s);g.moveTo(0,y);for(let x=0;x<=s;x+=16){y+=rand(-3,3);g.lineTo(x,y)}g.stroke()}});
 /* ---------- viewmodel materials & geometry helpers ---------- */
@@ -4208,7 +4208,7 @@ function update(dt){
  P.vy-=22*dt;P.pos.y+=P.vy*dt;if(P.pos.y<=gh){if(!P.onGround&&P.vy<-3)land(-P.vy);P.pos.y=gh;P.vy=0;P.onGround=true}else P.onGround=false;
  if(CAR.on)carStep(dt);const moving=Math.hypot(P.vel.x,P.vel.z)>.8&&P.onGround;bobT+=dt*(moving&&slideT<=0?(sprint?13:9):0);shake=Math.max(0,shake-dt*1.5);
  eyeH+=((slideT>0?.8:EYE)-eyeH)*Math.min(1,dt*14);slideB+=((slideT>0?1:0)-slideB)*Math.min(1,dt*10);
- adsB+=((ads?1:0)-adsB)*Math.min(1,dt*(d.ads||(d.scope?8:12)));spB+=((sprint?1:0)-spB)*Math.min(1,dt*9);
+ adsB+=((ads?1:0)-adsB)*Math.min(1,dt*(d.adsS||(d.scope?8:12)));spB+=((sprint?1:0)-spB)*Math.min(1,dt*9);
  {const zf=d.scope?(d.scope===2?SZA:SZ)[Math.min(zlIdx,1)]:(d.zoom||1.4),fa=75+spB*7+slideB*4,fv=2*Math.atan(Math.tan(fa*Math.PI/360)/(1+(zf-1)*adsB))*180/Math.PI;
   if(Math.abs(fv-camera.fov)>.02){camera.fov=fv;camera.updateProjectionMatrix()}senK=fv/75}
  {const lat=P.vel.x*cy-P.vel.z*sy;leanR+=((P.onGround?-lat*.0045:0)-leanR)*Math.min(1,dt*8);landD+=(0-landD)*Math.min(1,dt*7);
@@ -4356,6 +4356,8 @@ window.__duskBal={B:BALANCE,diff:id=>{setDiff(id);return DF.n},
   pCls='tank';PRK={skin:5};ELS.own.earth=100;ELS.eq='earth';r.dmg=dmgM();r.dmgRaw=defRaw();
   pCls=sv.c;clT=sv.t;PRK=sv.k;Object.assign(BRW,sv.b);ELS.eq=sv.eq;ELS.own=sv.own;return r},
  pulls(n){const p0=PITY,tr=TR.on;TR.on=false;PITY=0;let gap=0,maxGap=0,hi=0;for(let i=0;i<n;i++){const id=pull();gap++;if(W[id].r>=5){hi++;maxGap=Math.max(maxGap,gap);gap=0}}maxGap=Math.max(maxGap,gap);PITY=p0;TR.on=tr;LSput('duskPity',PITY);return{hi,maxGap}},
+ weapons:()=>W,
+ gun(id){if(id){if(!inv.includes(id))inv.push(id);lv[id]=lv[id]||1;equip(id)}const p=G&&G.g.position;return{cur,ok:!!p&&[p.x,p.y,p.z,G.g.rotation.x,G.g.rotation.y,G.g.rotation.z].every(Number.isFinite),visible:!!G&&G.g.visible}},
  arcade(){return arcPool()},odds:()=>oddsHtml(),stats:()=>powStats(),
  goals(jobs){if(jobs!=null){jobLoad();JOB.done=jobs;jobSave();goalsCheck()}gdLoad();return{done:[...GDONE],coins,html:goalsHtml()}}};
 window.__duskAI={dump(){return zombies.map(z=>{const c=gi(z.p.x,z.p.z);return[z.type,+Math.hypot(z.p.x-P.pos.x,z.p.z-P.pos.z).toFixed(1),+z.p.x.toFixed(1),+z.p.y.toFixed(2),+z.p.z.toFixed(1),+Math.hypot(z.v.x,z.v.z).toFixed(2),c<0?'out':grid[c],c<0?-9:flow[c],z.hold?'hold':'',z.lw>0?'lw':'',z.mg?'mg':'',z.cv?'cv':'',z.detour>0?'det':'',z.on?'':'air'].join(' ')})},

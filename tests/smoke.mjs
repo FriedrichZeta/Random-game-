@@ -102,6 +102,22 @@ for (const [map, mode] of RUNS) {
       }
       const f = await fps(page);
       info = `${f} frames/s (software rendering)`;
+      // The weapon in your hands must have a real position, or it is drawn nowhere (invisible).
+      const held = await page.evaluate(() => window.__duskBal ? window.__duskBal.gun() : null);
+      if (held && !held.ok) errors.push(`weapon in hand (${held.cur}) has no valid position, so it is invisible`);
+      // Once per map: hold every weapon in turn and check the same.
+      if (held && mode === MODES[0]) {
+        const ids = await page.evaluate(() => Object.keys(window.__duskBal.weapons()));
+        const bad = [];
+        for (const id of ids) {
+          await page.evaluate(id => window.__duskBal.gun(id), id);
+          await page.waitForTimeout(600);
+          const g = await page.evaluate(() => window.__duskBal.gun());
+          if (!g.ok) bad.push(g.cur);
+        }
+        if (bad.length) errors.push(`weapons with no valid position in hand (invisible): ${bad.join(', ')}`);
+        info += `, ${ids.length - bad.length} of ${ids.length} weapons drawn in hand`;
+      }
       await page.screenshot({ path: join(SHOTS, `${map}-${mode}.png`) });
     } catch (e) {
       errors.push(`could not start or play: ${e.message.split('\n')[0]}`);
