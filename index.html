@@ -2014,7 +2014,9 @@ function buildMap(id){if(!MAPS[id])id='desert';const M=MAPS[id];disposeWorld();
  if(M.pre)M.pre();const gr=new THREE.Mesh(new THREE.PlaneGeometry(400,400),M.ground);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;world.add(gr);solids.push(gr);
  M.build();try{atmBuild(id)}catch(e){}
  CH.set(M.chest[0],0,M.chest[1]);chest.position.copy(CH);chest.visible=!M.peace;if(!M.peace){solids.push(chestBase);addCol(CH.x,CH.z,1.3,.8,.95)}
- brewPlace(M);buildGrid();spawnProps(id)}
+ brewPlace(M);buildGrid();spawnProps(id);
+ /* compile every shader the new map needs now, while it loads, instead of the first time each object comes into view */
+ try{renderer.compile(scene,camera)}catch(e){}}
 /* water drops of the roundabout fountain: a centre jet rising from the spire and streams pouring off the upper bowl into the basin */
 /* casino marquee: chasing bulbs in gold, red and white; roulette wheel turns; Wheel of Fortune eases to its result */
 const CBUL=[new THREE.Color(0xffd24a),new THREE.Color(0xff3a5a),new THREE.Color(0xfff6e0)];
