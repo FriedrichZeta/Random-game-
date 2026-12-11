@@ -2,6 +2,10 @@
 
 What changed in Dusk Arena FPS, newest first. Numbers in brackets are pull requests. Details of each feature are in the [README](README.md).
 
+## Delivery pay lowered (2026-12-11)
+
+- Metro City deliveries pay 25 coins plus 0.5 per metre (was 0.8), with the same speed and streak bonuses. A long delivery with a full streak now pays about 272 coins instead of 405, and steady delivering earns about 15,000 to 18,500 coins an hour instead of 23,000 to 24,000.
+
 ## Phase 9: code health and documentation (2026-12-11)
 
 - The game code moved out of `index.html` into 82 small files under `src/`, grouped by area (core, save, renderer, input, player, weapons, enemies, skills, maps, metro, ui, audio, progress).

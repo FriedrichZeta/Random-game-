@@ -32,7 +32,7 @@ const BALANCE={
  /* Metro City economy (coins) */
  metro:{start:500,chipValue:10,film:30,
   guns:{revolver:350,smg:600,ar:900,sniper:1300},
-  job:{base:25,perM:.8,timeBase:18,timePerM:.26,fastBonus:.5,streakStep:.1,streakMax:5},
+  job:{base:25,perM:.5,timeBase:18,timePerM:.26,fastBonus:.5,streakStep:.1,streakMax:5},
   night:{base:150,perKill:3,koShare:.2,koFlat:40},police:{perStar:60,flat:40},
   casino:{slotW:[30,25,18,13,9,5],slotPay:[10,12,20,30,60,250],vipTop:500,wheelCost:1000,wheel:[0,1,0,2,0,.5,0,0,0,.5,0,.5,0,1,0,10]},
   /* arcade: entry in chips, payouts, and a prize pool shared by all cabinets that refills over real time,
