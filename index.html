@@ -1934,7 +1934,7 @@ function brwHud(){const k=BRW.speed+'|'+BRW.iron+'|'+BRW.fury+'|'+BRW.rev;if(k==
 function buildMap(id){if(!MAPS[id])id='desert';const M=MAPS[id];
  if(world){scene.remove(world);world.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.isSprite)o.material.dispose()})}
  smokes.forEach(s=>{scene.remove(s);s.material.dispose()});smokes.length=0;
- world=new THREE.Group();scene.add(world);boxes.length=solids.length=mapFx.length=statics.length=0;cityDec.length=0;mapDamaged=false;if(typeof clearHoles==='function')clearHoles();mapId=id;A=M.A||40;GN=A*2;skyU.sun.value=M.sunDir||SUN;{const sc=sunL.shadow.camera,r=M.shR||58,f=M.shF||170;if(sc.right!==r||sc.far!==f){Object.assign(sc,{left:-r,right:r,top:r,bottom:-r,far:f});sc.updateProjectionMatrix()}}if(!M.A){sunL.position.copy(SUN).multiplyScalar(60);sunL.target.position.set(0,0,0);sunL.target.updateMatrixWorld()}
+ wxLight.visible=false;wxLight.intensity=0;world=new THREE.Group();scene.add(world);boxes.length=solids.length=mapFx.length=statics.length=0;cityDec.length=0;mapDamaged=false;if(typeof clearHoles==='function')clearHoles();mapId=id;A=M.A||40;GN=A*2;skyU.sun.value=M.sunDir||SUN;{const sc=sunL.shadow.camera,r=M.shR||58,f=M.shF||170;if(sc.right!==r||sc.far!==f){Object.assign(sc,{left:-r,right:r,top:r,bottom:-r,far:f});sc.updateProjectionMatrix()}}if(!M.A){sunL.position.copy(SUN).multiplyScalar(60);sunL.target.position.set(0,0,0);sunL.target.updateMatrixWorld()}
  skyU.top.value.setHex(M.sky[0]);skyU.mid.value.setHex(M.sky[1]);skyU.bot.value.setHex(M.sky[2]);skyU.cl.value=M.clouds||0;renderer.toneMappingExposure=M.exposure||1.15;scene.fog.color.setHex(M.fog[0]);scene.fog.near=M.fog[1];scene.fog.far=M.fog[2];
  hemi.color.setHex(M.hemi[0]);hemi.groundColor.setHex(M.hemi[1]);hemi.intensity=M.hemi[2];sunL.color.setHex(M.sun[0]);sunL.intensity=M.sun[1];dnReset();
  if(M.pre)M.pre();const gr=new THREE.Mesh(new THREE.PlaneGeometry(400,400),M.ground);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;world.add(gr);solids.push(gr);
@@ -1983,7 +1983,7 @@ function dnTick(dt){skyU.tm.value+=dt;DN.h=(DN.h+dt*24/DN.len)%24;const al=(DN.h
  hemi.color.setRGB(...hs);hemi.groundColor.setRGB(...hg);hemi.intensity=DN.K.day.hi*w[0]+DN.K.dusk.hi*w[1]+DN.K.night.hi*w[2];
  sunL.color.setRGB(...sc);sunL.intensity=(DN.K.day.si*w[0]+DN.K.dusk.si*w[1]+DN.K.night.si*w[2])*(e>.03?Math.min(1,.35+e*2.5):1);
  const nt=dnSm(.1,-.12,e);skyU.nt.value=nt;if(Math.abs(nt-DN.nt)>.004||(nt===0&&DN.nt!==0)||(nt===1&&DN.nt!==1)){DN.nt=nt;dnApply(nt)}}
-function mapEffects(dt){if(mapId==='metro'&&!inVoid)dnTick(dt);if(cityDec.length)cityDecTick();if(mapId==='port')portTick(dt);if((mapId==='port'||mapId==='metro')&&!inVoid){const M=MAPS[mapId],q=M.shR>80?10:6,sx=Math.round(P.pos.x/q)*q,sz=Math.round(P.pos.z/q)*q;sunL.target.position.set(sx,0,sz);sunL.position.copy(M.sunDir||SUN).multiplyScalar(M.shD||60).add(sunL.target.position);sunL.target.updateMatrixWorld()}for(const f of mapFx){if(f.type==='fire'){const k=.8+Math.sin(T*17+f.ph)*.12+Math.sin(T*9.3+f.ph*2)*.1;f.sp.forEach((s,i)=>{s.scale.set(f.sz[i]*k,f.sz[i]*k*1.5,1);s.position.y=f.y+i*.25+Math.sin(T*6+i+f.ph)*.05});if(f.light)f.light.intensity=1.3*k}
+function mapEffects(dt){if(mapId==='metro'&&!inVoid){dnTick(dt);metroReal(dt)}carSnd(dt);if(cityDec.length)cityDecTick();if(mapId==='port')portTick(dt);if((mapId==='port'||mapId==='metro')&&!inVoid){const M=MAPS[mapId],q=M.shR>80?10:6,sx=Math.round(P.pos.x/q)*q,sz=Math.round(P.pos.z/q)*q;sunL.target.position.set(sx,0,sz);sunL.position.copy(M.sunDir||SUN).multiplyScalar(M.shD||60).add(sunL.target.position);sunL.target.updateMatrixWorld()}for(const f of mapFx){if(f.type==='fire'){const k=.8+Math.sin(T*17+f.ph)*.12+Math.sin(T*9.3+f.ph*2)*.1;f.sp.forEach((s,i)=>{s.scale.set(f.sz[i]*k,f.sz[i]*k*1.5,1);s.position.y=f.y+i*.25+Math.sin(T*6+i+f.ph)*.05});if(f.light)f.light.intensity=1.3*k}
   else if(f.type==='flick'){const q=Math.sin(T*23+f.ph)*Math.sin(T*7.3+f.ph*2),o=Math.sin(T*.9+f.ph)>.93?.15:1,k=(.85+.15*q)*o;f.light.intensity=f.base*k;f.gs.material.opacity=.5*k}
   else if(f.type==='alarm'){f.light.intensity=(Math.sin(T*3)>.55?2.2:0)*(waveBreak>0?0:1)}
   else if(f.type==='glow'){let k=1;if(f.bad){const q=Math.sin(T*19+f.ph)*Math.sin(T*5.3+f.ph);k=q>.5?.12:1}f.s.material.opacity=f.base*k*(.92+.08*Math.sin(T*7+f.ph))}
@@ -4001,7 +4001,7 @@ function update(dt){
  mx+=joy.x;mz-=joy.y;const len=Math.hypot(mx,mz);if(len>1){mx/=len;mz/=len}if(CAR.on){CAR.ix=mx;CAR.iz=mz;mx=mz=0}mvX=mx;mvZ=mz;
  const firing=mouseDown||touchFire,ads=(adsHeld||adsTog)&&reloading<=0&&swapT<=0&&!d.melee&&ARM()&&!CAR.on;motorTick(firing&&d.snd==='m'&&ammoOf[cur]>0&&reloading<=0);
  if(sprintTog){if(mz<.3){sprintIdle+=dt;if(sprintIdle>.45)sprintTog=false}else sprintIdle=0}
- const sprint=(keys.ShiftLeft||keys.ShiftRight||sprintTog||(joy.id!==null&&Math.hypot(joy.x,joy.y)>.95))&&mz>.3&&!firing&&!ads&&slideT<=0;
+ const sprint=(keys.ShiftLeft||keys.ShiftRight||sprintTog||(joy.id!==null&&Math.hypot(joy.x,joy.y)>.95))&&mz>.3&&!firing&&!ads&&slideT<=0&&!RL.ob;
  const spd=(sprint?10.5:6.5)*(rageT>0?1.15:1)*(mSpd.t>0?mSpd.k:1)*spdM()*(ads?(d.scope===1?.4:.55):1)*(firing&&d.slow?d.slow:1),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
  const vx=(mx*cy-mz*sy)*spd,vz=(-mx*sy-mz*cy)*spd,acc=Math.min(1,dt*(P.onGround?12:3));
  slideCD=Math.max(0,slideCD-dt);const hs=Math.hypot(P.vel.x,P.vel.z);
@@ -4197,7 +4197,7 @@ const PP=(()=>{const gl2=renderer.capabilities.isWebGL2,hdr=gl2&&renderer.extens
 
 /* ---------- realism: aim sway, breathing, footsteps, hearing, zombie reactions ---------- */
 const AUD={lp:null,cmp:null};
-const RL={ax:0,ay:0,roll:0,rv:0,t:0,stam:0,br:1,hold:false,out:0,ch:false,stepI:0,hb:0,ring:0,hint:false,lp:20000,brT:0,map:null,echo:null};
+const RL={ax:0,ay:0,roll:0,rv:0,t:0,stam:0,br:1,hold:false,out:0,ch:false,stepI:0,hb:0,ring:0,hint:false,lp:20000,brT:0,map:null,echo:null,ob:false};
 RL.chb=id=>{const w=W[id];return !!w&&!w.melee&&!w.pel&&!w.boom&&!['revolver','minigun','plasma','rocket','storm'].includes(id)};
 RL.fo=(id,d)=>d.pel?[9,26,.35]:id==='pistol'||id==='smg'||id==='revolver'?[22,60,.6]:id==='ar'||id==='minigun'?[40,95,.75]:null;
 RL.fall=b=>{const f=b.fo;if(!f)return 1;return 1-(1-f[2])*clamp((b.d-f[0])/(f[1]-f[0]),0,1)};
@@ -4220,7 +4220,7 @@ function rlAcoustics(){if(!ac||!rvIn)return;const m=inVoid?'void':mapId;if(RL.ma
  if(!RL.echo){try{const dl=ac.createDelay(1),fb=ac.createGain(),lp=ac.createBiquadFilter(),wet=ac.createGain();lp.type='lowpass';rvIn.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(wet);wet.connect(AUD.cmp||master);RL.echo={dl,fb,lp,wet}}catch(e){RL.echo=null;return}}
  const a=ACU[m]||ACU.desert,e=RL.echo,t=ac.currentTime;e.dl.delayTime.setTargetAtTime(a[0],t,.05);e.fb.gain.setTargetAtTime(a[1],t,.05);e.lp.frequency.setTargetAtTime(a[2],t,.05);e.wet.gain.setTargetAtTime(a[3],t,.05)}
 RL.tick=(dt,d,ads,sprint,moving)=>{RL.t+=dt;rlAcoustics();const scoped=ads&&!!d.scope&&adsB>.5;
- RL.stam=clamp(RL.stam+(sprint&&moving?dt*.13:-dt*(moving?.09:.2)),0,1);
+ RL.stam=clamp(RL.stam+(sprint&&moving?dt*.13:-dt*(moving?.09:.2)),0,1);if(RL.stam>=1&&!RL.ob){RL.ob=true;sprintTog=false;msg('Out of breath','Walk for a moment to catch your breath',1.6)}else if(RL.ob&&RL.stam<.55)RL.ob=false;
  if(scoped&&!TOUCH&&(keys.ShiftLeft||keys.ShiftRight)&&RL.br>0&&RL.out<=0){if(!RL.hold){RL.hold=true;rlBreath(true)}RL.br=Math.max(0,RL.br-dt/4.5);if(RL.br<=0){RL.hold=false;RL.out=1.8;rlBreath(false,1.3)}}
  else{if(RL.hold){RL.hold=false;rlBreath(false,.6)}RL.out=Math.max(0,RL.out-dt);RL.br=Math.min(1,RL.br+dt/(RL.out>0?7:3))}
  if(scoped&&!RL.hint&&!TOUCH){RL.hint=true;msg('Steady your aim','Hold Shift while scoped to hold your breath',2.6)}
@@ -4954,6 +4954,16 @@ const polClear=polReset;
 function polHud(){const el=$('wantHud');if(!el)return;const s=POL.stars,b=POL.bust>.15?Math.min(1,POL.bust/2.2):0,k=s+'|'+(b*25|0)+'|'+(POL.cooling?1:0);if(el._k===k)return;el._k=k;el.classList.toggle('on',s>0);if(s<=0){el.innerHTML='';return}
  let h='<div class="ws">';for(let i=0;i<5;i++)h+='<i class="'+(i<s?'f':'')+'">★</i>';h+='</div>';
  h+=b>0?'<div class="wl w2">STOP · YOU ARE BEING ARRESTED</div><div class="wb"><b style="width:'+(b*100)+'%"></b></div>':'<div class="wl">'+(POL.cooling?'LOSING THEM…':'POLICE ARE CHASING YOU')+'</div>';el.innerHTML=h}
+/* Metro City realism: a flashlight that comes on by itself after dark (not while driving), and a car engine whose pitch follows speed and gears, with tyre squeal on hard turns and hard braking. */
+function metroReal(dt){if(WX.type)return;const want=state==='play'&&!CAR.on?Math.min(1,Math.max(0,(DN.nt-.35)/.45)):0;if(!wxLight.visible){wxLight.visible=true;wxLight.intensity=0}wxLight.intensity+=(2.2*want-wxLight.intensity)*Math.min(1,dt*4)}
+const CSND={o1:null,o2:null,f:null,g:null,off:0,sq:0};
+function carSnd(dt){if(!ac)return;const on=CAR.on&&state==='play'&&mapId==='metro'&&!inVoid,t=ac.currentTime;
+ if(on&&!CSND.g){const o1=ac.createOscillator(),o2=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o1.type='sawtooth';o2.type='square';o1.frequency.value=34;o2.frequency.value=17;f.type='lowpass';f.frequency.value=380;f.Q.value=2.5;g.gain.value=0;o1.connect(f);o2.connect(f);f.connect(g);g.connect(master);o1.start();o2.start();Object.assign(CSND,{o1,o2,f,g,off:0})}
+ if(!CSND.g)return;
+ if(!on){CSND.g.gain.setTargetAtTime(0,t,.1);CSND.off+=dt;if(CSND.off>.8){try{CSND.o1.stop();CSND.o2.stop()}catch(e){}CSND.g.disconnect();CSND.g=null}return}
+ CSND.off=0;const v=Math.abs(CAR.v),thr=Math.abs(CAR.iz)>.05?1:0,span=6.5,gear=Math.min(4,Math.floor(v/span)),r=gear>=4?Math.min(1,(v-4*span)/9):(v-gear*span)/span,rpm=.18+r*.62+thr*.12,f0=28+rpm*82;
+ CSND.o1.frequency.setTargetAtTime(f0,t,.06);CSND.o2.frequency.setTargetAtTime(f0*.5,t,.06);CSND.f.frequency.setTargetAtTime(260+rpm*1100+thr*300,t,.08);CSND.g.gain.setTargetAtTime(.045+thr*.04+Math.min(v,25)*.0016,t,.08);
+ const turn=Math.abs(CAR.ix)>.6&&v>12,brake=CAR.iz<-.05&&CAR.v>9;if((turn||brake)&&(CSND.sq-=dt)<=0){CSND.sq=.11;nz(.16,rand(1900,2500),6,.05*Math.min(1,v/20),'bandpass')}}
 /* Gun Shop (Metro City): buy weapons with coins. City law keeps them in the shop safe until Zombie Night; every gun you own is handed to you when an outbreak starts, with full ammo. Owned guns are saved on this device. */
 const GSHOP=[['revolver',350],['smg',600],['ar',900],['sniper',1300]];let GOWN=null;
 const gunLoad=()=>{if(!GOWN)GOWN=new Set((LSget('duskMetroGuns',[])||[]).filter(id=>W[id]&&GSHOP.some(g=>g[0]===id)))},gunSave=()=>LSput('duskMetroGuns',[...GOWN]);

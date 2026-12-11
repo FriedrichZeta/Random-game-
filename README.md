@@ -122,6 +122,11 @@ A few of the city's shops are now gun shops. Look for a GUN SHOP, ARMS & AMMO or
 - Buy one during Zombie Night and it is yours right away.
 - Guns you own are saved on this device.
 
+## More realism
+- **Out of breath:** sprinting tires you out. After about 8 seconds of non-stop sprinting you cannot sprint until you have caught your breath (walking or standing still). This works on every map.
+- **Flashlight (Metro City):** after dark a flashlight comes on by itself and lights the way ahead. It turns off when you get in your car, which has its own headlights.
+- **Car sounds (Metro City):** your car now has an engine whose pitch rises with speed and drops at each gear change, and the tyres squeal when you turn hard or brake hard at speed.
+
 ## Grand Casino (Metro City)
 A big three-storey casino stands on the central block south-east of the roundabout (across the avenue from the start, a gold square on the radar). It has a dark purple facade with gold trim, lit windows, a GRAND CASINO sign over a gold canopy and red carpet, and CASINO signs on the roof, all framed by chasing marquee bulbs.
 - **Ground floor:** 16 slot machines in four islands, the Casino Bar (cocktail, mocktail, cola and champagne) and a cashier. A greeter by the door tells you what is where.
