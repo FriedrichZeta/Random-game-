@@ -125,12 +125,14 @@ for (const map of ['desert', 'city', 'hospital', 'port', 'colosseum', 'metro']) 
 {
   const { ctx, page } = await open('high');
   await start(page, 'metro');
+  if (await page.evaluate(() => !!(window.__duskPBR && window.__duskPBR.setGfx))) {
   const snap = async () => { await wait(2500); return page.evaluate(() => ({ ...window.__duskPBR.state(), std: window.__duskPBR.types().MeshStandardMaterial || 0, tex: window.__tex })); };
   const set = v => page.evaluate(v => window.__duskPBR.setGfx(v), v);
   const s = [await snap()];
   for (let i = 0; i < 3; i++) { await set('medium'); s.push(await snap()); await set('high'); s.push(await snap()); }
   res.switching = s;
   for (const x of s) console.log(`switch: on ${x.on}, converted ${x.n}, standard meshes ${x.std}, live textures ${x.tex}`);
+  }
   await ctx.close();
 }
 for (const [k, g, phone] of [['medium', 'medium', false], ['phone', 'auto', true]]) {

@@ -22,7 +22,7 @@ const PBRL={desert:{h:1,s:1,p:.6,f:.35,e:.8},colosseum:{h:1,s:1,p:.6,f:.35,e:.8}
  port:{h:1,s:1,p:.6,f:.35,e:.75},metro:{h:1,s:1,p:.6,f:.35,e:1},void:{h:1,s:1,p:.6,f:.35,e:.4}};
 /* only surfaces that visibly reflect sample the environment map: on rough ones it was a faint, costly tint, and the hemisphere light already gives them their sky light */
 const PBR_ENV=.45;
-const pbrWant=()=>!TOUCH&&QL.lv<=1&&!PBR.off;
+const pbrWant=()=>!TOUCH&&QL.lv<=1;
 /* which kind of surface a material is: tagged here from the tables that create them, by material first and then by colour texture */
 function pbrTags(){const key=[mapId,!!(typeof MC!=='undefined'&&MC),!!(typeof CM!=='undefined'&&CM),!!(typeof PTM!=='undefined'&&PTM)].join();if(key===PBR.tag)return;PBR.tag=key;
  const K=(x,k)=>{if(!x)return;if(Array.isArray(x)){for(const y of x)K(y,k);return}if(x.isMaterial||x.isTexture)PBK.set(x,k)},I=(o,t)=>{if(o)for(const n in t)K(o[n],t[n])};
@@ -92,5 +92,5 @@ function pbrStep(){const want=pbrWant();if(!want){if(PBR.on)pbrOff();return}
  for(const l of PBR.lts){I.push(l.intensity);l.intensity*=l.isHemisphereLight?L.h:l.isDirectionalLight?L.s:l.isSpotLight?L.f:l.isPointLight?L.p:1}}
 /* called right after: the light levels go back, so the game code that sets them never sees the multipliers */
 function pbrDone(){if(!PBR.on)return;const I=PBR.lti;if(I)for(let i=0;i<I.length;i++)PBR.lts[i].intensity=I[i]}
-window.__duskPBR={ev:s=>eval(s),setGfx:v=>{ST.gfx=v;gfxApply()},state:()=>({on:PBR.on,n:PBR.n,tick:+(PBR.tick||0).toFixed(2),mapsMs:+PBR.ms.toFixed(1),env:!!RFL.tex,kinds:(()=>{const c={};for(const d of PBR.live){const k=d.userData.pbr.k;c[k]=(c[k]||0)+1}return c})()}),
+window.__duskPBR={setGfx:v=>{ST.gfx=v;gfxApply()},state:()=>({on:PBR.on,n:PBR.n,tick:+(PBR.tick||0).toFixed(2),mapsMs:+PBR.ms.toFixed(1),env:!!RFL.tex,kinds:(()=>{const c={};for(const d of PBR.live){const k=d.userData.pbr.k;c[k]=(c[k]||0)+1}return c})()}),
  types:()=>{const c={};scene.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material))if(m)c[m.type]=(c[m.type]||0)+1});return c}};
