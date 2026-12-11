@@ -29,6 +29,12 @@ if (process.argv[2] === '--compare') {
     const same = JSON.stringify(a.shaders[k]) === JSON.stringify(b.shaders[k]);
     check(same, `${k}: the same shaders draw as before ${same ? '' : JSON.stringify(a.shaders[k]) + ' vs ' + JSON.stringify(b.shaders[k])}`);
   }
+  if (b.switching) {
+    const s = b.switching, hi = s.filter((x, i) => i % 2 === 0), lo = s.filter((x, i) => i % 2 === 1);
+    check(hi.every(x => x.on && x.n > 0) && lo.every(x => !x.on && x.n === 0), 'switching High ↔ Medium turns the materials on and off');
+    check(lo.every(x => x.std < hi[0].std), `at Medium the converted materials are gone (standard meshes ${lo.map(x => x.std)} vs ${hi[0].std} at High)`);
+    check(Math.max(...hi.slice(1).map(x => x.tex)) <= hi[0].tex + 4 && Math.max(...lo.map(x => x.tex)) - Math.min(...lo.map(x => x.tex)) <= 4, `no textures leak across switches (High ${hi.map(x => x.tex)}, Medium ${lo.map(x => x.tex)})`);
+  }
   console.log(`High shaders before: ${JSON.stringify(a.shaders.high)}\nHigh shaders after:  ${JSON.stringify(b.shaders.high)}`);
   console.log(fails.length ? `\n${fails.length} check(s) failed` : '\nall comparisons passed');
   process.exit(fails.length ? 1 : 0);
@@ -53,7 +59,13 @@ const init = gfx => {
     wrap('useProgram', function (o, a) { cur = a[0]; return o.apply(this, a); });
     const d = function (o, a) { if (window.__sh.on) { const f = (att.get(cur) || []).map(x => src.get(x) || '').join('\n'); const k = (/#define SHADER_NAME (\w+)/.exec(f) || [, 'custom'])[1]; window.__sh.n[k] = (window.__sh.n[k] || 0) + 1; } return o.apply(this, a); };
     for (const n of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) wrap(n, d);
+    wrap('drawElements', function (o, a) { window.__gl = this; return o.apply(this, a); });
+    wrap('createTexture', function (o, a) { window.__tex = (window.__tex || 0) + 1; return o.apply(this, a); });
+    wrap('deleteTexture', function (o, a) { if (a[0]) window.__tex--; return o.apply(this, a); });
   }
+  // work time of each animation frame that drew: from the start of the callback until the GPU has finished it (a 1-pixel read waits for it)
+  const raf = window.requestAnimationFrame.bind(window), px = new Uint8Array(4); window.__ft = [];
+  window.requestAnimationFrame = cb => raf(t => { const g = window.__gl, a = performance.now(); window.__gl = null; cb(t); const gl = window.__gl || null; if (gl) { gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); window.__ft.push(performance.now() - a); if (window.__ft.length > 60) window.__ft.shift(); } else window.__gl = g; });
 };
 
 async function open(gfx, phone) {
@@ -85,7 +97,8 @@ async function luma(page, buf) {
     const d = g.getImageData(0, 0, c.width, c.height).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += .2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2]; return s / (d.length / 4);
   }, buf.toString('base64'));
 }
-const frameMs = page => page.evaluate(() => new Promise(res => { const t = []; let last = 0; const f = now => { if (last) t.push(now - last); last = now; if (t.length < 12) requestAnimationFrame(f); else { t.sort((a, b) => a - b); res(t.slice(2, 10).reduce((a, b) => a + b, 0) / 8); } }; requestAnimationFrame(f); }));
+// median work time of the next 15 frames that drew
+const frameMs = async page => { await page.evaluate(() => { window.__ft.length = 0; }); await page.waitForFunction(() => window.__ft.length >= 15, null, { timeout: 120000, polling: 250 }); return page.evaluate(() => { const t = window.__ft.slice(0, 15).sort((a, b) => a - b); return t[7]; }); };
 async function countShaders(page) { await page.evaluate(() => { window.__sh.n = {}; window.__sh.on = true; }); await wait(700); return page.evaluate(() => { window.__sh.on = false; return Object.keys(window.__sh.n).sort(); }); }
 
 const res = { label: LABEL, shots: {}, shaders: {}, pbr: {} };
@@ -106,6 +119,18 @@ for (const map of ['desert', 'city', 'hospital', 'port', 'colosseum', 'metro']) 
   if (map === 'metro') res.shaders.high = await countShaders(page);
   res.pbr[map] = await page.evaluate(() => window.__duskPBR ? window.__duskPBR.state() : null);
   if (res.pbr[map]) console.log(`  PBR: ${JSON.stringify(res.pbr[map])}`);
+  await ctx.close();
+}
+// switching the preset at run time: High → Medium → High, three times. The materials must swap both ways and the extra textures must be freed
+{
+  const { ctx, page } = await open('high');
+  await start(page, 'metro');
+  const snap = async () => { await wait(2500); return page.evaluate(() => ({ ...window.__duskPBR.state(), std: window.__duskPBR.types().MeshStandardMaterial || 0, tex: window.__tex })); };
+  const set = v => page.evaluate(v => window.__duskPBR.setGfx(v), v);
+  const s = [await snap()];
+  for (let i = 0; i < 3; i++) { await set('medium'); s.push(await snap()); await set('high'); s.push(await snap()); }
+  res.switching = s;
+  for (const x of s) console.log(`switch: on ${x.on}, converted ${x.n}, standard meshes ${x.std}, live textures ${x.tex}`);
   await ctx.close();
 }
 for (const [k, g, phone] of [['medium', 'medium', false], ['phone', 'auto', true]]) {

@@ -535,6 +535,16 @@ New Settings panel (title screen and pause menu): master volume, music volume, s
 - **LOD:** Metro City trees are instanced: near you each tree has three crowns, further away one crown, and all trees take 5 draws instead of 16. Building interiors in Metro City (seen only through the door) are hidden when you are far away.
 - `tests/gfx.mjs` starts every map on desktop and Metro City on a phone, fails on page or shader errors, checks that no tree crown hangs at head height over the Metro City start and that no parked car is within 6 m of it, prints the heaviest meshes, and saves screenshots (also printed into the log as `IMG` lines). Run it with `node tests/gfx.mjs`.
 
+### Realistic materials (High and High- on computers)
+
+- At **High** and **High-** graphics on a computer, walls, roads, sand, wood, metal and glass are lit like real materials (physically based rendering). Each kind of surface has its own roughness and shine: brick, concrete, stucco, asphalt, paving, sand, sandstone, wood, tiles, the hospital floor, dock steel, containers, car paint, chrome, gold, glass, casino carpet, fabric and leaves. Surfaces the game does not know get a safe matte default.
+- **Surface relief:** a normal map is made from each surface's own texture when the map loads (brightness is read as height), so brick and mortar, cracks in concrete and asphalt, paving joints and sand ripples catch the sun and the street lamps. Nothing is downloaded and no files were added; this takes about 20 to 120 ms per map.
+- **Reflections:** shiny surfaces (tiles, the hospital floor, steel, containers, car paint, chrome, gold and glass) reflect the sky. In Metro City the reflections fade after dark, the same way the existing reflections do.
+- **Wet nights in Metro City:** on a wet night (the first night and most later ones) the asphalt and paving get smooth and glossy, so the street lamps leave real highlights on the road.
+- **Same mood:** street lamps, the flashlight, the sun and the sky light are set per map so each map stays about as bright as before (within 10% in the test screenshots).
+- **Phones, Medium and Low are unchanged:** they keep the old, cheaper materials. Switching the graphics setting (or Auto stepping down) swaps the materials back at once and frees the extra textures.
+- Code: `src/game/renderer/pbr.js`. `tests/pbr.mjs` takes before/after screenshots and compares brightness, frame time and the shaders used on phones and at Medium.
+
 ### Realism update
 
 **Graphics**
@@ -617,23 +627,19 @@ Also fixes a rare bug where steering in mid-air while your speed was zero broke 
 - `tests/save.mjs` checks that old saves move into `dusk.save`, that Export and Import work, that the game plays when storage is blocked, and that an uncaught error shows the reload screen. Run it with `node tests/save.mjs`.
 - `tests/memory.mjs` counts live WebGL textures, buffers and shader programs while switching Desert ↔ Metro City and then playing in Metro City. Run `node tests/memory.mjs` (or `node tests/memory.mjs some/folder` for another copy of the game). GitHub runs it on the base branch and on the pull request so the numbers can be compared.
 - `tests/perf.mjs` plays a few seconds on every map and prints draw calls and triangles per frame, the F3 overlay numbers, and for Metro City the most repeated draws (candidates for instancing). Run `node tests/perf.mjs` (or with a folder, like the memory test). GitHub runs it before and after each change.
+- `tests/pbr.mjs` checks the realistic materials: for one copy of the game it takes a screenshot of every map at High (Metro City at noon, sunset and a wet night) and records brightness, frame time and which shaders draw at High, at Medium and on a phone. `node tests/pbr.mjs <folder> <label>` saves a run; `node tests/pbr.mjs --compare <before> <after>` fails if a scene's brightness moved more than 10% or if the phone or Medium shaders changed.
 - `tests/arms.mjs` checks Metro Arms: the store, clerk and range targets are built, buying gives the gun at once by day with full ammo, ammo refills cost the right price, a shot knocks a range target down, guns are saved for the next run, and Zombie Night adds and then takes back only the police guns. Run `node tests/arms.mjs`.
 
 ### Changelog
 
 What changed in each phase is in [CHANGELOG.md](CHANGELOG.md).
 
-## License
-
-Dusk Arena FPS is released under the [MIT License](LICENSE). You may use, copy, change and share it, also commercially, as long as the copyright notice and the license text stay with it.
-
-The game includes [three.js](https://threejs.org/) inside `index.html`. three.js is © 2010-2021 Three.js Authors and is also under the MIT License; its notice is kept in the file.
 ## Contributing
 
 Bug reports, ideas and pull requests are welcome, in English or Bahasa Indonesia. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to set up, build, test and open a pull request. Issues labelled `good first issue` are a good place to start.
 
 ## License
 
-Dusk Arena FPS is released under the [MIT License](LICENSE).
+Dusk Arena FPS is released under the [MIT License](LICENSE). You may use, copy, change and share it, also commercially, as long as the copyright notice and the license text stay with it.
 
-It bundles [three.js](https://threejs.org) r128, which is also under the MIT License (copyright 2010-2021 three.js authors).
+The game includes [three.js](https://threejs.org/) inside `index.html`. three.js is © 2010-2021 Three.js Authors and is also under the MIT License; its notice is kept in the file.

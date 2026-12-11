@@ -2,6 +2,16 @@
 
 What changed in Dusk Arena FPS, newest first. Numbers in brackets are pull requests. Details of each feature are in the [README](README.md).
 
+## Phase 10a: realistic materials at High (2026-12-11)
+
+- At **High** and **High-** on a computer, the world's matte materials are swapped for physically based ones (`MeshStandardMaterial`): every kind of surface has its own roughness and metalness (brick, concrete, stucco, asphalt, paving, sand, sandstone, wood, tiles, hospital floor, dock steel, containers, car paint, chrome, gold, glass, casino carpet, fabric, leaves), with a matte default for anything else.
+- Normal maps (and roughness maps for roads, paving, tiles and dock steel) are made from the existing canvas textures when a map loads: brightness as height, a Sobel filter for the slope, the same wrap and repeat as the colour texture. Nothing is downloaded and no asset files were added.
+- Shiny surfaces reflect the sky through the existing environment map, which fades after dark in Metro City. Wet Metro City nights make the asphalt and paving glossy, so the street lamps leave highlights on the road.
+- Lamps, the flashlight, the sun and the sky light are set per map so every map keeps its mood and brightness. Sky, signs, neon, particles, glass decals, water and anything that glows are left as they were.
+- Phones, Medium and Low are unchanged. Changing the graphics setting (or Auto stepping down) swaps the materials back and the existing cleanup frees the extra textures and shaders.
+- New test `tests/pbr.mjs`: before/after screenshots of every map, brightness, frame time and the shaders used on phones and at Medium.
+- Also: removed a duplicate `license` key in `package.json` and a duplicate License section in the README.
+
 ## Performance overlay no longer pops up by accident (2026-12-11)
 
 - On a phone, the three-finger tap that shows the performance overlay now only works on the pause screen. Before, walking, looking and shooting at the same time could switch it on in the middle of play. F3 on a computer is unchanged.
