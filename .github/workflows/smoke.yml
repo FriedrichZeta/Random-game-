@@ -183,3 +183,20 @@ jobs:
           name: graphics-screenshots
           path: tests/artifacts/
           if-no-files-found: ignore
+
+  audio:
+    # Fase 8: mixer buses and sliders, music ducking for the radio and bosses, capped 3D voices, footsteps by surface.
+    name: audio
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Buses, ducking, 3D voices and footsteps on every map
+        run: node tests/audio.mjs
