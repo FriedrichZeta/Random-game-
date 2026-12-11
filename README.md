@@ -78,6 +78,7 @@ A purple building with a big neon sign stands on the central block south-west of
   - **Whack-a-Mole:** 30 seconds, 1 chip per mole, +10 chips for 20 or more.
   - **Memory Match:** find all 8 pairs; fewer moves pay more (up to 60 chips).
   - **Brick Breaker:** 1 chip per brick, +15 for clearing the wall, 3 lives. Mouse or touch moves the paddle, Space or a click launches.
+  - Winnings come from a **prize pool** shared by the four cabinets (300 chips, refills 5 chips a minute), so the arcade rewards skill but can't be farmed forever.
 - **Cinema:** buy a ticket at the counter for **30 coins**, pick one of three 45-second films (Night Drive, Voyage to the Rings, Rain over Metro) and you are seated in the middle row while it plays on the big screen with music.
 
 ## Decorate your house (Metro City)
@@ -468,6 +469,15 @@ A dragon-headed lightning cannon from the chest (Mythic, shared 50/50 with the D
 - The first visit saves the game files (`index.html` and the icons). Fonts and the Higgsfield art/announcer are saved the first time they load, so open the game once online and play a bit.
 - Needs the game served over **https** (for example GitHub Pages). Opening `index.html` as a local file does not install, but it still runs offline because the engine is inside the file.
 - When you change the game files, bump `CACHE` in `sw.js` (for example `dusk-v2`) so phones refresh. Online, `index.html` always loads the newest version first.
+
+## Balance and progression
+- **All key numbers in one place:** zombie health and damage, difficulty settings, wave growth, gacha odds, class stats, perks, upgrades, brews, elements and the Metro City prices and payouts now live in one `BALANCE` object at the top of the game script. Change a number there and the whole game, including the shop and perk texts, follows.
+- **Bonuses have a ceiling:** class, perks, element level, brews and the class skill still stack, but the total attack bonus stops at ×6 on Easy, ×5 on Medium, ×4 on Hard and ×3 on Extreme, and you always take at least 10%, 15%, 20% or 25% of a hit. Duplicate weapons stop adding damage at +200%. The pause and game-over screens show your current attack bonus and how much damage you take.
+- **Chest odds and pity:** the chest lists the chance of every rarity, and a Mythic or Secret weapon is guaranteed within 60 spins (the counter is saved and shown on the chest). Training spins don't count.
+- **Waves 1 to 100:** waves 1 to 30 play as before. After wave 30, zombie health and damage grow at half the earlier rate, at most 12 tanks join a wave (before the difficulty multiplier), and coins per zombie stop growing at 5 times the wave 1 amount, so late waves stay hard without turning into walls of tanks.
+- **Arcade prize pool:** all four cabinets share a prize pool of 300 chips that refills 5 chips a minute, also while the game is closed. A great run still pays, but the arcade can no longer be farmed for unlimited coins. The cabinet shows how many chips are left in the pool.
+- **City goals:** the job board lists nine long-term goals (deliveries, Zombie Nights survived, every gun, a fully decorated house, and 100,000 coins earned from deliveries). Each pays once, from 250 to 10,000 coins. Goals you already reached in an older save are paid the next time you visit Metro City.
+- `tests/balance.mjs` prints the balance tables (difficulty, waves 1 to 100, caps, gacha, casino return, arcade, Metro City income per hour) and checks the rules above. `tests/balance-game.mjs` checks the caps, the pity, the arcade pool and the City goals in the running game.
 
 ## Smoke test (for developers)
 - Fixed: after the realism update the title screen stayed on **Loading…** and Start could not be pressed. The game starts normally again.
