@@ -5463,7 +5463,7 @@ $('tutSkip').addEventListener('click',()=>tutEnd(true));
 window.__duskUI={get ST(){return ST},KB,KBD_DEF,tut:()=>({on:TUT.on,vis:TUT.vis,i:TUT.i,k:TUTS[TUT.i]&&TUTS[TUT.i].k,n:TUTS.length,flag:SV.get('duskTut')}),tutEv,tutSkip:()=>tutEnd(true),
  goal:()=>curGoal(),calm:()=>document.body.classList.contains('calm'),zn:on=>{ZN.on=!!on;lastHud='';return ZN.on},sub:(w,t)=>{subShow(w,t,5);return $('subs').textContent},
  toChest:()=>{P.pos.x=CH.x+1.3;P.pos.z=CH.z;lastHud='';return[CH.x,CH.z]},pause:()=>{pause();return{info:$('eInfo').innerText,btns:[...$('eActs').querySelectorAll('button')].map(b=>b.textContent)}},
- fov:()=>camera.fov,touch:TOUCH,coins:n=>{coins=n;lastHud='';return coins},apply:()=>{stApply();stSave()},keyName,KN};
+ fov:()=>camera.fov,touch:TOUCH,pos:()=>[+P.pos.x.toFixed(2),+P.pos.z.toFixed(2),state,!!keys[KB.fwd]],coins:n=>{coins=n;lastHud='';return coins},apply:()=>{stApply();stSave()},keyName,KN};
 /* ---------- leaderboard ---------- */
 const LBK='duskArenaLB',LB_MAX=25;
 let pName='';try{pName=SV.get('duskArenaName')||''}catch(e){}
