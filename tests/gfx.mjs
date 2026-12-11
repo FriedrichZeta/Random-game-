@@ -63,7 +63,7 @@ for (const map of (process.env.GFX_MAPS || 'metro,desert,city,hospital,port,colo
     const hits = await gfx(page, 'probe', -1, -0.1, 0.15, 1, 14);
     console.log('     upper-left of the start view (object · hits · y range · last point · colour):');
     for (const h of hits.slice(0, 12)) console.log(`       ${h.k} · ${h.n} · y ${h.y[0]}..${h.y[1]} · ${h.p.join(',')} · #${h.col}${h.map ? ' map' : ''} · in ${h.par}`);
-    const low = hits.filter(h => /^bat:(leaf|trunk)/.test(h.k) && h.y[0] < 2.4);
+    const low = hits.filter(h => /^(bat:(leaf|trunk)|tree:)/.test(h.k) && h.y[0] < 2.4);
     check(low.length === 0, `no tree crown hangs at head height over the start (${low.map(h => h.k + ' y' + h.y[0]).join(', ') || 'none'})`);
     const cars = await gfx(page, 'cars', 14);
     console.log('     cars within 14 m of the start:', JSON.stringify(cars));
