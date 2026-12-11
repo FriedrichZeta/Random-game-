@@ -122,3 +122,22 @@ jobs:
           npx playwright install --with-deps chromium
       - name: AI bench
         run: node tests/ai.mjs .
+
+  balance:
+    # Fase 5: the BALANCE tables (difficulty, waves 1-100, gacha, casino, arcade, Metro City income) and the same rules checked in the running game.
+    name: balance and economy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Balance report (no browser)
+        run: node tests/balance.mjs
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Caps, pity, arcade pool and City goals in the game
+        run: node tests/balance-game.mjs
