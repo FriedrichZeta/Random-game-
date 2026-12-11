@@ -13,4 +13,4 @@ const TAPI='<svg class="tapi" viewBox="0 0 24 24" aria-hidden="true"><circle cx=
 const keyName=c=>!c?'?':c==='Space'?'Space':c==='ShiftLeft'?'Shift':c==='ControlLeft'?'Ctrl':c==='ControlRight'?'Right Ctrl':c==='AltLeft'?'Alt':c==='AltRight'?'Right Alt':c==='CapsLock'?'Caps Lock':
  c.replace(/^Key/,'').replace(/^Digit/,'').replace(/^Numpad/,'Num ').replace(/^Bracket(Left|Right)$/,(m,x)=>x==='Left'?'[':']').replace(/^Semicolon$/,';').replace(/^Quote$/,"'").replace(/^Comma$/,',').replace(/^Period$/,'.').replace(/^Slash$/,'/').replace(/^Backslash$/,'\\').replace(/^Minus$/,'-').replace(/^Equal$/,'=').replace(/^Backquote$/,'`'),
  KN=a=>keyName(KB[a]);
-let MC=null;const MSUN=new V3(-.42,.8,-.46).normalize(),PEACE=()=>!!(MAPS[mapId]&&MAPS[mapId].peace),ZN={on:false,arm:false,pend:false,lh:10,miss:1,k0:0,spT:0,scT:0,best:0},ARM=()=>!PEACE()||ZN.arm;
+let MC=null;const MSUN=new V3(-.42,.8,-.46).normalize(),PEACE=()=>!!(MAPS[mapId]&&MAPS[mapId].peace),ZN={on:false,arm:false,pend:false,lh:10,miss:1,k0:0,spT:0,scT:0,best:0},ARM=()=>!PEACE()||ZN.arm||GARM;let GARM=false;

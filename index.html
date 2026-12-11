@@ -847,7 +847,10 @@ const BALANCE={
  element:{fireAtk:.006,earthDef:.002,earthHp:.008,windSpd:.0025,windRate:.003,maxLevel:100,costBase:5},
  /* Metro City economy (coins) */
  metro:{start:500,chipValue:10,film:30,
+  /* gun shops: guns: sold in every gun shop · armory: extra guns only at Metro Arms · ammo: a full refill of one gun costs
+     this share of its price (at least ammoMin) */
   guns:{revolver:350,smg:600,ar:900,sniper:1300},
+  armory:{pistol:150,shotgun:500,minigun:2200,plasma:2800,rocket:3500},ammo:.1,ammoMin:15,
   job:{base:25,perM:.5,timeBase:18,timePerM:.26,fastBonus:.5,streakStep:.1,streakMax:5},
   night:{base:150,perKill:3,koShare:.2,koFlat:40},police:{perStar:60,flat:40},
   casino:{slotW:[30,25,18,13,9,5],slotPay:[10,12,20,30,60,250],vipTop:500,wheelCost:1000,wheel:[0,1,0,2,0,.5,0,0,0,.5,0,.5,0,1,0,10]},
@@ -862,7 +865,8 @@ const BALANCE={
    {id:'n1',n:'Night watch',d:'Survive a Zombie Night',k:'nights',need:1,r:300},
    {id:'n5',n:'Night veteran',d:'Survive 5 Zombie Nights',k:'nights',need:5,r:1500},
    {id:'n20',n:'Dawn keeper',d:'Survive 20 Zombie Nights',k:'nights',need:20,r:5000},
-   {id:'guns',n:'Armed and ready',d:'Own every gun in the gun shop',k:'guns',need:4,r:1000},
+   {id:'guns',n:'Armed and ready',d:'Own 4 guns',k:'guns',need:4,r:1000},
+   {id:'arsenal',n:'Full arsenal',d:'Own every gun sold at Metro Arms',k:'guns',need:9,r:3000},
    {id:'home',n:'Home sweet home',d:'Decorate all 6 spots in your home',k:'decor',need:6,r:1000},
    {id:'key',n:'Key to the City',d:'Earn 100,000 coins from deliveries',k:'earned',need:100000,r:10000}]},
  /* one wave's numbers for a difficulty: multipliers on health, damage and coins, zombies (before mode modifiers), tanks, elite chance */
@@ -1626,9 +1630,9 @@ const TAPI='<svg class="tapi" viewBox="0 0 24 24" aria-hidden="true"><circle cx=
 const keyName=c=>!c?'?':c==='Space'?'Space':c==='ShiftLeft'?'Shift':c==='ControlLeft'?'Ctrl':c==='ControlRight'?'Right Ctrl':c==='AltLeft'?'Alt':c==='AltRight'?'Right Alt':c==='CapsLock'?'Caps Lock':
  c.replace(/^Key/,'').replace(/^Digit/,'').replace(/^Numpad/,'Num ').replace(/^Bracket(Left|Right)$/,(m,x)=>x==='Left'?'[':']').replace(/^Semicolon$/,';').replace(/^Quote$/,"'").replace(/^Comma$/,',').replace(/^Period$/,'.').replace(/^Slash$/,'/').replace(/^Backslash$/,'\\').replace(/^Minus$/,'-').replace(/^Equal$/,'=').replace(/^Backquote$/,'`'),
  KN=a=>keyName(KB[a]);
-let MC=null;const MSUN=new V3(-.42,.8,-.46).normalize(),PEACE=()=>!!(MAPS[mapId]&&MAPS[mapId].peace),ZN={on:false,arm:false,pend:false,lh:10,miss:1,k0:0,spT:0,scT:0,best:0},ARM=()=>!PEACE()||ZN.arm;
+let MC=null;const MSUN=new V3(-.42,.8,-.46).normalize(),PEACE=()=>!!(MAPS[mapId]&&MAPS[mapId].peace),ZN={on:false,arm:false,pend:false,lh:10,miss:1,k0:0,spT:0,scT:0,best:0},ARM=()=>!PEACE()||ZN.arm||GARM;let GARM=false;
 /* ---------- Metro City interiors: main buildings have a door, a hollow furnished ground floor and an occupant ---------- */
-let INT=[],BLD=[],curBld=null,INM=null,nearHome=null;const HOME={x:null,z:null,spots:[]},HOMEB=[-16,16],CASB=[16,-16],ARCB=[-16,-16],JOBK={x:null,z:null},ARC={x:null,z:null,dx:0,dz:0,spots:[],fr:null},CASL=[.15,5.15,10.15],CAS={x:null,z:null,spots:[],fl:-1,rw:null,ww:null,rv:.3,w3:null},homeZone=(x,z)=>mapId==='metro'&&((Math.abs(x-HOMEB[0])<9.6&&Math.abs(z-HOMEB[1])<9.6)||(Math.abs(x-CASB[0])<10.6&&Math.abs(z-CASB[1])<10.6)||(Math.abs(x-ARCB[0])<10.6&&Math.abs(z-ARCB[1])<10.6));
+let INT=[],BLD=[],curBld=null,INM=null,nearHome=null;const HOME={x:null,z:null,spots:[]},HOMEB=[-16,16],CASB=[16,-16],ARCB=[-16,-16],ARMB=[-48,16],ARMS={x:null,z:null,dx:0,dz:0},RNG={t:[],n:0},JOBK={x:null,z:null},ARC={x:null,z:null,dx:0,dz:0,spots:[],fr:null},CASL=[.15,5.15,10.15],CAS={x:null,z:null,spots:[],fl:-1,rw:null,ww:null,rv:.3,w3:null},homeZone=(x,z)=>mapId==='metro'&&((Math.abs(x-HOMEB[0])<9.6&&Math.abs(z-HOMEB[1])<9.6)||(Math.abs(x-CASB[0])<10.6&&Math.abs(z-CASB[1])<10.6)||(Math.abs(x-ARCB[0])<10.6&&Math.abs(z-ARCB[1])<10.6)||(Math.abs(x-ARMB[0])<10.6&&Math.abs(z-ARMB[1])<10.6));
 const REDS=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]),ROUL_ORD=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26],WSEG=BALANCE.metro.casino.wheel,WCOL={0:'#20161e',.5:'#e86a20',1:'#e8b020',2:'#2a8ad0',10:'#d01a3a'};
 const IN_T=.5,IN_DW=1.3,IN_DH=2.8,IN_SH=[.82,.7,1,.72,.92,.6],SIDES=[[1,0],[-1,0],[0,1],[0,-1]],inSignM={},inSignG=new THREE.PlaneGeometry(2.4,.6);
 const hc3=c=>[(c>>16&255)/255,(c>>8&255)/255,(c&255)/255],INN=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
@@ -1642,8 +1646,8 @@ function inGeoG(L){const g=new THREE.BufferGeometry(),p=[],n=[],uv=[],ix=[];let 
  g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);return g}
 function inSign(label,x,z,nx,nz,E){let m=inSignM[label];if(!m){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.fillStyle='#1d2430';g.fillRect(0,0,256,64);g.strokeStyle='#e8c070';g.lineWidth=4;g.strokeRect(3,3,250,58);g.fillStyle='#f4e6c0';let fs=32;g.font='bold '+fs+'px system-ui,Arial,sans-serif';while(g.measureText(label).width>232&&fs>12){fs-=2;g.font='bold '+fs+'px system-ui,Arial,sans-serif'}g.textAlign='center';g.textBaseline='middle';g.fillText(label,128,34);m=inSignM[label]=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)})}
  const o=new THREE.Mesh(inSignG,m);o.position.set(x+nx*(E/2+.04),3.4,z+nz*(E/2+.04));o.rotation.y=Math.atan2(nx,nz);world.add(o)}
-const IN_NAMES={home:['HOME'],guns:['GUN SHOP','ARMS & AMMO','THE ARMORY'],books:['BOOKSHOP','BOOK NOOK','BOOKS'],pharmacy:['PHARMACY','CHEMIST','DRUG STORE'],cafe:['CAFE','COFFEE HOUSE','BISTRO'],store:['MARKET','GROCERY','CORNER STORE'],lobby:['OFFICES','CITY TOWER','BUSINESS CENTRE'],apartment:['APARTMENTS','RESIDENCE'],arcade:['ARCADE & CINEMA']};
-const IN_LINES={guns:{hi:['Welcome to the gun shop.','Looking for protection?'],talk:['City law: every gun stays in our safe until an outbreak.','When the sirens go at 22:00, you get everything you bought here.','The police pistol and shotgun are free. The rest you buy here.','Ammo is on the house during an outbreak.','Stay safe out there tonight.']},arcade:{hi:['Welcome to the Arcade and Cinema!','Hi! Games up front, movies in the back.'],talk:['Every game costs 10 chips. Buy chips at the casino cashier.','Tickets are 30 coins. We have three films.','Try Snake. It pays 4 chips for every apple!','The cinema is at the back of the hall.','Shh, the film is starting.']},books:{hi:['Welcome! Browse as long as you like.','Hello! Looking for a good read?'],talk:['Step up to the counter to see what is on the shelves.','A good book is the best company.','Try the lighthouse story. Everyone loves it.','We have poems, recipes and star charts.','Shh... people are reading.']},
+const IN_NAMES={home:['HOME'],guns:['GUN SHOP','ARMS & AMMO','THE ARMORY'],armory:['METRO ARMS'],books:['BOOKSHOP','BOOK NOOK','BOOKS'],pharmacy:['PHARMACY','CHEMIST','DRUG STORE'],cafe:['CAFE','COFFEE HOUSE','BISTRO'],store:['MARKET','GROCERY','CORNER STORE'],lobby:['OFFICES','CITY TOWER','BUSINESS CENTRE'],apartment:['APARTMENTS','RESIDENCE'],arcade:['ARCADE & CINEMA']};
+const IN_LINES={guns:{hi:['Welcome to the gun shop.','Looking for protection?'],talk:['Everything you buy here is yours to carry, day and night.','Running low? We sell ammo too.','The police hand out a pistol and a shotgun on Zombie Night. The rest you buy here.','Metro Arms, by your house, has the big guns.','Stay safe out there tonight.']},armory:{hi:['Welcome to Metro Arms!','Biggest gun store in the city. Have a look around.'],talk:['Everything on the wall is for sale. Guns, ammo, the lot.','The range is through the door at the back. Knock the targets down!','The rocket launcher? Please keep it pointed at zombies.','Ammo for every gun you own, right here at the counter.','Bullets do not hurt the townsfolk, but the police do not like it when you shoot at people.']},arcade:{hi:['Welcome to the Arcade and Cinema!','Hi! Games up front, movies in the back.'],talk:['Every game costs 10 chips. Buy chips at the casino cashier.','Tickets are 30 coins. We have three films.','Try Snake. It pays 4 chips for every apple!','The cinema is at the back of the hall.','Shh, the film is starting.']},books:{hi:['Welcome! Browse as long as you like.','Hello! Looking for a good read?'],talk:['Step up to the counter to see what is on the shelves.','A good book is the best company.','Try the lighthouse story. Everyone loves it.','We have poems, recipes and star charts.','Shh... people are reading.']},
  pharmacy:{hi:['Welcome to the pharmacy.','Hello! How can I help?'],talk:['Feeling unwell? We have bandages and painkillers.','Take painkillers only when you need them.','A first-aid kit is always a good idea.','Vitamins are on special today.','Drink plenty of water.']},
  cafe:{hi:['Welcome in!','Fresh coffee, just brewed!'],talk:['What can I get you?','The espresso is the best in Metro City.','Sorry, the croissants sold out.','Sit anywhere you like.','No zombies here. Just good coffee.']},
  store:{hi:['Welcome to the store!','Hello! Need a hand?'],talk:['We are out of ammo. Sorry!','Everything is half price. Not really.','Need a bag?','Fresh bread comes in at six.','Nice day to shop, isn\'t it?']},
@@ -1651,7 +1655,7 @@ const IN_LINES={guns:{hi:['Welcome to the gun shop.','Looking for protection?'],
  apartment:{hi:['Oh! Hello there.','Come in, make yourself at home.'],talk:['I was just about to make tea.','Nice neighbourhood, isn\'t it?','Mind the cat.','The walls are thin. Keep it down.','I love the quiet in this city.']}};
 function inBuild(x,z,w,d,h,fm,kind,sd,u){
  const[nx,nz]=sd,T=IN_T,B={x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2},E=nz?d:w,LAT=nz?w:d,Hf=E/2-T,W=LAT-2*T,D=E-2*T,lx=nz,lz=-nx,hw=W/2,
-  pal={home:[0xf3ece0,0xb08a5e,0xa58055],guns:[0x4a4e55,0x2e3137,0x26292e],books:[0xf0e6d6,0x9a7a52,0x86663f],pharmacy:[0xf2f6f6,0xdfeae8,0xcfe0dc],cafe:[0xf0e4d0,0x8a6a4a,0x7a5a3c],store:[0xeceff2,0xd8dce0,0xc4c8ce],lobby:[0xe4e6ea,0xd2d5db,0xb4b8c0],apartment:[0xf2ead8,0xa88a64,0x98794f],arcade:[0x5a4a92,0x241f3c,0x2f2850]}[kind],
+  pal={home:[0xf3ece0,0xb08a5e,0xa58055],guns:[0x4a4e55,0x2e3137,0x26292e],armory:[0x55504a,0x2a2c30,0x34363b],books:[0xf0e6d6,0x9a7a52,0x86663f],pharmacy:[0xf2f6f6,0xdfeae8,0xcfe0dc],cafe:[0xf0e4d0,0x8a6a4a,0x7a5a3c],store:[0xeceff2,0xd8dce0,0xc4c8ce],lobby:[0xe4e6ea,0xd2d5db,0xb4b8c0],apartment:[0xf2ead8,0xa88a64,0x98794f],arcade:[0x5a4a92,0x241f3c,0x2f2850]}[kind],
   wallC=hc3(pal[0]),FA=[0,1,2,3,4,5].map(inAcc),IA=inAcc(),rgb=hc3;
  const P=(a,b)=>[x+nx*(Hf-b)+lx*a,z+nz*(Hf-b)+lz*a];
  const I=(a0,a1,b0,b1,y0,y1,col,solid=true)=>{const p=P(a0,b0),q=P(a1,b1),X0=Math.min(p[0],q[0]),X1=Math.max(p[0],q[0]),Z0=Math.min(p[1],q[1]),Z1=Math.max(p[1],q[1]),c=rgb(col);
@@ -1672,7 +1676,7 @@ function inBuild(x,z,w,d,h,fm,kind,sd,u){
  I(-IN_DW-.12,-IN_DW,-T-.05,.05,0,IN_DH+.1,0x2c3036,false);I(IN_DW,IN_DW+.12,-T-.05,.05,0,IN_DH+.1,0x2c3036,false);I(-IN_DW-.12,IN_DW+.12,-T-.05,.05,IN_DH,IN_DH+.1,0x2c3036,false);I(-1.1,1.1,-T-.9,-T-.1,.15,.18,0x3a3a40,false);
  /* ceiling lights and fake windows on the side walls */
  for(let a=-hw+2;a<hw-1;a+=4)for(let b=2;b<D-1;b+=4){const p=P(a-.6,b-.6),q=P(a+.6,b+.6);inQuadI(IA,3,Math.min(p[0],q[0]),Math.max(p[0],q[0]),3.53,3.55,Math.min(p[1],q[1]),Math.max(p[1],q[1]),[2.3,2.2,1.8])}
- if(kind!=='apartment'&&kind!=='arcade')for(const s of[-1,1])for(const b of[D*.3,D*.7])I(s>0?hw-.05:-hw,s>0?hw:-hw+.05,b-1,b+1,1.1,2.5,0x9fd0f2,false);
+ if(kind!=='apartment'&&kind!=='arcade'&&kind!=='armory')for(const s of[-1,1])for(const b of[D*.3,D*.7])I(s>0?hw-.05:-hw,s>0?hw:-hw+.05,b-1,b+1,1.1,2.5,0x9fd0f2,false);
  const plant=(a,b)=>{I(a-.28,a+.28,b-.28,b+.28,0,.45,0x8a5a3a);I(a-.4,a+.4,b-.4,b+.4,.45,1.35,0x3f8a3a)},chair=(a,b,c)=>I(a-.22,a+.22,b-.22,b+.22,0,.5,c),occ=(a,b)=>{const q=P(a,b);INT.push({x:q[0],z:q[1],yaw:Math.atan2(nx,nz),lines:IN_LINES[kind].talk,hi:IN_LINES[kind].hi,kind})};
  const tbl=(a,b)=>{I(a-.5,a+.5,b-.5,b+.5,0,.75,0xb08050);chair(a-1,b,0x4a6a8a);chair(a+1,b,0x4a6a8a)};
  if(kind==='cafe'){
@@ -1689,6 +1693,25 @@ function inBuild(x,z,w,d,h,fm,kind,sd,u){
   for(let b=2.9;b<D-2.2;b+=2.3)for(const[s0,s1]of[[-hw+.8,-1.5],[1.5,hw-.8]]){I(s0,s1,b,b+.55,0,1.7,SC);for(const y of[.45,.95,1.4]){I(s0+.05,s1-.05,b-.04,b,y,y+.3,GA[(y*10|0)&3],false);I(s0+.05,s1-.05,b+.55,b+.59,y,y+.3,GB[(y*10|0)&3],false)}}
   I(hw-3.6,hw-1.4,1.7,2.3,0,1,0x4a5058);I(hw-3.7,hw-1.3,1.65,2.35,1,1.06,0xd8d8d8);I(hw-2.8,hw-2.2,1.85,2.15,1.06,1.35,0x222222,false);
   plant(-hw+.5,.8);occ(hw-2.5,.9)}
+ else if(kind==='armory'){
+  /* Metro Arms: showroom at the front (gun racks on both side walls, two glass display cases, a long counter with the clerk),
+     a wall with a doorway on the right, and a four-lane shooting range at the back with knock-down steel targets */
+  const rack=(s,b0,b1)=>{const a0=s*(hw-.05),a1=s*(hw-.18);I(a0,a1,b0,b1,.9,2.9,0x2a2d33,false);I(a1,a1-s*.03,b0,b1,2.9,3.05,0xc8a040,false);
+   for(let b=b0+.25;b<b1-.6;b+=1.05)for(const[y,c,l]of[[1.25,0x1c1c1e,.8],[1.75,0x3a3f46,.95],[2.25,0x5a4630,.7],[2.65,0x2a2a2a,.9]]){const L=Math.min(l,b1-.2-b);I(a1,a1-s*.07,b,b+L,y,y+.12,c,false);I(a1,a1-s*.07,b+L*.55,b+L*.62,y-.16,y,c,false)}};
+  rack(-1,.6,6.6);rack(1,.6,6.6);
+  for(const a of[-2.2,2.2]){I(a-1.1,a+1.1,2.4,3.3,0,.9,0x30333a);I(a-1.05,a+1.05,2.45,3.25,.9,.93,0x6a8a9a,false);I(a-1.1,a+1.1,2.4,2.45,.93,.99,0xc8a040,false);I(a-1.1,a+1.1,3.25,3.3,.93,.99,0xc8a040,false);I(a-1.1,a-1.05,2.45,3.25,.93,.99,0xc8a040,false);I(a+1.05,a+1.1,2.45,3.25,.93,.99,0xc8a040,false);
+   I(a-.8,a+.3,2.6,2.75,.93,1.01,0x1c1c1e,false);I(a-.45,a-.35,2.75,2.9,.93,1.01,0x1c1c1e,false);I(a-.2,a+.8,2.95,3.1,.93,1.01,0x5a4630,false);I(a+.05,a+.15,3.1,3.2,.93,1.01,0x5a4630,false)}
+  I(-hw+.4,1.6,5.1,5.8,0,1.05,0x3a3d42);I(-hw+.3,1.7,5.05,5.85,1.05,1.12,0xd8d8d8);I(-1.6,-1.1,5.2,5.5,1.12,1.4,0x222222,false);
+  /* back wall of the showroom: ammo shelves, and the doorway to the range at the right */
+  const pb=7.4;I(-hw,hw-2.6,pb,pb+.2,0,3.55,0x55504a);I(hw-.6,hw,pb,pb+.2,0,3.55,0x55504a);I(hw-2.6,hw-.6,pb,pb+.2,2.6,3.55,0x55504a);
+  for(let a=-hw+.6;a<hw-3.2;a+=1.25)for(const y of[.5,1.1,1.7])I(a,a+1,pb-.45,pb,y,y+.08,0x6a6e74,false),I(a+.1,a+.9,pb-.4,pb-.05,y+.08,y+.34,[0x3a5a2a,0x8a6a2a,0x5a2a2a][(y*10|0)%3],false);
+  I(hw-2.7,hw-2.6,pb-.02,pb+.22,0,2.6,0xc8a040,false);I(hw-.6,hw-.5,pb-.02,pb+.22,0,2.6,0xc8a040,false);
+  /* range: firing line (a solid bench), lane dividers, stripes on the floor, a dark rubber backstop and the targets */
+  const fl=pb+1.9;I(-hw,hw,fl,fl+.5,0,1.02,0x5a5e66);I(-hw,hw,fl-.05,fl+.55,1.02,1.08,0x8a6a3a,false);
+  for(const a of[-3.75,0,3.75]){I(a-.04,a+.04,fl-.9,fl,0,2.2,0x6a6e74);I(a-.04,a+.04,fl+.55,D-1.4,.16,.2,0xffd24a,false)}
+  I(-hw,hw,D-.7,D,0,3.55,0x1a1a1c,false);for(let i=0;i<3;i++)I(-hw,hw,fl+1.6+i*.9,fl+1.65+i*.9,.16,.18,0xd8d8d8,false);
+  for(let i=0;i<4;i++)for(const k of[-.9,.9]){const a=-5.6+i*3.75+k;if(Math.abs(a)>hw-.5)continue;const q=P(a,D-1.3);rngTarget(q[0],q[1],Math.atan2(nx,nz))}
+  plant(-hw+.5,.8);plant(hw-.5,.8);occ(-2,6.5)}
  else if(kind==='lobby'){
   I(-2.7,2.7,D-4.7,D-3.8,0,1.15,0x3a3f48);I(-2.8,2.8,D-4.8,D-3.7,1.15,1.22,0xd8d8d8);I(-2.4,2.4,D-.12,D,1.6,2.8,0x2b5f9a,false);
   for(const a of[-hw+2.4,-hw+4.4,hw-4.4,hw-2.4]){I(a-.7,a+.7,D-.14,D,0,2.5,0xb0b6be,false);I(a-.03,a+.03,D-.16,D-.1,0,2.5,0x6a7078,false)}
@@ -1734,14 +1757,19 @@ function inBuild(x,z,w,d,h,fm,kind,sd,u){
  /* meshes */
  const m=new THREE.Mesh(inGeoG(FA),fm);m.castShadow=m.receiveShadow=true;world.add(m);solids.push(m);
  INM=INM||new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide});const im=new THREE.Mesh(inGeo(IA,true),INM);im.name='interior';m.name='shell';world.add(im);solids.push(im);LODD.add(im,x,z,Math.max(w,d)/2+(TOUCH?30:44));
- inSign(pick(IN_NAMES[kind]),x,z,nx,nz,E);BLD.push({nx,nz,cx:x,cz:z,E,kind,x0:B.x0+T,x1:B.x1-T,z0:B.z0+T,z1:B.z1-T,name:{home:'Your house',guns:'Gun Shop',cafe:'Café',store:'Market',books:'Bookshop',pharmacy:'Pharmacy',lobby:'Office lobby',apartment:'Apartment',arcade:'Arcade & Cinema'}[kind]})}
+ inSign(pick(IN_NAMES[kind]),x,z,nx,nz,E);BLD.push({nx,nz,cx:x,cz:z,E,kind,x0:B.x0+T,x1:B.x1-T,z0:B.z0+T,z1:B.z1-T,name:{home:'Your house',guns:'Gun Shop',armory:'Metro Arms',cafe:'Café',store:'Market',books:'Bookshop',pharmacy:'Pharmacy',lobby:'Office lobby',apartment:'Apartment',arcade:'Arcade & Cinema'}[kind]})}
+/* one knock-down steel target of the Metro Arms range: a post and a white plate with a red bullseye, hinged at the foot so a hit tips it back */
+let RNGM=null;function rngTarget(x,z,yaw){RNGM=RNGM||[0xe8e8e8,0xd8282a,0x2a2a2e].map(c=>new THREE.MeshBasicMaterial({color:c}));
+ const p=new THREE.Group(),t=new THREE.Group(),post=new THREE.Mesh(new THREE.BoxGeometry(.08,1.05,.08),RNGM[2]),plate=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.05,20).rotateX(Math.PI/2),RNGM[0]),eye=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.06,16).rotateX(Math.PI/2),RNGM[1]);
+ p.position.set(x,.16,z);p.rotation.y=yaw;post.position.y=.52;plate.position.y=eye.position.y=1.32;eye.position.z=.01;t.add(post,plate,eye);p.add(t);world.add(p);
+ const q={t,down:0,a:0,hm:[plate,eye]};plate.userData.rng=eye.userData.rng=q;RNG.t.push(q)}
 function bldTick(){nearHome=null;if(curBld&&curBld.kind==='home'){let bd=1.5;for(const q of HOME.spots){const dd=Math.hypot(P.pos.x-q.x,P.pos.z-q.z);if(dd<bd){bd=dd;nearHome=q.k}}}
   if(curBld&&curBld.kind==='arcade'){let bd=1.5;for(const q of ARC.spots){const dd=Math.hypot(P.pos.x-q.x,P.pos.z-q.z);if(dd<bd){bd=dd;nearHome=q.k}}}
  if(JOBK.x!=null&&P.pos.y<2&&Math.hypot(P.pos.x-(JOBK.x-1),P.pos.z-JOBK.z)<2.3)nearHome='jobs';
  if(CAR.on)nearHome='carx';else if(carNear())nearHome='car';
  if(CAS.x!=null){const inC=Math.abs(P.pos.x-CAS.x)<7.4&&Math.abs(P.pos.z-CAS.z)<7.4,f=inC?(P.pos.y>9.4?2:P.pos.y>4.4?1:0):-1;if(inC){let bd=1.25;for(const q of CAS.spots){if(Math.abs(P.pos.y-q.y)>1.2)continue;const dd=Math.hypot(P.pos.x-q.x,P.pos.z-q.z);if(dd<bd){bd=dd;nearHome=q.k}}}
   if(f!==CAS.fl){const was=CAS.fl;CAS.fl=f;if(f>=0)msg(['Grand Casino','Grand Casino · 1st floor','Grand Casino · VIP lounge'][f],['Slot machines and the bar · tables upstairs · elevator in the corner','Roulette and blackjack','Wheel of Fortune, high-stakes slots and the VIP bar'][f],2.6);else if(was>=0)msg('Thanks for visiting!','Come back soon',1.6)}}let b=null;if(P.pos.y<2.5)for(const q of BLD)if(P.pos.x>q.x0&&P.pos.x<q.x1&&P.pos.z>q.z0&&P.pos.z<q.z1){b=q;break}
- if(b!==curBld){curBld=b;if(b)msg(b.name,b.kind==='home'?'Welcome home! Sleep, read your books or store your things':MSHOPS[b.kind]?(TOUCH?'Tap the gold button at the counter to shop':'Press '+KN('use')+' at the counter to shop · '+KN('bag')+' opens your bag'):(TOUCH?'Talk to the person inside with the gold button':'Talk to the person inside · press '+KN('use')),2.6)}}
+ if(b!==curBld){curBld=b;if(b)msg(b.name,b.kind==='home'?'Welcome home! Sleep, read your books or store your things':MSHOPS[b.kind]?(TOUCH?'Tap the gold button at the counter to shop':'Press '+KN('use')+' at the counter to shop · '+KN('bag')+' opens your bag')+(b.kind==='armory'?' · shooting range at the back':''):(TOUCH?'Talk to the person inside with the gold button':'Talk to the person inside · press '+KN('use')),2.6)}}
 /* traffic lights: one shared cycle, each crossing has its own offset. Lamps are one instanced mesh recoloured on phase change */
 let TLM=null,TLN=[],TLK={};
 const TLC=[new THREE.Color(0xff3a2a),new THREE.Color(0xffc030),new THREE.Color(0x35ff80)],TLOFF=new THREE.Color(0x1c1c1c);
@@ -1833,7 +1861,7 @@ function metroMats(){if(MC)return MC;envBuild();const C=cityInit(),L=o=>new THRE
   carB:[0xc8ccd0,0x1c1e22,0xf2f2ee,0x9e1f1c,0x2b4f86,0x6b6f74,0x2f5a3a,0xe0b020].map(c=>TOUCH?PS({color:c},70,0x555555):envReg(new THREE.MeshStandardMaterial({color:c,roughness:.32,metalness:mm(.55)}),.85)),carG:TOUCH?PS({color:0x1d2630},95,0x99aabb):envReg(new THREE.MeshStandardMaterial({color:0x0c1218,roughness:.06,metalness:mm(.9)}),1.4),
   lineW:L({color:0xf2f0ea}),lineY:L({color:0xe2b83a}),tlGo:em(0x30ff70,1.2),sign:L({color:0x1f5fa8}),c8:new THREE.CylinderGeometry(.5,.5,1,8),c5:new THREE.CylinderGeometry(.5,.5,1,5)};
  return MC}
-function metroBuild(){MAPS.metro.cars=[];const tlLamps=[],tlNodes=[];let curDoors=new Set();INT.length=0;BLD.length=0;curBld=null;HOME.spots.length=0;HOME.x=null;CAR.g=null;CAR.on=false;DEC.g=null;JOBK.x=null;ARC.spots.length=0;ARC.x=null;ARC.fr=null;CIN.on=false;akStop();if(JOB.cur)jobEnd();CAS.spots.length=0;CAS.x=null;CAS.fl=-1;CAS.rw=CAS.ww=null;const ent=(x,z,w,d,h,fm,kind,sd)=>{curDoors.add(sd[0]+','+sd[1]);inBuild(x,z,w,d,h,fm,kind,sd,8)};const M=metroMats(),C=CM,UB=C.UB,UC=M.c8,ICO=C.ICO;BAT=new Map();cityDec.length=0;
+function metroBuild(){MAPS.metro.cars=[];const tlLamps=[],tlNodes=[];let curDoors=new Set();INT.length=0;BLD.length=0;curBld=null;HOME.spots.length=0;HOME.x=null;CAR.g=null;CAR.on=false;DEC.g=null;JOBK.x=null;ARC.spots.length=0;ARC.x=null;ARC.fr=null;CIN.on=false;akStop();if(JOB.cur)jobEnd();CAS.spots.length=0;CAS.x=null;RNG.t.length=0;ARMS.x=null;CAS.fl=-1;CAS.rw=CAS.ww=null;const ent=(x,z,w,d,h,fm,kind,sd)=>{curDoors.add(sd[0]+','+sd[1]);inBuild(x,z,w,d,h,fm,kind,sd,8)};const M=metroMats(),C=CM,UB=C.UB,UC=M.c8,ICO=C.ICO;BAT=new Map();cityDec.length=0;
  const BC=[-80,-48,-16,16,48,80],RD=[-64,-32,0,32,64],RR=95,few=TOUCH?.6:1;
  const ck=(x,z)=>(x<0?0:1)+(z<0?0:2),B=(k,m,geo,x,z,mt,sh=true)=>bAdd(k+'|'+ck(x,z),m,geo,mt,null,sh);
  const pt=(x,z,ry,lx,lz)=>[x+lx*Math.cos(ry)+lz*Math.sin(ry),z-lx*Math.sin(ry)+lz*Math.cos(ry)];
@@ -2008,19 +2036,24 @@ function metroBuild(){MAPS.metro.cars=[];const tlLamps=[],tlNodes=[];let curDoor
   const c=document.createElement('canvas');c.width=512;c.height=160;const g=c.getContext('2d');g.fillStyle='#120a24';g.fillRect(0,0,512,160);g.strokeStyle='#35d8ff';g.lineWidth=6;g.strokeRect(6,6,500,148);g.textAlign='center';g.textBaseline='middle';g.shadowColor='#ff4fd0';g.shadowBlur=22;g.fillStyle='#ff8ad8';g.font='bold 74px Arial';g.fillText('ARCADE',256,56);g.shadowColor='#35d8ff';g.fillStyle='#9ae8ff';g.font='bold 48px Arial';g.fillText('& CINEMA',256,120);
   const sg=new THREE.Mesh(new THREE.PlaneGeometry(10,3.1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));sg.position.set(hx+w/2+.07,5.2,z);sg.rotation.y=Math.PI/2;world.add(sg);
   for(const sz of[-1,1])for(let i=0;i<6;i++)part('fl'+(i%4),M.flow[i%4],ICO,x,z,0,hx-x+w/2+1.1,.25,sz*(5.2+i*.5),.32,.22,.32)};
+ /* Metro Arms: the big gun store, a 15 m dark steel hall with a lit sign, door facing east towards your house. Showroom at the front, shooting range at the back */
+ const armsBlock=(x,z)=>{slab(x,z,M.pave,'walk');const w=15.4,d=16,H=7,hx=x+.6;ent(hx,z,w,d,H,M.off,'armory',[1,0]);roofKit(hx,z,w,d,H,false);ARMS.x=x;ARMS.z=z;ARMS.dx=hx+w/2+2.6;ARMS.dz=z;
+  const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.fillStyle='#16181c';g.fillRect(0,0,512,128);g.strokeStyle='#e8c070';g.lineWidth=6;g.strokeRect(6,6,500,116);g.textAlign='center';g.textBaseline='middle';
+  g.shadowColor='#ff4a3a';g.shadowBlur=18;g.fillStyle='#ff6a5a';g.font='bold 66px Arial';g.fillText('METRO ARMS',256,54);g.shadowBlur=0;g.fillStyle='#e8c070';g.font='bold 24px Arial';g.fillText('GUNS · AMMO · SHOOTING RANGE',256,104);
+  const sg=new THREE.Mesh(new THREE.PlaneGeometry(9,2.25),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));sg.position.set(hx+w/2+.07,5.3,z);sg.rotation.y=Math.PI/2;world.add(sg)};
  /* city plan: 6×6 blocks; centre 4 are parks around the roundabout */
- const inner=['glass','glass','glass','glass','glass','office','office','office','office','white','plaza'],outer=['brick','brick','brick','brick','shops','shops','shops','shops','shops','office','office','white','white','stucco','stucco','stucco','parking','parking','park','park'];
+ const inner=['glass','glass','glass','glass','office','office','office','office','white','plaza'],outer=['brick','brick','brick','brick','shops','shops','shops','shops','shops','office','office','white','white','stucco','stucco','stucco','parking','parking','park','park'];
  const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};shuf(inner);shuf(outer);
  for(const cz of BC)for(const cx of BC){curDoors=new Set();const ring=Math.max(Math.abs(cx),Math.abs(cz));let t;
-  if(cx===HOMEB[0]&&cz===HOMEB[1])t='home';else if(cx===CASB[0]&&cz===CASB[1])t='casino';else if(cx===ARCB[0]&&cz===ARCB[1])t='arcade';else if(ring===16)t='cpark';else if(cx===48&&cz===-48)t='land';else t=ring===48?inner.pop():outer.pop();
-  if(t==='home')homeBlock(cx,cz);else if(t==='casino')casinoBlock(cx,cz);else if(t==='arcade')arcadeBlock(cx,cz);else if(t==='cpark')park(cx,cz,Math.abs(cx)===Math.abs(cz)&&cx*cz>0);else if(t==='park')park(cx,cz,false);else if(t==='plaza')plazaB(cx,cz);else if(t==='parking')parking(cx,cz);
+  if(cx===HOMEB[0]&&cz===HOMEB[1])t='home';else if(cx===CASB[0]&&cz===CASB[1])t='casino';else if(cx===ARCB[0]&&cz===ARCB[1])t='arcade';else if(cx===ARMB[0]&&cz===ARMB[1])t='armory';else if(ring===16)t='cpark';else if(cx===48&&cz===-48)t='land';else t=ring===48?inner.pop():outer.pop();
+  if(t==='home')homeBlock(cx,cz);else if(t==='casino')casinoBlock(cx,cz);else if(t==='arcade')arcadeBlock(cx,cz);else if(t==='armory')armsBlock(cx,cz);else if(t==='cpark')park(cx,cz,Math.abs(cx)===Math.abs(cz)&&cx*cz>0);else if(t==='park')park(cx,cz,false);else if(t==='plaza')plazaB(cx,cz);else if(t==='parking')parking(cx,cz);
   else{slab(cx,cz,M.pave,'walk');if(t==='land')tower(cx,cz,true);else if(t==='glass')tower(cx,cz,false);else if(t==='office')office(cx,cz);else if(t==='white')white(cx,cz);else if(t==='brick')brick(cx,cz);else if(t==='shops')shops(cx,cz);else stucco(cx,cz)}
   /* sidewalk furniture + parked cars on every side */
   for(const[nx,nz]of[[1,0],[-1,0],[0,1],[0,-1]]){const ax=nz?1:0,az=nx?1:0,ry=Math.atan2(nx,nz),at=(o,t)=>[cx+nx*o+ax*t,cz+nz*o+az*t],green=t==='cpark'||t==='park',dr=curDoors.has(nx+','+nz);
    if(Math.random()<.07&&!green&&!dr){const[x,z]=at(8.6,0);shelter(x,z,ry)}else{const[x,z]=at(9.3,dr?4.7:0);lamp(x,z,nx,nz)}
    if(!green)for(const s of[-6.5,6.5]){if(Math.random()>few)continue;const[x,z]=at(9.1,s);pit(x,z);tree(x,z,rand(.8,1))}
    const r=dr?1:Math.random();if(r<.3){const[x,z]=at(8.9,s3());bench(x,z,ry)}else if(r<.5){const[x,z]=at(9.2,s3());bin(x,z)}else if(r<.62){const[x,z]=at(9.3,-3.3);hydrant(x,z)}
-   const outerEdge=Math.abs(cx+nx*10)>=90||Math.abs(cz+nz*10)>=90;for(const s of[-4.2,4.2])if(Math.random()<(outerEdge||((t==='home'||t==='arcade')&&nx===1)?0:.32)){const[x,z]=at(11.2,s);car(x,z,ry+Math.PI/2+(Math.random()<.5?0:Math.PI))}}}
+   const outerEdge=Math.abs(cx+nx*10)>=90||Math.abs(cz+nz*10)>=90;for(const s of[-4.2,4.2])if(Math.random()<(outerEdge||((t==='home'||t==='arcade'||t==='armory')&&nx===1)?0:.32)){const[x,z]=at(11.2,s);car(x,z,ry+Math.PI/2+(Math.random()<.5?0:Math.PI))}}}
  function s3(){return Math.random()<.5?-3.2:3.2}
  /* street lamp glow after dark: one additive point cloud, faded in by the day/night cycle */
  {const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(lampP,3));const gp=new THREE.Points(gg,new THREE.PointsMaterial({map:flashT,color:0xffd9a0,size:7,sizeAttenuation:true,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));gp.frustumCulled=false;gp.visible=false;world.add(gp);DN.glow=gp;nlBuild(lampP)}
@@ -2057,7 +2090,7 @@ MAPS.metro={name:'Metro City',A:100,peace:true,clouds:1,exposure:1.02,sunDir:MSU
 function peaceKit(){znReset();/* unarmed: 'pistol' is only a hidden placeholder so the weapon code keeps a valid item; fire/reload/skills/chest/upgrades are blocked while PEACE() */inv=['pistol'];lv={pistol:1};ammoOf={pistol:12};resOf={pistol:36};
 
  if(mapId==='metro'){const sv=LSget('duskMetroCoins',null);coins=sv==null?BALANCE.metro.start:Math.max(0,Math.floor(+sv)||0);setTimeout(()=>state==='play'&&mapId==='metro'&&goalsCheck(),3000);JOB.coinSave=coins;JOB.streak=0}else coins=99999;
- wave=0;waveBreak=0;toSpawn=[];bhCharges=0;CUS=false;equip('pistol');document.body.classList.add('unarmed');$('bUp').textContent='BAG';if(G)G.g.visible=false;lastHud='';msg(MAPS[mapId].name,mapId==='metro'?'Earn coins with deliveries at the job board · your house is on your left · U = bag':'No weapons · your house is on your left · shops sell food, medicine & books · U = bag',4.5)}
+ wave=0;waveBreak=0;toSpawn=[];bhCharges=0;CUS=false;equip('pistol');document.body.classList.add('unarmed');$('bUp').textContent='BAG';if(G)G.g.visible=false;lastHud='';msg(MAPS[mapId].name,mapId==='metro'?'Earn coins with deliveries at the job board · your house is on your left · U = bag':'No weapons · your house is on your left · shops sell food, medicine & books · U = bag',4.5);gunArm(true)}
 function brewPlace(M){const ST=M.start||[0,0];BM.length=0;buildGrid();const reach=()=>{const R=new Uint8Array(GN*GN),q=fq;let h=0,t=0,n=0;const s=gi(ST[0],ST[1]);if(s<0||grid[s])return{R,n:0};R[s]=1;q[t++]=s;
   while(h<t){const c=q[h++],ci=c%GN,cj=(c/GN)|0;n++;for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){const ni=ci+di,nj=cj+dj;if(ni<0||nj<0||ni>=GN||nj>=GN)continue;const m=nj*GN+ni;if(R[m]||grid[m])continue;R[m]=1;q[t++]=m}}return{R,n}};
  let base=reach();const cand=[],step=2;
@@ -2957,7 +2990,7 @@ shotGeo.setAttribute('position',new THREE.BufferAttribute(shotPos,3));shotGeo.se
 const shotLines=new THREE.LineSegments(shotGeo,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));shotLines.frustumCulled=false;scene.add(shotLines);
 const faceN=h=>h.face?_fn.copy(h.face.normal).transformDirection(h.object.matrixWorld):null;
 const _hipV=new V3();function updShots(dt){if(!shots.length){shotGeo.setDrawRange(0,0);return}
- const list=solids.concat(propMeshes);for(const z of zombies)list.push(z.hit);if(PEACE()){for(const q of npcs)list.push(q.hm);for(const S of trSets)if(S.list.length)list.push(S.body)}let n=0;
+ const list=solids.concat(propMeshes);for(const z of zombies)list.push(z.hit);if(PEACE()){for(const q of npcs)list.push(q.hm);for(const S of trSets)if(S.list.length)list.push(S.body);for(const q of RNG.t)list.push(q.hm[0],q.hm[1])}let n=0;
  for(let i=shots.length-1;i>=0;i--){const b=shots[i];if(b.dead){shots.splice(i,1);continue}
   b.v.y-=b.g*dt;const sp=b.v.length(),step=sp*dt;_sd.copy(b.v).divideScalar(sp);bray.set(b.p,_sd);bray.far=step;let end=null,ric=false;
   for(const h of bray.intersectObjects(list,false)){const ud=h.object.userData,z=ud.z;
@@ -2965,6 +2998,7 @@ const _hipV=new V3();function updShots(dt){if(!shots.length){shotGeo.setDrawRang
     if(b.burn&&!k)ignite(z,b.burn,3);zWound(z,b.dmg);if(head&&k&&b.dmg>=100&&z.headP.visible){z.headP.visible=false;burst(_sh,0x7fb050,18,6,.8);burst(_sh,0x3a2a22,8,5,.8)}if(k)lastKillT=T;hitT=.18;$('hit').className=(T-lastKillT<.2?'k':'')+(head?' h':'');burst(h.point,0x7fb050,4,4,.3);if(head&&!k)score+=5;if(k)sfx.kill(head);else if(T-lastHitS>.04){head?sfx.hitH():sfx.hit();lastHitS=T}
     if(--b.pierce<=0){end=h.point;break}}
    else if(ud.vl){const nn=faceN(h)||UPV;trHit(ud.vl[h.instanceId],h.point);sparks(h.point,nn,0xffd080,6,6);s3(h.point,()=>sfx.ric(h.point),{roll:0,dur:.4});end=h.point;break}
+   else if(ud.rng){const nn=faceN(h)||UPV;rngHit(ud.rng);sparks(h.point,nn,0xffe0a0,6,6);end=h.point;break}
    else if(ud.npc){const q=ud.npc;if(b.hs.has(q))continue;b.hs.add(q);npcHit(q,h.point);burst(h.point,0xffe8d0,4,3,.25);end=h.point;break}
    else if(ud.prop){const pr=ud.prop;if(!pr.g.parent)continue;pImpulse(pr,h.point,_pv2.copy(_sd).multiplyScalar(b.dmg*.06));const nn=faceN(h)||UPV,mt=pr.k.snd==='metal';propHole(pr,h.point,nn,.1+b.dmg*.002);
     sparks(h.point,nn,mt?0xffd080:pr.k.snd==='wood'?0xc98a58:0x3a3a3a,mt?6:4,mt?6:3);if(mt)pSnd(pr,5);if(pr.ex&&!pr.fuse){pr.hp-=b.dmg;if(pr.hp<=0)pr.fuse=.06}end=h.point;break}
@@ -4400,7 +4434,7 @@ function update(dt){
  nearChest=!PEACE()&&Math.hypot(P.pos.x-CH.x,P.pos.z-CH.z)<2.6;
  nearGen=-1;if(mapId==='port'&&PT&&!nearChest){for(let i=0;i<PT.gens.length;i++){const g=PT.gens[i];if(!g.on&&Math.hypot(P.pos.x-g.x,P.pos.z-g.z)<3.4){nearGen=i;break}}if(nearGen<0&&PT.craneOn&&Math.hypot(P.pos.x-PT.panel.x,P.pos.z-PT.panel.z)<3)nearGen=10}
  nearBrew=nearChest||nearGen>=0?-1:brewNear();
- if(PEACE()){npcTick(dt);trTick(dt);polTick(dt);znTick(dt);tlTick();bldTick();jobTick(dt);decTick(dt);cinTick(dt)}else nearNpc=nearHome=null;
+ if(PEACE()){npcTick(dt);trTick(dt);polTick(dt);znTick(dt);rngTick(dt);tlTick();bldTick();jobTick(dt);decTick(dt);cinTick(dt)}else nearNpc=nearHome=null;
  hurtV=Math.max(0,hurtV-dt*1.4);hitT-=dt;
 }
 function effects(dt){mapEffects(dt);atmTick(dt);fireFxTick(dt);
@@ -4451,7 +4485,7 @@ function hud(){
  rc.fillStyle='rgba(27,21,32,.55)';rc.beginPath();rc.arc(R,R,R-2,0,7);rc.fill();rc.strokeStyle='rgba(243,192,138,.5)';rc.lineWidth=3;rc.stroke();
  rc.strokeStyle='rgba(243,192,138,.2)';rc.beginPath();rc.arc(R,R,R/2,0,7);rc.stroke();
  const dot=(x,z,col,s,sq)=>{const dx=x-P.pos.x,dz=z-P.pos.z;let px=(dx*cy-dz*sy)*sc,py=(dx*sy+dz*cy)*sc;const d2=Math.hypot(px,py);if(d2>R-10){px*=(R-10)/d2;py*=(R-10)/d2}rc.fillStyle=col;rc.beginPath();if(sq===2){rc.moveTo(R+px,R+py-s*1.25);rc.lineTo(R+px+s,R+py-s*.2);rc.lineTo(R+px+s,R+py+s);rc.lineTo(R+px-s,R+py+s);rc.lineTo(R+px-s,R+py-s*.2);rc.closePath()}else if(sq)rc.rect(R+px-s,R+py-s,s*2,s*2);else rc.arc(R+px,R+py,s,0,7);rc.fill()};
- if(!PEACE())dot(CH.x,CH.z,'#ffc83a',8,1);else{if(JOB.cur)dot(JOB.cur.x,JOB.cur.z,'#47e0ff',8,1);else if(JOBK.x!=null)dot(JOBK.x,JOBK.z,'#8fd0ff',5,1);if(HOME.x!=null)dot(HOME.x,HOME.z,'#5fe08a',7,2);for(const b of BLD)if(b.kind==='guns')dot(b.cx,b.cz,'#ff5a5a',5,1);if(CAS.x!=null)dot(CAS.x,CAS.z,'#ffd24a',6,1)}for(const k of pickups)dot(k.g.position.x,k.g.position.z,k.bh?'#c07bff':k.ammo?'#f2c94c':pl.heal,k.bh?7:5,!k.bh);
+ if(!PEACE())dot(CH.x,CH.z,'#ffc83a',8,1);else{if(JOB.cur)dot(JOB.cur.x,JOB.cur.z,'#47e0ff',8,1);else if(JOBK.x!=null)dot(JOBK.x,JOBK.z,'#8fd0ff',5,1);if(HOME.x!=null)dot(HOME.x,HOME.z,'#5fe08a',7,2);for(const b of BLD)if(b.kind==='guns'||b.kind==='armory')dot(b.cx,b.cz,'#ff5a5a',b.kind==='armory'?7:5,1);if(CAS.x!=null)dot(CAS.x,CAS.z,'#ffd24a',6,1)}for(const k of pickups)dot(k.g.position.x,k.g.position.z,k.bh?'#c07bff':k.ammo?'#f2c94c':pl.heal,k.bh?7:5,!k.bh);
  hudSkills();
  for(const z of zombies)dot(z.p.x,z.p.z,z.elite?'#c06bff':z.type==='spitter'?pl.spit:pl.foe,z.type==='tank'||z.elite?9:6);
  for(const a of allies)if(!a.hid)dot(a.p.x,a.p.z,pl.ally,a.kind==='demon'?9:5);
@@ -4775,7 +4809,7 @@ function npcInstFill(){if(!npcIM.length)return;const at=new Map();for(const im o
  for(const im of npcIM){im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true}}
 const NPC_SKIN=[0xf1c8a0,0xe0ac80,0xc68b5e,0x9a6a44,0x6b4429,0xfadcbc],NPC_SHIRT=[0xc84a4a,0x3b6fb5,0x3f9a5a,0xe0b030,0x8a5aa8,0xe8e8e8,0x2a2a30,0xd8782a,0x2fa3a3,0xcc6a9a,0x5a7a3a],NPC_PANTS=[0x2a3550,0x3a3a3e,0x5a4a3a,0x1e2a44,0x6a6a70,0x7a6a50],NPC_HAIR=[0x201810,0x4a3020,0x8a6a3a,0xc8a050,0x666666,0xb04a2a,0x111111];
 const NPC_HI=['Hello there!','Nice weather today!','Welcome to Metro City!','Lovely day for a walk.','Good to see a friendly face.','No weapons here, just peace.','Morning!','Stay safe out there!','Have a great day!','Hi! Enjoying the city?'];
-const NPC_TALK=['The fountain park is lovely.','The fountain on the roundabout is lovely.','I love this city. So quiet.','Traffic lights never change here.','Good thing you came unarmed.','There are no zombies in town. Thank goodness.','The skyline looks great at dusk.','Best coffee is by the plaza.','Watch out for the parked cars.','I just moved here last week.','Ever been to the docks? Scary place.','Nice outfit. Very tactical.'];
+const NPC_TALK=['The fountain park is lovely.','The fountain on the roundabout is lovely.','I love this city. So quiet.','Traffic lights never change here.','Have you seen Metro Arms? Huge gun store.','There are no zombies in town. Thank goodness.','The skyline looks great at dusk.','Best coffee is by the plaza.','Watch out for the parked cars.','I just moved here last week.','Ever been to the docks? Scary place.','Nice outfit. Very tactical.'];
 const NPC_FEAR=['Aaah!','Run!','Gun!','Help!','Get down!','Not again!','Somebody call the police!','Run for cover!'];
 const npcBubT={},npcHitG=new THREE.BoxGeometry(.6,1.8,.5),npcHitM=new THREE.MeshBasicMaterial({visible:false});
 function npcBub(txt){if(npcBubT[txt])return npcBubT[txt];const c=document.createElement('canvas'),x=c.getContext('2d'),f='bold 28px system-ui,Arial,sans-serif';x.font=f;const w=Math.ceil(x.measureText(txt).width)+36,h=54;c.width=w;c.height=h;x.font=f;
@@ -4810,7 +4844,7 @@ function npcSpawn(){npcClear();scene.add(npcG);const N=Math.round((TOUCH?22:38)*
  for(const o of INT){const n=npcMake();n.stay=true;n.x=n.lx=o.x;n.z=n.lz=o.z;n.y=o.y!=null?o.y:.15;n.yaw=o.yaw;n.st='idle';n.t=1e9;n.lines=o.lines;n.hi=o.hi;n.shop=MSHOPS[o.kind]?o.kind:null;n.g.position.set(o.x,n.y,o.z);n.g.rotation.y=o.yaw;npcs.push(n)}
  npcInstBuild()}
 function npcScare(x,z,R){if(!PEACE())return;for(const n of npcs){const d=Math.hypot(n.x-x,n.z-z);if(d>R)continue;if(n.stay){if(n.bt<=0)npcSay(n,pick(['Eek!','Hey! Not in here!','Please, no shooting!']),2.2);continue}const was=n.st==='flee';n.st='flee';n.t=5+Math.random()*3;n.stuck=0;n.lx=n.x;n.lz=n.z;n.sx=n.x-x;n.sz=n.z-z;const l=Math.hypot(n.sx,n.sz)||1;n.sx/=l;n.sz/=l;if(!was&&(n.bt<=0||Math.random()<.5))npcSay(n,pick(NPC_FEAR),2.2)}}
-function npcHit(n,pt){if(n.stay){npcSay(n,pick(['Hey! Watch it!','Ow! Why?!']),2.2);return}npcScare(pt.x,pt.z,14);n.st='flee';n.t=7;npcSay(n,pick(['Ow!','I am hit!','Why?!','Stop shooting!']),2.4)}
+function npcHit(n,pt){if(!ZN.on)polHeat(14,'You shot at a person',1);if(n.stay){npcSay(n,pick(['Hey! Watch it!','Ow! Why?!']),2.2);return}npcScare(pt.x,pt.z,14);n.st='flee';n.t=7;npcSay(n,pick(['Ow!','I am hit!','Why?!','Stop shooting!']),2.4)}
 function npcTalk(){const n=nearNpc;if(!n||n.st==='flee')return;if(n.shop){shopOpen(n.shop,n);return}n.st='talk';n.t=3.4;n.cool=30;npcSay(n,pick(n.lines||NPC_TALK),3.4)}
 const npcAng=a=>{a%=6.2832;return a>3.1416?a-6.2832:a<-3.1416?a+6.2832:a};
 function npcTick(dt0){if(inVoid||!npcs.length)return;let near=null,nd=3.2;
@@ -4895,7 +4929,7 @@ const IT={
   'CROSSWALK\nRed light. A hundred strangers wait.\nGreen light. A hundred stories cross\nand never meet again.',
   'LAST TRAM\nThe streets are washed with amber light.\nSomewhere a window closes softly.\nThe city breathes out, and so do I.']}};
 const MSHOPS={cafe:{n:'Café',i:['coffee','tea','croissant','cake','juice']},store:{n:'Market',i:['water','sandwich','apple','chips','energy']},
- pharmacy:{n:'Pharmacy',i:['pain','band','kit','vit','syrup']},books:{n:'Bookshop',i:['b1','b2','b3','b4','b5','b6']},bar:{n:'Casino Bar',i:['cocktail','mocktail','soda','champagne']},guns:{n:'Gun Shop',i:[]}};
+ pharmacy:{n:'Pharmacy',i:['pain','band','kit','vit','syrup']},books:{n:'Bookshop',i:['b1','b2','b3','b4','b5','b6']},bar:{n:'Casino Bar',i:['cocktail','mocktail','soda','champagne']},guns:{n:'Gun Shop',i:[]},armory:{n:'Metro Arms',i:[]}};
 const SHK=['cafe','books','pharmacy','store','guns','cafe','pharmacy','books'];let shI=0;const shopKind=()=>SHK[shI++%SHK.length];
 let BAG={},SHP={v:'',k:'',npc:null,id:null,pg:0,note:''};const READ=new Set(),mSpd={t:0,k:1},bagCount=()=>Object.values(BAG).reduce((a,b)=>a+b,0);
 const HOME_TXT={bed:'Sleep in your bed',shelf:'Browse your bookshelf',stash:'Open your storage chest',slot:'Play the slot machine',vip:'Play the VIP slot · high stakes',roul:'Play roulette',bj:'Play blackjack',get wheel(){return CS.wspin?'The wheel is spinning…':'Spin the Wheel of Fortune · '+csF(WCOST)+' chips'},lift:'Take the elevator',cash:'Cashier · buy or cash out chips',jobs:'Open the job board',car:'Get in your car',carx:'Get out of the car',ak_snake:'Play Snake · 10 chips',ak_mole:'Play Whack-a-Mole · 10 chips',ak_mem:'Play Memory Match · 10 chips',ak_brk:'Play Brick Breaker · 10 chips',ak_cin:'Cinema tickets · 30 coins'};
@@ -4915,7 +4949,7 @@ function shopRender(){const L=$('shL'),T=$('shT'),S=$('shS'),nav=$('shNav'),btn=
  if(SHP.v==='bag'){T.textContent='Your bag';S.innerHTML=`Coins: <b>${coins}</b> · ${bagCount()} item${bagCount()===1?'':'s'} · press <kbd>${KN('bag')}</kbd> or Esc to close`;
   const ids=Object.keys(BAG).filter(i=>BAG[i]>0);L.innerHTML=ids.length?ids.map(id=>row(id,`<button class="upb" type="button" data-a="use" data-i="${id}"><span>${IT[id].k==='book'?'Read':IT[id].k==='med'?'Take':IT[id].k==='drink'?'Drink':'Eat'}</span></button>`)).join(''):'<div class="empty">Your bag is empty. Visit a shop and buy something.</div>';
   nav.innerHTML=(PEACE()?btn('j_phone','📱 Call a taxi'):'')+btn('close','Close bag');return}
- if(SHP.k==='guns')return gunRender(L,T,S,nav,btn);
+ if(SHP.k==='guns'||SHP.k==='armory')return gunRender(L,T,S,nav,btn);
  const sh=MSHOPS[SHP.k];T.textContent=sh.n;S.innerHTML=`Coins: <b>${coins}</b> · Bag: ${bagCount()} item${bagCount()===1?'':'s'} · press <kbd>${KN('bag')}</kbd> for your bag`;
  L.innerHTML=sh.i.map(id=>{const t=IT[id],own=t.k==='book'&&BAG[id];return row(id,`<button class="upb" type="button" data-a="buy" data-i="${id}" ${own||coins<t.p?'disabled':''}><span>${own?'Owned':'Buy'}</span><em>${t.p} coins</em></button>`)}).join('');
  nav.innerHTML=btn('bag','Open bag')+btn('close','Leave')}
@@ -4927,7 +4961,7 @@ function homeRender(L,T,S,nav,btn,row){homeLoad();const nOf=o=>Object.values(o).
  L.innerHTML='<div class="shh">In your bag · '+nOf(Object.fromEntries(bag.map(i=>[i,BAG[i]])))+'</div>'+(bag.length?bag.map(id=>rowB(id,BAG[id],'store','Store')).join(''):'<div class="empty">Nothing to store. Books go on your bookshelf.</div>')
   +'<div class="shh">In the chest · '+nOf(Object.fromEntries(st.map(i=>[i,HST[i]])))+'</div>'+(st.length?st.map(id=>rowB(id,HST[id],'take','Take')).join(''):'<div class="empty">The chest is empty.</div>');
  nav.innerHTML=btn('close','Close')}
-function shopAct(a,id){if(a==='close'){closeUpg();return}if(a.startsWith('d_')){decAct(a,id);return}if(a.startsWith('k_')){akAct(a,id);return}if(a.startsWith('c_')){csAct(a,id);return}if(a==='g_buy'){gunBuy(id);return}if(a.startsWith('j_')){if(a==='j_phone'){if(ZN.on){msg('No taxis tonight','The drivers are hiding from the zombies',2.2);return}SHP.v='jb_taxi';SHP.note='';shopRender();return}jobAct(a,id);return}
+function shopAct(a,id){if(a==='close'){closeUpg();return}if(a.startsWith('d_')){decAct(a,id);return}if(a.startsWith('k_')){akAct(a,id);return}if(a.startsWith('c_')){csAct(a,id);return}if(a==='g_buy'){gunBuy(id);return}if(a==='g_ammo'){gunAmmo([id]);return}if(a==='g_ammoAll'){gunLoad();gunAmmo([...GOWN]);return}if(a.startsWith('j_')){if(a==='j_phone'){if(ZN.on){msg('No taxis tonight','The drivers are hiding from the zombies',2.2);return}SHP.v='jb_taxi';SHP.note='';shopRender();return}jobAct(a,id);return}
  if(a==='store'||a==='take'){homeLoad();const from=a==='store'?BAG:HST,to=a==='store'?HST:BAG;if(!from[id])return;if(--from[id]<=0)delete from[id];to[id]=(to[id]||0)+1;homeSave();SHP.note=(a==='store'?'Stored ':'Took ')+IT[id].n+'.';shopRender();return}
  if(a==='readlib'){homeLoad();if(!LIB.has(id))return;SHP.v='read';SHP.id=id;SHP.pg=0;SHP.ret='shelf';READ.add(id);shopRender();return}
  if(a==='buy'){const t=IT[id];if(!t||coins<t.p||(t.k==='book'&&BAG[id]))return;coins-=t.p;BAG[id]=(BAG[id]||0)+1;if(t.k==='book'){homeLoad();LIB.add(id);homeSave()}sfx.coin();SHP.note='Bought '+t.n+' · '+t.p+' coins. '+pick(['Thank you!','Enjoy!','Come again!','Good choice!'])}
@@ -5041,7 +5075,7 @@ function goalsHtml(){gdLoad();const G=BALANCE.metro.goals,n=G.filter(g=>GDONE.ha
 function jobFail(){jobEnd();JOB.streak=0;msg('Too slow!','The customer cancelled the delivery',3)}
 function jobTick(dt){const J=JOB.cur;if(!J)return;J.t-=dt;J.bm.material.opacity=.22+Math.sin(T*3)*.06;J.ring.scale.setScalar(1+Math.sin(T*3)*.08);
  if(Math.hypot(J.x-P.pos.x,J.z-P.pos.z)<2.6&&Math.abs(P.pos.y-J.y)<3)jobDone();else if(J.t<=0)jobFail()}
-const TAXI=()=>{const L=[{n:'Your house',x:-6.9,z:16},{n:'Grand Casino',x:6.9,z:-16},{n:'Job board',x:JOBK.x!=null?JOBK.x-1.7:0,z:JOBK.z!=null?JOBK.z:14}];if(ARC.x!=null)L.push({n:'Arcade & Cinema',x:ARC.dx,z:ARC.dz});return L.map(o=>Object.assign(o,{p:Math.round(10+Math.hypot(o.x-P.pos.x,o.z-P.pos.z)*.25)}))};
+const TAXI=()=>{const L=[{n:'Your house',x:-6.9,z:16},{n:'Grand Casino',x:6.9,z:-16},{n:'Job board',x:JOBK.x!=null?JOBK.x-1.7:0,z:JOBK.z!=null?JOBK.z:14}];if(ARC.x!=null)L.push({n:'Arcade & Cinema',x:ARC.dx,z:ARC.dz});if(ARMS.x!=null)L.push({n:'Metro Arms',x:ARMS.dx,z:ARMS.dz});return L.map(o=>Object.assign(o,{p:Math.round(10+Math.hypot(o.x-P.pos.x,o.z-P.pos.z)*.25)}))};
 function jobRender(L,T,S,nav,btn){const v=SHP.v;
  if(v==='jb_taxi'){T.textContent='Taxi';S.innerHTML=`Coins: <b>${csF(coins)}</b> · the driver takes you straight there`;
   L.innerHTML=TAXI().map((o,i)=>`<div class="ur"><div class="ui" style="font-size:38px;text-align:center">🚕</div><div class="un"><b>${o.n}</b><small>About ${Math.round(Math.hypot(o.x-P.pos.x,o.z-P.pos.z))} m away</small></div><div class="ub"><button class="upb" type="button" data-a="j_taxi" data-i="${i}" ${coins<o.p?'disabled':''}><span>Ride</span><em>${o.p} coins</em></button></div></div>`).join('');nav.innerHTML=btn('bag','Back to bag')+btn('close','Close');return}
@@ -5407,17 +5441,48 @@ function carSnd(dt){if(!ac)return;const on=CAR.on&&state==='play'&&mapId==='metr
  CSND.off=0;const v=Math.abs(CAR.v),thr=Math.abs(CAR.iz)>.05?1:0,span=6.5,gear=Math.min(4,Math.floor(v/span)),r=gear>=4?Math.min(1,(v-4*span)/9):(v-gear*span)/span,rpm=.18+r*.62+thr*.12,f0=28+rpm*82;
  CSND.o1.frequency.setTargetAtTime(f0,t,.06);CSND.o2.frequency.setTargetAtTime(f0*.5,t,.06);CSND.f.frequency.setTargetAtTime(260+rpm*1100+thr*300,t,.08);CSND.g.gain.setTargetAtTime(.045+thr*.04+Math.min(v,25)*.0016,t,.08);
  const turn=Math.abs(CAR.ix)>.6&&v>12,brake=CAR.iz<-.05&&CAR.v>9;if((turn||brake)&&(CSND.sq-=dt)<=0){CSND.sq=.11;nz(.16,rand(1900,2500),6,.05*Math.min(1,v/20),'bandpass')}}
-/* Gun Shop (Metro City): buy weapons with coins. City law keeps them in the shop safe until Zombie Night; every gun you own is handed to you when an outbreak starts, with full ammo. Owned guns are saved on this device. */
-const GSHOP=Object.entries(BALANCE.metro.guns);let GOWN=null;
-const gunLoad=()=>{if(!GOWN)GOWN=new Set((LSget('duskMetroGuns',[])||[]).filter(id=>W[id]&&GSHOP.some(g=>g[0]===id)))},gunSave=()=>LSput('duskMetroGuns',[...GOWN]);
-function znGive(id){if(!W[id])return;if(!inv.includes(id))inv.push(id);lv[id]=lv[id]||1;ammoOf[id]=W[id].mag;resOf[id]=Math.round((W[id].mx||W[id].mag*4)*.8)}
-function gunInfo(id){const w=W[id];return 'Damage '+w.dmg+(w.pel?' × '+w.pel+' pellets':'')+' · '+w.mag+' per magazine'+(w.scope?' · scope':'')}
-function gunRender(L,T,S,nav,btn){gunLoad();T.textContent='Gun Shop';S.innerHTML=`Coins: <b>${csF(coins)}</b> · ${GOWN.size} of ${GSHOP.length} guns owned`;
- L.innerHTML='<div class="shh">'+(ZN.on?'Zombie Night is on · what you buy is yours right away':'City law: guns stay in our safe until an outbreak · at 22:00 on Zombie Night you get every gun you own, with full ammo')+'</div>'+GSHOP.map(([id,p])=>{const own=GOWN.has(id);return `<div class="ur"><div class="ui" style="font-size:38px;text-align:center">🔫</div><div class="un"><b>${W[id].n}${own?' · owned ✓':''}</b><small>${gunInfo(id)}</small></div><div class="ub"><button class="upb" type="button" data-a="g_buy" data-i="${id}" ${own||coins<p?'disabled':''}><span>${own?'Owned':'Buy'}</span><em>${csF(p)} coins</em></button></div></div>`}).join('');
- nav.innerHTML=btn('close','Leave')}
-function gunBuy(id){gunLoad();const g=GSHOP.find(q=>q[0]===id);if(!g||GOWN.has(id))return;if(coins<g[1]){SHP.note='Not enough coins';shopRender();return}
+/* Gun Shops (Metro City): buy guns and ammo with coins. Every gun shop sells the basic guns; Metro Arms, the big store next to your
+   house, also sells the rest and has a shooting range. Guns you own are yours to carry at any time in Metro City, day or night, and
+   are saved on this device. Every run starts them with full ammo; after that, buy ammo at a counter or pick it up from zombies. */
+const GSHOP=Object.entries(BALANCE.metro.guns),GARMORY=Object.entries(BALANCE.metro.armory),GALL=GARMORY.slice(0,1).concat(GSHOP,GARMORY.slice(1));let GOWN=null;
+const gunLoad=()=>{if(!GOWN)GOWN=new Set((LSget('duskMetroGuns',[])||[]).filter(id=>W[id]&&GALL.some(g=>g[0]===id)))},gunSave=()=>LSput('duskMetroGuns',[...GOWN]);
+const gunRes=id=>Math.round((W[id].mx||W[id].mag*4)*.8),gunAmmoP=id=>{const g=GALL.find(q=>q[0]===id);return Math.max(BALANCE.metro.ammoMin,Math.round((g?g[1]:300)*BALANCE.metro.ammo))},
+ gunFull=id=>(ammoOf[id]||0)>=W[id].mag&&(resOf[id]||0)>=gunRes(id);
+function znGive(id){if(!W[id])return;if(!inv.includes(id))inv.push(id);lv[id]=lv[id]||1;ammoOf[id]=W[id].mag;resOf[id]=gunRes(id)}
+/* carry every gun you own. full: refill them (a new run). Outside Zombie Night only owned guns stay in your hands */
+function gunArm(full){if(mapId!=='metro'||!PEACE())return;gunLoad();const own=[...GOWN];
+ if(!own.length){GARM=false;if(!ZN.on)document.body.classList.add('unarmed');return}
+ for(const id of own){if(!inv.includes(id))inv.push(id);lv[id]=lv[id]||1;if(full||ammoOf[id]==null){ammoOf[id]=W[id].mag;resOf[id]=gunRes(id)}}
+ if(!ZN.on){inv=inv.filter(id=>GOWN.has(id));if(!inv.includes(cur)){cur='';equip(inv[0])}}
+ GARM=true;document.body.classList.remove('unarmed');lastHud=''}
+function gunInfo(id){const w=W[id];return 'Damage '+w.dmg+(w.pel?' × '+w.pel+' pellets':'')+(w.boom?' · explodes':'')+' · '+w.mag+' per magazine'+(w.scope?' · scope':'')}
+const GUN_IC={pistol:'🔫',revolver:'🔫',smg:'🔫',ar:'🎯',shotgun:'💥',sniper:'🔭',minigun:'⚙️',plasma:'⚡',rocket:'🚀'};
+function gunRender(L,T,S,nav,btn){gunLoad();const big=SHP.k==='armory',list=big?GALL:GSHOP;T.textContent=big?'Metro Arms':'Gun Shop';
+ S.innerHTML=`Coins: <b>${csF(coins)}</b> · ${GOWN.size} of ${GALL.length} guns owned`;
+ const row=(id,b,own)=>`<div class="ur"><div class="ui" style="font-size:38px;text-align:center">${GUN_IC[id]||'🔫'}</div><div class="un"><b>${W[id].n}${own?' · owned ✓':''}</b><small>${gunInfo(id)}</small></div><div class="ub">${b}</div></div>`;
+ const ammo=[...GOWN].filter(id=>W[id]),need=ammo.filter(id=>!gunFull(id)),all=need.reduce((s,id)=>s+gunAmmoP(id),0);
+ L.innerHTML='<div class="shh">'+(big?'The biggest gun store in town · every gun you own is yours to carry, day and night · shooting range at the back':'Guns you buy are yours to carry, day and night · Metro Arms, next to your house, sells even more')+'</div>'
+  +list.map(([id,p])=>{const own=GOWN.has(id);return row(id,`<button class="upb" type="button" data-a="g_buy" data-i="${id}" ${own||coins<p?'disabled':''}><span>${own?'Owned':'Buy'}</span><em>${csF(p)} coins</em></button>`,own)}).join('')
+  +(big?'':'<div class="empty">Looking for a minigun, a plasma ray or a rocket launcher? Visit Metro Arms.</div>')
+  +'<div class="shh">Ammo · a full refill for a gun you own</div>'
+  +(ammo.length?ammo.map(id=>{const f=gunFull(id);return row(id,`<button class="upb" type="button" data-a="g_ammo" data-i="${id}" ${f||coins<gunAmmoP(id)?'disabled':''}><span>${f?'Full':'Refill'}</span><em>${csF(gunAmmoP(id))} coins</em></button>`,false)}).join(''):'<div class="empty">Buy a gun first, then come back for ammo.</div>');
+ nav.innerHTML=(need.length>1?btn('g_ammoAll','Refill all · '+csF(all)+' coins',coins<all?'disabled':''):'')+btn('bag','Open bag')+btn('close','Leave')}
+function gunBuy(id){gunLoad();const g=GALL.find(q=>q[0]===id);if(!g||GOWN.has(id))return;if(SHP.k!=='armory'&&!GSHOP.some(q=>q[0]===id))return;if(coins<g[1]){SHP.note='Not enough coins';shopRender();return}
  coins-=g[1];LSput('duskMetroCoins',coins);GOWN.add(id);gunSave();sfx.coin();goalsCheck();
- if(ZN.on){znGive(id);lastHud='';SHP.note=W[id].n+' bought · it is yours now'}else SHP.note=W[id].n+' bought · you get it when Zombie Night starts';shopRender()}
+ znGive(id);gunArm(false);equip(id);SHP.note=W[id].n+' bought · it is yours now, with full ammo';shopRender()}
+function gunAmmo(ids){let paid=0,n=0;for(const id of ids){if(!GOWN.has(id)||!W[id]||gunFull(id))continue;const p=gunAmmoP(id);if(coins<p)break;coins-=p;paid+=p;n++;
+  if(!inv.includes(id))inv.push(id);ammoOf[id]=Math.max(ammoOf[id]||0,W[id].mag);resOf[id]=gunRes(id)}
+ if(!n){SHP.note='Not enough coins';shopRender();return}LSput('duskMetroCoins',coins);sfx.coin();lastHud='';SHP.note=(n>1?'Ammo for '+n+' guns':'Ammo for the '+W[ids[0]].n)+' · '+csF(paid)+' coins';shopRender()}
+/* Metro Arms shooting range: steel targets at the back of the store (built in interiors.js). A hit knocks one down with a ping;
+   it springs back up after a moment. Practice only: the range pays nothing, so it cannot be farmed */
+function rngHit(q){if(q.down>0)return;q.down=2.5;RNG.n++;tone(1300,900,.12,.07,'triangle');if(RNG.n%10===0)msg('🎯 '+RNG.n+' targets down','Nice shooting!',1.4)}
+function rngTick(dt){for(const q of RNG.t){if(q.down>0)q.down-=dt;const a=q.down>.35?-1.45:0;q.a+=(a-q.a)*Math.min(1,dt*(a<0?18:6));q.t.rotation.x=q.a}}
+/* test hook (tests/arms.mjs): read the gun state, set coins, stand at a spot, aim at a range target */
+window.__duskArms={state:()=>{gunLoad();return{store:ARMS.x!=null?[ARMS.dx,ARMS.dz]:null,clerk:(INT.find(o=>o.kind==='armory')||{}).x!=null?(o=>[o.x,o.z])(INT.find(o=>o.kind==='armory')):null,own:[...GOWN],inv:inv.slice(),cur,ammo:ammoOf[cur],res:resOf[cur],arm:ARM(),unarmed:document.body.classList.contains('unarmed'),coins,targets:RNG.t.map(q=>{q.t.getWorldPosition(_aimV);return[+_aimV.x.toFixed(2),+_aimV.z.toFixed(2)]}),hits:RNG.n,stars:POL.stars,inside:curBld?curBld.name:null,zn:ZN.on,pend:ZN.pend,h:+DN.h.toFixed(2)}},
+ coins(n){coins=n;return coins},at(x,z){P.pos.set(x,.15,z);P.vel.set(0,0,0);return[x,z]},
+ aim(i){const q=RNG.t[i];if(!q)return null;q.hm[1].getWorldPosition(_aimV);camera.getWorldPosition(_aimC);const dx=_aimV.x-_aimC.x,dy=_aimV.y-_aimC.y,dz=_aimV.z-_aimC.z;P.yaw=Math.atan2(-dx,-dz);P.pitch=Math.atan2(dy,Math.hypot(dx,dz));return[P.yaw,P.pitch]},
+ down:i=>RNG.t[i]?RNG.t[i].down>0:null,hour(h){DN.h=h;dnTick(0);ZN.lh=DN.h;return DN.h}};
+const _aimV=new THREE.Vector3(),_aimC=new THREE.Vector3();
 /* Zombie Night (Metro City): on some nights zombies break into the city from 22:00 to 05:00. A radio warning comes at 21:00, the police hand out an emergency pistol and shotgun, the townsfolk flee from the undead, and surviving until 05:00 pays a bonus. Being knocked out costs coins and wakes you at 07:00. */
 const ZN_TYPES=[['walker',50],['runner',28],['leaper',8],['bloater',6],['spitter',5],['tank',3]];
 function znPick(){let r=Math.random()*100;for(const[k,w]of ZN_TYPES)if((r-=w)<0)return k;return'walker'}
@@ -5425,11 +5490,11 @@ function znClear(){for(const z of zombies){scene.remove(z.g);disposeZ(z)}zombies
 function znReset(){if(ZN.on)znClear();ZN.on=ZN.arm=ZN.pend=false;ZN.lh=typeof DN!=='undefined'?DN.h:10;ZN.miss=1;ZN.best=Math.max(0,Math.floor(+LSget('duskZNights',0))||0);document.body.classList.remove('znight')}
 function znSiren(v){for(let i=0;i<3;i++){tone(520,980,.6,.09*v,'sawtooth',i*1.2);tone(980,520,.6,.09*v,'sawtooth',i*1.2+.6)}}
 function znStart(){ZN.on=ZN.arm=true;ZN.pend=false;ZN.k0=kills;ZN.spT=1.5;ZN.scT=0;
- if(!inv.includes('shotgun'))inv.push('shotgun');lv.pistol=lv.pistol||1;lv.shotgun=lv.shotgun||1;ammoOf.pistol=W.pistol.mag;resOf.pistol=W.pistol.mag*6;ammoOf.shotgun=W.shotgun.mag;resOf.shotgun=W.shotgun.mag*5;gunLoad();for(const id of GOWN)znGive(id);
+ if(!inv.includes('pistol'))inv.unshift('pistol');if(!inv.includes('shotgun'))inv.push('shotgun');lv.pistol=lv.pistol||1;lv.shotgun=lv.shotgun||1;ammoOf.pistol=W.pistol.mag;resOf.pistol=W.pistol.mag*6;ammoOf.shotgun=W.shotgun.mag;resOf.shotgun=W.shotgun.mag*5;gunLoad();for(const id of GOWN)znGive(id);
  document.body.classList.remove('unarmed');document.body.classList.add('znight');lastHud='';znSiren(1);shake=Math.max(shake,.3);
- msg('🧟 ZOMBIE NIGHT','The police handed out a pistol and a shotgun · '+(TOUCH?'tap to switch':'number keys to switch')+' · survive until 05:00',5)}
+ msg('🧟 ZOMBIE NIGHT','The police handed out a pistol and a shotgun'+(GOWN.size?' · your guns are reloaded':'')+' · '+(TOUCH?'tap to switch':'number keys to switch')+' · survive until 05:00',5)}
 function znEnd(ok){const n=Math.max(0,kills-ZN.k0);znClear();ZN.on=ZN.arm=ZN.pend=false;document.body.classList.remove('znight');document.body.classList.add('unarmed');
- if(cur!=='pistol')equip('pistol');inv=['pistol'];reloading=0;lastHud='';
+ if(cur!=='pistol')equip('pistol');inv=['pistol'];reloading=0;lastHud='';gunArm(false);
  if(ok){const b=BALANCE.metro.night.base+n*BALANCE.metro.night.perKill;coins+=b;ZN.best++;LSput('duskZNights',ZN.best);LSput('duskMetroCoins',coins);sfx.coin();msg('🌅 You survived Zombie Night!',n+' zombies down · +'+b+' coins · nights survived: '+ZN.best,5);goalsCheck()}}
 function znKO(){const lost=Math.min(coins,Math.round(coins*BALANCE.metro.night.koShare)+BALANCE.metro.night.koFlat);coins-=lost;LSput('duskMetroCoins',coins);znEnd(false);
  if(CAR.on)carExit();if(JOB.cur){jobEnd();JOB.streak=0}const st=MAPS.metro.start||[0,14];P.pos.set(st[0],.15,st[1]);P.vel.set(0,0,0);P.vy=0;P.onGround=true;P.yaw=MAPS.metro.yaw||0;

@@ -5,11 +5,11 @@ function znClear(){for(const z of zombies){scene.remove(z.g);disposeZ(z)}zombies
 function znReset(){if(ZN.on)znClear();ZN.on=ZN.arm=ZN.pend=false;ZN.lh=typeof DN!=='undefined'?DN.h:10;ZN.miss=1;ZN.best=Math.max(0,Math.floor(+LSget('duskZNights',0))||0);document.body.classList.remove('znight')}
 function znSiren(v){for(let i=0;i<3;i++){tone(520,980,.6,.09*v,'sawtooth',i*1.2);tone(980,520,.6,.09*v,'sawtooth',i*1.2+.6)}}
 function znStart(){ZN.on=ZN.arm=true;ZN.pend=false;ZN.k0=kills;ZN.spT=1.5;ZN.scT=0;
- if(!inv.includes('shotgun'))inv.push('shotgun');lv.pistol=lv.pistol||1;lv.shotgun=lv.shotgun||1;ammoOf.pistol=W.pistol.mag;resOf.pistol=W.pistol.mag*6;ammoOf.shotgun=W.shotgun.mag;resOf.shotgun=W.shotgun.mag*5;gunLoad();for(const id of GOWN)znGive(id);
+ if(!inv.includes('pistol'))inv.unshift('pistol');if(!inv.includes('shotgun'))inv.push('shotgun');lv.pistol=lv.pistol||1;lv.shotgun=lv.shotgun||1;ammoOf.pistol=W.pistol.mag;resOf.pistol=W.pistol.mag*6;ammoOf.shotgun=W.shotgun.mag;resOf.shotgun=W.shotgun.mag*5;gunLoad();for(const id of GOWN)znGive(id);
  document.body.classList.remove('unarmed');document.body.classList.add('znight');lastHud='';znSiren(1);shake=Math.max(shake,.3);
- msg('🧟 ZOMBIE NIGHT','The police handed out a pistol and a shotgun · '+(TOUCH?'tap to switch':'number keys to switch')+' · survive until 05:00',5)}
+ msg('🧟 ZOMBIE NIGHT','The police handed out a pistol and a shotgun'+(GOWN.size?' · your guns are reloaded':'')+' · '+(TOUCH?'tap to switch':'number keys to switch')+' · survive until 05:00',5)}
 function znEnd(ok){const n=Math.max(0,kills-ZN.k0);znClear();ZN.on=ZN.arm=ZN.pend=false;document.body.classList.remove('znight');document.body.classList.add('unarmed');
- if(cur!=='pistol')equip('pistol');inv=['pistol'];reloading=0;lastHud='';
+ if(cur!=='pistol')equip('pistol');inv=['pistol'];reloading=0;lastHud='';gunArm(false);
  if(ok){const b=BALANCE.metro.night.base+n*BALANCE.metro.night.perKill;coins+=b;ZN.best++;LSput('duskZNights',ZN.best);LSput('duskMetroCoins',coins);sfx.coin();msg('🌅 You survived Zombie Night!',n+' zombies down · +'+b+' coins · nights survived: '+ZN.best,5);goalsCheck()}}
 function znKO(){const lost=Math.min(coins,Math.round(coins*BALANCE.metro.night.koShare)+BALANCE.metro.night.koFlat);coins-=lost;LSput('duskMetroCoins',coins);znEnd(false);
  if(CAR.on)carExit();if(JOB.cur){jobEnd();JOB.streak=0}const st=MAPS.metro.start||[0,14];P.pos.set(st[0],.15,st[1]);P.vel.set(0,0,0);P.vy=0;P.onGround=true;P.yaw=MAPS.metro.yaw||0;

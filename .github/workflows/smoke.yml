@@ -199,6 +199,31 @@ jobs:
           path: tests/artifacts/
           if-no-files-found: ignore
 
+  arms:
+    # Metro Arms: the store and range are built, buying gives the gun at once by day, ammo refills, a range target goes down,
+    # guns are saved for the next run, and Zombie Night adds and takes back only the police guns.
+    name: metro arms
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Metro Arms store, guns at any time, range and Zombie Night
+        run: node tests/arms.mjs
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arms-screenshots
+          path: tests/artifacts/
+          if-no-files-found: ignore
+
   audio:
     # Fase 8: mixer buses and sliders, music ducking for the radio and bosses, capped 3D voices, footsteps by surface.
     name: audio

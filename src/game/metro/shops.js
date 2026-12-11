@@ -44,7 +44,7 @@ const IT={
   'CROSSWALK\nRed light. A hundred strangers wait.\nGreen light. A hundred stories cross\nand never meet again.',
   'LAST TRAM\nThe streets are washed with amber light.\nSomewhere a window closes softly.\nThe city breathes out, and so do I.']}};
 const MSHOPS={cafe:{n:'Café',i:['coffee','tea','croissant','cake','juice']},store:{n:'Market',i:['water','sandwich','apple','chips','energy']},
- pharmacy:{n:'Pharmacy',i:['pain','band','kit','vit','syrup']},books:{n:'Bookshop',i:['b1','b2','b3','b4','b5','b6']},bar:{n:'Casino Bar',i:['cocktail','mocktail','soda','champagne']},guns:{n:'Gun Shop',i:[]}};
+ pharmacy:{n:'Pharmacy',i:['pain','band','kit','vit','syrup']},books:{n:'Bookshop',i:['b1','b2','b3','b4','b5','b6']},bar:{n:'Casino Bar',i:['cocktail','mocktail','soda','champagne']},guns:{n:'Gun Shop',i:[]},armory:{n:'Metro Arms',i:[]}};
 const SHK=['cafe','books','pharmacy','store','guns','cafe','pharmacy','books'];let shI=0;const shopKind=()=>SHK[shI++%SHK.length];
 let BAG={},SHP={v:'',k:'',npc:null,id:null,pg:0,note:''};const READ=new Set(),mSpd={t:0,k:1},bagCount=()=>Object.values(BAG).reduce((a,b)=>a+b,0);
 const HOME_TXT={bed:'Sleep in your bed',shelf:'Browse your bookshelf',stash:'Open your storage chest',slot:'Play the slot machine',vip:'Play the VIP slot · high stakes',roul:'Play roulette',bj:'Play blackjack',get wheel(){return CS.wspin?'The wheel is spinning…':'Spin the Wheel of Fortune · '+csF(WCOST)+' chips'},lift:'Take the elevator',cash:'Cashier · buy or cash out chips',jobs:'Open the job board',car:'Get in your car',carx:'Get out of the car',ak_snake:'Play Snake · 10 chips',ak_mole:'Play Whack-a-Mole · 10 chips',ak_mem:'Play Memory Match · 10 chips',ak_brk:'Play Brick Breaker · 10 chips',ak_cin:'Cinema tickets · 30 coins'};
@@ -64,7 +64,7 @@ function shopRender(){const L=$('shL'),T=$('shT'),S=$('shS'),nav=$('shNav'),btn=
  if(SHP.v==='bag'){T.textContent='Your bag';S.innerHTML=`Coins: <b>${coins}</b> · ${bagCount()} item${bagCount()===1?'':'s'} · press <kbd>${KN('bag')}</kbd> or Esc to close`;
   const ids=Object.keys(BAG).filter(i=>BAG[i]>0);L.innerHTML=ids.length?ids.map(id=>row(id,`<button class="upb" type="button" data-a="use" data-i="${id}"><span>${IT[id].k==='book'?'Read':IT[id].k==='med'?'Take':IT[id].k==='drink'?'Drink':'Eat'}</span></button>`)).join(''):'<div class="empty">Your bag is empty. Visit a shop and buy something.</div>';
   nav.innerHTML=(PEACE()?btn('j_phone','📱 Call a taxi'):'')+btn('close','Close bag');return}
- if(SHP.k==='guns')return gunRender(L,T,S,nav,btn);
+ if(SHP.k==='guns'||SHP.k==='armory')return gunRender(L,T,S,nav,btn);
  const sh=MSHOPS[SHP.k];T.textContent=sh.n;S.innerHTML=`Coins: <b>${coins}</b> · Bag: ${bagCount()} item${bagCount()===1?'':'s'} · press <kbd>${KN('bag')}</kbd> for your bag`;
  L.innerHTML=sh.i.map(id=>{const t=IT[id],own=t.k==='book'&&BAG[id];return row(id,`<button class="upb" type="button" data-a="buy" data-i="${id}" ${own||coins<t.p?'disabled':''}><span>${own?'Owned':'Buy'}</span><em>${t.p} coins</em></button>`)}).join('');
  nav.innerHTML=btn('bag','Open bag')+btn('close','Leave')}
@@ -76,7 +76,7 @@ function homeRender(L,T,S,nav,btn,row){homeLoad();const nOf=o=>Object.values(o).
  L.innerHTML='<div class="shh">In your bag · '+nOf(Object.fromEntries(bag.map(i=>[i,BAG[i]])))+'</div>'+(bag.length?bag.map(id=>rowB(id,BAG[id],'store','Store')).join(''):'<div class="empty">Nothing to store. Books go on your bookshelf.</div>')
   +'<div class="shh">In the chest · '+nOf(Object.fromEntries(st.map(i=>[i,HST[i]])))+'</div>'+(st.length?st.map(id=>rowB(id,HST[id],'take','Take')).join(''):'<div class="empty">The chest is empty.</div>');
  nav.innerHTML=btn('close','Close')}
-function shopAct(a,id){if(a==='close'){closeUpg();return}if(a.startsWith('d_')){decAct(a,id);return}if(a.startsWith('k_')){akAct(a,id);return}if(a.startsWith('c_')){csAct(a,id);return}if(a==='g_buy'){gunBuy(id);return}if(a.startsWith('j_')){if(a==='j_phone'){if(ZN.on){msg('No taxis tonight','The drivers are hiding from the zombies',2.2);return}SHP.v='jb_taxi';SHP.note='';shopRender();return}jobAct(a,id);return}
+function shopAct(a,id){if(a==='close'){closeUpg();return}if(a.startsWith('d_')){decAct(a,id);return}if(a.startsWith('k_')){akAct(a,id);return}if(a.startsWith('c_')){csAct(a,id);return}if(a==='g_buy'){gunBuy(id);return}if(a==='g_ammo'){gunAmmo([id]);return}if(a==='g_ammoAll'){gunLoad();gunAmmo([...GOWN]);return}if(a.startsWith('j_')){if(a==='j_phone'){if(ZN.on){msg('No taxis tonight','The drivers are hiding from the zombies',2.2);return}SHP.v='jb_taxi';SHP.note='';shopRender();return}jobAct(a,id);return}
  if(a==='store'||a==='take'){homeLoad();const from=a==='store'?BAG:HST,to=a==='store'?HST:BAG;if(!from[id])return;if(--from[id]<=0)delete from[id];to[id]=(to[id]||0)+1;homeSave();SHP.note=(a==='store'?'Stored ':'Took ')+IT[id].n+'.';shopRender();return}
  if(a==='readlib'){homeLoad();if(!LIB.has(id))return;SHP.v='read';SHP.id=id;SHP.pg=0;SHP.ret='shelf';READ.add(id);shopRender();return}
  if(a==='buy'){const t=IT[id];if(!t||coins<t.p||(t.k==='book'&&BAG[id]))return;coins-=t.p;BAG[id]=(BAG[id]||0)+1;if(t.k==='book'){homeLoad();LIB.add(id);homeSave()}sfx.coin();SHP.note='Bought '+t.n+' · '+t.p+' coins. '+pick(['Thank you!','Enjoy!','Come again!','Good choice!'])}

@@ -103,8 +103,9 @@ for (const d of [50, 115, 225]) {
 }
 table(['distance m', 'pay (speed bonus, full streak)', 'round trip', 'coins an hour'], deliveries);
 const nt = B.metro.night, night = nt.base + nt.perKill * 60;
-const sinks = Object.values(B.metro.guns).reduce((s, v) => s + v, 0);
+const sinks = Object.values({ ...B.metro.guns, ...B.metro.armory }).reduce((s, v) => s + v, 0);
 console.log(`Zombie Night: about ${night} coins for a night with 60 kills. Gun shop total: ${sinks} coins. City goals pay ${B.metro.goals.reduce((s, g) => s + g.r, 0)} coins in all; the last one needs ${B.metro.goals.at(-1).need.toLocaleString('en-US')} coins earned from deliveries.`);
+check(B.metro.goals.find(g => g.id === 'arsenal')?.need === Object.keys({ ...B.metro.guns, ...B.metro.armory }).length, 'the Full arsenal goal needs every gun sold at Metro Arms');
 check(B.metro.goals.length >= 6 && new Set(B.metro.goals.map(g => g.id)).size === B.metro.goals.length, 'City goals have unique ids');
 
 console.log(fails.length ? `\n${fails.length} check(s) failed` : '\nall balance checks passed');
