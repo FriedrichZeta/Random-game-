@@ -159,3 +159,27 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Tutorial, settings, pause screen, prompts, Metro HUD and phone layouts
         run: node tests/ui.mjs
+
+  gfx:
+    # Fase 7: every map drawn on desktop and phone without page or shader errors; screenshots go to the artifacts and the log.
+    name: graphics and screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Draw every map, Metro City start checks, zombies up close
+        run: node tests/gfx.mjs
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: graphics-screenshots
+          path: tests/artifacts/
+          if-no-files-found: ignore

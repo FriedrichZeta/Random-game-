@@ -5464,6 +5464,17 @@ window.__duskUI={get ST(){return ST},KB,KBD_DEF,tut:()=>({on:TUT.on,vis:TUT.vis,
  goal:()=>curGoal(),calm:()=>document.body.classList.contains('calm'),zn:on=>{ZN.on=!!on;lastHud='';return ZN.on},sub:(w,t)=>{subShow(w,t,5);return $('subs').textContent},
  toChest:()=>{P.pos.x=CH.x+1.3;P.pos.z=CH.z;lastHud='';return[CH.x,CH.z]},pause:()=>{pause();return{info:$('eInfo').innerText,btns:[...$('eActs').querySelectorAll('button')].map(b=>b.textContent)}},
  fov:()=>camera.fov,touch:TOUCH,pos:()=>[+P.pos.x.toFixed(2),+P.pos.z.toFixed(2),state,!!keys[KB.fwd]],coins:n=>{coins=n;lastHud='';return coins},apply:()=>{stApply();stSave()},keyName,KN};
+/* for developers (tests/gfx.mjs): aim the camera, set the Metro City clock, list what is under part of the screen, and the cars near the start */
+window.__duskGfx={look(y,p){P.yaw=y;P.pitch=p||0;return[P.yaw,P.pitch]},hour(h){if(mapId==='metro'){DN.h=h;dnTick(0)}return DN.h},at(x,z){P.pos.x=x;P.pos.z=z;return[x,z]},
+ probe(x0,x1,y0,y1,n){const rc=new THREE.Raycaster(),v=new THREE.Vector2(),out=new Map();camera.updateMatrixWorld();
+  for(let i=0;i<=n;i++)for(let j=0;j<=n;j++){v.set(x0+(x1-x0)*i/n,y0+(y1-y0)*j/n);rc.setFromCamera(v,camera);
+   const h=rc.intersectObjects(scene.children,true).find(h=>{const o=h.object,m=o.material;if(o===sky||o.isSprite||o.isPoints||o.isLine||!m)return false;if(!Array.isArray(m)&&m.transparent&&m.opacity<.05)return false;let vis=true;o.traverseAncestors(a=>{if(!a.visible)vis=false});return vis&&o.visible});
+   if(!h)continue;const o=h.object,k=(o.name||o.type)+'#'+o.id;let e=out.get(k);if(!e){const m=Array.isArray(o.material)?o.material[0]:o.material;e={k,n:0,y:[1e9,-1e9],p:[0,0,0],col:m&&m.color?m.color.getHexString():'',map:!!(m&&m.map),par:o.parent&&(o.parent.name||o.parent.type)};out.set(k,e)}
+   e.n++;e.y[0]=Math.min(e.y[0],+h.point.y.toFixed(1));e.y[1]=Math.max(e.y[1],+h.point.y.toFixed(1));e.p=[+h.point.x.toFixed(1),+h.point.y.toFixed(1),+h.point.z.toFixed(1)]}
+  return[...out.values()].sort((a,b)=>b.n-a.n)},
+ cars(r=14){const s=MAPS.metro.start||[0,0],d=(x,z)=>+Math.hypot(x-s[0],z-s[1]).toFixed(1),o=[];for(const[x,z]of MAPS.metro.cars||[])if(d(x,z)<r)o.push(['parked',x.toFixed(1),z.toFixed(1),d(x,z)]);
+  if(CAR.g)o.push(['yours',CAR.x.toFixed(1),CAR.z.toFixed(1),d(CAR.x,CAR.z)]);for(const c of veh)if(d(c.x,c.z)<r)o.push(['traffic',c.x.toFixed(1),c.z.toFixed(1),d(c.x,c.z)]);return o},
+ zombie(type,dist){const z=spawnZombie(type||'walker',P.pos.x-Math.sin(P.yaw)*dist,P.pos.z-Math.cos(P.yaw)*dist);z.rise=0;z.p.y=0;return zombies.length}};
 /* ---------- leaderboard ---------- */
 const LBK='duskArenaLB',LB_MAX=25;
 let pName='';try{pName=SV.get('duskArenaName')||''}catch(e){}
