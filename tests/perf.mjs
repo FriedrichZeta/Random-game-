@@ -34,7 +34,8 @@ const init = () => {
     wrap('drawArrays', draw(2)); wrap('drawElements', draw(1)); wrap('drawArraysInstanced', draw(2)); wrap('drawElementsInstanced', draw(1));
   }
   const raf = window.requestAnimationFrame.bind(window);
-  window.requestAnimationFrame = cb => raf(t => { if (C.frames) C.hist.push([C.draws, C.verts]); C.draws = C.verts = 0; C.frames++; cb(t) });
+  // Only callbacks that drew count as frames (Playwright's own polling also uses requestAnimationFrame).
+  window.requestAnimationFrame = cb => raf(t => { C.draws = C.verts = 0; cb(t); if (C.draws) { C.hist.push([C.draws, C.verts]); C.frames++; if (C.census) { C.done = C.census; C.census = null; } } });
 };
 
 const rows = [];
@@ -53,17 +54,17 @@ for (const map of MAPS) {
   await page.waitForFunction(() => document.body.classList.contains('playing'), null, { timeout: 60000 });
   await page.keyboard.press('F3');
   const f0 = await page.evaluate(() => window.__pf.frames);
-  await page.waitForFunction(f => window.__pf.frames >= f + 8, f0, { timeout: 180000 });
+  await page.waitForFunction(f => window.__pf.frames >= f + 8, f0, { timeout: 180000, polling: 500 });
   const r = await page.evaluate(() => {
     const h = window.__pf.hist.slice(-6), avg = i => Math.round(h.reduce((s, x) => s + x[i], 0) / h.length);
     const o = document.getElementById('perf'), d = o && o.style.display !== 'none' ? { ...o.dataset } : null;
     return { draws: avg(0), verts: avg(1), overlay: d };
   });
   if (map === 'metro') {
-    await page.evaluate(() => { window.__pf.census = {}; });
-    const f1 = await page.evaluate(() => window.__pf.frames);
-    await page.waitForFunction(f => window.__pf.frames >= f + 1, f1, { timeout: 60000 });
-    r.census = await page.evaluate(() => { const c = window.__pf.census; window.__pf.census = null; return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 25); });
+    await page.evaluate(() => { window.__pf.done = null; window.__pf.census = {}; });
+    await page.waitForFunction(() => window.__pf.done, null, { timeout: 60000, polling: 500 });
+    r.census = await page.evaluate(() => Object.entries(window.__pf.done).sort((a, b) => b[1] - a[1]).slice(0, 25));
+    r.inv = await page.evaluate(() => window.__duskPerf ? window.__duskPerf.inv() : null);
   }
   rows.push({ map, ...r });
   const ov = r.overlay ? `   overlay: ${r.overlay.fps} FPS, ${r.overlay.calls} draw calls, ${(r.overlay.tris / 1000).toFixed(0)}k triangles, ${r.overlay.tex} textures, ${r.overlay.prog} shaders, graphics ${r.overlay.q}` : '   (no F3 overlay in this version)';
@@ -74,6 +75,12 @@ const metro = rows.find(r => r.census);
 if (metro) {
   console.log('\nMetro City, one frame: most repeated draws (shader · vertices: count)');
   for (const [k, v] of metro.census) console.log(`  ${String(v).padStart(4)}  ${k}`);
+  if (metro.inv) {
+    console.log('\nMetro City, visible objects by group (scene child · count):');
+    for (const [k, v] of metro.inv.objects) console.log(`  ${String(v).padStart(5)}  ${k}`);
+    console.log('\nMetro City, visible objects by kind (group | material geometry size vertices):');
+    for (const [k, v] of metro.inv.kinds) console.log(`  ${String(v).padStart(5)}  ${k}`);
+  }
 }
 await browser.close();
 server.close();
