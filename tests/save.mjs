@@ -60,7 +60,8 @@ const saveData = page => page.evaluate(() => { try { return JSON.parse(localStor
   await ready(page);
   const s2 = await saveData(page);
   check(s2 && s2.data.arenaSenjaMap === 'city' && s2.data.duskArenaName === 'Imported Ünïcode', 'Import replaces the save and survives the reload');
-  await page.evaluate(() => { document.getElementById('svText').value = 'not a save'; });
+  // After the reload the menu is back on the title screen, so open Settings > Save data again.
+  await page.evaluate(() => { document.querySelector('#menu').dataset.step = 'set'; document.getElementById('svBox').open = true; document.getElementById('svText').value = 'not a save'; });
   await page.click('#svImport');
   check(/not a Dusk Arena save/.test(await page.textContent('#svMsg')), 'Import rejects text that is not a save');
   check(errors.length === 0, 'no page errors (save): ' + errors.join(' | '));
