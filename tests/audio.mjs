@@ -115,6 +115,9 @@ for (const map of Object.keys(WANT)) {
     await page.waitForFunction(() => window.__duskAudio.state().duck <= .3, null, { timeout: 8000 }).catch(() => {});
     const a = await au(page, 'state');
     check(a.duck <= .3 && a.dk.includes('boss'), `music ducks when a boss arrives (duck ${a.duck}, ${a.dk.join(', ')})`);
+    // a groan only plays within 40 m, and on slow CI frames the wave can stay further away than that for the whole wait,
+    // so bring one zombie close and let the game's own groan timer fire
+    await page.waitForFunction(() => window.__duskAudio.near() !== null, null, { timeout: 15000 }).catch(() => {});
     await page.waitForFunction(() => window.__duskAudio.state().s3.n > 0, null, { timeout: 30000 }).catch(() => {});
     const a2 = await au(page, 'state');
     check(a2.s3.n > 0, `zombies and shots play through 3D panners (${a2.s3.n} so far)`);

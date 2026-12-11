@@ -37,6 +37,7 @@ window.__duskAudio={init(){initAudio();if(ac&&ac.resume)ac.resume();return ac?ac
   s3:{on:ac?S3.on.filter(v=>v.end>ac.currentTime).length:0,max:S3.max,steal:S3.steal,drop:S3.drop,n:S3.n,model:S3.model()},av:AV}},
  set(k,v){ST[k]=v;stApply();return ST[k]},ping(){const o=OB;try{for(const b of[MIX.ui,MIX.amb,MIX.dlg,master]){OB=b;tone(440,440,.6,.006,'sine')}}finally{OB=o}return AV},radio(s=3){radioCast(s);return Object.keys(MIX.dk)},boss(){spawnBoss();return Object.keys(MIX.dk)},
  spam(n=40){for(let i=0;i<n;i++){const a=i/n*6.28,r=3+(i%6)*5;s3({x:P.pos.x+Math.cos(a)*r,y:1.5,z:P.pos.z+Math.sin(a)*r},()=>tone(260+i*7,200,.5,.03,'sine'),{roll:0,dur:2})}return this.state().s3},
+ near(){const z=zombies[0];if(!z)return null;z.p.x=P.pos.x+8;z.p.z=P.pos.z;z.gr=0;return S3.n},/* tests: bring a zombie 8 m from you and let it groan next frame */
  surf:(x,z,y)=>stepSurf(x,z,y==null?0:y),step(){rlStep(.7);return RL.surf},
  boxTop(lo,hi){for(const b of boxes)if(b.top>=lo&&b.top<=hi&&b.x1-b.x0>1.5&&b.z1-b.z0>1.5)return[(b.x0+b.x1)/2,(b.z0+b.z1)/2,b.top];return null},
  bld(k){const q=BLD.find(q=>q.kind===k);return q?[(q.x0+q.x1)/2,(q.z0+q.z1)/2]:null},cas:()=>CAS.x!=null?[CAS.x,CAS.z]:null,
