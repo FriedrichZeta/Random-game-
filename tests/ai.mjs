@@ -4,7 +4,7 @@
 // long zombies take to reach the player, how often they get stuck, where they spawn, and (Metro City,
 // during Zombie Night) how long zombies spend inside moving cars. Each map runs twice: with the old AI
 // (classic) and with the new one, in the same build, so the numbers compare like for like.
-// With the new AI the player's health is held at 30% for a stretch, to check that the director gives a breather.
+// A director run holds the player's health at 30% for a stretch, to check that new zombies hold back.
 // A Boss Rush run checks that every big boss attack is announced at least 0.8 s ahead and that phase two starts.
 //
 //   node tests/ai.mjs [folder with index.html]      (default: this repository)
@@ -42,16 +42,24 @@ async function run(map, mode, opts) {
 
 const fmt = (r, map) => `zombies ${r.zombies}, reached ${r.reached} (median ${r.reachMedian}s, mean ${r.reachMean}s), stuck ${r.stuckPerZombie}/zombie, ` +
   `spawns ${r.spawns} (closest ${r.minSpawnDist} m, under 12 m ${r.spawnsUnder12m}, in view ${r.spawnsInView})` +
-  (map === 'metro' ? `, deep inside cars ${r.carOverlapSec} zombie·s` : '') + `, director ${JSON.stringify(r.director)}` + (r.director.relax ? `, spawns during breather ${r.spawnsWhileRelax}` : '');
+  (map === 'metro' ? `, deep inside cars ${r.carOverlapSec} zombie·s` : '');
 
+// Pathing: old and new AI with the director switched off in both, so only movement differs.
+// "stuck" counts zombies held in place for half a second more than 6 m from the player (walls, cars), not the queue around the player.
 for (const map of MAPS) {
   for (const classic of [true, false]) {
-    const r = await run(map, map === 'metro' ? 'survival' : 'horde', { classic, lowHp: !classic });
+    const r = await run(map, map === 'metro' ? 'survival' : 'horde', { classic, dir: false });
     console.log(`${map.padEnd(9)} ${classic ? 'old AI' : 'new AI'}  ${fmt(r, map)}`);
-    if (!classic && !r.director.relax) { failed = true; console.log('  FAIL: no breather while health was held at 30%'); }
-    if (!classic && r.spawnsWhileRelax > 0) { failed = true; console.log(`  FAIL: ${r.spawnsWhileRelax} zombie(s) spawned during the breather`); }
     if (!classic && r.spawnsUnder12m > 0) { failed = true; console.log(`  FAIL: ${r.spawnsUnder12m} spawn(s) closer than 12 m to the player`); }
   }
+}
+// Director: new AI, the player's health held at 30% for a stretch in the middle of the run.
+console.log('');
+for (const map of (process.env.AI_DIR_MAPS || 'desert,port,metro').split(',')) {
+  const r = await run(map, map === 'metro' ? 'survival' : 'horde', { lowHp: true });
+  console.log(`${map.padEnd(9)} director  ${JSON.stringify(r.director)} seconds by mode, spawns during the breather ${r.spawnsWhileRelax}, spawns in view ${r.spawnsInView}, closest spawn ${r.minSpawnDist} m`);
+  if (!r.director.relax) { failed = true; console.log('  FAIL: no breather while health was held at 30%'); }
+  if (r.spawnsWhileRelax > 0) { failed = true; console.log(`  FAIL: ${r.spawnsWhileRelax} zombie(s) spawned during the breather`); }
 }
 const b = await run('desert', 'bossrush', { boss: true, sec: 90 });
 console.log(`\nboss rush (desert, boss hurt 9% every 4 s): big attacks ${b.bossAttacks}, shortest warning ${b.bossMinWarning}s, phase reached ${b.bossPhase}`);

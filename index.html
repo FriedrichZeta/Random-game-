@@ -4177,7 +4177,7 @@ function update(dt){
   z.v.x+=(wx/wl*sp-z.v.x)*ka;z.v.z+=(wz/wl*sp-z.v.z)*ka;const ox=z.p.x,oz=z.p.z;z.p.x+=z.v.x*dt;z.p.z+=z.v.z*dt;collide(z.p,z.r,z.p.y,.45);if(TRO.nv)zCars(z,null);
   const zg=groundAt(z.p.x,z.p.z,z.r,z.p.y);z.vy-=22*dt;z.p.y+=z.vy*dt;if(z.p.y<=zg){z.p.y=zg;z.vy=0;z.on=true}else z.on=false;
   const moved=Math.hypot(z.p.x-ox,z.p.z-oz);
-  if(sp>0&&!(z.lw>0)&&moved<sp*dt*.3){z.stuck+=dt;if(z.stuck>.45){z.stuck=0;z.ft=0;AI.st.stuck++;if(z.on&&z.type!=='tank'&&Math.random()<.6)z.vy=8.6;else{z.detour=rand(.8,1.4);z.dsign=Math.random()<.5?1:-1;if(!AI.classic){const l=gi(z.p.x-tz*1.5,z.p.z+tx*1.5),r=gi(z.p.x+tz*1.5,z.p.z-tx*1.5),lf=l>=0&&!grid[l],rf=r>=0&&!grid[r];if(lf!==rf)z.dsign=lf?1:-1}}}}else z.stuck=Math.max(0,z.stuck-dt);
+  if(sp>0&&!(z.lw>0)&&moved<sp*dt*.3){z.stuck+=dt;if(z.stuck>.45){z.stuck=0;z.ft=0;if(dist>6)AI.st.stuck++;if(z.on&&z.type!=='tank'&&Math.random()<.6)z.vy=8.6;else{z.detour=rand(.8,1.4);z.dsign=Math.random()<.5?1:-1;if(!AI.classic){const l=gi(z.p.x-tz*1.5,z.p.z+tx*1.5),r=gi(z.p.x+tz*1.5,z.p.z-tx*1.5),lf=l>=0&&!grid[l],rf=r>=0&&!grid[r];if(lf!==rf)z.dsign=lf?1:-1}}}}else z.stuck=Math.max(0,z.stuck-dt);
   let dy=Math.atan2(dx,dz)-z.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));z.yaw+=dy*Math.min(1,dt*6);z.g.position.copy(z.p);z.g.rotation.y=z.yaw;
   z.ph+=moved*2.6/z.s;
   z.swing=Math.max(0,z.swing-dt);if(z.kb>0)z.kb-=dt;if(z.qs>0)z.qs-=dt;if(dist<10||onScreen(z.p.x,z.p.y+z.s,z.p.z,1.6*z.s)){animZ(z,dt*(WIND.ult?.25:1),moved);RL.zPose(z,dt)}
@@ -4185,7 +4185,7 @@ function update(dt){
   if(toD){if(dist<z.r+DR.r+.7&&z.acd<=0){z.acd=1.1;z.swing=.35;z.sprint=0;hurtDragon(z.dmg)}}
   else if(zA){if(dist<z.r+zA.r+.7&&z.acd<=0){z.acd=1.1;z.swing=.35;z.sprint=0;hurtAlly(zA,z.dmg)}}
   else if(!z.t.ranged&&dist<z.r+.85&&Math.abs(z.p.y-P.pos.y)<1.4&&z.acd<=0){z.acd=1.1;z.swing=.35;damage(z.dmg,z.p);z.sprint=0;P.vel.x+=tx*(z.type==='tank'?11:5);P.vel.z+=tz*(z.type==='tank'?11:5)}
-  if(z.t.ranged&&z.cd<=0&&dist<28){z.head.getWorldPosition(tv);if(los(tv,eyeP)){fireOrb(tv,z.dmg,z.t.pc||0x7aff3a,z.t.pspd||13,.6);sfx.orb(clamp(1-dist/35,0,1));z.swing=.35;if(z.t.burst&&(z.bl=(z.bl==null?z.t.burst:z.bl)-1)>0)z.cd=.14;else{z.bl=null;z.pk=0;z.cd=(z.t.cdr?rand(z.t.cdr[0],z.t.cdr[1]):rand(2,3.2))/Math.min(1.6,1+wave*.05)}}else{z.cd=.4;if(z.cv&&z.hold&&!(z.pk>0)){z.pk=1.1;z.strafe=-z.strafe}}}
+  if(z.t.ranged&&z.cd<=0&&dist<28){z.head.getWorldPosition(tv);if(los(tv,eyeP)){fireOrb(tv,z.dmg,z.t.pc||0x7aff3a,z.t.pspd||13,.6);sfx.orb(clamp(1-dist/35,0,1));z.swing=.35;if(z.t.burst&&(z.bl=(z.bl==null?z.t.burst:z.bl)-1)>0)z.cd=.14;else{z.bl=null;z.pk=0;z.cd=(z.t.cdr?rand(z.t.cdr[0],z.t.cdr[1]):rand(2,3.2))/Math.min(1.6,1+wave*.05)}}else{z.cd=.4;if(z.cv&&z.hold&&!(z.pk>0)){z.pk=1.1;z.strafe=-z.strafe;const c=gi(z.p.x-tz*z.strafe*1.5,z.p.z+tx*z.strafe*1.5);if(c<0||grid[c])z.strafe=-z.strafe}}}
   if(z.t.leap||z.t.boom||z.t.heal||z.t.boss)zSpecial(z,dt,dist,tx,tz);
   if(!toD&&!zA&&dist<z.r+.4&&Math.abs(z.p.y-P.pos.y)<1.5){const pu=z.r+.4-dist;P.pos.x+=tx*pu;P.pos.z+=tz*pu}}
  for(let i=orbs.length-1;i>=0;i--){const o=orbs[i];o.position.addScaledVector(o.userData.v,dt);o.userData.l-=dt;
@@ -4204,7 +4204,7 @@ function update(dt){
    if(k.bh){if(bhCharges<3){bhCharges++;sfx.rare();msg('BLACK HOLE acquired!',(TOUCH?'Tap the purple icon':'Press B')+' to throw · you have '+bhCharges,2.6);scene.remove(k.g);pickups.splice(i,1)}}
    else if(k.ammo){if(addAmmo(.25)){sfx.pick();msg('+Ammo','All weapons refilled by 25%',1);scene.remove(k.g);pickups.splice(i,1)}}
    else if(P.hp<P.mhp){P.hp=Math.min(P.mhp,P.hp+(25)*P.hk);sfx.pick();msg('+25 Health','',1);scene.remove(k.g);pickups.splice(i,1)}}}
- if(state==='play'&&!TR.on&&!AI.classic&&(!PEACE()||ZN.on))DIR.tick(dt);
+ if(state==='play'&&!TR.on&&!AI.classic&&!AI.noDir&&(!PEACE()||ZN.on))DIR.tick(dt);
  if(!inVoid&&toSpawn.length&&!DIR.hold()&&(spawnT-=dt)<=0&&zombies.length<Math.max(6,Math.min(TOUCH?20:32,Math.round(Math.min(24,10+wave)*DF.cnt*(MD()==='horde'?1.3:1)*DIR.cap())))){spawnZombie(toSpawn.pop());spawnT=(MD()==='horde'?.5:.7)/Math.sqrt(DF.cnt)*DIR.rate()}
  if(inVoid||PEACE()){}else if(waveBreak>0){waveBreak-=dt;if(waveBreak<=0)startWave()}else if(MD()==='horde'){hordeT-=dt;if(hordeT<=0||(hordeT<22&&!toSpawn.length&&!zombies.length)){hordeT=26;startWave()}}else if(MD()==='elem'){}else if(!toSpawn.length&&!zombies.length){waveBreak=4;const b=wave*150,cb2=10+wave*5;score+=b;coins+=cb2;coinTotal+=cb2;P.hp=Math.min(P.mhp,P.hp+(25)*P.hk);annc('clear',2);msg(`Wave ${wave} cleared`,`+${cb2} coins · +25 health`,3);sfx.coin();if(wave%2===0&&MD()!=='bossrush')perkQ++;if(!hitW&&!TR.on){RUN.clean++;mAdd('clean',1)}endWeather()}
  flowT-=dt;if(flowT<=0&&(!PEACE()||ZN.on)){flowT=.3;computeFlow()}
@@ -4281,11 +4281,11 @@ const LOD={f:0,k:6,near:40,zfar:55,cfar:80,fr:new THREE.Frustum(),m:new THREE.Ma
 function lodFrame(){LOD.f++;LOD.m.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);LOD.fr.setFromProjectionMatrix(LOD.m)}
 const onScreen=(x,y,z,r)=>{LOD.sp.center.set(x,y,z);LOD.sp.radius=r;return LOD.fr.intersectsSphere(LOD.sp)};
 /* for developers (tests/ai.mjs): run the game's own update without drawing and count how zombies move; classic=true uses the pre-Fase-4 AI */
-window.__duskAI={bench(sec,o={}){const c0=AI.classic,classic=!!o.classic;AI.classic=classic;let tel=0,lead=1e9,bph=0,bt=0;DIR.reset();AI.st={stuck:0,spawn:0,near:0,seen:0,minD:1e9};if(mapId==='metro'&&!ZN.on)znStart();
- const born=new Map(),reach=[],h=1/30,md={build:0,peak:0,relax:0};let st=0,car=0;let hs=0;for(let i=0;i<sec*30;i++){invT=1e9;if(o.lowHp){const f=i/(sec*30);if(f>.3&&f<.55)P.hp=Math.min(P.hp,P.mhp*.3);else if(f>=.55)P.hp=P.mhp}const sp0=AI.st.spawn,ho=DIR.hold();T+=h;st+=h;update(h);if(ho)hs+=AI.st.spawn-sp0;md[DIR.mode]=(md[DIR.mode]||0)+h;const bz=bossZ;if(bz&&bz.b){const b=bz.b;if(b.tt>0&&!b.wasT){tel++;lead=Math.min(lead,b.td)}b.wasT=b.tt>0;if(b.sl>0&&!b.wasS){tel++;lead=Math.min(lead,b.sl)}b.wasS=b.sl>0;bph=Math.max(bph,b.ph);if(o.boss&&(bt+=h)>4){bt=0;hurtZ(bz,bz.hp0*.09,null,false)}}
+window.__duskAI={bench(sec,o={}){const c0=AI.classic,classic=!!o.classic;AI.classic=classic;AI.noDir=o.dir===false;let tel=0,lead=1e9,bph=0,bt=0;DIR.reset();AI.st={stuck:0,spawn:0,near:0,seen:0,minD:1e9};if(mapId==='metro'&&!ZN.on)znStart();
+ const born=new Map(),reach=[],h=1/30,md={build:0,peak:0,relax:0};let st=0,car=0;let hs=0;for(let i=0;i<sec*30;i++){invT=1e9;if(state==='perk')pickPerk(0);if(state!=='play')continue;if(o.lowHp){const f=i/(sec*30);if(f>.3&&f<.55)P.hp=Math.min(P.hp,P.mhp*.3);else if(f>=.55)P.hp=P.mhp}const sp0=AI.st.spawn,ho=DIR.hold();T+=h;st+=h;update(h);if(ho)hs+=AI.st.spawn-sp0;md[DIR.mode]=(md[DIR.mode]||0)+h;const bz=bossZ;if(bz&&bz.b){const b=bz.b;if(b.tt>0&&!b.wasT){tel++;lead=Math.min(lead,b.td)}b.wasT=b.tt>0;if(b.sl>0&&!b.wasS){tel++;lead=Math.min(lead,b.sl)}b.wasS=b.sl>0;bph=Math.max(bph,b.ph);if(o.boss&&(bt+=h)>4){bt=0;hurtZ(bz,bz.hp0*.09,null,false)}}
   for(const z of zombies.slice()){if(z.rise>0||z.t.boss)continue;if(!born.has(z))born.set(z,st);if(TRO.nv&&z.on)for(let m=0;m<TRO.nv;m++){if(Math.hypot(z.p.x-TRO.x[m],z.p.z-TRO.z[m])<TRO.r[m]+z.r-.35){car+=h;break}}
    if(!z.t.ranged&&!z.t.heal&&Math.hypot(z.p.x-P.pos.x,z.p.z-P.pos.z)<3){reach.push(st-born.get(z));hurtZ(z,1e9,null,false)}}}
- invT=0;AI.classic=c0;reach.sort((a,b)=>a-b);const n=Math.max(1,born.size);
+ invT=0;AI.classic=c0;AI.noDir=false;reach.sort((a,b)=>a-b);const n=Math.max(1,born.size);
  return{zombies:born.size,reached:reach.length,reachMedian:reach.length?+reach[reach.length>>1].toFixed(1):null,reachMean:reach.length?+(reach.reduce((a,b)=>a+b,0)/reach.length).toFixed(1):null,stuckPerZombie:+(AI.st.stuck/n).toFixed(2),
   spawns:AI.st.spawn,minSpawnDist:AI.st.spawn?+AI.st.minD.toFixed(1):null,spawnsUnder12m:AI.st.near,spawnsInView:AI.st.seen,carOverlapSec:+car.toFixed(1),spawnsWhileRelax:hs,bossAttacks:tel,bossMinWarning:tel?+lead.toFixed(2):null,bossPhase:bph,director:Object.fromEntries(Object.entries(md).map(([k,v])=>[k,Math.round(v)]))}}};
 const PF={on:false,el:null,n:0,t0:0,worst:0,prev:0,
