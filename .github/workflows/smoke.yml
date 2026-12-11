@@ -79,3 +79,29 @@ jobs:
           node tests/memory.mjs /tmp/base
       - name: After (this change)
         run: node tests/memory.mjs .
+
+  perf:
+    # Draw calls and triangles per frame on every map, before and after this change, plus the F3 overlay numbers.
+    name: performance (before and after)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Before (base branch)
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: |
+          mkdir -p /tmp/base
+          git show "origin/${{ github.base_ref }}:index.html" > /tmp/base/index.html
+          node tests/perf.mjs /tmp/base
+      - name: After (this change)
+        run: node tests/perf.mjs .
