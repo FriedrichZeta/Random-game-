@@ -1,5 +1,6 @@
 // Memory check for Dusk Arena: counts live WebGL textures, buffers and shader programs while
-// switching maps (Desert -> Metro -> Desert -> Metro -> Desert) and then while playing in Metro City.
+// switching maps (Desert -> Metro -> Desert -> Metro -> Desert) and then while playing in Metro City,
+// plus the WebGL draw calls in the last frame.
 // It counts at the WebGL level, so it measures any version of index.html, old or new.
 //
 //   node tests/memory.mjs [folder with index.html]      (default: this repository)
@@ -12,7 +13,7 @@ const server = await serve(ROOT);
 const browser = await launch();
 const ctx = await browser.newContext({ viewport: { width: 960, height: 540 } });
 await ctx.addInitScript(() => {
-  const C = { tex: 0, buf: 0, prog: 0, frames: 0, live: new Map() };
+  const C = { tex: 0, buf: 0, prog: 0, frames: 0, draws: 0, lastDraws: 0, live: new Map() };
   window.__gl = C;
   const src = new WeakMap(), att = new WeakMap();
   const label = p => {
@@ -32,10 +33,11 @@ await ctx.addInitScript(() => {
     wrap('deleteProgram', function (o, a) { if (a[0]) { C.prog--; C.live.delete(a[0]) } return o.apply(this, a) });
     wrap('shaderSource', function (o, a) { src.set(a[0], a[1]); return o.apply(this, a) });
     wrap('attachShader', function (o, a) { const l = att.get(a[0]) || []; l.push(a[1]); att.set(a[0], l); return o.apply(this, a) });
+    for (const n of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) if (P[n]) wrap(n, function (o, a) { C.draws++; return o.apply(this, a) });
     wrap('linkProgram', function (o, a) { C.live.set(a[0], label(a[0])); return o.apply(this, a) });
   }
   const raf = window.requestAnimationFrame.bind(window);
-  window.requestAnimationFrame = cb => raf(t => { C.frames++; cb(t) });
+  window.requestAnimationFrame = cb => raf(t => { C.frames++; C.lastDraws = C.draws; C.draws = 0; cb(t) });
 });
 const page = await ctx.newPage();
 const errors = [];
@@ -44,7 +46,7 @@ page.on('console', m => { if (m.type() === 'error' && isShaderError(m.text())) e
 
 const frames = async (n = 6) => { const f = await page.evaluate(() => window.__gl.frames); await page.waitForFunction(t => window.__gl.frames >= t, f + n, { timeout: 120000 }); };
 const rows = [];
-const snap = async step => { await frames(); const s = await page.evaluate(() => ({ tex: __gl.tex, buf: __gl.buf, prog: __gl.prog })); rows.push({ step, ...s }); console.log(`${step.padEnd(28)} textures ${String(s.tex).padStart(4)}  buffers ${String(s.buf).padStart(5)}  programs ${String(s.prog).padStart(3)}`); };
+const snap = async step => { await frames(); const s = await page.evaluate(() => ({ tex: __gl.tex, buf: __gl.buf, prog: __gl.prog, draws: __gl.lastDraws })); rows.push({ step, ...s }); console.log(`${step.padEnd(28)} textures ${String(s.tex).padStart(4)}  buffers ${String(s.buf).padStart(5)}  programs ${String(s.prog).padStart(3)}  draw calls/frame ${String(s.draws).padStart(4)}`); };
 
 await page.goto(server.url, { waitUntil: 'load' });
 await page.waitForFunction(() => { const b = document.getElementById('mBtn'); return b && !b.disabled; }, null, { timeout: 30000 });
