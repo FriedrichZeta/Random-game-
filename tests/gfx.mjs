@@ -77,13 +77,13 @@ for (const map of (process.env.GFX_MAPS || 'metro,desert,city,hospital,port,colo
     await gfx(page, 'hour', 18.9); await wait(2500); await shot(page, 'metro-casino-dusk');
     await gfx(page, 'hour', 21.5); await wait(2500); await shot(page, 'metro-casino-night');
     await gfx(page, 'hour', 12.5); { const st = await page.evaluate(() => window.__duskUI.pos()); void st; }
-    await gfx(page, 'at', -7.9, 16.6);
+    await gfx(page, 'at', -6.9, 16.6);
     for (const [i, y] of [[1, Math.PI / 2], [2, Math.PI], [3, -Math.PI / 2]]) { await gfx(page, 'look', y, 0.12); await wait(1800); await shot(page, `metro-noon-${i}`); }
     await gfx(page, 'look', 0, 0); await gfx(page, 'hour', 21.5); await wait(3000); await shot(page, 'metro-night');
   } else {
     await wait(1500); await shot(page, `${map}`);
     if (map === 'desert') {
-      for (const [t, d] of [['walker', 3.2], ['runner', 4.5], ['walker', 5.5], ['walker', 6.5], ['runner', 7.5]]) await gfx(page, 'zombie', t, d);
+      for (const [t, d, x] of [['walker', 3.4, 0], ['runner', 4.6, -1.9], ['walker', 5.2, 2.1], ['walker', 7, -3.6], ['runner', 7.6, 3.8], ['walker', 9, 0.4]]) await gfx(page, 'zombie', t, d, x);
       await wait(1500); await shot(page, 'zombies-close');
       const hv = await gfx(page, 'heavy', 6); console.log(`     desert: ${hv.cnt} visible meshes, ${hv.tot} vertices/indices`);
     } else { const hv = await gfx(page, 'heavy', 6); console.log(`     ${map}: ${hv.cnt} visible meshes, ${hv.tot} vertices/indices`); }

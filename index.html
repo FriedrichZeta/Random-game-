@@ -2052,7 +2052,7 @@ function metroBuild(){MAPS.metro.cars=[];const tlLamps=[],tlNodes=[];let curDoor
  if(tlLamps.length){const im=new THREE.InstancedMesh(new THREE.BoxGeometry(.05,.2,.2),new THREE.MeshBasicMaterial(),tlLamps.length),m4=new THREE.Matrix4();im.frustumCulled=false;
   tlLamps.forEach((l,i)=>{m4.makeRotationY(l.ry);m4.setPosition(l.x,l.y,l.z);im.setMatrixAt(i,m4);im.setColorAt(i,TLOFF);l.nd.lamps.push({i,ax:l.axis,k:l.k})});
   TLM=im;world.add(im);for(const nd of tlNodes)tlApply(nd,tlPhase(nd.off))}}
-MAPS.metro={name:'Metro City',A:100,peace:true,clouds:1,exposure:1.02,sunDir:MSUN,shR:TOUCH?72:100,shD:150,shF:330,sky:[0x2f64b4,0xc4dcf0,0xdce2e8],fog:TOUCH?[0xc8d6e4,40,180]:[0xc8d6e4,55,280],hemi:[0xdde8ff,0x625e56,.95],sun:[0xfff0d8,1.3],ground:null,chest:[0,0],start:[-7.9,16.6],yaw:-.444,cam:[34,46],
+MAPS.metro={name:'Metro City',A:100,peace:true,clouds:1,exposure:1.02,sunDir:MSUN,shR:TOUCH?72:100,shD:150,shF:330,sky:[0x2f64b4,0xc4dcf0,0xdce2e8],fog:TOUCH?[0xc8d6e4,40,180]:[0xc8d6e4,55,280],hemi:[0xdde8ff,0x625e56,.95],sun:[0xfff0d8,1.3],ground:null,chest:[0,0],start:[-6.9,16.6],yaw:-.62,cam:[34,46],
  pre(){metroMats();this.ground=MC.asph},build(){metroBuild()}};
 function peaceKit(){znReset();/* unarmed: 'pistol' is only a hidden placeholder so the weapon code keeps a valid item; fire/reload/skills/chest/upgrades are blocked while PEACE() */inv=['pistol'];lv={pistol:1};ammoOf={pistol:12};resOf={pistol:36};
 
@@ -2198,9 +2198,10 @@ function casWinMats(){const mk=(v,night)=>{const c=document.createElement('canva
   g.fillStyle=gr;g.fillRect(f,f,W-2*f,H-2*f);
   if(night){g.fillStyle='rgba(255,248,220,.9)';g.beginPath();g.arc(W/2,f+18,5,0,7);g.fill();g.fillStyle='rgba(255,240,200,.35)';g.beginPath();g.arc(W/2,f+18,14,0,7);g.fill()}
   else{g.fillStyle='rgba(255,255,255,.22)';g.beginPath();g.moveTo(f,H*.7);g.lineTo(W*.55,f);g.lineTo(W*.75,f);g.lineTo(f,H*.95);g.fill();g.fillStyle='rgba(255,255,255,.16)';g.beginPath();g.ellipse(W*.62,H*.3,18,5,0,0,7);g.fill()}
-  const cw=v?(W-2*f)/2-4:15,red=night?'#d23a52':'#8e1426',fold=night?'rgba(120,10,30,.45)':'rgba(0,0,0,.3)';
+  const cw=v?19:11,red=night?'#d23a52':'#8e1426',fold=night?'rgba(120,10,30,.45)':'rgba(0,0,0,.3)';
   for(const s of[0,1]){const x0=s?W-f-cw:f;g.fillStyle=red;g.beginPath();g.moveTo(x0,f+10);g.lineTo(x0+cw,f+10);if(v){g.lineTo(x0+cw+(s?-2:2),H-f)}else{g.quadraticCurveTo(x0+(s?cw*.2:cw*.8),H*.55,x0+cw,H-f)}g.lineTo(x0,H-f);g.closePath();g.fill();
    g.fillStyle=fold;for(let k=1;k<4;k++)g.fillRect(x0+cw*k/4,f+10,1.5,H-2*f-10);if(!v){g.fillStyle='#e0b850';g.fillRect(x0,H*.56,cw*.7,3)}}
+  if(v){g.fillStyle=night?'rgba(255,240,210,.35)':'rgba(255,255,255,.18)';g.fillRect(f+cw,f+10,W-2*f-2*cw,H-2*f-10)}
   g.fillStyle=red;g.fillRect(f,f,W-2*f,12);g.fillStyle='#e0b850';for(let x=f;x<W-f;x+=10){g.beginPath();g.arc(x+5,f+12,4,0,Math.PI);g.fill()}
   const t=new THREE.CanvasTexture(c);t.anisotropy=2;return t};
  const ms=[0,1].map(v=>{const m=new THREE.MeshBasicMaterial({map:mk(v,false)});m.userData.day=m.map;m.userData.night=mk(v,true);return m});return ms}
@@ -5535,7 +5536,7 @@ $('tutSkip').addEventListener('click',()=>tutEnd(true));
 window.__duskUI={get ST(){return ST},KB,KBD_DEF,tut:()=>({on:TUT.on,vis:TUT.vis,i:TUT.i,k:TUTS[TUT.i]&&TUTS[TUT.i].k,n:TUTS.length,flag:SV.get('duskTut')}),tutEv,tutSkip:()=>tutEnd(true),
  goal:()=>curGoal(),calm:()=>document.body.classList.contains('calm'),zn:on=>{ZN.on=!!on;lastHud='';return ZN.on},sub:(w,t)=>{subShow(w,t,5);return $('subs').textContent},
  toChest:()=>{P.pos.x=CH.x+1.3;P.pos.z=CH.z;lastHud='';return[CH.x,CH.z]},pause:()=>{pause();return{info:$('eInfo').innerText,btns:[...$('eActs').querySelectorAll('button')].map(b=>b.textContent)}},
- fov:()=>camera.fov,touch:TOUCH,pos:()=>[+P.pos.x.toFixed(2),+P.pos.z.toFixed(2),state,!!keys[KB.fwd]],coins:n=>{coins=n;lastHud='';return coins},spend:()=>{const d=W[cur];if(!d.melee&&ammoOf[cur]>=d.mag){ammoOf[cur]=Math.max(0,d.mag-3);resOf[cur]=Math.max(resOf[cur]||0,d.mag)}return[ammoOf[cur],resOf[cur]]},apply:()=>{stApply();stSave()},keyName,KN};
+ fov:()=>camera.fov,touch:TOUCH,pos:()=>[+P.pos.x.toFixed(2),+P.pos.z.toFixed(2),state,!!keys[KB.fwd]],coins:n=>{coins=n;lastHud='';return coins},spend:()=>{if(W[cur].melee){const g=inv.find(id=>W[id]&&!W[id].melee);if(g){equip(g);swapT=0}}const d=W[cur];if(!d.melee&&ammoOf[cur]>=d.mag){ammoOf[cur]=Math.max(0,d.mag-3);resOf[cur]=Math.max(resOf[cur]||0,d.mag)}return[ammoOf[cur],resOf[cur]]},apply:()=>{stApply();stSave()},keyName,KN};
 /* for developers (tests/gfx.mjs): aim the camera, set the Metro City clock, list what is under part of the screen, and the cars near the start */
 window.__duskGfx={look(y,p){P.yaw=y;P.pitch=p||0;return[P.yaw,P.pitch]},hour(h){if(mapId==='metro'){DN.h=h;dnTick(0)}return DN.h},at(x,z){P.pos.x=x;P.pos.z=z;return[x,z]},
  probe(x0,x1,y0,y1,n){const rc=new THREE.Raycaster(),v=new THREE.Vector2(),out=new Map();camera.updateMatrixWorld();
@@ -5551,7 +5552,7 @@ window.__duskGfx={look(y,p){P.yaw=y;P.pitch=p||0;return[P.yaw,P.pitch]},hour(h){
  glow:()=>({on:GLOW.on,n:GLOW.l.length,ql:QL.lv}),
  cars(r=14){const s=MAPS.metro.start||[0,0],d=(x,z)=>+Math.hypot(x-s[0],z-s[1]).toFixed(1),o=[];for(const[x,z]of MAPS.metro.cars||[])if(d(x,z)<r)o.push(['parked',x.toFixed(1),z.toFixed(1),d(x,z)]);
   if(CAR.g)o.push(['yours',CAR.x.toFixed(1),CAR.z.toFixed(1),d(CAR.x,CAR.z)]);for(const c of veh)if(d(c.x,c.z)<r)o.push(['traffic',c.x.toFixed(1),c.z.toFixed(1),d(c.x,c.z)]);return o},
- zombie(type,dist){const z=spawnZombie(type||'walker',P.pos.x-Math.sin(P.yaw)*dist,P.pos.z-Math.cos(P.yaw)*dist);z.rise=0;z.p.y=0;return zombies.length}};
+ zombie(type,dist,side=0){const z=spawnZombie(type||'walker',P.pos.x-Math.sin(P.yaw)*dist-Math.cos(P.yaw)*side,P.pos.z-Math.cos(P.yaw)*dist+Math.sin(P.yaw)*side);z.rise=0;z.p.y=0;return zombies.length}};
 /* ---------- leaderboard ---------- */
 const LBK='duskArenaLB',LB_MAX=25;
 let pName='';try{pName=SV.get('duskArenaName')||''}catch(e){}
