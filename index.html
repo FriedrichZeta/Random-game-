@@ -4479,6 +4479,19 @@ function npcFace(sk){if(npcFaces[sk])return npcFaces[sk];const c=document.create
  x.fillStyle='#1c1410';x.fillRect(3,6,3,3);x.fillRect(10,6,3,3);x.fillStyle='#fff';x.fillRect(3,6,1,1);x.fillRect(10,6,1,1);x.fillStyle='#8a4a3a';x.fillRect(6,11,4,1);
  const t=new THREE.CanvasTexture(c);t.magFilter=t.minFilter=THREE.NearestFilter;return npcFaces[sk]=new THREE.MeshLambertMaterial({map:t})}
 const npcGeo=(()=>{const b=(w,h,d,oy=0)=>new THREE.BoxGeometry(w,h,d).translate(0,oy,0);return{leg:b(.2,.8,.22,-.4),arm:b(.12,.6,.14,-.3),torso:b(.46,.58,.26),head:b(.3,.3,.3),hair:b(.33,.12,.33),back:b(.33,.28,.1),side:b(.05,.2,.3),cap:b(.33,.1,.33),brim:b(.3,.03,.18),pack:b(.3,.4,.14),dress:b(.5,.4,.3)}})();
+/* Townsfolk are drawn with one InstancedMesh per body part (and one per skin tone for heads): the parts above are
+   invisible placeholders that keep the walking animation, and npcInstFill copies their positions into the instances
+   each frame. Before this every arm, leg and hat was its own draw call (about 1,100 of Metro City's 2,000 per frame). */
+const npcGeoK=new Map(Object.entries(npcGeo).map(([k,g])=>[g,k])),npcWhite=new THREE.MeshLambertMaterial({color:0xffffff}),npcIM=[],npcCast={torso:1,leg:!TOUCH,dress:!TOUCH,head:!TOUCH};
+function npcInstClear(){for(const im of npcIM){npcG.remove(im);im.dispatchEvent({type:'dispose'})}npcIM.length=0}
+function npcInstBuild(){npcInstClear();const cnt=new Map();for(const n of npcs)for(const o of n.g.children)if(o.userData.k)cnt.set(o.userData.k,(cnt.get(o.userData.k)||0)+1);
+ for(const[k,c]of cnt){const head=k.startsWith('head'),sk=head?+k.slice(4):0,im=new THREE.InstancedMesh(head?npcGeo.head:npcGeo[k],head?[npcMat(sk),npcMat(sk),npcMat(sk),npcMat(sk),npcFace(sk),npcMat(sk)]:npcWhite,c);
+  im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);if(!head)im.setColorAt(0,npcWhite.color);im.frustumCulled=false;im.castShadow=!!npcCast[head?'head':k];im.name='townsfolk '+k;im.userData.k=k;im.count=0;npcG.add(im);npcIM.push(im)}
+ npcInstFill()}
+function npcInstFill(){if(!npcIM.length)return;const at=new Map();for(const im of npcIM){at.set(im.userData.k,im);im.count=0}
+ for(const n of npcs){if(!n.g.visible||n.g.parent!==npcG)continue;n.g.updateMatrixWorld(true);
+  for(const o of n.g.children){const u=o.userData,im=u.k&&at.get(u.k);if(!im)continue;const i=im.count++;im.setMatrixAt(i,o.matrixWorld);if(u.c)im.setColorAt(i,u.c)}}
+ for(const im of npcIM){im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true}}
 const NPC_SKIN=[0xf1c8a0,0xe0ac80,0xc68b5e,0x9a6a44,0x6b4429,0xfadcbc],NPC_SHIRT=[0xc84a4a,0x3b6fb5,0x3f9a5a,0xe0b030,0x8a5aa8,0xe8e8e8,0x2a2a30,0xd8782a,0x2fa3a3,0xcc6a9a,0x5a7a3a],NPC_PANTS=[0x2a3550,0x3a3a3e,0x5a4a3a,0x1e2a44,0x6a6a70,0x7a6a50],NPC_HAIR=[0x201810,0x4a3020,0x8a6a3a,0xc8a050,0x666666,0xb04a2a,0x111111];
 const NPC_HI=['Hello there!','Nice weather today!','Welcome to Metro City!','Lovely day for a walk.','Good to see a friendly face.','No weapons here, just peace.','Morning!','Stay safe out there!','Have a great day!','Hi! Enjoying the city?'];
 const NPC_TALK=['The fountain park is lovely.','The fountain on the roundabout is lovely.','I love this city. So quiet.','Traffic lights never change here.','Good thing you came unarmed.','There are no zombies in town. Thank goodness.','The skyline looks great at dusk.','Best coffee is by the plaza.','Watch out for the parked cars.','I just moved here last week.','Ever been to the docks? Scary place.','Nice outfit. Very tactical.'];
@@ -4490,7 +4503,7 @@ function npcBub(txt){if(npcBubT[txt])return npcBubT[txt];const c=document.create
 function npcSay(n,txt,dur){const b=npcBub(txt);if(!n.sp){n.sp=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthWrite:false}));n.sp.position.y=2.15;n.g.add(n.sp)}
  n.sp.material.map=b.t;n.sp.material.needsUpdate=true;n.sp.scale.set(.34*b.a,.34,1);n.sp.visible=true;n.bt=dur}
 function npcMake(){const g=new THREE.Group(),sk=pick(NPC_SKIN),sh=pick(NPC_SHIRT),pa=pick(NPC_PANTS),hc=pick(NPC_HAIR),skM=npcMat(sk),sc=rand(.94,1.06),
-  mk=(geo,m,x,y,z,cast)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);if(cast)o.castShadow=true;g.add(o);return o},
+  mk=(geo,m,x,y,z)=>{const o=new THREE.Object3D(),u=o.userData;o.position.set(x,y,z);if(Array.isArray(m))u.k='head'+sk;else{u.k=npcGeoK.get(geo);u.c=m.color}g.add(o);return o},
   legM=npcMat(pa),dress=Math.random()<.22,shM=npcMat(sh);
  const legL=mk(npcGeo.leg,dress?skM:legM,-.12,.8,0,!TOUCH),legR=mk(npcGeo.leg,dress?skM:legM,.12,.8,0,!TOUCH);
  mk(npcGeo.torso,shM,0,1.09,0,1);if(dress)mk(npcGeo.dress,shM,0,.68,0,!TOUCH);
@@ -4507,12 +4520,13 @@ function npcSnap(n){n.bi=clamp(Math.round((n.x+80)/32),0,5);n.bj=clamp(Math.roun
 function npcNext(n){if(Math.random()<.32&&!trBusy(n.x,n.z)){const[sx,sz]=NPC_CR[n.ci],o=[];if(n.bi+sx>=0&&n.bi+sx<=5)o.push(0);if(n.bj+sz>=0&&n.bj+sz<=5)o.push(1);
   if(o.length){const k=pick(o);if(k===0){n.bi+=sx;n.ci=NPC_CR.findIndex(c=>c[0]===-sx&&c[1]===sz)}else{n.bj+=sz;n.ci=NPC_CR.findIndex(c=>c[0]===sx&&c[1]===-sz)}npcCorner(n);return}}
  n.ci=(n.ci+n.dir+4)%4;npcCorner(n)}
-function npcClear(){for(const n of npcs){npcG.remove(n.g);if(n.sp)n.sp.material.dispose()}npcs.length=0;nearNpc=null;if(npcG.parent)npcG.parent.remove(npcG)}
+function npcClear(){npcInstClear();for(const n of npcs){npcG.remove(n.g);if(n.sp)n.sp.material.dispose()}npcs.length=0;nearNpc=null;if(npcG.parent)npcG.parent.remove(npcG)}
 function npcSpawn(){npcClear();scene.add(npcG);const N=Math.round((TOUCH?22:38)*QCROWD());let guard=0;
  while(npcs.length<N&&guard++<400){const n=npcMake();n.bi=Math.random()*6|0;n.bj=Math.random()*6|0;n.ci=Math.random()*4|0;n.dir=Math.random()<.5?-1:1;
   const c2=(n.ci+n.dir+4)%4,f=Math.random(),ax=NPC_BC[n.bi]+NPC_CR[n.ci][0]*NPC_O,az=NPC_BC[n.bj]+NPC_CR[n.ci][1]*NPC_O,bx=NPC_BC[n.bi]+NPC_CR[c2][0]*NPC_O,bz=NPC_BC[n.bj]+NPC_CR[c2][1]*NPC_O;
   n.x=ax+(bx-ax)*f;n.z=az+(bz-az)*f;if(Math.hypot(n.x-P.pos.x,n.z-P.pos.z)<10){npcG.remove(n.g);continue}n.ci=c2;npcCorner(n);n.yaw=Math.atan2(n.tx-n.x,n.tz-n.z);n.g.position.set(n.x,0,n.z);n.g.rotation.y=n.yaw;n.lx=n.x;n.lz=n.z;npcs.push(n)}
- for(const o of INT){const n=npcMake();n.stay=true;n.x=n.lx=o.x;n.z=n.lz=o.z;n.y=o.y!=null?o.y:.15;n.yaw=o.yaw;n.st='idle';n.t=1e9;n.lines=o.lines;n.hi=o.hi;n.shop=MSHOPS[o.kind]?o.kind:null;n.g.position.set(o.x,n.y,o.z);n.g.rotation.y=o.yaw;npcs.push(n)}}
+ for(const o of INT){const n=npcMake();n.stay=true;n.x=n.lx=o.x;n.z=n.lz=o.z;n.y=o.y!=null?o.y:.15;n.yaw=o.yaw;n.st='idle';n.t=1e9;n.lines=o.lines;n.hi=o.hi;n.shop=MSHOPS[o.kind]?o.kind:null;n.g.position.set(o.x,n.y,o.z);n.g.rotation.y=o.yaw;npcs.push(n)}
+ npcInstBuild()}
 function npcScare(x,z,R){if(!PEACE())return;for(const n of npcs){const d=Math.hypot(n.x-x,n.z-z);if(d>R)continue;if(n.stay){if(n.bt<=0)npcSay(n,pick(['Eek!','Hey! Not in here!','Please, no shooting!']),2.2);continue}const was=n.st==='flee';n.st='flee';n.t=5+Math.random()*3;n.stuck=0;n.lx=n.x;n.lz=n.z;n.sx=n.x-x;n.sz=n.z-z;const l=Math.hypot(n.sx,n.sz)||1;n.sx/=l;n.sz/=l;if(!was&&(n.bt<=0||Math.random()<.5))npcSay(n,pick(NPC_FEAR),2.2)}}
 function npcHit(n,pt){if(n.stay){npcSay(n,pick(['Hey! Watch it!','Ow! Why?!']),2.2);return}npcScare(pt.x,pt.z,14);n.st='flee';n.t=7;npcSay(n,pick(['Ow!','I am hit!','Why?!','Stop shooting!']),2.4)}
 function npcTalk(){const n=nearNpc;if(!n||n.st==='flee')return;if(n.shop){shopOpen(n.shop,n);return}n.st='talk';n.t=3.4;n.cool=30;npcSay(n,pick(n.lines||NPC_TALK),3.4)}
@@ -4552,7 +4566,7 @@ function npcTick(dt0){if(inVoid||!npcs.length)return;let near=null,nd=3.2;
   let hy=0;if(pd<8&&n.st!=='flee')hy=clamp(npcAng(Math.atan2(px,pz)-n.yaw),-.9,.9);n.head.rotation.y+=(hy-n.head.rotation.y)*Math.min(1,dt*6)}
   n.g.position.set(n.x,n.y+Math.abs(Math.sin(n.ph))*.04*n.amp,n.z);n.g.rotation.y=n.yaw;
   if(n.st!=='flee'&&pd<nd){nd=pd;near=n}}
- nearNpc=nearChest||nearBrew>=0||nearGen>=0?null:near}
+ npcInstFill();nearNpc=nearChest||nearBrew>=0||nearGen>=0?null:near}
 /* ---------- Metro City shops: shopkeepers sell food, medicine and books · U opens your bag · books can be read, medicine taken ---------- */
 const IT={
  coffee:{n:'Coffee',p:4,ic:'☕',k:'drink',d:'Hot and strong. Walk faster for 45 s.',spd:[1.18,45],tx:'Mmm, that woke you up!'},

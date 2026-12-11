@@ -438,6 +438,7 @@ A dragon-headed lightning cannon from the chest (Mythic, shared 50/50 with the D
 - **Graphics setting:** Settings → **Graphics**: *Auto* (default), *High*, *Medium* or *Low*. Low and Medium use a lower screen resolution, smaller shadows, fewer townsfolk, cars and weather particles, and turn off glow (Low also turns off the extra screen effects). *Auto* starts on High and steps down by itself when the game stays below about 55 FPS on a computer or 40 FPS on a phone for 3 seconds.
 - **Performance overlay:** press **F3**, or tap the screen with **three fingers** on a phone, to show FPS, milliseconds per frame, the slowest frame, draw calls, triangles, textures and the current graphics level. Do the same again to hide it.
 - **Far-away people, cars and zombies** now think a few times per second instead of every frame, and stop animating when they are off screen. Up close they behave exactly as before.
+- **Metro City townsfolk are drawn in bulk:** all arms, legs, heads and hats of the same kind are now drawn together instead of one by one, which removes about half of Metro City's draw calls. They look and move the same.
 - **Fewer hiccups in fights:** sparks, smoke, debris, glows, bullet tracers and shell casings are now reused instead of being created and thrown away every shot.
 
 ## Offline play
