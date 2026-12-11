@@ -47,6 +47,107 @@ Open `index.html` in a modern browser. If GitHub Pages is turned on for this rep
 
 
 
+## Your house (Metro City)
+You have your own house in Metro City, in the garden block right next to where you start (on your left as you spawn). It shows as a green house icon on the radar.
+- A single-storey brick house with a red tile roof, a chimney, a HOME sign, a white picket fence with a gate, a garden path, flowers, trees and a mailbox.
+- Inside: living room with sofa, TV and rug; kitchen with counter, sink and fridge; dining table; bedroom; bookshelf; storage chest.
+- **Bed** (press E): sleep to restore full health and get a 2-minute walking-speed boost.
+- **Bookshelf** (press E): every book you buy at a Bookshop is added here for good, and you can read it any time, even in later runs.
+- **Storage chest** (press E): move food, drinks and medicine between your bag and the chest. Things in the chest stay there after you start a new run.
+- The bookshelf and chest are saved in this browser only. Clearing site data empties them.
+
+## Day and night (Metro City)
+- Metro City now has a full day and night cycle: **one day lasts 10 real minutes** and you start at 10:00. The sun crosses the sky, the sky, fog and light turn orange at sunset and dark blue at night with stars and a moon, building windows light up, the street lamps glow and the casino sign sparkles against the dark.
+- The in-game time is shown at the bottom of the radar. **Sleeping in your bed skips to 07:00.**
+
+## Earning coins: deliveries and taxi (Metro City)
+- **You now start Metro City with 500 coins** (not 99,999) and your coins are saved on your device between runs, so shops, the bar and the casino cashier all cost real money.
+- **Job board:** a wooden notice board next to the fountain park just east of where you start (blue square on the radar). Press **E** to see three delivery offers with a distance, a time limit and a pay. Accept one and follow the blue light beam, the blue radar dot and the timer under the compass to the drop-off point.
+- Pay is about 25 coins plus 0.8 per metre, **up to +50% for arriving with time to spare**, and **+10% per delivery in a row** (up to +50%). Running out of time or cancelling resets your streak.
+- **Taxi:** open your bag (**U**, or the BAG button) and tap **Call a taxi**. For a few coins it drives you to your house, the Grand Casino, the job board or the Arcade & Cinema.
+
+## Arcade & Cinema (Metro City)
+A purple building with a big neon sign stands on the central block south-west of the roundabout (door on the east side, a cyan square on the taxi list). Inside, the front hall has four playable arcade cabinets and the back is a small cinema.
+- **Arcade games** cost **10 chips** (the same chips as the casino; buy them at the casino cashier, or the machine sells 20 chips for 200 coins when you run out). Press **E** at a cabinet. Arrow keys / WASD, mouse, touch and an on-screen pad all work.
+  - **Snake:** 4 chips for every apple.
+  - **Whack-a-Mole:** 30 seconds, 1 chip per mole, +10 chips for 20 or more.
+  - **Memory Match:** find all 8 pairs; fewer moves pay more (up to 60 chips).
+  - **Brick Breaker:** 1 chip per brick, +15 for clearing the wall, 3 lives. Mouse or touch moves the paddle, Space or a click launches.
+- **Cinema:** buy a ticket at the counter for **30 coins**, pick one of three 45-second films (Night Drive, Voyage to the Rings, Rain over Metro) and you are seated in the middle row while it plays on the big screen with music.
+
+## Decorate your house (Metro City)
+- Inside your house there are six places to decorate. Walk up to one and press **E** (or the button on touch screens): a shop screen lists what fits there.
+  - **Front wall, left and right:** painting, retro poster, wall clock (shows your real time), mounted deer head, neon sign.
+  - **Corners, left and right:** floor lamp, big palm, aquarium, marble statue.
+  - **Middle of the room:** round rug, blue carpet, grand piano, pool table (the piano, pool table, aquarium and statue are solid).
+  - **Ceiling:** ceiling fan, chandelier, disco ball (the fan and disco ball spin).
+- Items cost coins. Swapping or removing one refunds half of its price. Your furniture is saved on this device and is still there after you start a new run.
+
+## Your car (Metro City)
+- A red car is parked on the street in front of your house (the one beside the start). Walk up and press **E** (or the button on touch screens) to get in, and **E** again to get out.
+- **W / S** accelerate and brake or reverse, **A / D** steer (the touch joystick works too). A camera follows behind the car, the speed shows bottom right, and the headlights come on at night.
+- The car is solid: it stops against buildings, bumps other traffic, and pedestrians jump out of the way and complain. Top speed is about 85 km/h.
+
+## Graphics upgrade (Metro City)
+- **Filmic colour:** the whole game now uses filmic (ACES) tone mapping, so bright highlights roll off softly instead of blowing out. Every map has its own exposure, set so its original mood (warm desert, dark hospital, dusk docks) is kept.
+- **Real sky:** Metro City has drifting procedural clouds that are lit by the sun, glow orange at sunset and fade at night.
+- **Reflections:** a small baked environment map (sky, clouds and a skyline) is reflected by car paint, car glass and the glass towers. The reflections fade out at night. Phones skip them and use matte paint to stay fast.
+- **New car model:** every car (your car, parked and moving traffic, and the police cars) now uses a shaped body with rounded edges, wheel arches, tyres with rims, window pillars, mirrors, bumpers, a grille and headlight and taillight units. Police cars add black door panels, a POLICE livery and a roof light bar.
+- **Better roads:** the asphalt is darker, with coarse grain, cracks, patches and oil stains.
+
+## Police and wanted level (Metro City)
+Metro City now has a police force. Drive recklessly and the cops come after you.
+- **What gets you wanted:** hitting a pedestrian with your car (big), running a red light, crashing into a traffic car, or ramming a police car. Each one adds "heat"; more heat means more stars, up to five. The stars show at the top right (left of the radar on phones) with a flashing red and blue glow.
+- **The chase:** one police car per star (three at most on phones) spawns far away and drives the real road grid to find you, then cuts straight across when it can see you. Sirens and a flashing light bar give them away, and they show as flashing red and blue squares on the radar. Traffic stops for them and they push townsfolk out of the way. They are a little slower than your car at 1 star and about as fast as you at 5 stars, and they speed up if you leave them far behind.
+- **Ramming:** police cars are solid. If one rams you, your car slows down. You are **busted** if a police car stays within about 6 m of you while you are crawling or stopped (an arrest bar fills under the stars), which is also what happens if you step out of your car with them nearby.
+- **Busted:** you pay a fine of **40 coins plus 60 per star** (never more than you have), a delivery job in progress is cancelled, and you are released at the city centre. Your car stays where you left it.
+- **Getting away:** stay out of sight of the police and far from them (about 8 seconds with no police within 42 m) and the heat drains and the stars drop. Or duck into any building: police cannot enter, the arrest bar stops, and your wanted level cools down slowly while you hide. When the last star goes, the cops drive off.
+- **No taxi while you are wanted:** the driver will not stop for you. The number of times you have been busted is saved on this device.
+
+## Zombie Night (Metro City)
+Some nights the dead break into Metro City.
+- **Warning:** at 21:00 an emergency radio broadcast and a siren tell you that an outbreak is coming. The first night of a run always has one; after that, about every other night does.
+- **The outbreak (22:00 to 05:00):** zombies come in from all sides of the city, and more of them arrive as the night goes on: walkers, runners, leapers, bloaters, spitters and the odd tank. They show as red dots on the radar.
+- **Emergency weapons:** the police hand out a pistol and a shotgun with spare ammo, plus every gun you bought at a Gun Shop (number keys or scroll to switch). Zombies drop coins, ammo and health as usual. The weapons are taken back at dawn.
+- **Your car:** you can't shoot from the car, but you can run zombies over. Tanks slow you down a lot.
+- **Townsfolk** run from any zombie that comes near and shout for help.
+- **No sleeping and no taxis** while the outbreak lasts.
+- **Survive until 05:00:** you get 150 coins plus 3 per zombie you killed that night, and your count of nights survived goes up (saved on this device).
+- **Knocked out:** if your health runs out you are not killed. A stranger drags you to safety, you wake at the city centre at 07:00, and you lose 20% of your coins plus 40.
+
+## Gun Shop (Metro City)
+A few of the city's shops are now gun shops. Look for a GUN SHOP, ARMS & AMMO or THE ARMORY sign, or a small red square on the radar.
+- Talk to the person behind the counter (press **E**, or **SHOP** on phones) to buy guns with your coins: Thunder Revolver (350), Lightning SMG (600), Assault Rifle (900) and Eagle Sniper (1,300).
+- **City law:** the guns stay in the shop safe until an outbreak. When Zombie Night starts at 22:00 you get every gun you own, with full ammo, next to the police pistol and shotgun. They are taken back at dawn and handed out again next outbreak.
+- Buy one during Zombie Night and it is yours right away.
+- Guns you own are saved on this device.
+
+## More realism
+- **Out of breath:** sprinting tires you out. After about 8 seconds of non-stop sprinting you cannot sprint until you have caught your breath (walking or standing still). This works on every map.
+- **Flashlight (Metro City):** after dark a flashlight comes on by itself and lights the way ahead. It turns off when you get in your car, which has its own headlights.
+- **Car sounds (Metro City):** your car now has an engine whose pitch rises with speed and drops at each gear change, and the tyres squeal when you turn hard or brake hard at speed.
+
+## Grand Casino (Metro City)
+A big three-storey casino stands on the central block south-east of the roundabout (across the avenue from the start, a gold square on the radar). It has a dark purple facade with gold trim, lit windows, a GRAND CASINO sign over a gold canopy and red carpet, and CASINO signs on the roof, all framed by chasing marquee bulbs.
+- **Ground floor:** 16 slot machines in four islands, the Casino Bar (cocktail, mocktail, cola and champagne) and a cashier. A greeter by the door tells you what is where.
+- **1st floor:** a roulette table with a spinning wheel and two blackjack tables, each with a dealer.
+- **2nd floor (VIP lounge):** a Wheel of Fortune on the wall, four gold high-stakes slots, a VIP bar and sofas.
+- Two staircases (ground to 1st along the north wall, 1st to 2nd along the south wall) and an elevator in the north-east corner that takes you to any floor.
+- **Chips:** every casino game is played with casino chips, not coins. **1 chip = 10 coins**, both ways. Visit the **Cashier** (the counter in the south-west corner of the ground floor) and press **E** to buy chips with your coins or cash them out again (10, 100, 500, 1,000 or all). Your chips are saved on your device, even after you start a new run, and a small counter at the top of the screen shows your chips while you are inside the casino.
+- Walk up to a machine or table and press **E** (or tap the button on touch screens) to play. All bets and wins are in chips:
+  - **Slots:** bets 10, 50 or 100 chips (VIP slots 500, 1,000 or 5,000). Three of a kind pays from ×10 (cherries) up to ×250 for 7-7-7 (×500 on VIP slots); two cherries return your bet.
+  - **Roulette:** European wheel (0–36). Pick a chip (10–500) and click as many bets as you like: single numbers pay 35 to 1, dozens 2 to 1, red/black, odd/even and 1–18/19–36 pay 1 to 1. Clearing your bets or leaving the table gives back any bets that have not been spun.
+  - **Blackjack:** hit, stand or double. The dealer stands on 17, blackjack pays 3 to 2 and ties are a push.
+  - **Wheel of Fortune:** 1,000 chips (10,000 coins) a spin for ×0, ×0.5, ×1, ×2 or ×10. There is no menu: press E (or tap the button) at the wheel and the big wheel on the wall spins for about five seconds with a ticking sound. The result and your winnings appear as a message.
+  - The slot, roulette and blackjack screens shrink to fit short phone screens in landscape, and the Spin / Leave buttons stay visible.
+- The bars still sell drinks for coins.
+
+## Roundabout fountain (Metro City)
+The central roundabout now has a fountain: a stone basin with a pedestal, an upper bowl and a spire. A jet of water shoots up from the top and streams pour off the bowl into the basin, with a gently shimmering water surface. It is solid, so you walk around it, and the coloured gems still ring the grass around it.
+
+## Solid traffic (Metro City)
+Cars and buses are now solid. You and the townsfolk can no longer walk or stand inside a vehicle: anyone overlapping a car body is pushed out to the nearest side, and the vehicle stops dead. Cars also brake much harder when a person steps out in front of them, instead of sliding through.
+
 ## Metro City townsfolk
 Metro City has no zombies, but it is no longer empty: about 38 townsfolk (22 on phones) walk the sidewalks, cross at the crosswalks and stop to look around.
 - Each one has a random look: skin tone, hair or cap, shirt and trousers, and sometimes a dress or backpack.
