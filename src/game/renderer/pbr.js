@@ -11,18 +11,18 @@ const PBK=new WeakMap();
 const PBRK={
  brick:{r:.86,m:0,n:1.3,e:.3},concrete:{r:.9,m:0,n:.8,e:.28},stucco:{r:.92,m:0,n:.5,e:.26},asphalt:{r:.8,m:0,n:.7,e:.32,rm:.6,w:.16},
  pave:{r:.84,m:0,n:.9,e:.3,rm:.5,w:.24},sand:{r:.97,m:0,n:1.2,e:.16},sandstone:{r:.9,m:0,n:1.2,e:.22},wood:{r:.74,m:0,n:.9,e:.25},
- tile:{r:.38,m:0,n:.7,e:.55,rm:.5},hosp:{r:.26,m:0,n:.5,e:.6,rm:.4},dock:{r:.58,m:.55,n:.9,e:.6,rm:.5},cont:{r:.5,m:.4,n:1,e:.55},
+ tile:{r:.38,m:0,n:.7,e:.55,rm:.5},hosp:{r:.26,m:0,n:.5,e:.6,rm:.4},dock:{r:.72,m:.1,n:.9,e:.35,rm:.5},cont:{r:.5,m:.4,n:1,e:.55},
  paint:{r:.36,m:.25,n:.25,e:.7},chrome:{r:.16,m:1,n:0,e:1.1},metal:{r:.45,m:.7,n:.35,e:.75},gold:{r:.3,m:1,n:0,e:1},glass:{r:.07,m:.1,n:0,e:1},
  carpet:{r:1,m:0,n:.7,e:.08},fabric:{r:.95,m:0,n:.4,e:.12},foliage:{r:.82,m:0,n:.6,e:.12},rubber:{r:.92,m:0,n:0,e:.08},skin:{r:.7,m:0,n:0,e:.15},
  def:{r:.85,m:0,n:.5,e:.25}};
-/* per map, while PBR is on: hemisphere (h), sun (s), lamp (p) and flashlight (f) light and reflection (e) multipliers, so each map keeps
+/* per map, while PBR is on: hemisphere (h, plus hn at night in Metro City), sun (s), lamp (p) and flashlight (f) light and reflection (e) multipliers, so each map keeps
    its brightness and mood. Lambert lights each vertex, the standard material each pixel: lamp pools and the flashlight cone that used
    to fall between the vertices of big floors and walls now land, so lamps and the flashlight are turned down to keep the night dark. */
-const PBRL={desert:{h:1,s:1,p:.6,f:.35,e:.8},colosseum:{h:1,s:1,p:.6,f:.35,e:.8},city:{h:.88,s:.9,p:.6,f:.35,e:.55},hospital:{h:1,s:1,p:.6,f:.35,e:.3},
- port:{h:1,s:1,p:.6,f:.35,e:.75},metro:{h:1,s:1,p:.6,f:.35,e:1},void:{h:1,s:1,p:.6,f:.35,e:.4}};
+const PBRL={desert:{h:1,s:1,p:.6,f:.35,e:.8},colosseum:{h:1,s:1,p:.6,f:.35,e:.8},city:{h:.88,s:.9,p:.6,f:.35,e:.55},hospital:{h:.9,s:1,p:.4,f:.35,e:.3},
+ port:{h:1.04,s:1,p:.7,f:.35,e:.75},metro:{h:1.03,hn:.22,s:1.02,p:.7,f:.3,e:1},void:{h:1,s:1,p:.6,f:.35,e:.4}};
 /* only surfaces that visibly reflect sample the environment map: on rough ones it was a faint, costly tint, and the hemisphere light already gives them their sky light */
 const PBR_ENV=.45;
-const pbrWant=()=>!TOUCH&&QL.lv<=1&&!PBR.off;
+const pbrWant=()=>!TOUCH&&QL.lv<=1;
 /* which kind of surface a material is: tagged here from the tables that create them, by material first and then by colour texture */
 function pbrTags(){const key=[mapId,!!(typeof MC!=='undefined'&&MC),!!(typeof CM!=='undefined'&&CM),!!(typeof PTM!=='undefined'&&PTM)].join();if(key===PBR.tag)return;PBR.tag=key;
  const K=(x,k)=>{if(!x)return;if(Array.isArray(x)){for(const y of x)K(y,k);return}if(x.isMaterial||x.isTexture)PBK.set(x,k)},I=(o,t)=>{if(o)for(const n in t)K(o[n],t[n])};
@@ -36,7 +36,7 @@ function pbrTags(){const key=[mapId,!!(typeof MC!=='undefined'&&MC),!!(typeof CM
  K(medW,'hosp');K(medM,'metal');K(medB,'fabric');K(medR,'fabric');
  if(typeof CM!=='undefined'&&CM)I(CM,{cwall:'concrete',asphalt:'asphalt',walk:'pave',conc:'concrete',curb:'concrete',fac:'brick',car:'paint',carD:'paint',ac:'metal',wood:'wood',metal:'metal',steel:'chrome',rust:'metal',
   dark:'rubber',awn:'fabric',par:'concrete',red:'paint',green:'paint',blue:'paint',orange:'paint',white:'paint',bark:'wood',leaf:'foliage',dirt:'sand',glass:'glass',rim:'chrome',tire:'rubber',trim:'metal',plate:'metal',tlOff:'metal',tlBox:'metal',lensOff:'glass',paper:'fabric'});
- if(typeof PTM!=='undefined'&&PTM)I(PTM,{ground:'dock',cont:'cont',hull:'dock',deck:'wood',side:'cont',roof:'metal',yellow:'paint',yel:'paint',wht:'paint',rail:'metal',lampOff:'metal',tank:'paint',tankR:'paint',white:'paint',red:'paint',bands:'paint'});
+ if(typeof PTM!=='undefined'&&PTM)I(PTM,{ground:'dock',cont:'cont',hull:'metal',deck:'wood',side:'cont',roof:'metal',yellow:'paint',yel:'paint',wht:'paint',rail:'metal',lampOff:'metal',tank:'paint',tankR:'paint',white:'paint',red:'paint',bands:'paint'});
  if(typeof MC!=='undefined'&&MC){I(MC,{asph:'asphalt',pave:'pave',grass:'foliage',plaza:'tile',roof:'concrete',glass:'glass',off:'concrete',brick:'brick',white:'stucco',stuc:'stucco',lobby:'glass',shops:'glass',awn:'fabric',
   leaf:'foliage',flow:'foliage',pole:'metal',bin:'metal',stone:'concrete',wall:'stucco',soil:'sand',lineW:'paint',lineY:'paint',sign:'paint',ccarpet:'carpet',cgold:'gold',cwall:'fabric'});if(MC.sky){K(MC.sky[0],'glass');K(MC.sky[1],'concrete');K(MC.sky[2],'stucco')}}}
 const pbrKind=m=>PBK.get(m)||(m.map&&PBK.get(m.map))||'def';
@@ -88,9 +88,9 @@ function pbrStep(){const want=pbrWant();if(!want){if(PBR.on)pbrOff();return}
  if(!PBR.on){PBR.on=true;PBR.ons=(PBR.ons||0)+1;disposeWorld();envBuild()}
  const t0=performance.now();pbrTags();PBR.envK=pbrEnvK();PBR.live.length=0;PBR.seen.clear();PBR.lts.length=0;scene.traverse(pbrVisit);
  for(const d of PBR.live)pbrSync(d.userData.pbr,d);PBR.n=PBR.live.length;PBR.tick=performance.now()-t0;
- const L=PBRL[inVoid?'void':mapId]||PBRL.desert,I=PBR.lti=PBR.lti||[];I.length=0;
- for(const l of PBR.lts){I.push(l.intensity);l.intensity*=l.isHemisphereLight?L.h:l.isDirectionalLight?L.s:l.isSpotLight?L.f:l.isPointLight?L.p:1}}
+ const L=PBRL[inVoid?'void':mapId]||PBRL.desert,I=PBR.lti=PBR.lti||[],h=L.h+(L.hn&&mapId==='metro'&&!inVoid?L.hn*DN.nt:0);I.length=0;
+ for(const l of PBR.lts){I.push(l.intensity);l.intensity*=l.isHemisphereLight?h:l.isDirectionalLight?L.s:l.isSpotLight?L.f:l.isPointLight?L.p:1}}
 /* called right after: the light levels go back, so the game code that sets them never sees the multipliers */
 function pbrDone(){if(!PBR.on)return;const I=PBR.lti;if(I)for(let i=0;i<I.length;i++)PBR.lts[i].intensity=I[i]}
-window.__duskPBR={ev:s=>eval(s),setGfx:v=>{ST.gfx=v;gfxApply()},state:()=>({on:PBR.on,n:PBR.n,tick:+(PBR.tick||0).toFixed(2),mapsMs:+PBR.ms.toFixed(1),env:!!RFL.tex,kinds:(()=>{const c={};for(const d of PBR.live){const k=d.userData.pbr.k;c[k]=(c[k]||0)+1}return c})()}),
+window.__duskPBR={setGfx:v=>{ST.gfx=v;gfxApply()},state:()=>({on:PBR.on,n:PBR.n,tick:+(PBR.tick||0).toFixed(2),mapsMs:+PBR.ms.toFixed(1),env:!!RFL.tex,kinds:(()=>{const c={};for(const d of PBR.live){const k=d.userData.pbr.k;c[k]=(c[k]||0)+1}return c})()}),
  types:()=>{const c={};scene.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material))if(m)c[m.type]=(c[m.type]||0)+1});return c}};
