@@ -104,6 +104,17 @@ Metro City now has a police force. Drive recklessly and the cops come after you.
 - **Getting away:** stay out of sight of the police and far from them (about 8 seconds with no police within 42 m) and the heat drains and the stars drop. Or duck into any building: police cannot enter, the arrest bar stops, and your wanted level cools down slowly while you hide. When the last star goes, the cops drive off.
 - **No taxi while you are wanted:** the driver will not stop for you. The number of times you have been busted is saved on this device.
 
+## Zombie Night (Metro City)
+Some nights the dead break into Metro City.
+- **Warning:** at 21:00 an emergency radio broadcast and a siren tell you that an outbreak is coming. The first night of a run always has one; after that, about every other night does.
+- **The outbreak (22:00 to 05:00):** zombies come in from all sides of the city, and more of them arrive as the night goes on: walkers, runners, leapers, bloaters, spitters and the odd tank. They show as red dots on the radar.
+- **Emergency weapons:** the police hand out a pistol and a shotgun with spare ammo (1 / 2 or scroll to switch). Zombies drop coins, ammo and health as usual. The weapons are taken back at dawn.
+- **Your car:** you can't shoot from the car, but you can run zombies over. Tanks slow you down a lot.
+- **Townsfolk** run from any zombie that comes near and shout for help.
+- **No sleeping and no taxis** while the outbreak lasts.
+- **Survive until 05:00:** you get 150 coins plus 3 per zombie you killed that night, and your count of nights survived goes up (saved on this device).
+- **Knocked out:** if your health runs out you are not killed. A stranger drags you to safety, you wake at the city centre at 07:00, and you lose 20% of your coins plus 40.
+
 ## Grand Casino (Metro City)
 A big three-storey casino stands on the central block south-east of the roundabout (across the avenue from the start, a gold square on the radar). It has a dark purple facade with gold trim, lit windows, a GRAND CASINO sign over a gold canopy and red carpet, and CASINO signs on the roof, all framed by chasing marquee bulbs.
 - **Ground floor:** 16 slot machines in four islands, the Casino Bar (cocktail, mocktail, cola and champagne) and a cashier. A greeter by the door tells you what is where.
