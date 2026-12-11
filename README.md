@@ -426,6 +426,14 @@ A dragon-headed lightning cannon from the chest (Mythic, shared 50/50 with the D
 - **Shadow dash** (every 3rd swing): a longer lunge that cuts through every zombie in an 8 m line for double damage, and you are untouchable for 0.45 s while dashing.
 - Kills heal 6 HP (was 4), including dash kills.
 
+## Saves, backups and stability
+- **One save for everything:** settings, best scores, coins, guns, skins, missions and the rest now live in one save entry (`dusk.save`, with a version number). Your old progress is copied in automatically the first time you open this version, and the old entries are kept as a backup.
+- **Export / Import:** Settings → **Save data**. Tap **Export** to copy your save as a text, and paste it on another device (or after clearing the browser) and tap **Import** to get your progress back. The game reloads after an import.
+- **Private browsing:** if the browser blocks storage (for example Safari private mode), the game still plays; it just cannot keep progress after you close it.
+- **Errors no longer freeze the game silently:** if something goes wrong, a screen says *Terjadi error, ketuk untuk memuat ulang* with the error text. Tap it to reload.
+- **Less memory when you switch maps:** the old map's textures, models and materials are now freed when you switch maps or start a new run, so going back and forth no longer slowly fills your phone's memory.
+- **Metro City on desktop:** fixed a shader error that made some shiny surfaces fail to draw.
+
 ## Offline play
 - The 3D engine (three.js) is built directly into `index.html`, so the game is one self-contained file that runs with no internet, even when opened from a file manager or an archive app.
 - Google Fonts and the Higgsfield art/announcer are optional extras; offline, the game uses its default fonts and built-in icons.
@@ -441,3 +449,5 @@ A dragon-headed lightning cannon from the chest (Mythic, shared 50/50 with the D
 - `tests/smoke.mjs` opens the game in headless Chromium with software WebGL, checks that Start turns on within 10 seconds, then plays every map and mode for 8 seconds each and fails on any uncaught page error. Screenshots go to `tests/artifacts/`.
 - Run it locally with `npm install`, `npx playwright install --with-deps chromium`, then `npm test`. Set `SMOKE_ONLY=metro:survival` to run one combination.
 - GitHub runs the same test on every pull request (`.github/workflows/smoke.yml`). Do not merge a pull request whose smoke test fails.
+- `tests/save.mjs` checks that old saves move into `dusk.save`, that Export and Import work, that the game plays when storage is blocked, and that an uncaught error shows the reload screen. Run it with `node tests/save.mjs`.
+- `tests/memory.mjs` counts live WebGL textures, buffers and shader programs while switching Desert ↔ Metro City and then playing in Metro City. Run `node tests/memory.mjs` (or `node tests/memory.mjs some/folder` for another copy of the game). GitHub runs it on the base branch and on the pull request so the numbers can be compared.
