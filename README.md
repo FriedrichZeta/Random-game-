@@ -60,6 +60,11 @@ You have your own house in Metro City, in the garden block right next to where y
 - Metro City now has a full day and night cycle: **one day lasts 10 real minutes** and you start at 10:00. The sun crosses the sky, the sky, fog and light turn orange at sunset and dark blue at night with stars and a moon, building windows light up, the street lamps glow and the casino sign sparkles against the dark.
 - The in-game time is shown at the bottom of the radar. **Sleeping in your bed skips to 07:00.**
 
+## Livelier nights (Metro City)
+- **Street lamps light the ground:** after dark every street lamp throws a soft pool of warm light on the road, and the lamps closest to you really light up the street, the cars and the people around them (phones get the light pools only, to stay fast).
+- **Wet roads:** on most nights the roads are wet, so the asphalt turns darker and shinier and every lamp leaves a long glowing streak on the road that stretches towards you. The first night of a session is always wet; after that about 6 nights in 10 are wet and the rest only damp.
+- **Windows go dark as the night goes on:** building windows still light up at sunset, a few of them with a cool TV-blue glow, but people go to bed: fewer windows stay lit after 23:00 and fewer still after 01:30, until morning.
+
 ## Earning coins: deliveries and taxi (Metro City)
 - **You now start Metro City with 500 coins** (not 99,999) and your coins are saved on your device between runs, so shops, the bar and the casino cashier all cost real money.
 - **Job board:** a wooden notice board next to the fountain park just east of where you start (blue square on the radar). Press **E** to see three delivery offers with a distance, a time limit and a pay. Accept one and follow the blue light beam, the blue radar dot and the timer under the compass to the drop-off point.
