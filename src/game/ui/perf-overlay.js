@@ -41,5 +41,6 @@ window.__duskPerf={inv(){const by=new Map(),top=new Map(),idx=new Map();scene.ch
   by.set(k,(by.get(k)||0)+1);top.set(t,(top.get(t)||0)+1)});
  const s=m=>[...m].sort((a,b)=>b[1]-a[1]);return{objects:s(top).slice(0,15),kinds:s(by).slice(0,30)}}};
 addEventListener('keydown',e=>{if(e.code==='F3'&&!e.repeat){e.preventDefault();PF.toggle()}});
-{let t3=0;addEventListener('touchstart',e=>{if(e.touches.length===3&&performance.now()-t3>600){t3=performance.now();PF.toggle()}},{passive:true})}
+/* three fingers only work on the pause screen: during play, one finger walks, one looks and one shoots, so three touches are normal */
+{let t3=0;addEventListener('touchstart',e=>{if(state==='pause'&&e.touches.length===3&&performance.now()-t3>600){t3=performance.now();PF.toggle()}},{passive:true})}
 let last=performance.now();

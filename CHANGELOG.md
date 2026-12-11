@@ -2,6 +2,10 @@
 
 What changed in Dusk Arena FPS, newest first. Numbers in brackets are pull requests. Details of each feature are in the [README](README.md).
 
+## Performance overlay no longer pops up by accident (2026-12-11)
+
+- On a phone, the three-finger tap that shows the performance overlay now only works on the pause screen. Before, walking, looking and shooting at the same time could switch it on in the middle of play. F3 on a computer is unchanged.
+
 ## MIT License (2026-12-11)
 
 - The game is now released under the MIT License (`LICENSE`). The README has a License section, and `package.json` says `"license": "MIT"`.
