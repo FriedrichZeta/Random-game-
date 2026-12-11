@@ -36,3 +36,46 @@ jobs:
           name: smoke-screenshots-${{ matrix.map }}
           path: tests/artifacts/
           if-no-files-found: ignore
+
+  save:
+    name: save data and error overlay
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Old saves migrate, Export/Import works, blocked storage still plays, errors show the overlay
+        run: node tests/save.mjs
+
+  memory:
+    # Counts live WebGL textures, buffers and shader programs while switching maps,
+    # first for the version this change is based on, then for this change.
+    name: memory (before and after)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Before (base branch)
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: |
+          mkdir -p /tmp/base
+          git show "origin/${{ github.base_ref }}:index.html" > /tmp/base/index.html
+          node tests/memory.mjs /tmp/base
+      - name: After (this change)
+        run: node tests/memory.mjs .

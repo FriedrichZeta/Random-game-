@@ -10,11 +10,10 @@
 //   SMOKE_ONLY      comma list to limit runs, e.g. "metro:survival,desert:horde"
 //   SMOKE_MAPS      comma list of maps to run, e.g. "metro" or "colosseum" (Element Boss)
 //   SMOKE_SHOTS     folder for screenshots (default tests/artifacts)
-import { chromium } from 'playwright';
-import http from 'node:http';
-import { readFile, mkdir } from 'node:fs/promises';
-import { extname, join, normalize, dirname } from 'node:path';
+import { mkdir } from 'node:fs/promises';
+import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { serve, launch, isShaderError } from './lib.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SECONDS = +(process.env.SMOKE_SECONDS || 8);
@@ -26,26 +25,10 @@ const RUNS = [...MAPS.flatMap(m => MODES.map(mode => [m, mode])), ['colosseum', 
 const list = v => (v || '').split(',').map(s => s.trim()).filter(Boolean);
 const ONLY = list(process.env.SMOKE_ONLY), ONLY_MAPS = list(process.env.SMOKE_MAPS);
 
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png' };
-const server = http.createServer(async (req, res) => {
-  try {
-    let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-    if (p.endsWith('/')) p += 'index.html';
-    const file = normalize(join(ROOT, p));
-    if (!file.startsWith(ROOT)) throw new Error('outside root');
-    const body = await readFile(file);
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' });
-    res.end(body);
-  } catch { res.writeHead(404); res.end('not found'); }
-});
-await new Promise(r => server.listen(0, '127.0.0.1', r));
-const URL_ = `http://127.0.0.1:${server.address().port}/index.html`;
-
+const server = await serve(ROOT);
+const URL_ = server.url;
 await mkdir(SHOTS, { recursive: true });
-const browser = await chromium.launch({
-  headless: true,
-  args: ['--use-gl=swiftshader', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'],
-});
+const browser = await launch();
 
 const failures = [];
 const results = [];
@@ -56,7 +39,14 @@ async function open(label) {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(String(e && e.stack || e)));
-  page.on('console', m => { if (m.type() === 'error') console.log(`  [${label}] console.error: ${m.text().slice(0, 300)}`); });
+  page.on('console', m => {
+    if (m.type() !== 'error') return;
+    const t = m.text();
+    console.log(`  [${label}] console.error: ${t.slice(0, 300)}`);
+    // A shader that fails to compile leaves objects invisible, so it fails the test like a page error.
+    if (isShaderError(t)) errors.push('shader failed to compile: ' + t.split('\n').find(l => /ERROR:/.test(l))?.trim());
+  });
+  // The game's own error screen also counts as a failure.
   await page.goto(URL_, { waitUntil: 'load' });
   const t0 = Date.now();
   try {
