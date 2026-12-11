@@ -105,3 +105,20 @@ jobs:
           node tests/perf.mjs /tmp/base
       - name: After (this change)
         run: node tests/perf.mjs .
+
+  ai:
+    # Zombie movement, spawning and boss warnings: old AI and new AI in the same build, plus a Boss Rush check.
+    name: zombie AI (old and new)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: AI bench
+        run: node tests/ai.mjs .
