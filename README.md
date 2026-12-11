@@ -434,6 +434,15 @@ A dragon-headed lightning cannon from the chest (Mythic, shared 50/50 with the D
 - **Less memory when you switch maps:** the old map's textures, models and materials are now freed when you switch maps or start a new run, so going back and forth no longer slowly fills your phone's memory.
 - **Metro City on desktop:** fixed a shader error that made some shiny surfaces fail to draw.
 
+## Combat feel
+- **Hit markers that tell you what happened:** white for a body hit, gold for a headshot, red for a kill, each with its own sound.
+- **Headshots depend on the gun:** the Eagle Sniper does ×3 to the head, the Thunder Revolver ×2.5, the Pistol ×2.2, rifles about ×1.8, the SMG and Minigun ×1.5–1.6, the Storm Shotgun ×1.4 per pellet. Rockets do the same damage anywhere.
+- **Zombies fly with the shot that kills them:** big hits throw the body further in the direction you fired (bosses excepted). Zombies still flinch, slow down and get pushed back when hit, as before.
+- **Hit-stop:** a short freeze (about 35 ms for a normal melee hit, 60 ms for a heavy swing or a boss kill) makes big hits land.
+- **Where the hit came from:** a red arc around the crosshair points at whatever just hurt you and fades in about a second.
+- **Settings → Screen shake** (0 turns it off) and **Settings → Aim assist (touch)**: on touch screens aiming slows down over a zombie, up to 60% at 100%. Default 50%.
+- **Guns feel more different:** each gun aims down sights at its own speed (Pistol fastest, Minigun and Sniper slowest) and some drift sideways while firing (Assault Rifle and Minigun pull right, Dragon Rifle pulls left).
+
 ## Smoother on phones (performance)
 - **Graphics setting:** Settings → **Graphics**: *Auto* (default), *High*, *Medium* or *Low*. Low and Medium use a lower screen resolution, smaller shadows, fewer townsfolk, cars and weather particles, and turn off glow (Low also turns off the extra screen effects). *Auto* starts on High and steps down by itself when the game stays below about 55 FPS on a computer or 40 FPS on a phone for 3 seconds.
 - **Performance overlay:** press **F3**, or tap the screen with **three fingers** on a phone, to show FPS, milliseconds per frame, the slowest frame, draw calls, triangles, textures and the current graphics level. Do the same again to hide it.
