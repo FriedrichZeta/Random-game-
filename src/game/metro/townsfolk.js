@@ -1,24 +1,20 @@
 /* ---------- flow ---------- */
 /* ---------- Metro City townsfolk: walk the sidewalks, wave, chat (E) and run from gunfire ---------- */
 const npcs=[],npcG=Object.assign(new THREE.Group(),{name:'townsfolk'}),NPC_BC=[-80,-48,-16,16,48,80],NPC_O=8.3,NPC_CR=[[1,1],[-1,1],[-1,-1],[1,-1]],npcTmp={x:0,z:0};let nearNpc=null;
-const npcMats={},npcMat=c=>npcMats[c]||(npcMats[c]=new THREE.MeshLambertMaterial({color:c})),npcFaces={};
-function npcFace(sk){if(npcFaces[sk])return npcFaces[sk];const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.fillStyle='#'+sk.toString(16).padStart(6,'0');x.fillRect(0,0,16,16);
- x.fillStyle='#1c1410';x.fillRect(3,6,3,3);x.fillRect(10,6,3,3);x.fillStyle='#fff';x.fillRect(3,6,1,1);x.fillRect(10,6,1,1);x.fillStyle='#8a4a3a';x.fillRect(6,11,4,1);
- const t=new THREE.CanvasTexture(c);t.magFilter=t.minFilter=THREE.NearestFilter;return npcFaces[sk]=new THREE.MeshLambertMaterial({map:t})}
-const npcGeo=(()=>{const b=(w,h,d,oy=0)=>new THREE.BoxGeometry(w,h,d).translate(0,oy,0);return{leg:b(.2,.8,.22,-.4),arm:b(.12,.6,.14,-.3),torso:b(.46,.58,.26),head:b(.3,.3,.3),hair:b(.33,.12,.33),back:b(.33,.28,.1),side:b(.05,.2,.3),cap:b(.33,.1,.33),brim:b(.3,.03,.18),pack:b(.3,.4,.14),dress:b(.5,.4,.3)}})();
-/* Townsfolk are drawn with one InstancedMesh per body part (and one per skin tone for heads): the parts above are
-   invisible placeholders that keep the walking animation, and npcInstFill copies their positions into the instances
-   each frame. Before this every arm, leg and hat was its own draw call (about 1,100 of Metro City's 2,000 per frame). */
-const npcGeoK=new Map(Object.entries(npcGeo).map(([k,g])=>[g,k])),npcWhite=new THREE.MeshLambertMaterial({color:0xffffff}),npcIM=[],npcCast={torso:1,leg:!TOUCH,dress:!TOUCH,head:!TOUCH};
-function npcInstClear(){for(const im of npcIM){npcG.remove(im);im.dispatchEvent({type:'dispose'})}npcIM.length=0}
-function npcInstBuild(){npcInstClear();const cnt=new Map();for(const n of npcs)for(const o of n.g.children)if(o.userData.k)cnt.set(o.userData.k,(cnt.get(o.userData.k)||0)+1);
- for(const[k,c]of cnt){const head=k.startsWith('head'),sk=head?+k.slice(4):0,im=new THREE.InstancedMesh(head?npcGeo.head:npcGeo[k],head?[npcMat(sk),npcMat(sk),npcMat(sk),npcMat(sk),npcFace(sk),npcMat(sk)]:npcWhite,c);
-  im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);if(!head)im.setColorAt(0,npcWhite.color);im.frustumCulled=false;im.castShadow=!!npcCast[head?'head':k];im.name='townsfolk '+k;im.userData.k=k;im.count=0;npcG.add(im);npcIM.push(im)}
- npcInstFill()}
-function npcInstFill(){if(!npcIM.length)return;const at=new Map();for(const im of npcIM){at.set(im.userData.k,im);im.count=0}
- for(const n of npcs){if(!n.g.visible||n.g.parent!==npcG)continue;n.g.updateMatrixWorld(true);
-  for(const o of n.g.children){const u=o.userData,im=u.k&&at.get(u.k);if(!im)continue;const i=im.count++;im.setMatrixAt(i,o.matrixWorld);if(u.c)im.setColorAt(i,u.c)}}
- for(const im of npcIM){im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true}}
+/* Phase 10e: townsfolk are smooth skinned humanoids (enemies/bodies.js), all of them in one instanced mesh that the vertex shader bends
+   (two on computers: full detail within 24 m, low-poly beyond). Each person keeps a light pose object per limb (legL, legR, armL, armR,
+   head); npcInstFill copies the poses, colours and root transforms into the instance attributes each frame. One draw call for the crowd
+   (two with the far level), plus its shadow. */
+const npcWhite=new THREE.MeshLambertMaterial({color:0xffffff});npcWhite.onBeforeCompile=npcObc;npcWhite.customProgramCacheKey=()=>'npcSkin';npcWhite.userData.obc=1;
+const npcIM=[],npcDM=npcDepthMat(),NPC_LOD=24;
+function npcInstClear(){for(const im of npcIM){npcG.remove(im);im.geometry.dispose();im.dispatchEvent({type:'dispose'})}npcIM.length=0}
+function npcInstBuild(){npcInstClear();const n=Math.max(1,npcs.length);for(const lo of TOUCH?[1]:[0,2]){const im=npcIMake(lo,n,npcWhite,npcDM);im.userData.lo=lo;npcG.add(im);npcIM.push(im)}npcInstFill()}
+function npcInstFill(){if(!npcIM.length)return;for(const im of npcIM)im.count=0;const near=npcIM[0],far=npcIM[npcIM.length-1];
+ for(const n of npcs){if(!n.g.visible||n.g.parent!==npcG)continue;const im=npcIM.length>1&&Math.abs(n.x-P.pos.x)+Math.abs(n.z-P.pos.z)<NPC_LOD?near:far,i=im.count++,A=im.geometry.attributes;
+  n.g.updateMatrix();im.setMatrixAt(i,n.g.matrix);
+  A.iP0.setXYZW(i,n.legL.rotation.x,n.legR.rotation.x,n.armL.rotation.x,n.armR.rotation.x);A.iP1.setXYZW(i,n.armL.rotation.z,n.armR.rotation.z,n.head.rotation.y,0);
+  const c=n.col;for(let k=0;k<5;k++)A['iC'+k].setXYZW(i,c[k*4],c[k*4+1],c[k*4+2],c[k*4+3])}
+ for(const im of npcIM){im.instanceMatrix.needsUpdate=true;const A=im.geometry.attributes;for(const k of['iP0','iP1','iC0','iC1','iC2','iC3','iC4'])A[k].needsUpdate=true}}
 const NPC_SKIN=[0xf1c8a0,0xe0ac80,0xc68b5e,0x9a6a44,0x6b4429,0xfadcbc],NPC_SHIRT=[0xc84a4a,0x3b6fb5,0x3f9a5a,0xe0b030,0x8a5aa8,0xe8e8e8,0x2a2a30,0xd8782a,0x2fa3a3,0xcc6a9a,0x5a7a3a],NPC_PANTS=[0x2a3550,0x3a3a3e,0x5a4a3a,0x1e2a44,0x6a6a70,0x7a6a50],NPC_HAIR=[0x201810,0x4a3020,0x8a6a3a,0xc8a050,0x666666,0xb04a2a,0x111111];
 const NPC_HI=['Hello there!','Nice weather today!','Welcome to Metro City!','Lovely day for a walk.','Good to see a friendly face.','No weapons here, just peace.','Morning!','Stay safe out there!','Have a great day!','Hi! Enjoying the city?'];
 const NPC_TALK=['The fountain park is lovely.','The fountain on the roundabout is lovely.','I love this city. So quiet.','Traffic lights never change here.','Have you seen Metro Arms? Huge gun store.','There are no zombies in town. Thank goodness.','The skyline looks great at dusk.','Best coffee is by the plaza.','Watch out for the parked cars.','I just moved here last week.','Ever been to the docks? Scary place.','Nice outfit. Very tactical.'];
@@ -30,19 +26,13 @@ function npcBub(txt){if(npcBubT[txt])return npcBubT[txt];const c=document.create
 function npcSay(n,txt,dur){const b=npcBub(txt);if(!n.sp){n.sp=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthWrite:false}));n.sp.position.y=2.15;n.g.add(n.sp)}
  n.sp.material.map=b.t;n.sp.material.needsUpdate=true;n.sp.scale.set(.34*b.a,.34,1);n.sp.visible=true;n.bt=dur;npcVox(n,txt);
  if(ST.sub&&state==='play'&&Math.hypot(n.x-P.pos.x,n.z-P.pos.z)<9)subShow(n.shop&&MSHOPS[n.shop]?MSHOPS[n.shop].n:'Local',txt,Math.min(5,Math.max(2,dur||3)))}
-function npcMake(){const g=new THREE.Group(),sk=pick(NPC_SKIN),sh=pick(NPC_SHIRT),pa=pick(NPC_PANTS),hc=pick(NPC_HAIR),skM=npcMat(sk),sc=rand(.94,1.06),
-  mk=(geo,m,x,y,z)=>{const o=new THREE.Object3D(),u=o.userData;o.position.set(x,y,z);if(Array.isArray(m))u.k='head'+sk;else{u.k=npcGeoK.get(geo);u.c=m.color}g.add(o);return o},
-  legM=npcMat(pa),dress=Math.random()<.22,shM=npcMat(sh);
- const legL=mk(npcGeo.leg,dress?skM:legM,-.12,.8,0,!TOUCH),legR=mk(npcGeo.leg,dress?skM:legM,.12,.8,0,!TOUCH);
- mk(npcGeo.torso,shM,0,1.09,0,1);if(dress)mk(npcGeo.dress,shM,0,.68,0,!TOUCH);
- const armM=Math.random()<.35?skM:shM,armL=mk(npcGeo.arm,armM,-.3,1.35,0,0),armR=mk(npcGeo.arm,armM,.3,1.35,0,0);
- const head=mk(npcGeo.head,[skM,skM,skM,skM,npcFace(sk),skM],0,1.54,0,!TOUCH);
- const st=Math.random();if(st<.28)mk(npcGeo.cap,npcMat(pick(NPC_SHIRT)),0,1.72,0,0),mk(npcGeo.brim,npcMat(0x222222),0,1.68,.2,0);
- else if(st<.88){mk(npcGeo.hair,npcMat(hc),0,1.72,0,0);mk(npcGeo.back,npcMat(hc),0,1.58,-.115,0);if(st>.6||dress)for(const s of[-1,1])mk(npcGeo.side,npcMat(hc),s*.16,1.55,-.02,0)}
- if(Math.random()<.25)mk(npcGeo.pack,npcMat(pick(NPC_PANTS)),0,1.12,-.2,0);
- g.scale.setScalar(sc);npcG.add(g);
+function npcMake(){const g=new THREE.Group(),sk=pick(NPC_SKIN),sh=pick(NPC_SHIRT),pa=pick(NPC_PANTS),hc=pick(NPC_HAIR),sc=rand(.94,1.06),dress=Math.random()<.22,
+  R=()=>({rotation:new THREE.Euler()}),legL=R(),legR=R(),armL=R(),armR=R(),head=R(),st=Math.random(),cap=st<.28,hair=st>=.28&&st<.88,arms=Math.random(),pack=Math.random()<.25;
+ const fl=(dress?1:0)|(cap?2:0)|(hair?4:0)|(hair&&(st>.6||dress)?8:0)|(pack?16:0)|(arms<.35?96:arms<.6?64:0),C=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b]},pk=C(pick(NPC_PANTS));
+ const col=new Float32Array([...C(sk),fl,...C(sh),pk[0],...C(pa),pk[1],...C(hc),pk[2],...C(pick(NPC_SHIRT)),0]);
+ g.scale.set(sc*rand(.92,1.08),sc,sc);npcG.add(g);
  const hm=new THREE.Mesh(npcHitG,npcHitM);hm.position.y=.9;g.add(hm);
- const n={g,hm,legL,legR,armL,armR,head,x:0,z:0,y:0,yaw:rand(0,6.28),sp:null,bt:0,bi:0,bj:0,ci:0,dir:1,tx:0,tz:0,st:'walk',t:0,ph:rand(0,6.28),amp:.7,spd:rand(1.15,1.6),cool:rand(2,10),stuck:0,lx:0,lz:0,sx:0,sz:0};hm.userData.npc=n;return n}
+ const n={g,hm,legL,legR,armL,armR,head,col,x:0,z:0,y:0,yaw:rand(0,6.28),sp:null,bt:0,bi:0,bj:0,ci:0,dir:1,tx:0,tz:0,st:'walk',t:0,ph:rand(0,6.28),amp:.7,spd:rand(1.15,1.6),cool:rand(2,10),stuck:0,lx:0,lz:0,sx:0,sz:0};hm.userData.npc=n;return n}
 function npcCorner(n){n.tx=NPC_BC[n.bi]+NPC_CR[n.ci][0]*NPC_O;n.tz=NPC_BC[n.bj]+NPC_CR[n.ci][1]*NPC_O}
 function npcSnap(n){n.bi=clamp(Math.round((n.x+80)/32),0,5);n.bj=clamp(Math.round((n.z+80)/32),0,5);let best=9e9;for(let c=0;c<4;c++){const d=Math.hypot(n.x-NPC_BC[n.bi]-NPC_CR[c][0]*NPC_O,n.z-NPC_BC[n.bj]-NPC_CR[c][1]*NPC_O);if(d<best){best=d;n.ci=c}}npcCorner(n)}
 function npcNext(n){if(Math.random()<.32&&!trBusy(n.x,n.z)){const[sx,sz]=NPC_CR[n.ci],o=[];if(n.bi+sx>=0&&n.bi+sx<=5)o.push(0);if(n.bj+sz>=0&&n.bj+sz<=5)o.push(1);
