@@ -10,7 +10,7 @@ const STE={t:0,mult:1,st:0,fl:0,ru:0,g:null,sp:[],c:new V3()},STE_D=10,STE_R=40,
 let eyeMats=null;
 function eyeMk(){if(eyeMats)return eyeMats;const sm=(c,o)=>new THREE.SpriteMaterial({map:smokeT,color:c,transparent:true,opacity:o,depthWrite:false,fog:false}),
   am=(c,o)=>GLOW.reg(new THREE.SpriteMaterial({map:flashT,color:c,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}),2,false);
- return eyeMats={dark:[sm(0x10141c,.95),sm(0x1c2432,.85),sm(0x2a3346,.7)],glow:[am(0x7fe6ff,0),am(0x3a7cff,.25),am(0xc8f0ff,0)]}}
+ return eyeMats={dark:[sm(0x0b0e14,1),sm(0x161c28,1),sm(0x232b3c,.9)],glow:[am(0x7fe6ff,0),am(0x3a7cff,.25),am(0xc8f0ff,0)]}}
 function eyeCast(){
  if(!inv.includes('storm'))return;
  if(STE.t>0){msg('The storm is already raging',`${Math.ceil(STE.t)}s left`,1.2);sfx.empty();return}
@@ -18,8 +18,8 @@ function eyeCast(){
  if(inVoid){msg('No sky in the void','',1.2);sfx.empty();return}
  const M=eyeMk();STE.t=STE_D;STE.mult=wMult('storm');STE.st=.35;STE.fl=0;STE.ru=0;skCD[9]=SK[9].cd;
  const g=new THREE.Group(),n=TOUCH?5:9;g.position.set(P.pos.x,P.pos.y+STE_H,P.pos.z);STE.sp.length=0;
- for(let i=0;i<n;i++){const a=i/n*6.283,r=i?rand(2.5,6.5):0,s=new THREE.Sprite(M.dark[i%3]);s.position.set(Math.cos(a)*r,rand(-.6,.6),Math.sin(a)*r);s.scale.setScalar(i?rand(7,10):12);s.renderOrder=2;g.add(s);STE.sp.push({s,a,r,w:rand(.25,.5)*(i%2?1:-1)})}
- for(let i=0;i<(TOUCH?2:3);i++){const s=new THREE.Sprite(M.glow[i]);s.scale.setScalar(i===1?16:10);s.position.y=-.8;s.renderOrder=3;g.add(s);STE.sp.push({s,a:0,r:0,w:0,gl:i})}
+ for(let i=0;i<n;i++){const a=i/n*6.283,r=i?rand(4,12):0,s=new THREE.Sprite(M.dark[i%3]);s.position.set(Math.cos(a)*r,rand(-.8,.8),Math.sin(a)*r);s.scale.setScalar(i?rand(14,19):18);s.renderOrder=2;g.add(s);STE.sp.push({s,a,r,w:rand(.25,.5)*(i%2?1:-1)})}
+ for(let i=0;i<(TOUCH?2:3);i++){const s=new THREE.Sprite(M.glow[i]);s.scale.setScalar(i===1?26:14);s.position.y=-1.2;s.renderOrder=3;g.add(s);STE.sp.push({s,a:0,r:0,w:0,gl:i})}
  scene.add(g);STE.g=g;STE.c.copy(g.position);
  glow(g.position,20,.5,0x7fe6ff);shake=Math.max(shake,.4);sfx.thunder(.7);sfx.rumble();msg('STE OF THE STORM','Sky bolts for 10s · free Storm Wyrm ammo · Thunder Wyrm every 3rd shot',2.2)}
 /* the zombie nearest the crosshair within 40 m (angle under ~25°), else the nearest within 40 m */
@@ -40,7 +40,7 @@ function thunderfall(p,mult){const gy=groundAt(p.x,p.z,.1,P.pos.y+1),q=new V3(p.
 function eyeTick(dt){if(!STE.g)return;if(PEACE()){eyeEnd(false);return}
  STE.t-=dt;const g=STE.g;g.position.x+=(P.pos.x-g.position.x)*Math.min(1,dt*3);g.position.z+=(P.pos.z-g.position.z)*Math.min(1,dt*3);g.position.y+=(P.pos.y+STE_H-g.position.y)*Math.min(1,dt*2);STE.c.copy(g.position);
  const life=Math.min(1,(STE_D-STE.t)/.6,STE.t/.4+.2);STE.fl=Math.max(0,STE.fl-dt*5);
- for(const o of STE.sp){if(o.gl!=null){o.s.material.opacity=o.gl===1?.25*life:Math.max(0,STE.fl-(o.gl?.3:0))*life;continue}o.a+=o.w*dt;o.s.position.x=Math.cos(o.a)*o.r;o.s.position.z=Math.sin(o.a)*o.r;o.s.material.rotation+=dt*.05;o.s.scale.setScalar((o.r?8.5:12)*(.6+.4*life))}
+ for(const o of STE.sp){if(o.gl!=null){o.s.material.opacity=o.gl===1?.25*life:Math.max(0,STE.fl-(o.gl?.3:0))*life;continue}o.a+=o.w*dt;o.s.position.x=Math.cos(o.a)*o.r;o.s.position.z=Math.sin(o.a)*o.r;o.s.material.rotation+=dt*.05;o.s.scale.setScalar((o.r?16:18)*(.6+.4*life))}
  if((STE.ru-=dt)<=0){STE.ru=rand(1.6,2.6);sfx.rumble()}
  if(Math.random()<dt*1.5&&!TOUCH){const a=_stA.set(STE.c.x+rand(-5,5),STE.c.y+rand(-.5,.5),STE.c.z+rand(-5,5)).clone(),b=a.clone().add(_stB.set(rand(-3,3),rand(-1.5,.3),rand(-3,3)));stmBolt(a,b,{w:.9,br:1,life:.12,jit:.8});STE.fl=Math.max(STE.fl,.6)}
  if((STE.st-=dt)<=0){STE.st+=.3;eyeStrike()}
