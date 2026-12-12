@@ -96,15 +96,16 @@ const PP=(()=>{const gl2=renderer.capabilities.isWebGL2,hdr=gl2&&renderer.extens
  const aoOpt={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,depthBuffer:false,stencilBuffer:false};
  function aoSize(){const hw=Math.max(1,w+1>>1),hh=Math.max(1,h+1>>1);AO.a.setSize(hw,hh);AO.b.setSize(hw,hh);AO.f.setSize(w,h)}
  function aoFree(){for(const k of['a','b','f'])if(AO[k]){AO[k].dispose();AO[k]=null}}
- /* once per frame, before drawing: does the occlusion run this frame? If so the scene target carries a 24-bit depth texture (it is a 16-bit buffer without one);
-    if not, it goes back to the plain target the game always used, so "occlusion off" is exactly the old picture. */
- function aoSync(pp){const want=!!(pp&&AO.ok&&!AO.fail&&ST.ao!==false&&QL.lv<2&&w>0);if(want===AO.on)return;
+ /* once per frame, before drawing: does the occlusion run this frame? If it does, or a Phase 10d effect needs the depth (renderer/detail.js),
+    the scene target carries a 24-bit depth texture (it is a 16-bit buffer without one); if neither, it goes back to the plain target the game
+    always used, so "occlusion off" is exactly the old picture. The old texture is freed before the target lets go of it. */
+ function depthSet(on){if(on===!!rt.depthTexture)return;if(on){rt.depthTexture=new THREE.DepthTexture(w,h,THREE.UnsignedIntType);rt.dispose()}else{rt.dispose();rt.depthTexture=null}}
+ function aoSync(pp){const want=!!(pp&&AO.ok&&!AO.fail&&ST.ao!==false&&QL.lv<2&&w>0);depthSet(want||!!(pp&&AO.ok&&w>0&&DET.depth()));if(want===AO.on)return;
   AO.on=want;AOK.value=want?0:1;
-  if(want){rt.depthTexture=new THREE.DepthTexture(w,h,THREE.UnsignedIntType);rt.dispose();
-   const hw=Math.max(1,w+1>>1),hh=Math.max(1,h+1>>1),hp=Object.assign({type:THREE.HalfFloatType},aoOpt);
+  if(want){const hw=Math.max(1,w+1>>1),hh=Math.max(1,h+1>>1),hp=Object.assign({type:THREE.HalfFloatType},aoOpt);
    AO.a=new THREE.WebGLRenderTarget(hw,hh,hp);AO.b=new THREE.WebGLRenderTarget(hw,hh,hp);AO.f=new THREE.WebGLRenderTarget(w,h,Object.assign({type:THREE.UnsignedByteType},aoOpt));AO.n=0;
    if(!aoM)aoShaders()}
-  else{rt.dispose();rt.depthTexture=null;aoFree()}}
+  else aoFree()}
  function aoFail(e){AO.fail=String(e&&e.message||e);console.warn('AO off: '+AO.fail);renderer.setRenderTarget(rt)}
  function aoRun(){if(!AO.on)return;
   try{const e=camera.projectionMatrix.elements;AU.pj.value.set(e[0],e[5],e[10],e[14]);AU.sz.value.set(w,h);AU.k1.value.set(2/w,2/h,1/e[0],1/e[5]);AU.dp.value=rt.depthTexture;
@@ -117,6 +118,8 @@ const PP=(()=>{const gl2=renderer.capabilities.isWebGL2,hdr=gl2&&renderer.extens
  const P_={on(){return (ST.fx==null?100:ST.fx)>0&&QL.lv<3},
   begin(){fit();aoSync(true);renderer.setRenderTarget(rt);renderer.clear()},
   idle(){aoSync(false)},ao:aoRun,aoOk:()=>AO.ok&&!AO.fail,aoLabel:()=>AO.on?'on':AO.fail?'failed':'off',
+  /* for Phase 10d (renderer/detail.js): can it run here, is there a depth texture, and the pieces it draws with */
+  cap:()=>AO.ok,depthOn:()=>!!rt.depthTexture,x:{rt:()=>rt,size:()=>[w,h],pass,mk},
   end(gp){const k=(ST.fx==null?100:ST.fx)/100,bloom=QL.lv<2;GLOW.set(bloom&&hdr&&k>.05);
    if(bloom){bright.uniforms.t.value=rt.texture;pass(bright,bA);const bw=bA.width,bh=bA.height;for(const s of[1,2]){blur.uniforms.t.value=bA.texture;blur.uniforms.d.value.set(s/bw,0);pass(blur,bB);blur.uniforms.t.value=bB.texture;blur.uniforms.d.value.set(0,s/bh);pass(blur,bA)}}
    const g=GR[inVoid?'void':mapId]||GR.desert;U.t.value=rt.texture;U.b.value=bA.texture;U.bs.value=bloom?.55*k:0;

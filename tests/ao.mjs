@@ -27,6 +27,8 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
 const init = gfx => {
   let s = 20261212; Math.random = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   try { if (!localStorage.getItem('dusk.save')) localStorage.setItem('duskSet', JSON.stringify({ gfx })); } catch (e) {}
+  // Phase 10d (renderer/detail.js) is held off here, so this test sees the occlusion alone: the depth texture is the occlusion's, as before
+  window.__duskHoldDetail = true;
   window.__srcs = []; window.__tex = 0;
   for (const P of [window.WebGLRenderingContext, window.WebGL2RenderingContext].filter(Boolean).map(c => c.prototype)) {
     const wrap = (n, f) => { const o = P[n]; if (o) P[n] = function (...a) { return f.call(this, o, a); }; };
@@ -237,7 +239,10 @@ for (const [k, g, phone] of [['medium', 'medium', false], ['phone', 'auto', true
 {
   const { ctx, page, errs } = await open('high'); await start(page, 'metro');
   await ao(page, false); await wait(1500);
-  await page.evaluate(() => { window.__duskAO.break(); window.__duskAO.set(true); }); await wait(4000);
+  await page.evaluate(() => { window.__duskAO.break(); window.__duskAO.set(true); });
+  // the fallback lands a frame after the failed compile, and a frame can take seconds on CI's software renderer: wait for it
+  await page.waitForFunction(() => { const s = window.__duskAO.state(); return !!s.fail && !s.on && !s.depthTexture; }, null, { timeout: 60000, polling: 250 }).catch(() => {});
+  await wait(1000);
   const s = await st(page);
   res.failsafe = s;
   check(!!s.fail && !s.on && s.fake === 1 && !s.depthTexture, `a shader that does not compile switches the occlusion off and aoMat back on (${s.fail})`);
