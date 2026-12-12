@@ -23,6 +23,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
 const ctx = await browser.newContext({ viewport: { width: 960, height: 540 } });
 const page = await ctx.newPage();
+// Software rendering on a CI runner can take seconds per frame, and a click waits for a frame: give each action more than the 30 s default.
+page.setDefaultTimeout(120000);
 page.on('pageerror', e => errors.push(String(e && e.stack || e)));
 page.on('console', m => { if (m.type() === 'error' && isShaderError(m.text())) errors.push(m.text().slice(0, 200)); });
 const arms = (f, ...a) => page.evaluate(([f, a]) => window.__duskArms[f](...a), [f, a]);
@@ -126,11 +128,15 @@ check(s.own.length === 2 && s.arm && !s.unarmed, `a new run starts armed with th
 check(s.inv.every(id => s.own.includes(id)) && s.inv.length === 2, `only owned guns are carried, no free pistol (${s.inv})`);
 
 // Zombie Night: the police pistol and shotgun join your guns at 22:00 and are taken back at 05:00; your own guns stay.
-// Software rendering runs the clock slowly, so the hour is set just before each change.
-await arms('hour', 20.997); await wait(5000); await arms('hour', 21.997); await wait(5000);
+// Software rendering runs the clock slowly, so the hour is set just before each change, and the test waits for the change itself
+// (up to 3 minutes) instead of a fixed time: on a slow CI runner a frame can take seconds, and the game clock only moves one frame at a time.
+const until = f => page.waitForFunction(f, null, { timeout: 180000, polling: 500 }).catch(() => {});
+await arms('hour', 20.997); await wait(5000); await arms('hour', 21.997);
+await until(() => { const s = window.__duskArms.state(); return s.zn && s.inv.includes('shotgun'); });
 s = await arms('state');
 check(s.zn && ['pistol', 'shotgun', 'minigun', 'ar'].every(id => s.inv.includes(id)), `Zombie Night adds the police pistol and shotgun (${s.inv})`);
-await arms('hour', 4.997); await wait(5000);
+await arms('hour', 4.997);
+await until(() => !window.__duskArms.state().zn);
 s = await arms('state');
 check(!s.zn && s.arm && s.inv.length === 2 && !s.inv.includes('pistol'), `at dawn the police guns go back and yours stay (${s.inv})`);
 

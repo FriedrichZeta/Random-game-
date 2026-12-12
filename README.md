@@ -545,6 +545,15 @@ New Settings panel (title screen and pause menu): master volume, music volume, s
 - **Phones, Medium and Low are unchanged:** they keep the old, cheaper materials. Switching the graphics setting (or Auto stepping down) swaps the materials back at once and frees the extra textures.
 - Code: `src/game/renderer/pbr.js`. `tests/pbr.mjs` takes before/after screenshots and compares brightness, frame time and the shaders used on phones and at Medium.
 
+### Sharper, longer shadows on the big maps (High and High- on computers)
+
+- In **Metro City**, **Ruined City** and **Rustport Docks**, the sun's shadow is split into three **cascades** by distance (cascaded shadow maps). Each cascade has its own shadow map: the near one covers only the first 17 to 22 m in front of you, so shadows at your feet are two to three times sharper than before. The far one reaches 105 m (Ruined City), 118 m (Rustport Docks) or 170 m (Metro City), so far-away buildings and cars still cast shadows.
+- The seams between cascades are blended, and the shadow edges are snapped to whole shadow texels, so they do not crawl as you walk.
+- It follows the Metro City sun and moon through the day and night, and works with the realistic materials.
+- To keep the cost down, the near cascade is redrawn every frame, the middle one every second frame and the far one every third. Only things over about 1.5 m across cast into the middle cascade, and only things over about 6 m (buildings, containers, big trees) into the far one.
+- At **High-** the cascades are 1024 px instead of 2048. **Medium, Low, phones** and the other maps keep the single shadow map as before.
+- Code: `src/game/renderer/csm.js`, ported from the three.js r128 CSM example (MIT).
+
 ### Realism update
 
 **Graphics**
@@ -628,6 +637,7 @@ Also fixes a rare bug where steering in mid-air while your speed was zero broke 
 - `tests/memory.mjs` counts live WebGL textures, buffers and shader programs while switching Desert ↔ Metro City and then playing in Metro City. Run `node tests/memory.mjs` (or `node tests/memory.mjs some/folder` for another copy of the game). GitHub runs it on the base branch and on the pull request so the numbers can be compared.
 - `tests/perf.mjs` plays a few seconds on every map and prints draw calls and triangles per frame, the F3 overlay numbers, and for Metro City the most repeated draws (candidates for instancing). Run `node tests/perf.mjs` (or with a folder, like the memory test). GitHub runs it before and after each change.
 - `tests/pbr.mjs` checks the realistic materials: for one copy of the game it takes a screenshot of every map at High (Metro City at noon, sunset and a wet night) and records brightness, frame time and which shaders draw at High, at Medium and on a phone. `node tests/pbr.mjs <folder> <label>` saves a run; `node tests/pbr.mjs --compare <before> <after>` fails if a scene's brightness moved more than 10% or if the phone or Medium shaders changed.
+- `tests/csm.mjs` checks the cascaded shadows: three cascades on the big maps at High (1024 px at High-), the near one smaller than the old shadow map and the far one reaching further, none on Desert, Medium or phones, and that switching High ↔ Medium takes them on and off with no textures left behind. It also saves before/after screenshots of the same view (old single map vs cascades) and prints the frame time and draw calls of both. Run `node tests/csm.mjs`.
 - `tests/arms.mjs` checks Metro Arms: the store, clerk and range targets are built, buying gives the gun at once by day with full ammo, ammo refills cost the right price, a shot knocks a range target down, guns are saved for the next run, and Zombie Night adds and then takes back only the police guns. Run `node tests/arms.mjs`.
 
 ### Changelog

@@ -224,6 +224,30 @@ jobs:
           path: tests/artifacts/
           if-no-files-found: ignore
 
+  csm:
+    # Phase 10b: cascaded shadow maps on the big maps at High, none on Medium, phones or Desert, clean switching, before/after screenshots.
+    name: cascaded shadows
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Cascades, presets, phones and switching
+        run: node tests/csm.mjs
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: csm-screenshots
+          path: tests/artifacts/
+          if-no-files-found: ignore
+
   audio:
     # Phase 8: mixer buses and sliders, music ducking for the radio and bosses, capped 3D voices, footsteps by surface.
     name: audio
