@@ -161,7 +161,10 @@ const res = { maps: {} };
   await page.evaluate(() => { window.__duskAO.tune({ gm: 1, m0: .6, m1: 1.3 }); window.__duskAO.view(false); });
   res.maps.port.gun = { withMask, noMask };
   check(withMask.mean > noMask.mean + .05, `the gun is not darkened by what is behind it (box mean ${withMask.mean.toFixed(3)} with the gun mask, ${noMask.mean.toFixed(3)} without)`);
-  // the window changes size while it runs, once to an odd size: the depth texture and every occlusion target follow, nothing is left behind
+  // the window changes size while it runs, once to an odd size: the depth texture and every occlusion target follow, nothing is left behind.
+  // The game is paused for this: zombies that spawn during the wait bring small canvas textures of their own, which would look like a leak.
+  await page.keyboard.press('KeyP');
+  await page.waitForFunction(() => !document.body.classList.contains('playing')); await wait(1500);
   const tex0 = await page.evaluate(() => window.__tex);
   for (const [vw, vh] of [[800, 450], [801, 451], [960, 540]]) {
     await page.setViewportSize({ width: vw, height: vh }); await wait(2500);
@@ -171,6 +174,8 @@ const res = { maps: {} };
   }
   const tex1 = await page.evaluate(() => window.__tex);
   check(tex1 - tex0 <= 2, `resizing leaves no textures behind (${tex0} before, ${tex1} after three resizes)`);
+  await page.click('#eActs button:has-text("Resume")');
+  await page.waitForFunction(() => document.body.classList.contains('playing')); await wait(1000);
   // pictures: the wall foot, cars and containers
   for (const [i, [yaw, pitch]] of [[1.6, .04], [3.1, .04], [4.7, .04]].entries()) {
     await page.evaluate(([y, p]) => window.__duskGfx.look(y, p), [yaw, pitch]);
