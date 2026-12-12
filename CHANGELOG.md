@@ -2,6 +2,14 @@
 
 What changed in Dusk Arena FPS, newest first. Numbers in brackets are pull requests. Details of each feature are in the [README](README.md).
 
+## Phase 10c: ambient occlusion at High (2026-12-12)
+
+- At **High** and **High-** on a computer, the fake wall shading (`aoMat`) is replaced by real screen-space ambient occlusion (SAO). Corners, kerbs, the ground under cars, the foot of lamp posts and fences, furniture against walls and the gaps between containers now darken where light cannot get in, and it follows cars, zombies and crates too.
+- It sits in the post pipeline in `renderer/post.js`: the scene target keeps a 24-bit depth texture (no extra geometry pass), then four small passes run before the gun is drawn (occlusion at **half resolution**, two **bilateral blurs**, a depth-aware upsample), and the composite multiplies the picture by the result **before tone mapping**. The gun, lamps, neon and the sky are not darkened.
+- New **Settings > Graphics > Ambient occlusion** switch (on by default at High, saved, restored by Reset). Off returns the game to exactly the previous picture.
+- `aoMat` stays as the fallback: Medium, Low and phones (unchanged shader), High with the switch off, and any graphics card where the occlusion shader fails to compile (the game turns it off by itself). While the real occlusion runs, `aoMat` is switched off through one shared uniform, with no shader rebuild.
+- The F3 overlay shows `AO on` or `AO off`. New test `tests/ao.mjs` and a CI job for it.
+
 ## Phase 10b: cascaded shadow maps on the big maps (2026-12-11)
 
 - At **High** and **High-** on a computer, Metro City, Ruined City and Rustport Docks use three cascaded shadow maps instead of one sun shadow map. Shadows near you are two to three times sharper (about 3 cm per shadow texel instead of 6 to 10 cm), and they now reach 170 m in Metro City (was 100 m) and about 105-118 m in Ruined City and Rustport Docks (was 58 m).

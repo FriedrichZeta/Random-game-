@@ -9,10 +9,15 @@ const cvs=renderer.domElement;$('game').appendChild(cvs);
 /* Phase 7 fake ambient occlusion: a wall gets darker over its lowest 2.6 m, where it meets the pavement, the way light is blocked in that corner.
    Done in the shader from the world height instead of vertex colours: the facade materials are shared by thousands of merged boxes,
    so this needs no extra vertex data and costs one multiply per pixel. Only for plain (not instanced) meshes. */
+/* Phase 10c: on a computer at High the real screen-space ambient occlusion (renderer/post.js) takes over, and AOK.value goes to 0 so this fake
+   corner darkening is not added on top of it. Every aoMat material shares this one uniform, so it switches with no shader rebuild.
+   Phones keep the exact shader they always had (AOK is not used there). */
+const AOK={value:1};
 function aoMat(m,k=.62,h=2.6){if(!m||m.userData.ao)return m;m.userData.ao=1;const K=k.toFixed(2),Hh=h.toFixed(2);
  m.onBeforeCompile=s=>{s.vertexShader='varying float vAoY;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n\tvAoY=(modelMatrix*vec4(transformed,1.)).y;');
-  s.fragmentShader='varying float vAoY;\n'+s.fragmentShader.replace('#include <fog_fragment>','gl_FragColor.rgb*=mix('+K+',1.,smoothstep(.1,'+Hh+',vAoY));\n\t#include <fog_fragment>')};
- m.customProgramCacheKey=()=>'ao'+K+Hh;return m}
+  if(!TOUCH)s.uniforms.aoK=AOK;
+  s.fragmentShader=(TOUCH?'':'uniform float aoK;\n')+'varying float vAoY;\n'+s.fragmentShader.replace('#include <fog_fragment>','gl_FragColor.rgb*=mix('+(TOUCH?K:'mix(1.,'+K+',aoK)')+',1.,smoothstep(.1,'+Hh+',vAoY));\n\t#include <fog_fragment>')};
+ m.customProgramCacheKey=()=>'ao'+K+Hh+(TOUCH?'':'u');return m}
 /* Phase 7 LOD. Detail you cannot see from far away is switched off by distance, checked three times a second:
    building interiors (seen only through the door), and tree crowns, which go from three crowns near you to one crown far away. */
 const LODD={l:[],t:0,add(o,x,z,r){this.l.push({o,x,z,r2:r*r});return o},clear(){this.l.length=0;TRE.l.length=0;TRE.im=null},

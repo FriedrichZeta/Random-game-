@@ -30,8 +30,8 @@ const PF={on:false,el:null,n:0,t0:0,worst:0,prev:0,
   this.el.style.display=this.on?'block':'none';this.n=0;this.t0=this.prev=performance.now();this.worst=0},
  tick(now){this.n++;const ft=now-this.prev;this.prev=now;if(ft>this.worst)this.worst=ft;const el=now-this.t0;if(el<500)return;
   const I=renderer.info,fps=this.n*1000/el,ms=el/this.n,d=this.el.dataset,pr=I.programs?I.programs.length:0,q=(QL.auto?'Auto · ':'')+QLN[QL.lv];
-  d.fps=fps.toFixed(1);d.ms=ms.toFixed(1);d.calls=I.render.calls;d.tris=I.render.triangles;d.tex=I.memory.textures;d.geo=I.memory.geometries;d.prog=pr;d.q=q;
-  this.el.textContent=Math.round(fps)+' FPS   '+ms.toFixed(1)+' ms (slowest '+this.worst.toFixed(0)+')\ndraw calls '+I.render.calls+'   triangles '+(I.render.triangles/1000).toFixed(1)+'k\ntextures '+I.memory.textures+'   geometries '+I.memory.geometries+'   shaders '+pr+'\ngraphics '+q+'   pixel ratio '+renderer.getPixelRatio().toFixed(2)+'\nzombies '+zombies.length+'   director '+DIR.mode+(DIR.relax>0?' '+DIR.relax.toFixed(0)+'s':'')+'   pressure '+DIR.st.toFixed(2);d.dir=DIR.mode;
+  d.fps=fps.toFixed(1);d.ms=ms.toFixed(1);d.calls=I.render.calls;d.tris=I.render.triangles;d.tex=I.memory.textures;d.geo=I.memory.geometries;d.prog=pr;d.q=q;d.ao=PP.aoLabel();
+  this.el.textContent=Math.round(fps)+' FPS   '+ms.toFixed(1)+' ms (slowest '+this.worst.toFixed(0)+')\ndraw calls '+I.render.calls+'   triangles '+(I.render.triangles/1000).toFixed(1)+'k\ntextures '+I.memory.textures+'   geometries '+I.memory.geometries+'   shaders '+pr+'\ngraphics '+q+'   pixel ratio '+renderer.getPixelRatio().toFixed(2)+'   AO '+PP.aoLabel()+'\nzombies '+zombies.length+'   director '+DIR.mode+(DIR.relax>0?' '+DIR.relax.toFixed(0)+'s':'')+'   pressure '+DIR.st.toFixed(2);d.dir=DIR.mode;
   this.n=0;this.t0=now;this.worst=0}};
 /* for developers (tests/perf.mjs): what is on screen, grouped by kind, to find objects worth instancing or merging */
 window.__duskPerf={inv(){const by=new Map(),top=new Map(),idx=new Map();scene.children.forEach((c,i)=>idx.set(c,(c.name||c.type)+'#'+i));

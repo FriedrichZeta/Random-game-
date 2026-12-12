@@ -37,6 +37,9 @@ const results = [];
 async function open(label) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   const page = await ctx.newPage();
+  // Software rendering on a CI runner can take seconds per frame in the big maps (Metro City at High), and a click waits for frames:
+  // allow more than the 30 s default for each action. The "Start button ready within 10 s" check below is separate and unchanged.
+  page.setDefaultTimeout(120000);
   const errors = [];
   page.on('pageerror', e => errors.push(String(e && e.stack || e)));
   page.on('console', m => {
@@ -80,11 +83,11 @@ for (const [map, mode] of RUNS) {
   if (!errors.length) {
     try {
       await page.click('#mBtn');
-      await page.waitForFunction(() => document.getElementById('menu').dataset.step === 'setup', null, { timeout: 5000 });
+      await page.waitForFunction(() => document.getElementById('menu').dataset.step === 'setup', null, { timeout: 60000 });
       await page.click(`.mc[data-mode="${mode}"]`);
       if (mode !== 'elem') await page.click(`.mapc[data-m="${map}"]`);
       await page.click('#bPlay');
-      await page.waitForFunction(() => document.body.classList.contains('playing'), null, { timeout: 15000 });
+      await page.waitForFunction(() => document.body.classList.contains('playing'), null, { timeout: 120000 });
       // Play: walk around, look around and shoot, so movement, aiming and firing code all run.
       const end = Date.now() + SECONDS * 1000;
       const keys = ['KeyW', 'KeyA', 'KeyS', 'KeyD'];

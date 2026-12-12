@@ -39,8 +39,8 @@ function loop(now){requestAnimationFrame(loop);if(TUT.vis&&state!=='play')tutVis
  else if(camera.fov!==ST.fov){camera.fov=ST.fov;camera.updateProjectionMatrix();senK=1;if(state==='gacha'||state==='pause'||state==='perk'||state==='upg')camera.rotation.z=0;if(G)G.g.visible=true;if(state==='gacha')T+=dt,effects(dt)}
  else if(state==='gacha'){T+=dt;effects(dt)}
  else if(state!=='pause'&&state!=='perk'&&state!=='upg'){T+=dt;const a=T*.08,cm=MAPS[mapId].cam;camera.position.set(Math.sin(a)*cm[0],cm[1],Math.cos(a)*cm[0]);camera.lookAt(0,1.5,0);effects(dt)}
- sky.position.copy(camera.position);if(state!=='play')RL.idle(dt);const pp=PP.on();if(pp)PP.begin();else{renderer.clear();GLOW.set(false)}csmTick();pbrTick();csmMats();renderer.render(scene,camera);pbrDone();
- if(state==='play'||state==='pause'||state==='gacha'||state==='perk'||state==='upg'){renderer.clearDepth();renderer.render(gunScene,gunCam)}if(pp)PP.end();
+ sky.position.copy(camera.position);if(state!=='play')RL.idle(dt);const pp=PP.on();if(pp)PP.begin();else{renderer.clear();GLOW.set(false);PP.idle()}csmTick();pbrTick();csmMats();renderer.render(scene,camera);pbrDone();if(pp)PP.ao();
+ const gn=state==='play'||state==='pause'||state==='gacha'||state==='perk'||state==='upg';if(gn){renderer.clearDepth();renderer.render(gunScene,gunCam)}if(pp)PP.end(gn);
  if(GC.old&&--GC.wait<=0)gcSweep();if(PF.on)PF.tick(now)}
 requestAnimationFrame(loop);
 
