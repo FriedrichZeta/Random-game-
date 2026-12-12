@@ -248,6 +248,30 @@ jobs:
           path: tests/artifacts/
           if-no-files-found: ignore
 
+  ao:
+    # Phase 10c: screen-space ambient occlusion at High, none on Medium or phones, the switch in Settings, clean switching, the fallback, before/after screenshots.
+    name: ambient occlusion
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Occlusion, settings, presets, phones and the fallback
+        run: node tests/ao.mjs
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ao-screenshots
+          path: tests/artifacts/
+          if-no-files-found: ignore
+
   audio:
     # Phase 8: mixer buses and sliders, music ducking for the radio and bosses, capped 3D voices, footsteps by surface.
     name: audio
