@@ -2,6 +2,16 @@
 
 What changed in Dusk Arena FPS, newest first. Numbers in brackets are pull requests. Details of each feature are in the [README](README.md).
 
+## Eye of the Storm (2026-12-12)
+
+A new ultimate for the Storm Wyrm on **Y** (90 s cooldown), next to the Dragon Rifle's T and the Void Sword's Z. It needs the Storm Wyrm in hand, is hidden until you own it and is blocked in peaceful Metro City.
+- **10 s storm:** a dark cloud follows 14 m above you. Every 0.3 s a sky bolt hits the zombie nearest the crosshair within 40 m for 120 × the gun's multiplier and chains to 2 more at 70%; bosses take +30%.
+- **While it lasts:** Storm Wyrm shots cost no ammo and every 3rd shot is a Thunder Wyrm.
+- **Thunderfall** at the end: 400 × multiplier within 10 m (half at the edge) and a 1.5 s stun on non-boss zombies.
+- The gun's damage multiplier now lives in one helper (`wMult`) used by `fire()`, melee and the ultimate.
+- The new skill takes slot 9, so the class skills keep slots 7 and 8. Y joins the keys Settings > Controls will not remap.
+- New test `tests/eye.mjs`.
+
 ## Storm Wyrm buff (2026-12-12)
 
 The Mythic Storm Wyrm was weaker than the Common Assault Rifle at single targets (about 148 sustained DPS against 164) and poor against bosses, because its chain needs other zombies.

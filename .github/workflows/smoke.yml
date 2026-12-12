@@ -322,6 +322,23 @@ jobs:
           path: tests/artifacts/
           if-no-files-found: ignore
 
+  eye:
+    # Eye of the Storm: the Storm Wyrm ultimate on Y (cooldown, damage over 10 s, free ammo, wyrm every 3rd shot, Thunderfall, class slots, no leak).
+    name: eye of the storm
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Eye of the Storm
+        run: node tests/eye.mjs
+
   audio:
     # Phase 8: mixer buses and sliders, music ducking for the radio and bosses, capped 3D voices, footsteps by surface.
     name: audio
