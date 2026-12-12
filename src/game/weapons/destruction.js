@@ -14,9 +14,11 @@ function bulletHole(p,n,dmg){addHole(p,n,.12+dmg*.0025);let c=0;for(const h of h
  if(c>=6&&T-lastCrack>.4){lastCrack=T;addHole(p,n,rand(.8,1.25));debris(p.clone().addScaledVector(n,.15),0x8a8078,TOUCH?2:4,3);nz(.15,900,.8,.15)}}
 function propHole(pr,p,n,sz){if(!pr.holes)pr.holes=[];if(pr.holes.length>=6)pr.g.remove(pr.holes.shift());const m=new THREE.Mesh(holeGeo,holeMat);m.scale.setScalar(sz);pr.g.updateMatrixWorld();
  m.position.copy(pr.g.worldToLocal(_hs.copy(p).addScaledVector(n,.012)));pr.g.add(m);m.lookAt(_hs.copy(p).add(n));m.rotateZ(rand(0,6.28));pr.holes.push(m)}
-function zWound(z,dmg){if(!z.bm){z.bm=[];z.g.traverse(o=>{if(o.isMesh&&o!==z.hit)z.bm.push(o)})}const f=bray.far;bray.far=f+.8;const hh=bray.intersectObjects(z.bm,false)[0];bray.far=f;if(!hh)return;
+/* a wound decal where the bullet met the body, stuck to the bone it hit so it moves with the limb. Skinned bodies (Phase 10e) are tested
+   against the capsules of their posed bones; anything else against its meshes */
+function zWound(z,dmg){let hh;if(z.caps){z.g.updateMatrixWorld(true);hh=zCapHit(z,bray.ray,bray.far+.8)}else{if(!z.bm){z.bm=[];z.g.traverse(o=>{if(o.isMesh&&o!==z.hit)z.bm.push(o)})}const f=bray.far;bray.far=f+.8;hh=bray.intersectObjects(z.bm,false)[0];bray.far=f}if(!hh)return;
  if(!z.wd)z.wd=[];if(z.wd.length>=14){const o=z.wd.shift();o.parent&&o.parent.remove(o)}
- const n=faceN(hh)||_pv2.copy(_sd).negate(),m=new THREE.Mesh(woundGeo,woundMat);m.scale.setScalar(.09+dmg*.0016);hh.object.updateMatrixWorld();
+ const n=hh.n||faceN(hh)||_pv2.copy(_sd).negate(),m=new THREE.Mesh(woundGeo,woundMat);m.scale.setScalar(.09+dmg*.0016);hh.object.updateMatrixWorld();
  m.position.copy(hh.object.worldToLocal(_hs.copy(hh.point).addScaledVector(n,.008)));hh.object.add(m);m.lookAt(_hs.copy(hh.point).add(n));m.rotateZ(rand(0,6.28));z.wd.push(m)}
 function removeProp(pr){const i=props.indexOf(pr);if(i>=0)props.splice(i,1);scene.remove(pr.g);pr.g.traverse(o=>{const k=propMeshes.indexOf(o);if(k>=0)propMeshes.splice(k,1)})}
 const chunkG=new THREE.BoxGeometry(1,1,1);

@@ -296,6 +296,30 @@ jobs:
           path: tests/artifacts/
           if-no-files-found: ignore
 
+  bodies:
+    # Phase 10e: skinned zombies (full and low-poly), their animation, wounds and death, the instanced townsfolk, and phones.
+    name: character models
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Zombie bodies, animation, wounds, townsfolk and phones
+        run: node tests/bodies.mjs
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bodies-screenshots
+          path: tests/artifacts/
+          if-no-files-found: ignore
+
   audio:
     # Phase 8: mixer buses and sliders, music ducking for the radio and bosses, capped 3D voices, footsteps by surface.
     name: audio

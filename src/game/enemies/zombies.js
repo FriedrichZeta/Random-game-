@@ -12,41 +12,9 @@ const ZT={
 for(const k in ZT)if(ZT[k].ranged)ZT[k].kite=1;
 const pick=a=>a[Math.random()*a.length|0];
 const cs=(h,f=1)=>{const c=new THREE.Color(h);c.r=Math.min(1,c.r*f);c.g=Math.min(1,c.g*f);c.b=Math.min(1,c.b*f);return'#'+c.getHexString()};
-function ztex(draw){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');draw(g);const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;return t}
-function mottle(g,base,n=150){g.fillStyle=cs(base);g.fillRect(0,0,64,64);for(let i=0;i<n;i++){g.fillStyle=cs(base,rand(.74,1.12));const s=rand(2,6)|0;g.fillRect(rand(0,64)|0,rand(0,64)|0,s,s)}}
-function veins(g,base){g.fillStyle=cs(base,.6);for(let k=0;k<3;k++){let x=rand(4,60),y=rand(0,20);for(let i=0;i<22;i++){g.fillRect(x|0,y|0,1,2);x+=rand(-1.5,1.5);y+=2}}}
-function hairBand(g,hair,h){if(hair==null)return;g.fillStyle=cs(hair);g.fillRect(0,0,64,h);for(let x=0;x<64;x+=3){g.fillStyle=cs(hair,rand(.7,1.2));g.fillRect(x,h,3,rand(0,7)|0)}}
-const faceT=(sk,hair,eye)=>ztex(g=>{mottle(g,sk);hairBand(g,hair,9);
- g.fillStyle=cs(sk,.8);g.fillRect(16,14,32,1);g.fillRect(20,17,24,1);g.fillStyle=cs(sk,.52);g.fillRect(10,20,19,4);g.fillRect(35,20,19,4);
- g.fillStyle='#1a1414';g.fillRect(12,24,15,10);g.fillRect(37,24,15,10);g.fillStyle=cs(sk,.6);g.fillRect(12,34,15,2);g.fillRect(37,34,15,2);
- g.fillStyle=cs(eye);g.fillRect(17,27,5,4);g.fillRect(42,27,5,4);g.fillStyle='#fff8d0';g.fillRect(18,28,2,1);g.fillRect(43,28,2,1);
- g.fillStyle=cs(sk,.62);g.fillRect(29,32,6,9);g.fillStyle='#1a1414';g.fillRect(29,40,2,2);g.fillRect(33,40,2,2);
- g.fillStyle=cs(sk,.7);g.fillRect(6,38,9,7);g.fillStyle='#5a3040';g.fillRect(8,40,5,3);
- g.fillStyle='#3a2020';g.fillRect(44,38,13,2);g.fillStyle='#d8d0c0';for(let x=45;x<57;x+=3)g.fillRect(x,37,1,4);
- g.fillStyle='#1a0f0f';g.fillRect(15,50,34,14);g.fillStyle='#e6d9a8';for(let x=16;x<48;x+=4)if(Math.random()<.8){g.fillRect(x,50,3,rand(4,8)|0);g.fillStyle='#b8a878';g.fillRect(x+2,50,1,3);g.fillStyle='#e6d9a8'}});
-const jawT=sk=>ztex(g=>{mottle(g,sk);g.fillStyle='#1a0f0f';g.fillRect(13,0,38,26);g.fillStyle='#e6d9a8';for(let x=14;x<50;x+=4)if(Math.random()<.75){const h=rand(6,11)|0;g.fillRect(x,26-h,3,h)}g.fillStyle='#5a2a2a';g.fillRect(20,8,24,6);g.fillStyle=cs(sk,.72);g.fillRect(0,54,64,10)});
-const sideT=(sk,hair)=>ztex(g=>{mottle(g,sk);hairBand(g,hair,12);g.fillStyle=cs(sk,.62);g.fillRect(24,24,14,18);g.fillStyle=cs(sk,.4);g.fillRect(28,29,6,8);veins(g,sk)});
-const topT=(sk,hair)=>ztex(g=>{if(hair!=null){mottle(g,hair,220);g.fillStyle=cs(sk);g.fillRect(rand(10,40)|0,rand(10,40)|0,12,9)}else{mottle(g,sk);g.fillStyle=cs(sk,.6);g.fillRect(20,30,24,2)}});
-const backT=(sk,hair)=>ztex(g=>{mottle(g,sk);hairBand(g,hair,38)});
-const limbT=sk=>ztex(g=>{mottle(g,sk,180);veins(g,sk);g.fillStyle='#5a3a44';g.fillRect(rand(5,50)|0,rand(5,50)|0,7,5)});
-function stains(g,n){for(let i=0;i<n;i++){g.fillStyle=`rgba(55,38,18,${rand(.22,.45)})`;g.beginPath();g.ellipse(rand(4,60),rand(8,60),rand(3,8),rand(3,9),rand(0,3),0,7);g.fill()}}
-function tears(g,c,sk,n){for(let i=0;i<n;i++){const x=rand(6,48)|0,y=rand(16,50)|0,w=rand(6,13)|0,h=rand(5,10)|0;g.fillStyle=cs(c,.45);g.fillRect(x-1,y-1,w+2,h+2);g.fillStyle=cs(sk);g.fillRect(x,y,w,h);g.fillStyle=cs(sk,.65);g.fillRect(x,y+h-2,w,2);g.fillStyle=cs(c,.45);for(let k=0;k<w;k+=2)g.fillRect(x+k,y+((k*7)%5),1,2)}}
 /* each zombie's colours drift a little from its type's palette (hue, lightness), so a crowd never looks cloned */
 const zjit=(h,l=.08,hu=.025)=>{const c=new THREE.Color(h),o={};c.getHSL(o);c.setHSL((o.h+rand(-hu,hu)+1)%1,clamp(o.s*rand(.85,1.15),0,1),clamp(o.l*(1+rand(-l,l)),0,1));return c.getHex()};
-/* clothing patterns painted into the shirt texture (no extra meshes): 0 plain, 1 stripes, 2 plaid, 3 hi-vis vest, 4 shirt and tie, 5 printed logo */
-function zPat(g,c,front,hood,p){if(!p)return;
- if(p===1){g.fillStyle=cs(c,.62);for(let y=2;y<64;y+=9)g.fillRect(0,y,64,3)}
- else if(p===2){g.fillStyle='rgba(20,20,30,.28)';for(let x=4;x<64;x+=16)g.fillRect(x,0,5,64);for(let y=4;y<64;y+=16)g.fillRect(0,y,64,5);g.fillStyle='rgba(255,255,255,.12)';for(let x=12;x<64;x+=16)g.fillRect(x,0,1,64)}
- else if(p===3){g.fillStyle='#d8dcd8';g.fillRect(0,34,64,5);g.fillRect(0,48,64,5);if(front){g.fillRect(14,0,5,34);g.fillRect(45,0,5,34)}g.fillStyle='rgba(255,255,255,.35)';g.fillRect(0,35,64,1);g.fillRect(0,49,64,1)}
- else if(p===4&&front&&!hood){g.fillStyle=pick(['#7a1a20','#1f2f5a','#2a2a2a']);g.fillRect(29,10,6,4);g.beginPath();g.moveTo(29,14);g.lineTo(35,14);g.lineTo(37,46);g.lineTo(32,52);g.lineTo(27,46);g.fill()}
- else if(p===5&&front){g.fillStyle=cs(c,1.6);g.beginPath();g.arc(32,30,9,0,7);g.fill();g.fillStyle=cs(c,.55);g.fillRect(27,28,10,4)}}
-const shirtT=(c,sk,front,hood,pat)=>ztex(g=>{mottle(g,c,110);g.fillStyle=cs(c,.86);for(let y=0;y<64;y+=4)g.fillRect(0,y,64,1);zPat(g,c,front,hood,pat);stains(g,5);tears(g,c,sk,front?3:2);
- if(front&&!hood){g.fillStyle=cs(sk);g.beginPath();g.moveTo(22,0);g.lineTo(42,0);g.lineTo(32,13);g.fill();g.fillStyle=cs(c,.6);g.fillRect(31,13,2,51);g.fillStyle='#d8d0c0';for(let y=20;y<60;y+=11)g.fillRect(30,y,4,3)}
- if(front&&hood){g.fillStyle=cs(c,.7);g.fillRect(12,40,40,16);g.fillStyle='#e0dcd0';g.fillRect(27,0,1,14);g.fillRect(36,0,1,12)}
- g.fillStyle=cs(c,.55);for(let x=0;x<64;x+=4)g.fillRect(x,60-((x*13)%5),3,6)});
-const pantsT=(c,sk,torn)=>ztex(g=>{mottle(g,c,140);g.fillStyle=cs(c,.8);for(let x=0;x<64;x+=3)g.fillRect(x,0,1,64);stains(g,3);if(torn){g.fillStyle=cs(c,.5);g.fillRect(14,2,36,16);g.fillStyle=cs(sk);g.fillRect(16,4,32,12);g.fillStyle='#e0dcd0';for(let x=16;x<48;x+=3)g.fillRect(x,16,1,3)}});
-const bibT=(sk,c)=>ztex(g=>{mottle(g,sk);veins(g,sk);g.fillStyle=cs(c);g.fillRect(14,22,36,42);g.fillRect(14,0,7,24);g.fillRect(43,0,7,24);g.fillStyle=cs(c,.75);g.fillRect(20,30,24,12);stains(g,3);g.fillStyle='#c0c4c8';g.fillRect(15,20,5,4);g.fillRect(44,20,5,4)});
-const eyeMs={},darkM=lam(0x1d1a1c),metalZ=lam(0x6a6e74);
+const eyeMs={},darkM=lam(0x1d1a1c);
 const sacM=new THREE.MeshLambertMaterial({color:0x9be05a,emissive:0x2a6a10,transparent:true,opacity:.92});
 const hitMat=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
 const acidGeo=new THREE.SphereGeometry(.16,8,6),acidMat=new THREE.MeshBasicMaterial({color:0x8cff4a});
@@ -56,47 +24,28 @@ function spawnPick(){let bx=null,bz=0,bd=-1;const far=(x,z,d)=>{if(d>bd){bd=d;bx
  if(A>40){const pe=new V3(P.pos.x,P.pos.y+1.6,P.pos.z),tg=new V3();for(let i=0;i<140;i++){const a=Math.random()*6.283,r=i<70?rand(26,52):rand(20,62),x=clamp(P.pos.x+Math.cos(a)*r,-A+4,A-4),z=clamp(P.pos.z+Math.sin(a)*r,-A+6,A-4),d=Math.hypot(x-P.pos.x,z-P.pos.z);const c=gi(x,z);if(c<0||grid[c]||boxes.some(b=>b.top>.5&&x>b.x0-1&&x<b.x1+1&&z>b.z0-1&&z<b.z1+1))continue;far(x,z,d);if(d<18)continue;if(i<80&&flow[c]<0)continue;if(i<70&&los(pe,tg.set(x,1.2,z)))continue;if(i<110&&seenAt(x,z))continue;return[x,z]}return bx==null?[0,A-6]:[bx,bz]}
  for(let i=0;i<80;i++){const s=Math.random()*4|0,t=rand(-1,1)*(A-4),d=A-rand(2,3.2),x=s<2?t:(s==2?d:-d),z=s<2?(s==0?d:-d):t,pd=Math.hypot(x-P.pos.x,z-P.pos.z);
  const c=gi(x,z);if(c<0||grid[c]||boxes.some(b=>b.top>.5&&x>b.x0-1&&x<b.x1+1&&z>b.z0-1&&z<b.z1+1))continue;far(x,z,pd);if(pd<18||(i<60&&!AI.classic&&flow[c]<0)||(i<50&&seenAt(x,z)))continue;return[x,z]}return bx==null?[0,A-3]:[bx,bz]}
-function spawnZombie(type,px,pz){const t=ZT[type],[x,z]=px!=null?[px,pz]:spawnPoint(),g=new THREE.Group(),body=new THREE.Group();g.add(body);g.rotation.order='YXZ';
+/* Phase 10e: one smooth skinned body per zombie (see enemies/bodies.js). The bones keep the names of the old groups (body, spine, headP, jawP,
+   L/R hip and knee, aL/aR shoulder and elbow), so the walk, run, attack, flinch and boss poses drive it as before. One texture per zombie */
+function spawnZombie(type,px,pz){const t=ZT[type],[x,z]=px!=null?[px,pz]:spawnPoint(),g=new THREE.Group();g.rotation.order='YXZ';
  const big=t.boss||type==='tank',sv=big?1:rand(.92,1.08),wv=big?1:rand(.9,1.12),sk=zjit(pick(t.skin)),pat=t.shirt&&!t.heal?pick([0,0,0,1,2,3,4,5]):0,sh=t.shirt?(pat===3?pick([0xe0a020,0xc8d630,0xe06a20]):zjit(pick(t.shirt),.14,.04)):null,pa=zjit(pick(t.pants),.12),hair=t.hood||t.bulk?null:pick([0x2a1f1a,0x4a3020,0x6a6a6a,0x8a6a3a,null,null]),th=t.thin||1;
- const texs=[],mats=[],M=(map,col)=>{const m=new THREE.MeshLambertMaterial(map?{map}:{color:col});mats.push(m);if(map)texs.push(map);return m};
- const skinM=M(limbT(sk)),faceM=M(faceT(sk,hair,t.eye)),sideM=M(sideT(sk,hair)),topM=M(topT(sk,hair)),backM=M(backT(sk,hair)),jawM=M(jawT(sk));
- const pantsM=M(pantsT(pa,sk,false)),shinM=M(pantsT(pa,sk,Math.random()<.6)),shoeM=darkM;
- let torsoMs,sleeveM;if(t.bulk){const bm=M(bibT(sk,pa));torsoMs=[skinM,skinM,skinM,pantsM,bm,skinM]}else{const fm=M(shirtT(sh,sk,true,t.hood,pat)),om=M(shirtT(sh,sk,false,t.hood,pat));torsoMs=[om,om,om,om,fm,om];sleeveM=om}
  const lvl=wave-1,wc=BALANCE.curve(DF,wave),elite=wave>=DF.elite&&type!=='tank'&&!t.boss&&Math.random()<wc.elite,ec=elite?0xff2a10:t.eye,eyeM=eyeMs[ec]||(eyeMs[ec]=new THREE.MeshBasicMaterial({color:ec}));
- const bx=(w,h,d,m,x,y,z,p,cast)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);if(cast)o.castShadow=true;p.add(o);return o};
- const leg=sx=>{const hip=new THREE.Group();hip.position.set(sx*.13,.92,0);body.add(hip);bx(.2*th,.46,.22,pantsM,0,-.22,0,hip,1);const knee=new THREE.Group();knee.position.y=-.45;hip.add(knee);
-  bx(.18*th,.42,.2,shinM,0,-.2,0,knee,1);bx(.21,.1,.31,shoeM,0,-.42,.05,knee);return{hip,knee}};
- const L=leg(-1),R=leg(1);bx(.48*th,.16,.28,pantsM,0,.94,0,body);
- const spine=new THREE.Group();spine.position.y=1;body.add(spine);const tw=t.bulk?.68:.54*th;
- bx(tw,.6,.3,torsoMs,0,.3,0,spine,1);bx(.16,.1,.16,skinM,0,.64,.02,spine);
- if(t.bulk){bx(.52,.28,.14,skinM,0,.12,.17,spine,1);bx(.3,.13,.36,metalZ,-.42,.6,0,spine,1);bx(.08,.08,.38,darkM,-.42,.68,0,spine);bx(.1,.52,.32,darkM,.3,.32,0,spine)}
- if(t.ranged&&!t.pc){const s2=new THREE.Mesh(new THREE.SphereGeometry(.2,14,10),sacM);s2.position.set(0,.16,.17);s2.scale.set(1.1,1,.8);spine.add(s2);
-  for(const[a,b,c]of[[-.22,.55,-.08],[.24,.5,-.1],[.05,.4,-.17],[-.1,.25,-.16]]){const p=new THREE.Mesh(new THREE.SphereGeometry(rand(.05,.08),8,6),sacM);p.position.set(a,b,c);spine.add(p)}}
- const headP=new THREE.Group();headP.position.set(0,.68,.03);spine.add(headP);
- const head=bx(.4,.36,.38,[sideM,sideM,topM,skinM,faceM,backM],0,.2,.02,headP,1);
- bx(.072,.04,.012,eyeM,-.081,.215,.212,headP);bx(.072,.04,.012,eyeM,.081,.215,.212,headP);
- if(hair!=null&&Math.random()<.6)for(let i=0;i<4;i++)bx(rand(.05,.1),rand(.04,.08),rand(.05,.1),M(null,hair),rand(-.15,.15),.4,rand(-.15,.15),headP);
- if(!t.hood&&!t.bulk&&Math.random()<.25){bx(.42,.06,.4,M(null,0xd8d0c0),0,.3,.02,headP);bx(.06,.1,.02,M(null,0x8a3030),.12,.3,.222,headP)}
- if(t.hood){bx(.48,.44,.16,sleeveM,0,.2,-.18,headP,1);bx(.48,.06,.42,sleeveM,0,.41,.0,headP);bx(.06,.4,.36,sleeveM,-.23,.2,0,headP);bx(.06,.4,.36,sleeveM,.23,.2,0,headP)}
- if(t.bulk){bx(.44,.08,.42,metalZ,0,.42,.02,headP)}
- const jawP=new THREE.Group();jawP.position.set(0,.04,-.14);headP.add(jawP);bx(.36,.09,.34,[skinM,skinM,skinM,skinM,jawM,skinM],0,-.02,.16,jawP);
- if(t.ranged&&!t.pc){const dr=bx(.03,.14,.03,sacM,.06,-.1,.32,jawP);dr.material=sacM}
- const arm=sx=>{const s=new THREE.Group();s.position.set(sx*(tw/2+.08),.52,0);spine.add(s);bx(.14*th,.34,.15,skinM,0,-.16,0,s,1);
-  if(sleeveM){const torn=Math.random()<.4;bx(.16*th,torn?.14:.3,.17,sleeveM,0,torn?-.06:-.13,0,s)}if(t.bulk)bx(.18,.1,.19,darkM,0,-.04,0,s);
-  const e=new THREE.Group();e.position.y=-.32;s.add(e);bx(.12*th,.32,.13,skinM,0,-.15,0,e,1);bx(.12,.09,.07,skinM,0,-.35,0,e);
-  if(!TOUCH)for(let i=0;i<3;i++)bx(.026,.09,.03,skinM,(i-1)*.036,-.43,.01,e);return{s,e}};
- const aL=arm(-1),aR=arm(1);
- if(elite){const gs=new THREE.Sprite(new THREE.SpriteMaterial({map:flashT,color:0xff3010,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));gs.position.set(0,.215,.25);gs.scale.set(.55,.3,1);headP.add(gs);
-  bx(.43,.07,.41,M(null,0x9a1a1a),0,.3,.02,headP);for(const a of[aL,aR])for(let i=0;i<2;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(.05,.2,6),darkM);c.position.set((i-.5)*.08,.1,0);a.s.add(c)}}
+ const tw=t.bulk?.68:.54*th,band=!t.hood&&!t.bulk&&Math.random()<.25?pick(['#d8d0c0','#8a3030','#2a3a5a']):null,atlas=zAtlas(sk,hair,t.eye,sh,pat,pa,t.hood,t.bulk,elite,band);
+ const zb={type,t,g},mat=zBuild(zb,t,{th,tw,bulk:t.bulk,hood:t.hood,hair:hair!=null,atlas,eyeM}),{body,spine,headP,jawP,aL,aR}=zb,mats=[mat],texs=[atlas];
+ const sm=(geo,m,p,x,y,z,s)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);if(s)o.scale.set(s[0],s[1],s[2]);p.add(o);return o};
+ if(t.ranged&&!t.pc){const sg=zShared('sacG',()=>new THREE.SphereGeometry(1,12,9));sm(sg,sacM,spine,0,.16,.19,[.22,.2,.16]);
+  for(const[a,b,c]of[[-.22,.55,-.08],[.24,.5,-.1],[.05,.4,-.17],[-.1,.25,-.16]]){const r=rand(.05,.08);sm(sg,sacM,spine,a,b,c,[r,r,r])}
+  sm(zShared('dropG',()=>new THREE.BoxGeometry(.03,.14,.03)),sacM,jawP,0,-.02,.3)}
+ if(elite){const gs=new THREE.Sprite(new THREE.SpriteMaterial({map:flashT,color:0xff3010,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));gs.position.set(0,.195,.25);gs.scale.set(.55,.3,1);headP.add(gs);
+  const cg=zShared('spikeG',()=>new THREE.ConeGeometry(.05,.2,6));for(const a of[aL,aR])for(let i=0;i<2;i++)sm(cg,darkM,a.s,(i-.5)*.08,.1,0)}
  g.scale.setScalar(t.s*sv*(elite?1.1:1));body.scale.x=wv;
  if(t.heal||t.boom||t.boss||t.pc){const gc=t.heal?0x7affc0:t.boom?0xd8f040:t.boss?0xff2a10:0xffa030,gs=new THREE.Sprite(new THREE.SpriteMaterial({map:flashT,color:gc,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:t.boss?.75:.6}));gs.position.set(0,t.boss?1.6:1.3,.2);gs.scale.setScalar(t.boss?1.9:t.boom?1.3:.9);body.add(gs)}
- if(t.boss){for(const sx of[-1,1]){const hn=new THREE.Mesh(new THREE.ConeGeometry(.09,.5,6),darkM);hn.position.set(sx*.17,.28,.02);hn.rotation.z=-sx*.5;headP.add(hn)}}
- if(t.pc){const gm=new THREE.Mesh(new THREE.BoxGeometry(.08,.1,.46),darkM);gm.position.set(0,-.3,.22);aR.e.add(gm)}
+ if(t.boss){const hg=zShared('hornG',()=>new THREE.ConeGeometry(.09,.5,6));for(const sx of[-1,1]){const hn=sm(hg,darkM,headP,sx*.13,.34,.02);hn.rotation.z=-sx*.5}}
+ if(t.pc)sm(zShared('gunG',()=>new THREE.BoxGeometry(.08,.1,.46)),darkM,aR.e,0,-.3,.22);
  const k=TOUCH?1.35:1,hit=new THREE.Mesh(new THREE.BoxGeometry(.78*k,2.15,.62*k),hitMat);hit.position.y=1.07;g.add(hit);
- const zb={type,t,g,body,spine,headP,jawP,head,L,R,aL,aR,hit,mats,texs,s:t.s*sv,r:.32*t.s*sv,wt:{head:[faceM.map,sideM.map],body:[torsoMs[4].map,torsoMs[0].map],limb:[skinM.map,pantsM.map]},wn:0,mv:0,aw:0,hp:t.hp*DF.hp*wc.hp*(elite?1.8:1),dmg:t.dmg*DF.dmg*wc.dmg*(elite?1.3:1),elite,coin:Math.max(1,Math.round(t.coin*DF.coin*wc.coin))*(elite?2:1),sc:Math.round(t.sc*DF.sc)*(elite?2:1),canSprint:(type==='walker'&&Math.random()<Math.min(.95,(.25+lvl*.1)*DF.sprint))||(type==='tank'&&wave>=DF.ts),sprint:0,scd:rand(1,4),runB:type==='runner'?1:0,p:new V3(x,0,z),v:new V3(),vy:0,on:true,yaw:0,ph:rand(0,6),ph0:rand(0,6),limp:type==='walker'?rand(.45,1):1,tilt:rand(-.25,.25),
-  acd:0,cd:rand(1.5,3),swing:0,rise:1.1,stuck:0,detour:0,dsign:1,gr:rand(1,5),flash:0,strafe:Math.random()<.5?1:-1,spd:t.spd*DF.spd*(1+Math.min(lvl,BALANCE.wave.spdWaves)*BALANCE.wave.spd)*rand(.9,1.1)*(elite?1.12:1),dead:false};
+ Object.assign(zb,{hit,mats,texs,s:t.s*sv,r:.32*t.s*sv,wn:0,mv:0,aw:0,hp:t.hp*DF.hp*wc.hp*(elite?1.8:1),dmg:t.dmg*DF.dmg*wc.dmg*(elite?1.3:1),elite,coin:Math.max(1,Math.round(t.coin*DF.coin*wc.coin))*(elite?2:1),sc:Math.round(t.sc*DF.sc)*(elite?2:1),canSprint:(type==='walker'&&Math.random()<Math.min(.95,(.25+lvl*.1)*DF.sprint))||(type==='tank'&&wave>=DF.ts),sprint:0,scd:rand(1,4),runB:type==='runner'?1:0,p:new V3(x,0,z),v:new V3(),vy:0,on:true,yaw:0,ph:rand(0,6),ph0:rand(0,6),limp:type==='walker'?rand(.45,1):1,tilt:rand(-.25,.25),
+  acd:0,cd:rand(1.5,3),swing:0,rise:1.1,stuck:0,detour:0,dsign:1,gr:rand(1,5),flash:0,strafe:Math.random()<.5?1:-1,spd:t.spd*DF.spd*(1+Math.min(lvl,BALANCE.wave.spdWaves)*BALANCE.wave.spd)*rand(.9,1.1)*(elite?1.12:1),dead:false});
  hit.userData.z=zb;g.position.set(x,-2*t.s,z);scene.add(g);zombies.push(zb);zb.hp0=zb.hp;RL.zInit(zb);burst(new V3(x,.1,z),0x9a6a40,14,4,.8);return zb}
-function disposeZ(z){z.g.traverse(o=>{if(o.isSprite)o.material.dispose();if(o.geometry&&o.geometry!==acidGeo&&!o.geometry.isSphereShared)o.geometry.dispose()});z.mats.forEach(m=>m.dispose());z.texs.forEach(t=>t.dispose())}
+function disposeZ(z){z.g.traverse(o=>{if(o.isSprite)o.material.dispose();if(o.geometry&&o.geometry!==acidGeo&&!o.geometry.isSphereShared)o.geometry.dispose()});z.mats.forEach(m=>m.dispose());z.texs.forEach(t=>t.dispose());if(z.skel){z.skel.dispose();z.skel=null}}
 /* walk and attack blend: legs ease to a stand when the zombie stops, arms reach out as it closes in, and the swing lunges the body */
 function animZ(z,dt,moved){const rb=z.runB,lean=z.t.lean+rb*.22,sw=Math.sin(z.ph),cw=Math.cos(z.ph),k=Math.min(1,dt*6),
  sp=dt>0?moved/dt:0;z.mv=(z.mv||0)+(Math.min(1,sp/1.2)-(z.mv||0))*k;z.aw=(z.aw||0)+(((z.swing>0||z.nr)?1:0)-(z.aw||0))*Math.min(1,dt*7);const mvw=.18+.82*z.mv,aw=z.aw,amp=(.55+rb*.45)*mvw;
@@ -107,13 +56,6 @@ function animZ(z,dt,moved){const rb=z.runB,lean=z.t.lean+rb*.22,sw=Math.sin(z.ph
  const sa=sa0*.9,base=-1.45-lean-aw*.3,run=(z.type==='runner'?.35:.15)*mvw;
  const mx=(a,b)=>a+(b-a)*rb;z.aL.s.rotation.set(mx(base+Math.sin(z.ph*.5)*run-sa,-.25+sw*1.1-lean),0,-.08-rb*.1);z.aR.s.rotation.set(mx(base-Math.sin(z.ph*.5)*run-sa,-.25-sw*1.1-lean),0,.08+rb*.1);
  z.aL.e.rotation.x=mx(-.25-aw*.35+Math.sin(z.ph*.5+1)*.12+sa*.5,-1.5);z.aR.e.rotation.x=mx(-.3-aw*.35-Math.sin(z.ph*.5+1)*.12+sa*.5,-1.5)}
-/* wounds: a blood splat is painted into the texture of the part that was hit (no extra meshes), more as the zombie weakens */
-function zWound(z,head,big){if(!z.wt||z.wn>=(TOUCH?5:8))return;z.wn++;const L=head?z.wt.head:Math.random()<.65?z.wt.body:z.wt.limb,t=L[Math.random()<.7?0:1]||L[0];if(!t||!t.image)return;
- const g=t.image.getContext('2d'),x=head?rand(14,50):rand(8,56),y=head?rand(6,44):rand(8,50),r=(big?rand(5,8):rand(3,5));
- g.fillStyle='rgba(70,6,8,.85)';g.beginPath();g.ellipse(x,y,r,r*rand(.7,1.2),rand(0,3),0,7);g.fill();
- g.fillStyle='rgba(30,2,4,.9)';g.beginPath();g.arc(x+rand(-1,1),y+rand(-1,1),r*.45,0,7);g.fill();
- g.fillStyle='rgba(95,10,12,.8)';for(let i=0,n=big?4:2;i<n;i++){const dx=x+rand(-r,r);g.fillRect(dx|0,y|0,1.6,rand(4,12))}
- for(let i=0;i<4;i++){g.fillRect((x+rand(-2.2,2.2)*r)|0,(y+rand(-2.2,2.2)*r)|0,2,2)}t.needsUpdate=true}
 function hurtZ(z,dmg,dir,head){if(z.dead||z.ally)return false;if(z.wet&&dmg<1e8)dmg*=1.2;if(!eleSkip&&!allyKill&&dmg<1e8&&ELS.eq==='fire'&&(FIRE.armor||FIRE.asc||Math.random()<.05+eleB('fire',.0025))&&state==='play')ignite(z,Math.max(8,dmg*.3,(FIRE.armor||FIRE.asc)?fireBurn():0),3);if(dmg<1e8&&state==='play')dnum(z,dmg,head);z.hp-=dmg;z.flash=1;if(dmg<1e8&&(head||dir||dmg>(z.hp0||1)*.12))zWound(z,head,dmg>(z.hp0||1)*.3);if(dmg<1e8&&z.hp>0&&(dir||dmg>(z.hp0||1)*.08))RL.flinch(z,dmg,head);if(dir){const kb=z.t.boss?.08:z.type==='tank'?.3:1.4;z.v.x+=dir.x*kb;z.v.z+=dir.z*kb}if(z.hp<=0){if(dir){const f=z.t.boss?0:Math.min(3.5,1+dmg/Math.max(20,z.hp0||100)*4);z.v.x+=dir.x*f;z.v.z+=dir.z*f}killZ(z,head);return true}return false}
 function killZ(z,head){z.dead=true;if(z.blob)z.blob.visible=false;zombies.splice(zombies.indexOf(z),1);z.g.remove(z.hit);corpses.push({g:z.g,t:0,z,p:z.p.clone(),v:new V3(z.v.x,0,z.v.z),vy:z.vy||0,w:(z.vy||0)>3?rand(4,9)*(Math.random()<.5?-1:1):0,rx:0,sink:0});
  const c=z.p.clone();c.y+=z.s;burst(c,0x6f9a4a,16,6,.8);burst(c,0x3a2a22,8,5,.9);score+=z.sc+(head?25:0);kills++;dropCoins(c,z.coin+(head?2:0));s3(c,()=>sfx.die(z.s),{ref:7,roll:.8});

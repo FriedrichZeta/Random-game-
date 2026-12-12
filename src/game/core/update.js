@@ -38,7 +38,7 @@ function update(dt){
  if(G.spin){spinV=firing?Math.min(spinV+dt*60,40):Math.max(0,spinV-dt*25);G.spin.rotation.z+=spinV*dt}
  for(const q of G.pulse)q.m.color.copy(q.c).multiplyScalar(.65+.35*Math.sin(T*7));flashT0-=dt;G.flash.visible=flashT0>0;gunFlashL.intensity=camFlash.intensity=flashT0>0?2.5:0;
  const eyeP=camera.position,dtZ=dt;
- for(const z of zombies){
+ for(const z of zombies){zLod(z,eyeP);
   z.lod=(z.lod||0)+dtZ;if(!(z.rise>0)&&!z.t.boss&&!DR.g&&!allies.length&&(LOD.f+(z.lid||(z.lid=1+(Math.random()*7|0))))%LOD.k&&Math.abs(P.pos.x-z.p.x)+Math.abs(P.pos.z-z.p.z)>LOD.zfar)continue;const dt=Math.min(z.lod,.2);z.lod=0;
   let ax=P.pos.x,az=P.pos.z,toD=false;if(DR.g&&!DR.dead&&!z.t.ranged&&!(z.rise>0)){const dd=Math.hypot(DR.p.x-z.p.x,DR.p.z-z.p.z);if(dd<6||dd<Math.hypot(P.pos.x-z.p.x,P.pos.z-z.p.z)*.8){ax=DR.p.x;az=DR.p.z;toD=true}}
   let zA=null;if(!toD&&!inVoid&&allies.length&&!z.t.ranged&&!(z.rise>0)){let bd=1e9;for(const a of allies){if(a.rise>0||a.hid)continue;const dd=Math.hypot(a.p.x-z.p.x,a.p.z-z.p.z);if(dd<bd){bd=dd;zA=a}}if(zA&&!(bd<6||bd<Math.hypot(P.pos.x-z.p.x,P.pos.z-z.p.z)*.8))zA=null;if(zA){ax=zA.p.x;az=zA.p.z}}
@@ -98,6 +98,7 @@ function effects(dt){mapEffects(dt);atmTick(dt);fireFxTick(dt);
  for(let i=glows.length-1;i>=0;i--){const g=glows[i];g.l-=dt;const k=Math.max(0,g.l/g.m);g.s.material.opacity=k;g.s.scale.setScalar(g.size*(1.15-k*.8));if(g.l<=0){scene.remove(g.s);gFree.push(g);glows.splice(i,1)}}
  for(let i=tracers.length-1;i>=0;i--){const t=tracers[i];t.t-=dt;t.l.material.opacity=Math.max(0,t.t/.06);if(t.t<=0){scene.remove(t.l);trFree.push(t);tracers.splice(i,1)}}
  for(let i=corpses.length-1;i>=0;i--){const c=corpses[i],p=c.p;
+  zDeath(c,dt);
   if(c.sink>0){c.sink+=dt*.9;c.g.position.set(p.x,p.y-c.sink,p.z);if(c.sink>1.6){scene.remove(c.g);disposeZ(c.z);corpses.splice(i,1)}continue}
   c.vy-=22*dt;p.x+=c.v.x*dt;p.z+=c.v.z*dt;collide(p,.35,p.y,.3);p.y+=c.vy*dt;const g=groundAt(p.x,p.z,.3,p.y);let on=false;
   if(p.y<=g){p.y=g;on=true;if(c.vy<-4){c.vy*=-.25;c.w*=.4;burst(p,0x8a7a6a,3,2,.4)}else c.vy=0}
