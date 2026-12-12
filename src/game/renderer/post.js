@@ -104,7 +104,7 @@ const PP=(()=>{const gl2=renderer.capabilities.isWebGL2,hdr=gl2&&renderer.extens
    const hw=Math.max(1,w+1>>1),hh=Math.max(1,h+1>>1),hp=Object.assign({type:THREE.HalfFloatType},aoOpt);
    AO.a=new THREE.WebGLRenderTarget(hw,hh,hp);AO.b=new THREE.WebGLRenderTarget(hw,hh,hp);AO.f=new THREE.WebGLRenderTarget(w,h,Object.assign({type:THREE.UnsignedByteType},aoOpt));AO.n=0;
    if(!aoM)aoShaders()}
-  else{rt.depthTexture=null;rt.dispose();aoFree()}}
+  else{rt.dispose();rt.depthTexture=null;aoFree()}}
  function aoFail(e){AO.fail=String(e&&e.message||e);console.warn('AO off: '+AO.fail);renderer.setRenderTarget(rt)}
  function aoRun(){if(!AO.on)return;
   try{const e=camera.projectionMatrix.elements;AU.pj.value.set(e[0],e[5],e[10],e[14]);AU.sz.value.set(w,h);AU.k1.value.set(2/w,2/h,1/e[0],1/e[5]);AU.dp.value=rt.depthTexture;
