@@ -2,6 +2,17 @@
 
 What changed in Dusk Arena FPS, newest first. Numbers in brackets are pull requests. Details of each feature are in the [README](README.md).
 
+## Phase 10e: smooth character models (2026-12-12)
+
+- **Zombies and Metro City townsfolk are smooth procedural humanoids** instead of boxes, cylinders and spheres: capsule arms and legs, a shaped torso (with a belly on bloaters and tanks), a rounded head with jaw, nose, ears and brow, hands with a thumb (fingers on zombies on a computer), shoes, and a simple face (glowing eyes and a gaping mouth on zombies; eyes, brows and lips on townsfolk). All built in code at start-up: no model files, still one `index.html`.
+- **The random look is kept:** skin, hair or hood, shirt pattern, trousers, torn sleeves and trouser legs, bib and helmet, elite band, height, width and size, and every extra (horns, spikes, glow, sacs, gun). Each zombie paints one 256 px texture; townsfolk keep their skin, hair or cap, shirt, trousers, dress, long hair, backpack and sleeves.
+- **One skinned mesh per zombie on a 12-bone rig** named after the old parts, so the walk, run, attack lunge, hit flinch, crippled legs, boss poses, allies and the roguelite code drive it unchanged and blend as before. **Deaths go limp** (knees fold, arms trail, head lolls, jaw drops) and a shot-off head shrinks its bone away.
+- **Wounds** are placed by testing the shot against a capsule around each posed bone, and stick to that bone.
+- **Level of detail:** a full body (about 1,450 vertices) and a low-poly one (about 810) past 22 m (40 m for bosses) on a computer; **phones only build the low-poly body**. Same-shape bodies share geometry; the per-zombie texture is freed when the corpse sinks.
+- **Townsfolk in bulk:** one instanced mesh for the whole crowd (two on a computer: full detail within 24 m, low-poly beyond), skinned in the vertex shader from a few numbers per person, in the colour and the shadow pass.
+- **Cost** in the software-rendered tests (960×540, High, against Phase 10d, three fresh pages each, medians): twelve zombies in the Desert 165 → 174 ms (+5.6%) with draw calls halved (1405 → 675); the Metro City start with its townsfolk 367 → 374 ms (+2.1%), draw calls 1010 → 916. CPU time per frame goes down (fewer draw calls); the extra cost is vertex work on the smoother bodies.
+- New test `tests/bodies.mjs` (with an optional older build to time against) and a CI job for it.
+
 ## Phase 10d: world detail at High (2026-12-12)
 
 - **Puddles on wet Metro City nights.** Patches of standing water on the road reflect the street lamps, lit windows, buildings, trees and cars, with a light ripple, and turn more mirror-like the flatter you look. One shared screen-space reflection at half width and half height (a quarter of the pixels) does all of them; where it finds nothing it shows the night sky colour. More and bigger puddles the wetter the night.

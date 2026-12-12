@@ -587,7 +587,7 @@ New Settings panel (title screen and pause menu): master volume, music volume, s
 - **Wounds** still land where the bullet meets the body: the shot is tested against a capsule around each posed bone, and the wound sticks to that bone, so it moves with the arm or leg it is on.
 - **Level of detail:** on a computer each zombie has a full body (about 1,450 vertices) and a low-poly one (about 810) that takes over past 22 m (40 m for bosses). **Phones only ever build the low-poly body.** Bodies of the same shape share their geometry; only the texture is per zombie, and it is freed when the corpse sinks.
 - **Townsfolk are drawn in bulk:** one instanced mesh for everyone (two on a computer: the full body within 24 m, the low-poly one beyond), bent in the vertex shader from a handful of numbers per person (leg and arm swing, arm raise, head turn) and coloured from per-person colours and flags, in the colour pass and the shadow pass alike. One or two draw calls for the whole crowd.
-- **Cost:** see the CHANGELOG entry for Phase 10e for the frame times measured against the previous build.
+- **Cost:** in the software-rendered tests (no graphics card, 960×540, High) against the previous build: twelve zombies in the Desert +5.6% frame time with half the draw calls (1405 → 675), the Metro City start with its townsfolk +2.1% (1010 → 916 draw calls). Phones draw only the low-poly bodies.
 - Code: `src/game/enemies/bodies.js` (the body builder, the rig, the zombie texture, the townsfolk shader), `spawnZombie` in `src/game/enemies/zombies.js`, `src/game/metro/townsfolk.js`. `tests/bodies.mjs` checks all of it.
 
 ### Realism update
