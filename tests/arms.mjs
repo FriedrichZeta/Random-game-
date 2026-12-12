@@ -131,7 +131,9 @@ check(s.inv.every(id => s.own.includes(id)) && s.inv.length === 2, `only owned g
 // Software rendering runs the clock slowly, so the hour is set just before each change, and the test waits for the change itself
 // (up to 3 minutes) instead of a fixed time: on a slow CI runner a frame can take seconds, and the game clock only moves one frame at a time.
 const until = f => page.waitForFunction(f, null, { timeout: 180000, polling: 500 }).catch(() => {});
-await arms('hour', 20.997); await wait(5000); await arms('hour', 21.997);
+await arms('hour', 20.997);
+await until(() => { const s = window.__duskArms.state(); return s.pend || s.zn; }); // 21:00 was crossed and the emergency broadcast is out
+await arms('hour', 21.997);
 await until(() => { const s = window.__duskArms.state(); return s.zn && s.inv.includes('shotgun'); });
 s = await arms('state');
 check(s.zn && ['pistol', 'shotgun', 'minigun', 'ar'].every(id => s.inv.includes(id)), `Zombie Night adds the police pistol and shotgun (${s.inv})`);
