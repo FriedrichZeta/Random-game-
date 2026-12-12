@@ -174,6 +174,12 @@ const res = { maps: {} };
   }
   const tex1 = await page.evaluate(() => window.__tex);
   check(tex1 - tex0 <= 2, `resizing leaves no textures behind (${tex0} before, ${tex1} after three resizes)`);
+  // The Settings switch: off frees the depth texture and the occlusion targets, on builds them again. Still paused, the count must come back to
+  // exactly the same numbers every time (a depth texture that is not freed shows up as one more texture on every round).
+  const rounds = [];
+  for (let i = 0; i < 3; i++) for (const on of [false, true]) { await page.evaluate(v => window.__duskAO.set(v), on); await wait(1500); rounds.push(await page.evaluate(() => window.__tex)); }
+  const offs = rounds.filter((_, i) => i % 2 === 0), ons = rounds.filter((_, i) => i % 2 === 1);
+  check(new Set(offs).size === 1 && new Set(ons).size === 1 && ons[0] > offs[0], `turning it off and on three times leaves no textures behind (off ${offs}, on ${ons})`);
   await page.click('#eActs button:has-text("Resume")');
   await page.waitForFunction(() => document.body.classList.contains('playing')); await wait(1000);
   // pictures: the wall foot, cars and containers
