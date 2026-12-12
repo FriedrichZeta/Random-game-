@@ -272,6 +272,30 @@ jobs:
           path: tests/artifacts/
           if-no-files-found: ignore
 
+  detail:
+    # Phase 10d: puddles, grass and sway, soft particles, decals, depth of field and motion blur at High; Medium and phones unchanged apart from the sway.
+    name: world detail
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Puddles, grass, particles, decals, lens effects, settings, presets and phones
+        run: node tests/detail.mjs
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: detail-screenshots
+          path: tests/artifacts/
+          if-no-files-found: ignore
+
   audio:
     # Phase 8: mixer buses and sliders, music ducking for the radio and bosses, capped 3D voices, footsteps by surface.
     name: audio

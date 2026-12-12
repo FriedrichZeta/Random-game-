@@ -61,7 +61,7 @@ function pbrEnvK(){const L=PBRL[inVoid?'void':mapId]||PBRL.desert;return RFL.f*L
 function pbrMake(s){const k=pbrKind(s),P=PBRK[k]||PBRK.def,d=new THREE.MeshStandardMaterial();
  d.userData.pbr={s,k,P,v:-1,map:undefined,w:-1,e:-1};d.name=s.name;d.roughness=P.r;d.metalness=P.m;
  for(const n of['side','shadowSide','vertexColors','flatShading','fog','depthWrite','depthTest','alphaTest','polygonOffset','polygonOffsetFactor','polygonOffsetUnits','blending','wireframe','toneMapped','colorWrite','dithering'])if(s[n]!==undefined)d[n]=s[n];
- if(s.onBeforeCompile&&s.userData.ao){d.onBeforeCompile=s.userData.csm?s.userData.csmOb:s.onBeforeCompile;d.customProgramCacheKey=s.customProgramCacheKey;d.userData.ao=1}
+ if(s.onBeforeCompile&&(s.userData.ao||s.userData.sway)){d.onBeforeCompile=s.userData.csm?s.userData.csmOb:s.onBeforeCompile;d.customProgramCacheKey=s.customProgramCacheKey;if(s.userData.ao)d.userData.ao=1;if(s.userData.sway)d.userData.sway=1}
  if(RFL.tex&&P.e>=PBR_ENV)d.envMap=RFL.tex;pbrSync(d.userData.pbr,d);return d}
 /* copy the parts of the source the game changes at run time; textures and anything that needs a new shader only when the source's version moved */
 function pbrSync(u,d){const s=u.s;d.color.copy(s.color);if(s.emissive)d.emissive.copy(s.emissive);d.emissiveIntensity=s.emissiveIntensity!=null?s.emissiveIntensity:1;d.opacity=s.opacity;d.visible=s.visible;

@@ -54,6 +54,7 @@ core/update.js
 renderer/quality.js
 ui/perf-overlay.js
 renderer/post.js
+renderer/detail.js
 player/realism.js
 skills/storm-wyrm.js
 audio/announcer-art.js

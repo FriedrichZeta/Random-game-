@@ -2,6 +2,18 @@
 
 What changed in Dusk Arena FPS, newest first. Numbers in brackets are pull requests. Details of each feature are in the [README](README.md).
 
+## Phase 10d: world detail at High (2026-12-12)
+
+- **Puddles on wet Metro City nights.** Patches of standing water on the road reflect the street lamps, lit windows, buildings, trees and cars, with a light ripple, and turn more mirror-like the flatter you look. One shared screen-space reflection at half width and half height (a quarter of the pixels) does all of them; where it finds nothing it shows the night sky colour. More and bigger puddles the wetter the night.
+- **Grass** on the Metro City park and garden lawns and around the Desert oasis: instanced clumps of blades that sway in the wind and shrink away with distance, one draw per lawn, only for the lawns near you and in view.
+- **Wind** sways the Metro City trees and the Desert palms (the leaves flutter too), in the vertex shader. This one also runs on phones.
+- **Soft particles:** smoke, dust and flames fade where they meet the ground and walls instead of cutting a hard line into them.
+- **Decals:** blood where zombies are hit and a pool where they fall, scorch marks from explosions, and skid marks when your car brakes or turns hard. Each kind has a cap (48 blood, 16 scorch, 200 skid pieces) and old ones fade out; three draw calls for all of them.
+- **Depth of field** when you look through a scope (what is nearer or farther than your target goes soft) and a **light motion blur** while you sprint or drive fast. **Settings > Graphics** has a switch for each (on by default, saved, restored by Reset). Your gun stays sharp.
+- All of it is at **High** and **High-** on a computer, apart from the sway. Medium, Low and phones draw exactly as before. The F3 overlay has a `detail` line.
+- Cost in the software-rendered tests: 0 to 5% per frame depending on the scene, about 15% more while scoped (depth of field) and 6% while the motion blur runs.
+- New test `tests/detail.mjs` and a CI job for it. `tests/ao.mjs` now holds this phase off, so it still checks the occlusion on its own.
+
 ## Phase 10c: ambient occlusion at High (2026-12-12)
 
 - At **High** and **High-** on a computer, the fake wall shading (`aoMat`) is replaced by real screen-space ambient occlusion (SAO). Corners, kerbs, the ground under cars, the foot of lamp posts and fences, furniture against walls and the gaps between containers now darken where light cannot get in, and it follows cars, zombies and crates too.
