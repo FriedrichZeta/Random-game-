@@ -150,6 +150,8 @@ jobs:
           node-version: 20
       - name: Balance report (no browser)
         run: node tests/balance.mjs
+      - name: Weapon DPS (no browser)
+        run: node tests/weapons.mjs
       - name: Install Playwright and Chromium
         run: |
           npm install --no-audit --no-fund
