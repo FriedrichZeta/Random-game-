@@ -8,7 +8,7 @@ const npcs=[],npcG=Object.assign(new THREE.Group(),{name:'townsfolk'}),NPC_BC=[-
 const npcWhite=new THREE.MeshLambertMaterial({color:0xffffff});npcWhite.onBeforeCompile=npcObc;npcWhite.customProgramCacheKey=()=>'npcSkin';npcWhite.userData.obc=1;
 const npcIM=[],npcDM=npcDepthMat(),NPC_LOD=24;
 function npcInstClear(){for(const im of npcIM){npcG.remove(im);im.geometry.dispose();im.dispatchEvent({type:'dispose'})}npcIM.length=0}
-function npcInstBuild(){npcInstClear();const n=Math.max(1,npcs.length);for(const lo of TOUCH?[1]:[0,1]){const im=npcIMake(lo,n,npcWhite,npcDM);im.userData.lo=lo;npcG.add(im);npcIM.push(im)}npcInstFill()}
+function npcInstBuild(){npcInstClear();const n=Math.max(1,npcs.length);for(const lo of TOUCH?[1]:[0,2]){const im=npcIMake(lo,n,npcWhite,npcDM);im.userData.lo=lo;npcG.add(im);npcIM.push(im)}npcInstFill()}
 function npcInstFill(){if(!npcIM.length)return;for(const im of npcIM)im.count=0;const near=npcIM[0],far=npcIM[npcIM.length-1];
  for(const n of npcs){if(!n.g.visible||n.g.parent!==npcG)continue;const im=npcIM.length>1&&Math.abs(n.x-P.pos.x)+Math.abs(n.z-P.pos.z)<NPC_LOD?near:far,i=im.count++,A=im.geometry.attributes;
   n.g.updateMatrix();im.setMatrixAt(i,n.g.matrix);

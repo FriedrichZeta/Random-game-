@@ -41,7 +41,7 @@ const hbU=k=>{const r=HBR[k];return[r[0]/HB_ATL,r[1]/HB_ATL,r[2]/HB_ATL,r[3]/HB_
 /* the rest pose: where each bone sits, for a body of shoulder width tw */
 function hbRig(tw){const sx=tw/2+.045;return[[0,0,0],[-.13,.92,0],[-.13,.47,0],[.13,.92,0],[.13,.47,0],[0,1,0],[0,1.68,.03],[0,1.72,-.11],[-sx,1.52,0],[-sx,1.2,0],[sx,1.52,0],[sx,1.2,0]]}
 /* o: th (thin), tw (shoulder width), bulk, hood, hair, lo (low poly), npc (townsfolk parts and regions), fing (fingers) */
-function hbBody(o){const B=hbNew(),th=o.th||1,hw=o.tw/2,lo=o.lo,S=lo?6:10,ST=lo?8:14,SH=lo?8:14,E=lo?5:8,bk=o.bulk?1:0,npc=o.npc;
+function hbBody(o){const B=hbNew(),th=o.th||1,hw=o.tw/2,lo=o.lo,S=lo?6:10,ST=lo?8:14,SH=lo?8:14,E=lo?5:8,bk=o.bulk?1:0,npc=o.npc,far=o.lo===2;
  const W=(a,b,y,lo2,hi2)=>[a,b,1-hbS(lo2,hi2,y)];
  /* legs and shoes */
  for(const s of[-1,1]){const x=s*.13,h=s<0?1:3,k=h+1,f=bk?1.15:th;
@@ -58,10 +58,11 @@ function hbBody(o){const B=hbNew(),th=o.th||1,hw=o.tw/2,lo=o.lo,S=lo?6:10,ST=lo?
  hbTube(B,[[1.5,.062,.062,0,0],[1.6,.056,.058,0,.01],[1.7,.055,.056,0,.02],[1.76,.05,.05,0,.03]],{seg:E,U:hbU('skin'),wf:(x,y)=>W(5,6,y,1.6,1.7)});
  {const R=[[1.725,.11,.125,0,.05],[1.77,.14,.16,0,.04],[1.82,.156,.178,0,.035],[1.87,.165,.188,0,.03],[1.93,.17,.19,0,.025],[1.99,.156,.176,0,.02],[2.03,.112,.13,0,.015]];
   hbTube(B,R,{seg:SH,pb:[0,1.69,.06],pt:[0,2.065,.015],U:hbU('head'),wf:(x,y,z)=>y<1.8&&z>-.02?[6,npc?6:7,hbS(1.8,1.765,y)*hbS(-.02,.06,z)]:[6,6,0]})}
- hbEll(B,[0,1.775,.14],[.068,.024,.062],{seg:E,lat:4,U:hbU('dark'),r:5,bone:6});
+ /* lo 2 (distant townsfolk on a computer, never closer than 24 m) has no face parts, ears or thumbs */
+ if(!far){hbEll(B,[0,1.775,.14],[.068,.024,.062],{seg:E,lat:4,U:hbU('dark'),r:5,bone:6});
  hbEll(B,[0,1.842,.212],[.024,.036,.03],{seg:E,lat:4,U:hbU('skin'),bone:6});
- for(const s of[-1,1])hbEll(B,[s*.165,1.86,.02],[.02,.045,.034],{seg:E,lat:4,U:hbU('skin'),bone:6});
- if(npc){for(const s of[-1,1]){hbEll(B,[s*.062,1.885,.19],[.022,.02,.012],{seg:E,lat:4,r:5,bone:6});hbEll(B,[s*.064,1.925,.188],[.034,.008,.012],{seg:E,lat:3,r:13,bone:6})}
+ for(const s of[-1,1])hbEll(B,[s*.165,1.86,.02],[.02,.045,.034],{seg:E,lat:4,U:hbU('skin'),bone:6})}
+ if(far);else if(npc){for(const s of[-1,1]){hbEll(B,[s*.062,1.885,.19],[.022,.02,.012],{seg:E,lat:4,r:5,bone:6});hbEll(B,[s*.064,1.925,.188],[.034,.008,.012],{seg:E,lat:3,r:13,bone:6})}
   hbEll(B,[0,1.78,.198],[.04,.01,.012],{seg:E,lat:3,r:9,bone:6})}
  else hbEll(B,[0,1.91,.186],[.125,.02,.03],{seg:E,lat:4,U:hbU('skin'),bone:6});
  /* arms: upper arm and forearm overlap at the elbow and share its weights, so the joint stays closed when it bends */
@@ -73,7 +74,7 @@ function hbBody(o){const B=hbNew(),th=o.th||1,hw=o.tw/2,lo=o.lo,S=lo?6:10,ST=lo?
   const F=[[.86,.04,.042,x,.005],[.92,.043,.046,x,.004],[1.02,.05,.054,x,.002],[1.13,.055,.059,x,0],[1.21,.054,.058,x,0]].map(r=>[r[0],r[1]*f,r[2]*f,r[3],r[4]]);
   hbTube(B,F,{seg:S,U:hbU('fore'),r:npc?14:0,wf:aw});
   hbEll(B,[x,.795,.012],[.042*f+.004,.068,.03],{seg:E,lat:lo?4:5,U:hbU('skin'),bone:el});
-  hbEll(B,[x-s*.032,.825,.035],[.016,.034,.018],{seg:E,lat:3,U:hbU('skin'),bone:el});
+  if(!far)hbEll(B,[x-s*.032,.825,.035],[.016,.034,.018],{seg:E,lat:3,U:hbU('skin'),bone:el});
   if(o.fing&&!lo)for(let i=0;i<3;i++)hbEll(B,[x+(i-1)*.024,.725,.018],[.012,.042,.014],{seg:5,lat:3,U:hbU('skin'),bone:el})}
  /* head gear */
  if(o.hood)hbEll(B,[0,1.9,0],[.205,.22,.215],{seg:SH,lat:lo?6:9,U:hbU('hood'),bone:6,keep:(x,y,z)=>y>1.73&&!(z>.04&&y<2.02&&Math.abs(x)<.17)});
@@ -197,7 +198,7 @@ window.__duskBody={zombies:()=>zombies.map(z=>({type:z.type,lod:z.sm?z.sm.findIn
   n.x=n.lx=P.pos.x+fx*d+rx*o;n.z=n.lz=P.pos.z+fz*d+rz*o;n.st=st||'idle';n.t=1e9;n.cool=1e9;n.yaw=Math.atan2(-fx,-fz);if(st==='wave'||st==='talk')n.t=1e9;i++}return i},
  geo:()=>[...ZB.geo].map(([k,g])=>[k,g.attributes.position.count,g.index.count/3]),corpses:()=>corpses.length};
 
-/* ---- townsfolk: one instanced mesh for everyone (two on computers: full detail near, low-poly far), bent in the vertex shader ----
+/* ---- townsfolk: one instanced mesh for everyone (two on computers: full detail near, low-poly without face beyond 24 m), bent in the vertex shader ----
    Per person: the root transform (instanceMatrix), the pose (iP0: left leg, right leg, left arm, right arm swing; iP1: left and right arm
    raise, head turn), and colours and flags (iC0 skin + flags, iC1-iC3 shirt, trousers, hair with the backpack colour in their w, iC4 cap).
    Knees and elbows follow the swing. Flags: 1 dress, 2 cap, 4 hair, 8 long hair, 16 backpack, 32 bare upper arms, 64 bare forearms */
