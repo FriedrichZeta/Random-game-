@@ -39,7 +39,7 @@ function hbNorm(B,v0,i0){const P=B.p,N=B.n,I=B.ix;for(let i=i0;i<I.length;i+=3){
 const HB_ATL=256,HBR={head:[0,0,128,64],torso:[128,0,128,96],up:[0,64,64,48],fore:[64,64,64,48],leg:[0,112,64,96],shoe:[64,112,32,32],skin:[96,112,32,32],hair:[64,144,64,32],hood:[128,96,128,64],dark:[64,176,16,16],metal:[80,176,16,16]};
 const hbU=k=>{const r=HBR[k];return[r[0]/HB_ATL,r[1]/HB_ATL,r[2]/HB_ATL,r[3]/HB_ATL]};
 /* the rest pose: where each bone sits, for a body of shoulder width tw */
-function hbRig(tw){const sx=tw/2+.055;return[[0,0,0],[-.13,.92,0],[-.13,.47,0],[.13,.92,0],[.13,.47,0],[0,1,0],[0,1.68,.03],[0,1.72,-.11],[-sx,1.52,0],[-sx,1.2,0],[sx,1.52,0],[sx,1.2,0]]}
+function hbRig(tw){const sx=tw/2+.045;return[[0,0,0],[-.13,.92,0],[-.13,.47,0],[.13,.92,0],[.13,.47,0],[0,1,0],[0,1.68,.03],[0,1.72,-.11],[-sx,1.52,0],[-sx,1.2,0],[sx,1.52,0],[sx,1.2,0]]}
 /* o: th (thin), tw (shoulder width), bulk, hood, hair, lo (low poly), npc (townsfolk parts and regions), fing (fingers) */
 function hbBody(o){const B=hbNew(),th=o.th||1,hw=o.tw/2,lo=o.lo,S=lo?6:10,ST=lo?8:14,SH=lo?8:14,E=lo?5:8,bk=o.bulk?1:0,npc=o.npc;
  const W=(a,b,y,lo2,hi2)=>[a,b,1-hbS(lo2,hi2,y)];
@@ -65,9 +65,11 @@ function hbBody(o){const B=hbNew(),th=o.th||1,hw=o.tw/2,lo=o.lo,S=lo?6:10,ST=lo?
   hbEll(B,[0,1.78,.198],[.04,.01,.012],{seg:E,lat:3,r:9,bone:6})}
  else hbEll(B,[0,1.91,.186],[.125,.02,.03],{seg:E,lat:4,U:hbU('skin'),bone:6});
  /* arms: upper arm and forearm overlap at the elbow and share its weights, so the joint stays closed when it bends */
- for(const s of[-1,1]){const x=s*(hw+.055),sh=s<0?8:10,el=sh+1,f=bk?1.12:th,aw=(X,y)=>y>1.5?[5,sh,1-.3*hbS(1.5,1.6,y)]:W(sh,el,y,1.17,1.25);
+ for(const s of[-1,1]){const x=s*(hw+.045),sh=s<0?8:10,el=sh+1,f=bk?1.12:th,aw=(X,y)=>y>1.5?[5,sh,1-.3*hbS(1.5,1.6,y)]:W(sh,el,y,1.17,1.25);
   const U=[[1.18,.054,.058,x,0],[1.26,.058,.062,x,0],[1.38,.065,.07,x,0],[1.5,.07,.075,x,0],[1.57,.066,.07,x,0]].map(r=>[r[0],r[1]*f,r[2]*f,r[3],r[4]]),cu=hbCaps(U,0,.05);
   hbTube(B,cu.R,{seg:S,pt:cu.pt,U:hbU('up'),r:npc?8:0,wf:aw});
+  /* the deltoid: half on the spine, half on the shoulder, so it bridges the chest and the arm in every pose */
+  hbEll(B,[s*(hw+.012),1.49,0],[.078*f,.07,.082*f],{seg:E,lat:lo?4:5,U:hbU('up'),r:npc?8:0,wf:()=>[5,sh,.55]});
   const F=[[.86,.04,.042,x,.005],[.92,.043,.046,x,.004],[1.02,.05,.054,x,.002],[1.13,.055,.059,x,0],[1.21,.054,.058,x,0]].map(r=>[r[0],r[1]*f,r[2]*f,r[3],r[4]]);
   hbTube(B,F,{seg:S,U:hbU('fore'),r:npc?14:0,wf:aw});
   hbEll(B,[x,.795,.012],[.042*f+.004,.068,.03],{seg:E,lat:lo?4:5,U:hbU('skin'),bone:el});
@@ -97,7 +99,7 @@ function hbGeo(B,npc,k=1){const g=new THREE.BufferGeometry(),n=B.p.length/3,P=ne
 /* ---- zombies ---- */
 const ZB={geo:new Map(),eyeG:null,hornG:null,spikeG:null,gunG:null,sacG:null,dropG:null,
  /* the parts a bullet can hit, per bone: [bone, from, to, radius] in rest-pose coordinates; used to place wounds */
- caps:tw=>{const sx=tw/2+.055;return[[1,[-.13,.92,0],[-.13,.5,0],.11],[2,[-.13,.47,0],[-.13,.08,0],.08],[3,[.13,.92,0],[.13,.5,0],.11],[4,[.13,.47,0],[.13,.08,0],.08],
+ caps:tw=>{const sx=tw/2+.045;return[[1,[-.13,.92,0],[-.13,.5,0],.11],[2,[-.13,.47,0],[-.13,.08,0],.08],[3,[.13,.92,0],[.13,.5,0],.11],[4,[.13,.47,0],[.13,.08,0],.08],
   [0,[0,.86,0],[0,1.02,0],tw*.4],[5,[0,1.05,.01],[0,1.52,.01],tw*.45],[6,[0,1.76,.04],[0,1.98,.03],.17],[8,[-sx,1.55,0],[-sx,1.22,0],.07],[9,[-sx,1.2,0],[-sx,.76,0],.055],
   [10,[sx,1.55,0],[sx,1.22,0],.07],[11,[sx,1.2,0],[sx,.76,0],.055]]}};
 function zGeo(key,o){let g=ZB.geo.get(key);if(!g){g=hbGeo(hbBody(o),false);ZB.geo.set(key,g)}return g}
