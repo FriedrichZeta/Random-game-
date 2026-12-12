@@ -239,7 +239,10 @@ for (const [k, g, phone] of [['medium', 'medium', false], ['phone', 'auto', true
 {
   const { ctx, page, errs } = await open('high'); await start(page, 'metro');
   await ao(page, false); await wait(1500);
-  await page.evaluate(() => { window.__duskAO.break(); window.__duskAO.set(true); }); await wait(4000);
+  await page.evaluate(() => { window.__duskAO.break(); window.__duskAO.set(true); });
+  // the fallback lands a frame after the failed compile, and a frame can take seconds on CI's software renderer: wait for it
+  await page.waitForFunction(() => { const s = window.__duskAO.state(); return !!s.fail && !s.on && !s.depthTexture; }, null, { timeout: 60000, polling: 250 }).catch(() => {});
+  await wait(1000);
   const s = await st(page);
   res.failsafe = s;
   check(!!s.fail && !s.on && s.fake === 1 && !s.depthTexture, `a shader that does not compile switches the occlusion off and aoMat back on (${s.fail})`);
