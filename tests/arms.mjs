@@ -23,6 +23,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
 const ctx = await browser.newContext({ viewport: { width: 960, height: 540 } });
 const page = await ctx.newPage();
+// Software rendering on a CI runner can take seconds per frame, and a click waits for a frame: give each action more than the 30 s default.
+page.setDefaultTimeout(120000);
 page.on('pageerror', e => errors.push(String(e && e.stack || e)));
 page.on('console', m => { if (m.type() === 'error' && isShaderError(m.text())) errors.push(m.text().slice(0, 200)); });
 const arms = (f, ...a) => page.evaluate(([f, a]) => window.__duskArms[f](...a), [f, a]);
