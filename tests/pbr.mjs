@@ -101,7 +101,9 @@ async function luma(page, buf) {
 }
 // median work time of the next 15 frames that drew
 const frameMs = async page => { await page.evaluate(() => { window.__ft.length = 0; }); await page.waitForFunction(() => window.__ft.length >= 15, null, { timeout: 120000, polling: 250 }); return page.evaluate(() => { const t = window.__ft.slice(0, 15).sort((a, b) => a - b); return t[7]; }); };
-async function countShaders(page) { await page.evaluate(() => { window.__sh.n = {}; window.__sh.on = true; }); await wait(700); return page.evaluate(() => { window.__sh.on = false; return Object.keys(window.__sh.n).sort(); }); }
+// A few objects only draw some of the time (a dropped coin, a drink glass), so a short window sees them in one run and not in the next:
+// the window is long enough for them to turn up in both runs.
+async function countShaders(page) { await page.evaluate(() => { window.__sh.n = {}; window.__sh.on = true; }); await wait(5000); return page.evaluate(() => { window.__sh.on = false; return Object.keys(window.__sh.n).sort(); }); }
 
 const res = { label: LABEL, shots: {}, shaders: {}, pbr: {} };
 const VIEWS = { desert: [0.7, 0.02], city: [0.9, 0.04], hospital: [0.4, 0.0], port: [2.2, 0.02], colosseum: [0.3, 0.05], metro: [2.4, 0.06] };
