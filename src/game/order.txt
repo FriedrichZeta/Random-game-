@@ -28,6 +28,7 @@ weapons/reload.js
 audio/audio.js
 renderer/effects.js
 core/state.js
+enemies/bodies.js
 enemies/zombies.js
 progress/gacha.js
 player/physics.js
