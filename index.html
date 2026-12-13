@@ -2845,12 +2845,12 @@ function cpWheel(L,x,y,z,yaw){const G=cpWheelGeo(),D=!TOUCH,M=mtx(x,y,z,0,yaw),p
  mk('wheelFace',G.face,cpMat('wheelFace',()=>new THREE.MeshBasicMaterial({map:cpWheelTex()})),disc);mk('wheelGold',G.gold,gold,disc);
  if(G.pegs)mk('wheelPegs',G.pegs,cpPal('chrome'),disc);if(G.star)mk('wheelStar',G.star,cpGlow('wstar',0xffd24a,1.4),disc);cpAdd(disc);CAS.ww=disc;
  /* bulbs on a fixed ring on the board, none at the very top (the pointer mount) */
- const W={L,disc,bi:[],sp:null,fx:null,ti:null,ft:-9,step:-1,mode:-1,seg:-1,nst:0};const bm=cpGlow('wbulb',0xffffff,2.6);
+ const WH={L,disc,bi:[],sp:null,fx:null,ti:null,ft:-9,step:-1,mode:-1,seg:-1,nst:0};const bm=cpGlow('wbulb',0xffffff,2.6);
  for(let i=0;i<WH_NB;i++){const a=Math.PI/2+(i+.5)*2*Math.PI/WH_NB,bx=Math.cos(a)*WH_R,by=Math.sin(a)*WH_R;
-  W.bi.push(cpInst('wbulb',G.bulb,bm,CP.tmp.copy(M).multiply(mtx(bx,by,-.04)),D?WH_DIM:i&1?WH_PAL[2]:WH_PAL[0]));if(G.sock)cpPart('gold',gold,G.sock,M.clone().multiply(mtx(bx,by,0)))}
+  WH.bi.push(cpInst('wbulb',G.bulb,bm,CP.tmp.copy(M).multiply(mtx(bx,by,-.04)),D?WH_DIM:i&1?WH_PAL[2]:WH_PAL[0]));if(G.sock)cpPart('gold',gold,G.sock,M.clone().multiply(mtx(bx,by,0)))}
  /* the pointer: a pivot frame at the mount; the blade swings about its z axis */
- const pv=new THREE.Group();pv.name='cp:wheelPtr';pv.matrixAutoUpdate=false;pv.matrix.copy(M).multiply(mtx(0,2.05,.10));W.blade=mk('wheelPtr',G.blade,cpLit('wred',0x8a0f1e,{r:.45,em:0x5a0a14}),pv);cpAdd(pv);
- CP.W=W;CP.tag='';return{disc,bulbs:CP.im.wbulb||'wbulb'}}
+ const pv=new THREE.Group();pv.name='cp:wheelPtr';pv.matrixAutoUpdate=false;pv.matrix.copy(M).multiply(mtx(0,2.05,.10));WH.blade=mk('wheelPtr',G.blade,cpLit('wred',0x8a0f1e,{r:.45,em:0x5a0a14}),pv);cpAdd(pv);
+ CP.W=WH;CP.tag='';return{disc,bulbs:CP.im.wbulb||'wbulb'}}
 /* the game's spin (wheelSpin): dur seconds, ending on segment seg. The disc itself follows CAS.w3 in casinoTick */
 function cpWheelSpin(dur,seg){const W=CP.W;if(!W)return false;W.sp={t0:performance.now()/1000,dur,seg};W.seg=seg;W.fx=null;return true}
 function cpWheelTick(W,dt,now){const D=!TOUCH,n=WSEG.length,sg=2*Math.PI/n,r=W.disc.rotation.z;
