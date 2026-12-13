@@ -2239,24 +2239,21 @@ function metroBuild(){cpClear();MAPS.metro.cars=[];const tlLamps=[],tlNodes=[];l
    npc(2.2,-3.5,0,L,'dealer',['Place your bets!'],['No more bets!','Red or black?','The wheel is fair, I promise.','Seventeen is my lucky number.']);CAS.spots.push({k:'roul',x:X+2.2,z:Z-.45,y:L});
    [[2.2,2.6],[-3.4,1.4]].forEach(([a,b],n)=>{cb(a-1.3,a+1.3,L,L+.8,b-.6,b+.6,0x4a2a1a,{top:0x0e5a2a,solid:1,hide:1});cpBJ(L,X+a,Z+b,0,n);/* half-moon table from the prop kit */
     npc(a,b-1.2,0,L,'dealer',['Take a seat!'],['Dealer stands on 17.','Blackjack pays 3 to 2.','Feeling lucky?','Hit or stand, the choice is yours.']);CAS.spots.push({k:'bj',x:X+a,z:Z+b+1.25,y:L})});
-   cb(6.6,7.3,L,L+.45,-2,2,0x7a1a2a,{solid:1});cb(7.1,7.38,L+.45,L+1,-2,2,0x7a1a2a);cb(5.2,6,L,L+.4,-.6,.6,0x4a2a1a,{solid:1})}
+   /* sofa and coffee table from the prop kit (solid boxes kept, not drawn) */
+   cb(6.6,7.3,L,L+.45,-2,2,0x7a1a2a,{solid:1,hide:1});cb(5.2,6,L,L+.4,-.6,.6,0x4a2a1a,{solid:1,hide:1});
+   cpSofa(L,X+6.99,Z,-Math.PI/2,4,.78,0x7a1a2a,false);cpTable(L,X+5.2,X+6,Z-.6,Z+.6,.4,false)}
   /* 2nd floor: VIP lounge with the Wheel of Fortune, gold high-stakes slots and a VIP bar */
-  {const L=LV[2];cb(I-.12,I-.02,L+.3,L+4.3,-1.5,2.7,0x2a1a10);cb(I-.32,I-.12,L+4.02,L+4.32,.45,.75,0xffd24a);CAS.spots.push({k:'wheel',x:X+5.1,z:Z+.6,y:L});
+  {const L=LV[2];cpWheel(L,X+I-.2,L+2.3,Z+.6,-Math.PI/2);/* the Wheel of Fortune (board, disc CAS.ww, bulbs, pointer) from the prop kit */CAS.spots.push({k:'wheel',x:X+5.1,z:Z+.6,y:L});
    [-4.6,-3.2,-1.8,-.4].forEach((a,k)=>slot(L,a,-I+.33,1,0xb8902a,0xffe7a0,[0xffffff,0xff5a8a,0x5ad8ff,0xffd24a][k],'vip'));
    /* the VIP bar from the prop kit (solid boxes kept, not drawn) */
    cb(-6,-5.4,L,L+1.1,-3,3,0x3a1a4a,{top:0x1a0a24,solid:1,hide:1});
    for(const z of[-2,-.6,.8,2.2])cb(-5.1,-4.7,L,L+.7,z-.2,z+.2,0x6a2a9a,{solid:1,hide:1});
    cpBar(L,X-5.7,Z,Math.PI/2,6,true,I-5.7,[-2,-.6,.8,2.2].map(z=>[X-4.9,Z+z]));
    npc(-6.8,0,Math.PI/2,L,'bar',['Welcome to the VIP bar.'],['Champagne?']);
-   for(const b of[2.2,4.6])cb(.7,2.9,L,L+.45,b-.4,b+.4,0x5a2a8a,{solid:1});cb(1.3,2.3,L,L+.4,3.1,3.7,GOLD,{solid:1})}
+   /* VIP sofas facing each other over a coffee table, from the prop kit (solid boxes kept, not drawn) */
+   for(const b of[2.2,4.6]){cb(.7,2.9,L,L+.45,b-.4,b+.4,0x5a2a8a,{solid:1,hide:1});cpSofa(L,X+1.8,Z+b,b<3?0:Math.PI,2.2,.8,0x5a2a8a,true)}
+   cb(1.3,2.3,L,L+.4,3.1,3.7,GOLD,{solid:1,hide:1});cpTable(L,X+1.3,X+2.3,Z+3.1,Z+3.7,.4,true)}
   const cm=new THREE.Mesh(inGeo(CA,true),INM||(INM=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})));world.add(cm);solids.push(cm);
-  /* Wheel of Fortune (canvas texture) spun by casinoTick */
-  {const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d'),n=WSEG.length;
-   for(let k=0;k<n;k++){const a0=k/n*6.2832-Math.PI/2-Math.PI/n,a1=a0+6.2832/n;g.fillStyle=WCOL[WSEG[k]];g.beginPath();g.moveTo(256,256);g.arc(256,256,250,a0,a1);g.closePath();g.fill();g.strokeStyle='#d8b048';g.lineWidth=3;g.stroke();
-    g.save();g.translate(256,256);g.rotate(k/n*6.2832);g.fillStyle='#fff';g.font='bold 34px Arial';g.textAlign='center';g.fillText(WSEG[k]?'×'+WSEG[k]:'0',0,-190);g.restore()}
-   g.fillStyle='#d8b048';g.beginPath();g.arc(256,256,34,0,7);g.fill();
-   const ww=new THREE.Mesh(new THREE.CircleGeometry(1.8,64),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));ww.position.set(X+I-.2,LV[2]+2.3,Z+.6);ww.rotation.y=-Math.PI/2;world.add(ww);CAS.ww=ww;
-   const rim=new THREE.Mesh(new THREE.TorusGeometry(1.84,.07,8,64),new THREE.MeshBasicMaterial({color:0xd8b048}));rim.position.copy(ww.position);rim.rotation.y=-Math.PI/2;world.add(rim)}
   cpFlush();CAS.x=X;CAS.z=Z;mapFx.push({type:'casino',bulbs,n:bp.length,t:0,step:0,dim})};
  /* Job board: a wooden notice board by the fountain park near the start. Press E to take a delivery job */
  const jobKiosk=(kx,kz)=>{const wm=M.jwood||(M.jwood=new THREE.MeshLambertMaterial({color:0x6a4a2c})),rm=M.jroof||(M.jroof=new THREE.MeshLambertMaterial({color:0x9e2a2a}));
@@ -2352,7 +2349,7 @@ MAPS.metro={name:'Metro City',A:100,peace:true,clouds:1,exposure:1.02,sunDir:MSU
    build.js keeps the solid collision boxes and calls the builders; cpFlush makes the meshes once the casino is built.
    cpTick animates only while the player is inside the casino, and only the props on the player's floor.
    cpClear frees everything when Metro City is rebuilt. Phones (TOUCH) get a simpler version of every prop. ---------- */
-const CP={live:{geo:0,tex:0,mat:0},tag:'',bud:{},R:null,bars:[],seen:new WeakSet(),g:[],tick:[],geo:{},mat:{},tex:{},n:{},S:[],B:new Map(),I:new Map(),im:{},nt:0,at:0,tmp:new THREE.Matrix4(),tc:new THREE.Color()};
+const CP={live:{geo:0,tex:0,mat:0},tag:'',bud:{},R:null,W:null,bars:[],seen:new WeakSet(),g:[],tick:[],geo:{},mat:{},tex:{},n:{},S:[],B:new Map(),I:new Map(),im:{},nt:0,at:0,tmp:new THREE.Matrix4(),tc:new THREE.Color()};
 const cpGeo=(k,make)=>CP.geo[k]||(CP.geo[k]=make()),cpMat=(k,make)=>CP.mat[k]||(CP.mat[k]=make()),cpTex=(k,make)=>CP.tex[k]||(CP.tex[k]=make());
 function cpAdd(o){o.castShadow=o.receiveShadow=false;world.add(o);CP.g.push(o);return o}
 /* lit material with the emissive floor (0.1 of the look spec); vc = per-vertex colour, which the emissive floor follows too */
@@ -2399,9 +2396,9 @@ function cpFlush(){for(const[k,e]of CP.B){const o=cpAdd(new THREE.Mesh(cpMerge(e
 function cpClear(){for(const o of CP.g){if(o.parent)o.parent.remove(o);const k=solids.indexOf(o);if(k>=0)solids.splice(k,1);if(o.isInstancedMesh)o.dispatchEvent({type:'dispose'});if(o.geometry)o.geometry.dispose()}
  const dg=g=>{if(!g)return;if(g.isBufferGeometry)g.dispose();else for(const k in g)dg(g[k])};dg(CP.geo);for(const k in CP.tex)CP.tex[k].dispose();
  for(const k in CP.mat){const m=CP.mat[k];m.dispose();const i=RFL.list.findIndex(e=>e[0]===m);if(i>=0)RFL.list.splice(i,1)}
- CP.g.length=CP.S.length=CP.tick.length=CP.bars.length=0;CP.R=null;CP.bud={};CP.tag='';CP.geo={};CP.mat={};CP.tex={};CP.n={};CP.im={};CP.B.clear();CP.I.clear();CP.at=0}
+ CP.g.length=CP.S.length=CP.tick.length=CP.bars.length=0;CP.R=CP.W=null;CP.bud={};CP.tag='';CP.geo={};CP.mat={};CP.tex={};CP.n={};CP.im={};CP.B.clear();CP.I.clear();CP.at=0}
 /* a new run (clearWorld) keeps the map: finish any spin at once so nothing is left mid-motion */
-function cpStop(){for(const s of CP.S)if(s.sp){s.sp.t0=-1e9;s.fx=null}if(CP.R&&CP.R.sp)CP.R.sp.t0=-1e9}
+function cpStop(){for(const s of CP.S)if(s.sp){s.sp.t0=-1e9;s.fx=null}if(CP.R&&CP.R.sp)CP.R.sp.t0=-1e9;if(CP.W){CP.W.sp=CP.W.fx=null}}
 {const o=clearWorld;clearWorld=function(){cpStop();return o.apply(this,arguments)}}
 /* loading any other map frees the kit at once (Metro frees it itself at the start of metroBuild) */
 {const o=buildMap;buildMap=function(id){if(id!=='metro')cpClear();return o.apply(this,arguments)}}
@@ -2794,11 +2791,113 @@ function cpGlowSet(m,f){const o=m._gl||(m._gl=GLOW.l.find(e=>e.m===m));if(!o)ret
 /* bars: the neon sign flickers now and then, the shelf LEDs breathe (desktop) */
 function cpBarTick(b,now){const n=CP.mat.neon,l=CP.mat.led;if(l)cpGlowSet(l,.925+.075*Math.sin(now*Math.PI/2));
  if(n){if(now>b.nx+.2)b.nx=now+6+Math.random()*4;const e=now-b.nx;cpGlowSet(n,e>=0&&(e<.06||(e>=.1&&e<.18))?.12:1)}}
+/* ---------- VIP Wheel of Fortune and sofas (look spec 5) ---------- */
+/* the wheel face: today's layout (segment k centred at k/n·2π from the top, clockwise on the canvas) with shaded segments,
+   gold dividers, labels running along the radius from the rim inward, and a dark outer band with a gold dot at each peg */
+function cpWheelTex(){return cpTex('wheel',()=>{const S=TOUCH?512:1024,k=S/1024,C=S/2,R=S/2-2*k,[c,g]=cpCan(S,S),n=WSEG.length,sg=2*Math.PI/n;
+ const sh=(hex,f)=>{const v=parseInt(hex.slice(1),16),ch=[v>>16,v>>8&255,v&255].map(x=>Math.round(f>0?x+(255-x)*f:x*(1+f)));return`rgb(${ch})`};
+ for(let i=0;i<n;i++){const a0=i*sg-Math.PI/2-sg/2,col=WCOL[WSEG[i]],gr=g.createRadialGradient(C,C,0,C,C,R);gr.addColorStop(.3,col);gr.addColorStop(.85,sh(col,.25));gr.addColorStop(1,sh(col,-.2));
+  g.fillStyle=gr;g.beginPath();g.moveTo(C,C);g.arc(C,C,R,a0,a0+sg);g.closePath();g.fill()}
+ g.lineCap='round';for(let i=0;i<n;i++){const a=i*sg-Math.PI/2-sg/2,p=f=>[C+Math.cos(a)*R*f,C+Math.sin(a)*R*f];for(const[w,s]of[[6,'#d8b048'],[2,'#fff0b0']]){g.lineWidth=w*k;g.strokeStyle=s;g.beginPath();g.moveTo(...p(.16));g.lineTo(...p(.96));g.stroke()}}
+ g.lineWidth=R*.04;g.strokeStyle='#1a0a10';g.beginPath();g.arc(C,C,R*.98,0,7);g.stroke();g.fillStyle='#d8b048';
+ for(let i=0;i<n;i++){const a=i*sg-Math.PI/2-sg/2;g.beginPath();g.arc(C+Math.cos(a)*R*.98,C+Math.sin(a)*R*.98,5*k,0,7);g.fill()}
+ g.textAlign='center';g.textBaseline='middle';g.font=`bold ${64*k}px Arial`;g.lineJoin='round';
+ for(let i=0;i<n;i++){const m=WSEG[i],t=m?'×'+m:'0';g.save();g.translate(C,C);g.rotate(i*sg);g.translate(0,-R*.72);g.rotate(Math.PI/2);
+  g.lineWidth=6*k;g.strokeStyle='#1a0a10';g.strokeText(t,0,0);g.fillStyle=m>=10?'#ffd24a':'#ffffff';g.fillText(t,0,0);
+  if(m>=10){g.translate(-g.measureText(t).width/2-30*k,0);g.beginPath();for(let j=0;j<10;j++){const a=-Math.PI/2+j*Math.PI/5,q=j&1?7*k:17*k;g.lineTo(Math.cos(a)*q,Math.sin(a)*q)}g.closePath();g.fill();g.stroke();g.fill()}
+  g.restore()}
+ return cpCT(c)})}
+/* the starburst behind the wheel: 24 dark red rays fading out toward the board edge */
+function cpBurstTex(){return cpTex('burst',()=>{const S=512,C=S/2,[c,g]=cpCan(S,S);g.fillStyle='#2a0a14';g.fillRect(0,0,S,S);
+ for(let i=0;i<24;i++){const a=i*Math.PI/12;g.fillStyle=i&1?'#4a0812':'#7a1020';g.beginPath();g.moveTo(C,C);g.arc(C,C,S,a,a+Math.PI/12);g.closePath();g.fill()}
+ const gr=g.createRadialGradient(C,C,S*.18,C,C,S*.72);gr.addColorStop(0,'rgba(42,10,20,0)');gr.addColorStop(1,'rgba(42,10,20,1)');g.fillStyle=gr;g.fillRect(0,0,S,S);return cpCT(c)})}
+const WH_NB=32,WH_R=1.96;
+function cpWheelGeo(){return cpGeo('wheel',()=>{const D=!TOUCH,o={},V2=THREE.Vector2,n=WSEG.length,sg=2*Math.PI/n;
+ o.face=new THREE.CircleGeometry(1.8,D?64:32).translate(0,0,.03);
+ /* the turning gold: disc edge, rim and hub (phones: the pegs too) */
+ const gp=[[new THREE.CylinderGeometry(1.8,1.8,.06,D?64:32,1,true).rotateX(Math.PI/2),new THREE.Matrix4()],[new THREE.TorusGeometry(1.84,.07,D?6:4,D?64:40),new THREE.Matrix4()],
+  [new THREE.LatheGeometry([[.34,0],[.30,.05],[.16,.12],[.05,.16],[0,.165]].map(([r,y])=>new V2(r,y)),D?32:10).rotateX(Math.PI/2).translate(0,0,.03),new THREE.Matrix4()]];
+ /* pegs on the segment borders at r 1.70, sticking out 0.10 toward the player, with ball heads (desktop) */
+ const pg=[];for(let i=0;i<n;i++){const a=Math.PI/2-(i+.5)*sg,x=Math.cos(a)*1.7,y=Math.sin(a)*1.7;
+  pg.push([new THREE.CylinderGeometry(.022,.022,.10,D?5:3,1,true).rotateX(Math.PI/2),mtx(x,y,.08)]);if(D)pg.push([new THREE.SphereGeometry(.03,5,3),mtx(x,y,.13)])}
+ if(D)o.pegs=cpMerge(pg);else gp.push(...pg);o.gold=cpMerge(gp);
+ if(D){const s=new THREE.Shape();for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,q=i&1?.065:.16;i?s.lineTo(Math.cos(a)*q,Math.sin(a)*q):s.moveTo(Math.cos(a)*q,Math.sin(a)*q)}o.star=new THREE.ShapeGeometry(s).translate(0,0,.197)}
+ /* static: the board (its face at z -0.08), the gold frame, the starburst, bulb sockets, the pointer mount */
+ o.board=cpRBox(4.2,4.0,.1,.04,D?2:1).translate(0,0,-.13);
+ o.frame=[[0,1.9,4.0,.06],[0,-1.9,4.0,.06],[1.97,0,.06,3.74],[-1.97,0,.06,3.74]].map(([x,y,w,h])=>new THREE.BoxGeometry(w,h,.02).translate(x,y,-.07));
+ if(D){o.burst=new THREE.PlaneGeometry(3.9,3.74).translate(0,0,-.078);o.sock=new THREE.RingGeometry(.03,.058,8).translate(0,0,-.076)}
+ o.bulb=D?new THREE.SphereGeometry(.045,6,4):new THREE.OctahedronGeometry(.05,0);
+ o.mount=[new THREE.BoxGeometry(.12,.16,.02).translate(0,1.99,-.07),new THREE.BoxGeometry(.04,.04,.16).translate(0,2.05,.0),new THREE.CylinderGeometry(.05,.05,.06,D?12:8).rotateX(Math.PI/2).translate(0,2.05,.10)];
+ /* the pointer blade, hanging from its pivot: tip at r 1.76 */
+ {const s=new THREE.Shape();s.moveTo(-.09,0);s.lineTo(.09,0);s.lineTo(0,-.28);s.closePath();const g=new THREE.ExtrudeGeometry(s,{depth:.01,bevelEnabled:true,bevelThickness:.01,bevelSize:.01,bevelSegments:1});g.translate(0,0,-.015);o.blade=g}
+ return o})}
+const WH_PAL=[new THREE.Color(0xffd24a),new THREE.Color(0xff3a6a),new THREE.Color(0xffe2a0)],WH_DIM=new THREE.Color(0x5a3a10),WH_JP=[0xffd24a,0xff3a6a,0x5ad8ff,0x9aff6a].map(c=>new THREE.Color(c)),WH_WHITE=new THREE.Color(0xfff6e0);
+/* the wheel. x, y, z: world centre of the disc; yaw -π/2 faces the disc toward -x. The disc group is CAS.ww, which
+   casinoTick turns by rotation.z exactly as before (segment i under the pointer at rotation i·2π/16) */
+function cpWheel(L,x,y,z,yaw){const G=cpWheelGeo(),D=!TOUCH,M=mtx(x,y,z,0,yaw),put=(k,m,g)=>cpPart(k,m,g,M);CP.n.wheel=(CP.n.wheel||0)+1;CP.tag='wheel';
+ const gold=cpPal('gold');put(D?'lacq':'wood',D?cpPal('lacq'):cpWood(),G.board);for(const q of G.frame)put('gold',gold,q);for(const q of G.mount)put('gold',gold,q);
+ if(D)put('burst',cpGlow('burst',0xffffff,1.4,{map:cpBurstTex()}),G.burst);
+ const disc=new THREE.Group();disc.name='cp:wheelDisc';disc.position.set(x,y,z);disc.rotation.y=yaw;
+ const mk=(k,g,m,par)=>{const o=new THREE.Mesh(g,m);o.name='cp:'+k;par.add(o);cpCnt(k,g);return o};
+ mk('wheelFace',G.face,cpMat('wheelFace',()=>new THREE.MeshBasicMaterial({map:cpWheelTex()})),disc);mk('wheelGold',G.gold,gold,disc);
+ if(G.pegs)mk('wheelPegs',G.pegs,cpPal('chrome'),disc);if(G.star)mk('wheelStar',G.star,cpGlow('wstar',0xffd24a,1.4),disc);cpAdd(disc);CAS.ww=disc;
+ /* bulbs on a fixed ring on the board, none at the very top (the pointer mount) */
+ const W={L,disc,bi:[],sp:null,fx:null,ti:null,ft:-9,step:-1,mode:-1,seg:-1};const bm=cpGlow('wbulb',0xffffff,2.6);
+ for(let i=0;i<WH_NB;i++){const a=Math.PI/2+(i+.5)*2*Math.PI/WH_NB,bx=Math.cos(a)*WH_R,by=Math.sin(a)*WH_R;
+  W.bi.push(cpInst('wbulb',G.bulb,bm,CP.tmp.copy(M).multiply(mtx(bx,by,-.04)),D?WH_DIM:i&1?WH_PAL[2]:WH_PAL[0]));if(G.sock)cpPart('gold',gold,G.sock,M.clone().multiply(mtx(bx,by,0)))}
+ /* the pointer: a pivot frame at the mount; the blade swings about its z axis */
+ const pv=new THREE.Group();pv.name='cp:wheelPtr';pv.matrixAutoUpdate=false;pv.matrix.copy(M).multiply(mtx(0,2.05,.10));W.blade=mk('wheelPtr',G.blade,cpLit('wred',0x8a0f1e,{r:.45,em:0x5a0a14}),pv);cpAdd(pv);
+ CP.W=W;CP.tag='';return{disc,bulbs:CP.im.wbulb||'wbulb'}}
+/* the game's spin (wheelSpin): dur seconds, ending on segment seg. The disc itself follows CAS.w3 in casinoTick */
+function cpWheelSpin(dur,seg){const W=CP.W;if(!W)return false;W.sp={t0:performance.now()/1000,dur,seg};W.seg=seg;W.fx=null;return true}
+function cpWheelTick(W,dt,now){const D=!TOUCH,n=WSEG.length,sg=2*Math.PI/n,r=W.disc.rotation.z;
+ /* the pointer flaps on every peg it passes, deflecting the way the disc turns */
+ const ti=Math.floor((r+sg/2)/sg);if(ti!==W.ti){if(W.ti!=null)W.ft=now;W.ti=ti}
+ const t=now-W.ft,ang=t<.7?-.384*Math.exp(-14*t)*Math.cos(30*t):0;if(ang!==W.blade.rotation.z){W.blade.rotation.z=ang}
+ if(W.sp&&now>=W.sp.t0+W.sp.dur){const m=WSEG[W.sp.seg];W.fx={t0:now,k:m>=10?'jack':m>=1?'win':'lose',d:m>=10?3.5:m>=1?2:.6};W.sp=null}
+ if(W.fx&&now-W.fx.t0>W.fx.d){W.fx=null;if(CP.mat.burst)cpGlowSet(CP.mat.burst,1)}
+ if(!D)return;/* phones: static bulbs */
+ const I=CP.im.wbulb,fx=W.fx,fe=fx?now-fx.t0:0;let mode,st;
+ if(fx&&fx.k==='jack'){mode=3;st=Math.floor(fe*8);if(CP.mat.burst)cpGlowSet(CP.mat.burst,1+.6*Math.sin(Math.PI*Math.min(1,fe/fx.d)))}
+ else if(fx&&fx.k==='win'){mode=4;st=Math.floor(fe*8)}else if(fx){mode=5;st=0}
+ else if(W.sp){mode=1;st=Math.floor(now/.06)}else{mode=2;st=Math.floor(now/.25)}
+ if(st===W.step&&mode===W.mode)return;W.step=st;W.mode=mode;
+ W.bi.forEach((j,i)=>{let c;if(mode===3)c=WH_JP[(st+i)%4];else if(mode===4)c=st%2?WH_DIM:i&1?WH_WHITE:WH_PAL[0];else if(mode===5)c=WH_DIM;
+  else{const q=(i+st)%3;c=mode===1?(q===2?WH_DIM:WH_PAL[((i+st)/3|0)%3]):(q===0?WH_DIM:WH_PAL[((i+st)/3|0)%3])}I.setColorAt(j,c)});I.instanceColor.needsUpdate=true}
+/* sofas and coffee tables (5.5 - 5.6). Sofa local frame: origin on the floor at the footprint centre, +z = the seat front */
+function cpSofaGeo(len,d){return cpGeo('sofa'+len+'x'+d,()=>{const D=!TOUCH,o={},s=D?2:1,n=len>3?3:2,iw=len-.44,b=-d/2;
+ o.plinth=new THREE.BoxGeometry(len-.06,.08,d-.06).translate(0,.08,0);
+ o.feet=D?[-1,1].flatMap(sx=>[-1,1].map(sz=>new THREE.CylinderGeometry(.03,.02,.06,8).translate(sx*(len/2-.08),.03,sz*(d/2-.08)))):[];
+ o.base=cpRBox(len,.18,d,.04,1).translate(0,.21,0);
+ o.cush=Array.from({length:n},(_,i)=>cpRBox(iw/n-.02,.15,d-.24,.05,s).translate(-iw/2+(i+.5)*iw/n,.375,b+.20+(d-.24)/2));
+ o.back=cpRBox(len,.55,.20,.07,s).translate(0,.575,b+.10);
+ o.arms=[-1,1].map(sx=>D?cpRBox(.22,.22,d-.04,.04,1).translate(sx*(len/2-.11),.41,.0):cpRBox(.22,.30,d-.04,.05,1).translate(sx*(len/2-.11),.45,0));
+ o.rolls=D?[-1,1].map(sx=>new THREE.CylinderGeometry(.11,.11,d-.04,16).rotateX(Math.PI/2).translate(sx*(len/2-.11),.52,0)):[];
+ o.pipe=D?[new THREE.CylinderGeometry(.008,.008,len-.44,6,1,true).rotateZ(Math.PI/2).translate(0,.80,b+.205),
+  ...[-1,1].flatMap(sx=>[-1,1].map(sz=>new THREE.TorusGeometry(.11,.008,4,16).translate(sx*(len/2-.11),.52,sz*(d/2-.02))))]:[];
+ o.pillow=D?[-1,1].map(sx=>cpRBox(.36,.32,.10,.05,1).applyMatrix4(mtx(sx*(len/2-.45),.62,b+.28,-.26))):[];
+ return o})}
+function cpSofa(L,x,z,yaw,len,d,col,vip){const G=cpSofaGeo(len,d),D=!TOUCH,M=mtx(x,L,z,0,yaw),c=new THREE.Color(col),cl=c.clone().multiplyScalar(1.1),uph=cpUph('uph');CP.n.sofa=(CP.n.sofa||0)+1;CP.tag='sofa';
+ const put=(k,m,g,cc,sol)=>cpPart(k,m,g,M,cc,sol);put('lacq',cpPal('lacq'),G.plinth);for(const q of G.feet)put('gold',cpPal('gold'),q);
+ put('uph',uph,G.base,c,1);for(const q of G.cush)put('uph',uph,q,cl,1);put(D?'uphT':'uph',D?cpUph('uphT',cpTuftTex()):uph,G.back,c,1);
+ for(const q of G.arms)put('uph',uph,q,c,1);for(const q of G.rolls)put('uph',uph,q,c);for(const q of G.pipe)put('gold',cpPal('gold'),q);
+ if(vip)for(const q of G.pillow)put('uph',uph,q,new THREE.Color(0xc9a046));CP.tag='';return{sofa:CP.n.sofa}}
+/* a coffee table over the footprint a0..a1, b0..b1 (world), height h: a top with a gold edge band on a drum base and a gold kick.
+   VIP: plum top and drum with champagne on ice; 1st floor: walnut with three chip stacks (desktop) */
+function cpTable(L,a0,a1,b0,b1,h,vip){const D=!TOUCH,w=a1-a0,d=b1-b0,M=mtx((a0+a1)/2,L,(b0+b1)/2),put=(k,m,g)=>cpPart(k,m,g,M);CP.n.table=(CP.n.table||0)+1;CP.tag='sofa';
+ const G=cpGeo('table'+w+'x'+d,()=>({top:cpRBox(w,.04,d,.015,1).translate(0,h-.02,0),band:new THREE.BoxGeometry(w+.01,.02,d+.01).translate(0,h-.05,0),
+  drum:cpRBox(w-.24,h-.09,d-.24,.04,1).translate(0,.03+(h-.09)/2,0),kick:new THREE.BoxGeometry(w-.2,.03,d-.2).translate(0,.015,0)}));
+ const top=vip?cpLit('plum',0x3a1a4a,{r:.4}):cpWood(),gold=cpPal('gold');put(vip?'plum':'wood',top,G.top);put('gold',gold,G.band);put(vip?'plum':'wood',top,G.drum);put('gold',gold,G.kick);
+ if(D){if(vip){const bg=cpBarGeo();cpPart('chrome',cpPal('chrome'),bg.bucket,M.clone().multiply(mtx(.15,h,0)));
+   cpInst('bottle',bg.bottle,cpMat('bottle',()=>new THREE.MeshBasicMaterial({vertexColors:true})),CP.tmp.copy(M).multiply(mtx(.15,h+.03,0,.3,0,0,1.1,1.1,1.1)),0x1a3a1a)}
+  else[[-.15,-.08],[0,.1],[.16,-.05]].forEach(([cx,cz],i)=>cpChips(M,cx,h,cz,4+i*3,CHIPC[i]))}
+ CP.tag='';return{table:CP.n.table}}
 /* ---------- the casino tick: only inside the casino, only the player's floor ---------- */
 function cpTick(dt){if(CAS.fl<0||!CP.S.length||mapId!=='metro')return;CP.nt++;const now=performance.now()/1000,Lf=CASL[CAS.fl],D=!TOUCH,I=CP.im,c=CP.tc;
  let rd=0,ld=0,cd=0,bd=0,bt=0;
  if(CP.R&&Math.abs(CP.R.L-Lf)<.5)cpRoulTick(CP.R,dt,now);
  if(D)for(const b of CP.bars)if(Math.abs(b.L-Lf)<.5)cpBarTick(b,now);
+ if(CP.W&&Math.abs(CP.W.L-Lf)<.5)cpWheelTick(CP.W,dt,now);
  for(const s of CP.S){if(Math.abs(s.L-Lf)>.5)continue;const sp=s.sp;
   if(sp){const e=now-sp.t0;let done=true;
    for(let k=0;k<3;k++){const tk=sp.tk[k],tb=tk-.28;let a;
@@ -2858,7 +2957,12 @@ window.__duskCasino={
   return{rot:+R.head.rotation.y.toFixed(3),ang:+f.toFixed(3),r:+Math.hypot(p.x,p.z).toFixed(3),y:+p.y.toFixed(3),pocket:k,num:ROUL_ORD[k],off:+Math.abs(f-k*2*Math.PI/37-(k===0&&f>3?2*Math.PI:0)).toFixed(3),spin:!!R.sp,dolly:R.dk}},
  rplay(){const q=CAS.spots.find(s=>s.k==='roul');P.pos.set(q.x,q.y,q.z);P.yaw=0;P.pitch=-.35;P.vel.set(0,0,0);chipsLoad();CHIPS=Math.max(CHIPS,5000);csOpen('roul');CS.rb={red:10};CHIPS-=10;csRSpin();return CS.spin},
  rnum:()=>CS.rnum,
- rspin:(pos,dur)=>{cpRoulSpin(dur||2.98,pos);return ROUL_ORD[pos]}};
+ rspin:(pos,dur)=>{cpRoulSpin(dur||2.98,pos);return ROUL_ORD[pos]},
+ /* the wheel: the segment under the pointer, worked out from the disc's turn; res is the segment the game rolled */
+ wheel(){const W=CP.W;if(!W||!CAS.ww)return null;const n=WSEG.length,q=CAS.ww.rotation.z/(2*Math.PI/n),k=((Math.round(q)%n)+n)%n,I=CP.im.wbulb;
+  return{rot:+CAS.ww.rotation.z.toFixed(3),seg:k,mult:WSEG[k],off:+Math.abs(q-Math.round(q)).toFixed(3),spin:!!CAS.w3||CS.wspin,res:W.seg,flap:+W.blade.rotation.z.toFixed(3),bulbs:Array.from(I.instanceColor.array).map(v=>v.toFixed(2)).join()}},
+ wplay(){const q=CAS.spots.find(s=>s.k==='wheel');P.pos.set(q.x,q.y,q.z);P.yaw=-Math.PI/2;P.pitch=.2;P.vel.set(0,0,0);chipsLoad();CHIPS=Math.max(CHIPS,5000);wheelSpin();return{after:CHIPS,cost:WCOST}},
+ chips:()=>CHIPS};
 function peaceKit(){znReset();/* unarmed: 'pistol' is only a hidden placeholder so the weapon code keeps a valid item; fire/reload/skills/chest/upgrades are blocked while PEACE() */inv=['pistol'];lv={pistol:1};ammoOf={pistol:12};resOf={pistol:36};
 
  if(mapId==='metro'){const sv=LSget('duskMetroCoins',null);coins=sv==null?BALANCE.metro.start:Math.max(0,Math.floor(+sv)||0);setTimeout(()=>state==='play'&&mapId==='metro'&&goalsCheck(),3000);JOB.coinSave=coins;JOB.streak=0}else coins=99999;
@@ -6982,7 +7086,7 @@ function csStand(){const b=CS.bj,tok=CS.tok;if(!b||b.ph!=='play')return;b.ph='de
 /* Wheel of Fortune: press E at the wheel and the big wheel on the wall spins by itself, no menu. The result appears as a message */
 function wheelSpin(){if(CS.wspin||!CAS.ww)return;chipsLoad();if(CHIPS<WCOST){msg('Not enough chips','The wheel costs '+csF(WCOST)+' chips · buy chips at the cashier',2.4);return}
  CHIPS-=WCOST;CS.wspin=true;const n=WSEG.length,sgr=6.2832/n,i=Math.random()*n|0,a0=CAS.ww.rotation.z,tw=((i*sgr-a0)%6.2832+6.2832)%6.2832,a1=a0+6.2832*5+tw+(Math.random()-.5)*sgr*.6,d=5200;
- CAS.w3={a0,a1,t0:performance.now(),d,ti:null};msg('Spinning…','Good luck!',2);
+ CAS.w3={a0,a1,t0:performance.now(),d,ti:null};cpWheelSpin(d/1000,i);/* bulbs and pointer (casino-props.js) */msg('Spinning…','Good luck!',2);
  setTimeout(()=>{const m=WSEG[i],win=WCOST*m;CHIPS+=win;CS.wspin=false;if(mapId!=='metro')return;
   if(m>=10)msg('MEGA WIN! ×10','+'+csF(win)+' chips!',3.4);else if(m>1)msg('×'+m+' · You win!','+'+csF(win)+' chips',3);else if(m===1)msg('×1','Your chips come back',2.6);else if(m>0)msg('×'+m,csF(win)+' chips back',2.6);else msg('Zero!','Better luck next spin',2.6);
   if(m>1){sfx.coin();sfx.fanfare(m>=10?4:2)}},d+80)}

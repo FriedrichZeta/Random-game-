@@ -61,7 +61,7 @@ function csStand(){const b=CS.bj,tok=CS.tok;if(!b||b.ph!=='play')return;b.ph='de
 /* Wheel of Fortune: press E at the wheel and the big wheel on the wall spins by itself, no menu. The result appears as a message */
 function wheelSpin(){if(CS.wspin||!CAS.ww)return;chipsLoad();if(CHIPS<WCOST){msg('Not enough chips','The wheel costs '+csF(WCOST)+' chips · buy chips at the cashier',2.4);return}
  CHIPS-=WCOST;CS.wspin=true;const n=WSEG.length,sgr=6.2832/n,i=Math.random()*n|0,a0=CAS.ww.rotation.z,tw=((i*sgr-a0)%6.2832+6.2832)%6.2832,a1=a0+6.2832*5+tw+(Math.random()-.5)*sgr*.6,d=5200;
- CAS.w3={a0,a1,t0:performance.now(),d,ti:null};msg('Spinning…','Good luck!',2);
+ CAS.w3={a0,a1,t0:performance.now(),d,ti:null};cpWheelSpin(d/1000,i);/* bulbs and pointer (casino-props.js) */msg('Spinning…','Good luck!',2);
  setTimeout(()=>{const m=WSEG[i],win=WCOST*m;CHIPS+=win;CS.wspin=false;if(mapId!=='metro')return;
   if(m>=10)msg('MEGA WIN! ×10','+'+csF(win)+' chips!',3.4);else if(m>1)msg('×'+m+' · You win!','+'+csF(win)+' chips',3);else if(m===1)msg('×1','Your chips come back',2.6);else if(m>0)msg('×'+m,csF(win)+' chips back',2.6);else msg('Zero!','Better luck next spin',2.6);
   if(m>1){sfx.coin();sfx.fanfare(m>=10?4:2)}},d+80)}

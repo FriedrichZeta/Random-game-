@@ -115,24 +115,21 @@ function metroBuild(){cpClear();MAPS.metro.cars=[];const tlLamps=[],tlNodes=[];l
    npc(2.2,-3.5,0,L,'dealer',['Place your bets!'],['No more bets!','Red or black?','The wheel is fair, I promise.','Seventeen is my lucky number.']);CAS.spots.push({k:'roul',x:X+2.2,z:Z-.45,y:L});
    [[2.2,2.6],[-3.4,1.4]].forEach(([a,b],n)=>{cb(a-1.3,a+1.3,L,L+.8,b-.6,b+.6,0x4a2a1a,{top:0x0e5a2a,solid:1,hide:1});cpBJ(L,X+a,Z+b,0,n);/* half-moon table from the prop kit */
     npc(a,b-1.2,0,L,'dealer',['Take a seat!'],['Dealer stands on 17.','Blackjack pays 3 to 2.','Feeling lucky?','Hit or stand, the choice is yours.']);CAS.spots.push({k:'bj',x:X+a,z:Z+b+1.25,y:L})});
-   cb(6.6,7.3,L,L+.45,-2,2,0x7a1a2a,{solid:1});cb(7.1,7.38,L+.45,L+1,-2,2,0x7a1a2a);cb(5.2,6,L,L+.4,-.6,.6,0x4a2a1a,{solid:1})}
+   /* sofa and coffee table from the prop kit (solid boxes kept, not drawn) */
+   cb(6.6,7.3,L,L+.45,-2,2,0x7a1a2a,{solid:1,hide:1});cb(5.2,6,L,L+.4,-.6,.6,0x4a2a1a,{solid:1,hide:1});
+   cpSofa(L,X+6.99,Z,-Math.PI/2,4,.78,0x7a1a2a,false);cpTable(L,X+5.2,X+6,Z-.6,Z+.6,.4,false)}
   /* 2nd floor: VIP lounge with the Wheel of Fortune, gold high-stakes slots and a VIP bar */
-  {const L=LV[2];cb(I-.12,I-.02,L+.3,L+4.3,-1.5,2.7,0x2a1a10);cb(I-.32,I-.12,L+4.02,L+4.32,.45,.75,0xffd24a);CAS.spots.push({k:'wheel',x:X+5.1,z:Z+.6,y:L});
+  {const L=LV[2];cpWheel(L,X+I-.2,L+2.3,Z+.6,-Math.PI/2);/* the Wheel of Fortune (board, disc CAS.ww, bulbs, pointer) from the prop kit */CAS.spots.push({k:'wheel',x:X+5.1,z:Z+.6,y:L});
    [-4.6,-3.2,-1.8,-.4].forEach((a,k)=>slot(L,a,-I+.33,1,0xb8902a,0xffe7a0,[0xffffff,0xff5a8a,0x5ad8ff,0xffd24a][k],'vip'));
    /* the VIP bar from the prop kit (solid boxes kept, not drawn) */
    cb(-6,-5.4,L,L+1.1,-3,3,0x3a1a4a,{top:0x1a0a24,solid:1,hide:1});
    for(const z of[-2,-.6,.8,2.2])cb(-5.1,-4.7,L,L+.7,z-.2,z+.2,0x6a2a9a,{solid:1,hide:1});
    cpBar(L,X-5.7,Z,Math.PI/2,6,true,I-5.7,[-2,-.6,.8,2.2].map(z=>[X-4.9,Z+z]));
    npc(-6.8,0,Math.PI/2,L,'bar',['Welcome to the VIP bar.'],['Champagne?']);
-   for(const b of[2.2,4.6])cb(.7,2.9,L,L+.45,b-.4,b+.4,0x5a2a8a,{solid:1});cb(1.3,2.3,L,L+.4,3.1,3.7,GOLD,{solid:1})}
+   /* VIP sofas facing each other over a coffee table, from the prop kit (solid boxes kept, not drawn) */
+   for(const b of[2.2,4.6]){cb(.7,2.9,L,L+.45,b-.4,b+.4,0x5a2a8a,{solid:1,hide:1});cpSofa(L,X+1.8,Z+b,b<3?0:Math.PI,2.2,.8,0x5a2a8a,true)}
+   cb(1.3,2.3,L,L+.4,3.1,3.7,GOLD,{solid:1,hide:1});cpTable(L,X+1.3,X+2.3,Z+3.1,Z+3.7,.4,true)}
   const cm=new THREE.Mesh(inGeo(CA,true),INM||(INM=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})));world.add(cm);solids.push(cm);
-  /* Wheel of Fortune (canvas texture) spun by casinoTick */
-  {const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d'),n=WSEG.length;
-   for(let k=0;k<n;k++){const a0=k/n*6.2832-Math.PI/2-Math.PI/n,a1=a0+6.2832/n;g.fillStyle=WCOL[WSEG[k]];g.beginPath();g.moveTo(256,256);g.arc(256,256,250,a0,a1);g.closePath();g.fill();g.strokeStyle='#d8b048';g.lineWidth=3;g.stroke();
-    g.save();g.translate(256,256);g.rotate(k/n*6.2832);g.fillStyle='#fff';g.font='bold 34px Arial';g.textAlign='center';g.fillText(WSEG[k]?'×'+WSEG[k]:'0',0,-190);g.restore()}
-   g.fillStyle='#d8b048';g.beginPath();g.arc(256,256,34,0,7);g.fill();
-   const ww=new THREE.Mesh(new THREE.CircleGeometry(1.8,64),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));ww.position.set(X+I-.2,LV[2]+2.3,Z+.6);ww.rotation.y=-Math.PI/2;world.add(ww);CAS.ww=ww;
-   const rim=new THREE.Mesh(new THREE.TorusGeometry(1.84,.07,8,64),new THREE.MeshBasicMaterial({color:0xd8b048}));rim.position.copy(ww.position);rim.rotation.y=-Math.PI/2;world.add(rim)}
   cpFlush();CAS.x=X;CAS.z=Z;mapFx.push({type:'casino',bulbs,n:bp.length,t:0,step:0,dim})};
  /* Job board: a wooden notice board by the fountain park near the start. Press E to take a delivery job */
  const jobKiosk=(kx,kz)=>{const wm=M.jwood||(M.jwood=new THREE.MeshLambertMaterial({color:0x6a4a2c})),rm=M.jroof||(M.jroof=new THREE.MeshLambertMaterial({color:0x9e2a2a}));

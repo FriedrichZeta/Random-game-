@@ -28,7 +28,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const CAP = 400;
 // per-prop budgets from the look spec (section 7) with about 15% headroom: [desktop tris, desktop draws, phone tris, phone draws]
 const BUDGET = { slot: [32000, 20, 7000, 13], roulette: [5750, 11, 1380, 7], blackjack: [5750, 11, 1380, 7],
-  bar: [19550, 28, 4600, 16] };
+  bar: [19550, 28, 4600, 16], wheel: [4025, 10, 1035, 7], sofa: [4025, 9, 1035, 5] };
 const budget = (b, phone) => { for (const [k, [dt, dd, pt, pd]] of Object.entries(BUDGET)) { const v = b[k] || { tris: 0, draws: 0 }, t = phone ? pt : dt, d = phone ? pd : dd;
   check(v.tris > 0 && v.tris <= t && v.draws <= d, `${phone ? 'phone' : 'desktop'} ${k} within budget (${v.tris} <= ${t} triangles, ${v.draws} <= ${d} meshes)`); } };
 
@@ -139,6 +139,18 @@ try {
   const tv = await cas(page, 'ticks');
   check(tv > 0, `props animate on the VIP floor (${tv})`);
   await shot(page, 'desktop-vip');
+  const vp = await cas(page, 'props');
+  check(vp.wheel === 1 && vp.sofa >= 2, `VIP lounge built: ${vp.wheel} wheel, ${vp.sofa} sofas`);
+  // the game's wheel spin: the disc turns, the bulbs chase, and the pointer ends on the segment the game pays
+  const w0 = await cas(page, 'wheel'), wc = await cas(page, 'wplay'); await wait(1000);
+  const w1 = await cas(page, 'wheel'); await wait(300);
+  const w1b = await cas(page, 'wheel');
+  check(w1.spin && Math.abs(w1.rot - w0.rot) > 0.5, `the wheel disc turns during the game's spin (${w0.rot} -> ${w1.rot})`);
+  check(w1.bulbs !== w1b.bulbs, `the wheel bulbs chase on desktop`);
+  await page.waitForFunction(() => !window.__duskCasino.wheel().spin, null, { timeout: 15000 }).catch(() => {}); await wait(300);
+  const w2 = await cas(page, 'wheel'), pay = await cas(page, 'chips') - wc.after, m = pay / wc.cost;
+  check(!w2.spin && w2.seg === w2.res && w2.mult === m && w2.off < 0.31, `the wheel stops with the pointer on the game's segment (${w2.seg} = ${w2.res}, ×${w2.mult} = paid ×${m}, ${w2.off} segment off centre)`);
+
 
   // outside: no animation
   await cas(page, 'go', -1); await wait(600); await cas(page, 'ticks'); await wait(1200);
@@ -194,6 +206,15 @@ try {
   const pr = await cas(page, 'roul');
   check(!pr.spin && pr.num === pn && pr.off < 0.03, `phone roulette ball lands in its pocket (${pr.num} = ${pn})`);
   await shot(page, 'phone-floor0');
+  // phone wheel: the disc still turns to the result, the bulbs stay still
+  await cas(page, 'go', 2); await wait(1500);
+  const pw0 = await cas(page, 'wheel'), pwc = await cas(page, 'wplay'); await wait(1200);
+  const pw1 = await cas(page, 'wheel'); await wait(400);
+  const pw1b = await cas(page, 'wheel');
+  check(Math.abs(pw1.rot - pw0.rot) > 0.5 && pw0.bulbs === pw1.bulbs && pw1.bulbs === pw1b.bulbs, `phone wheel turns with static bulbs`);
+  await page.waitForFunction(() => !window.__duskCasino.wheel().spin, null, { timeout: 15000 }).catch(() => {}); await wait(300);
+  const pw2 = await cas(page, 'wheel'), ppay = await cas(page, 'chips') - pwc.after;
+  check(!pw2.spin && pw2.seg === pw2.res && pw2.mult === ppay / pwc.cost, `phone wheel stops on the game's segment (${pw2.seg} = ${pw2.res})`);
   await ctx.close();
 } catch (e) { check(false, `phone run: ${e.message.split('\n')[0]}`); }
 
