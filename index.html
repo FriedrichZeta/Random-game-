@@ -735,6 +735,7 @@ body.touch #hpBox{padding:6px 10px 8px}body.touch #ammoBox{padding:4px 10px 5px;
       <span><kbd>V</kbd> Heal</span><span><kbd>X</kbd> Rage</span>
       <span><kbd>T</kbd> Summon dragon (Dragon Rifle)</span>
       <span><kbd>Z</kbd> Dimension Rift (Void Sword)</span>
+      <span><kbd>Y</kbd> Eye of the Storm (Storm Wyrm)</span>
       <span><kbd>B</kbd> Black hole (rare, 1%)</span>
       <span><kbd>Esc</kbd> Pause</span>
     </div>
@@ -1626,7 +1627,7 @@ const LSget=(k,d)=>{try{const v=JSON.parse(SV.get(k));return v==null?d:v}catch(e
    Arrow keys and right Shift keep working as second keys for moving and sprinting. Skill keys stay fixed. */
 const KBD_DEF={fwd:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',jump:'Space',sprint:'ShiftLeft',slide:'KeyC',reload:'KeyR',use:'KeyE',prev:'KeyQ',bag:'KeyU',pause:'KeyP'},
  KBN={fwd:'Move forward',back:'Move back',left:'Move left',right:'Move right',jump:'Jump',sprint:'Sprint (hold)',slide:'Slide',reload:'Reload',use:'Interact',prev:'Last weapon',bag:'Upgrades and bag',pause:'Pause'},
- KB_RES=new Set(['Escape','F3','Tab','Enter','Backspace','KeyM','KeyN','KeyB','KeyF','KeyG','KeyH','KeyI','KeyJ','KeyK','KeyL','KeyO','KeyT','KeyV','KeyX','KeyZ','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftRight','MetaLeft','MetaRight']),
+ KB_RES=new Set(['Escape','F3','Tab','Enter','Backspace','KeyM','KeyN','KeyB','KeyF','KeyG','KeyH','KeyI','KeyJ','KeyK','KeyL','KeyO','KeyT','KeyV','KeyX','KeyY','KeyZ','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftRight','MetaLeft','MetaRight']),
  KB=Object.assign({},KBD_DEF);
 {const o=LSget('duskKeys',{})||{};for(const a in KBD_DEF)if(typeof o[a]==='string'&&/^[A-Za-z0-9]{2,20}$/.test(o[a])&&!KB_RES.has(o[a]))KB[a]=o[a];
  const seen=new Set();for(const a in KB){if(seen.has(KB[a]))KB[a]=KBD_DEF[a];seen.add(KB[a])}}
@@ -2579,7 +2580,7 @@ const W={
  minigun:{n:'Dragon Minigun',r:3,bs:320,mx:300,zoom:1.2,dmg:14,rate:.045,mag:150,rt:2.6,spr:.02,kick:.004,slow:.7,snd:'m',glow:0xc06bff,off:[.02,-.02,0]},
  plasma:{n:'Plasma Ray',r:3,bs:120,bg:0,mx:120,zoom:1.6,dmg:34,pierce:5,rate:.09,mag:40,rt:1.5,spr:.003,kick:.006,glow:0x5ff0ff,tr:0x5ff0ff,snd:'l'},
  dragon:{n:'Dragon Rifle',r:5,bs:240,bg:3,mx:180,zoom:1.6,dmg:44,pierce:2,rate:.11,mag:36,rt:1.9,spr:.005,kick:.013,glow:0xff6a1a,tr:0xff7a2a,snd:'d',burn:16,breath:6,off:[.01,-.012,-.11]},
- storm:{n:'Storm Wyrm',r:5,mx:160,zoom:1.5,dmg:80,rate:.2,mag:20,rt:1.8,spr:.003,kick:.032,glow:0x7fe6ff,tr:0x9fe8ff,snd:'z',zap:1,chain:3,wyrm:6,off:[.01,-.012,-.12],tip2:'Lightning bolts chain to 3 more zombies (+1 per Piercing perk) and shock them · +25% overcharge on a lone target · every 6th shot unleashes a Thunder Wyrm'},
+ storm:{n:'Storm Wyrm',r:5,mx:160,zoom:1.5,dmg:80,rate:.2,mag:20,rt:1.8,spr:.003,kick:.032,glow:0x7fe6ff,tr:0x9fe8ff,snd:'z',zap:1,chain:3,wyrm:6,off:[.01,-.012,-.12],tip2:'Lightning bolts chain to 3 more zombies (+1 per Piercing perk) and shock them · +25% overcharge on a lone target · every 6th shot unleashes a Thunder Wyrm · Y: Eye of the Storm'},
  void:{n:'Void Sword',r:6,melee:1,cut:1,nh:'Next: triple void wave',dmg:340,rate:.34,swf:.9,rch:1.5,mag:1,mx:0,rt:1,spr:0,kick:0,zoom:1,glow:0xb35bff,snd:'v',tip:'Damage 340 · Longest reach · Cuts buildings · Every swing fires a void wave · Every 3rd swing fires 3 big waves · Hits heal 1 HP, kills heal 8 HP'},
  great:{n:'Titan Greatsword',r:5,cls:1,melee:1,cut:1,dmg:230,rate:.5,swf:1.4,rch:1.3,ps:.64,mag:1,mx:0,rt:1,spr:0,kick:0,zoom:1,glow:0xffa83a,tc:0xffa050,snd:'v',nh:'Next: ground slam',tip:'Damage 230 · Huge cleave · Cuts buildings · Every 3rd swing slams the ground · Kills heal 4 HP'},
  twin:{n:'Shadow Twin Blades',r:5,cls:1,melee:1,dmg:110,rate:.17,swf:.5,rch:1.05,ps:.85,mag:1,mx:0,rt:1,spr:0,kick:0,zoom:1,glow:0xb06bff,snd:'v',nh:'Next: shadow dash',tip:'Damage 110 · Very fast strikes · 25% chance of a double-damage critical · Every 3rd swing dashes forward through zombies for double damage while untouchable · Kills heal 6 HP'},
@@ -2943,7 +2944,7 @@ const zombies=[],corpses=[],orbs=[],pickups=[],coinFx=[],rockets=[],keys={};
 let breathN=0,landD=0,leanR=0,swX=0,swY=0,lastYaw=0,lastPitch=0,lastKillT=-9,lastHitS=0,lastClink=0;
 let bhCharges=0,nearBH=0;const bhs=[],bhP=[];
 
-let ultT=0,ultHit=false,skCD=[0,0,0,0,0,0,0,0,0],skKey=['','','','','','','','',''],healT=0,rageT=0,lastBf='',healFx=0;const grens=[],rings=[];
+let ultT=0,ultHit=false,skCD=[0,0,0,0,0,0,0,0,0,0],skKey=['','','','','','','','','',''],healT=0,rageT=0,lastBf='',healFx=0;const grens=[],rings=[];
 let adsHeld=false,adsTog=false,sprintTog=false,sprintIdle=0,slideQ=false,slideT=0,slideCD=0,slideDx=0,slideDz=0,slideV0=0,slideDust=0,slideB=0,adsB=0,spB=0,eyeH=1.6,zlIdx=0,senK=1,scopeOn=0;
 let skipMove=0,mouseDown=false,touchFire=false,jumpQ=false,locked=false,hadLock=false,nearChest=false,nearGen=-1,nearBrew=-1;
 const joy={id:null,sx:0,sy:0,x:0,y:0},look={id:null,lx:0,ly:0};
@@ -3294,8 +3295,10 @@ function outOfAmmo(){sfx.empty();if(T-noAmmoT<1.2)return;noAmmoT=T;const o=inv.f
  if(o){msg('Out of ammo',`Switching to ${W[o].n}`,1.4);equip(o)}else msg('All ammo gone!','Grab ammo boxes dropped by zombies',2.2)}
 function addAmmo(frac,ids){let any=false;for(const id of ids||inv){const m=W[id].mx,add=Math.min(m-(resOf[id]||0),Math.ceil(m*frac));if(add>0){resOf[id]=(resOf[id]||0)+add;any=true}}return any}
 
-function fire(){const d=W[cur];if(!ARM()||CAR.on||orbT>0||DRK.t>0)return;if(d.melee){if(fireCD>0||swapT>0||swT>0||ultT>0)return;meleeSwing(d,dupM(lv[cur])*(rageT>0?1.5:1)*atkM()*upDmg(cur));return}if(reloading>0&&G&&G.rl&&G.rl.s==='shell'&&ammoOf[cur]>0&&rlDur-reloading>.15)reloading=0;if(reloading>0||fireCD>0||swapT>0)return;if(ammoOf[cur]<=0){fireCD=.25;if((resOf[cur]||0)>0)reload();else outOfAmmo();return}
- if(!(TR.on&&TR.ammo)&&ARM())ammoOf[cur]--;if(PEACE())npcScare(P.pos.x,P.pos.z,ATT[cur]&&ATT[cur].sil?5:11);const thr=cur==='revolver'&&ammoOf[cur]===0;fireCD=d.rate*(rageT>0?.7:1)*rateM();const mult=dupM(lv[cur])*(rageT>0?1.5:1)*atkM()*upDmg(cur),mv=Math.hypot(P.vel.x,P.vel.z)>1;
+/* the damage multiplier of weapon id: duplicates, upgrades, rage and attack bonus (capped by BALANCE atkCap); shared by fire() and the Eye of the Storm */
+const wMult=id=>dupM(lv[id])*(rageT>0?1.5:1)*atkM()*upDmg(id);
+function fire(){const d=W[cur];if(!ARM()||CAR.on||orbT>0||DRK.t>0)return;if(d.melee){if(fireCD>0||swapT>0||swT>0||ultT>0)return;meleeSwing(d,wMult(cur));return}if(reloading>0&&G&&G.rl&&G.rl.s==='shell'&&ammoOf[cur]>0&&rlDur-reloading>.15)reloading=0;if(reloading>0||fireCD>0||swapT>0)return;if(ammoOf[cur]<=0){fireCD=.25;if((resOf[cur]||0)>0)reload();else outOfAmmo();return}
+ if(!(TR.on&&TR.ammo)&&ARM()&&!(STE.t>0&&cur==='storm'))ammoOf[cur]--;if(PEACE())npcScare(P.pos.x,P.pos.z,ATT[cur]&&ATT[cur].sil?5:11);const thr=cur==='revolver'&&ammoOf[cur]===0;fireCD=d.rate*(rageT>0?.7:1)*rateM();const mult=wMult(cur),mv=Math.hypot(P.vel.x,P.vel.z)>1;
  const sp=attSp(cur)*(d.spr*(1+heat*2.2)+(mv?.01:0)+(P.onGround?0:.03))*(1-adsB*.7)+(d.scope===1&&adsB<.6?.035:0);heat=Math.min(1,heat+.3);
  const mz=muzzleWorld(new V3());let hitAny=false,killAny=false;
  for(let p=0;p<(d.pel||1);p++){ray.setFromCamera({x:rand(-sp,sp),y:rand(-sp,sp)*camera.aspect},camera);const dir=ray.ray.direction.clone();
@@ -3305,7 +3308,7 @@ function fire(){const d=W[cur];if(!ARM()||CAR.on||orbT>0||DRK.t>0)return;if(d.me
    m.position.copy(mz);m.quaternion.setFromUnitVectors(new V3(0,1,0),dir);scene.add(m);rockets.push({m,v:dir.multiplyScalar(42),l:3,dmg:d.dmg*mult,R:d.boom});break}
   if(shots.length>180)shots.shift();
   shots.push({p:camera.position.clone(),v:dir.multiplyScalar(d.bs||300),o:mz.clone().sub(camera.position),t:0,d:0,dmg:d.dmg*mult*(thr?2:1),pierce:(d.pierce||1)+(PRK.pierce||0)+(thr?2:0),hs:new Set(),pel:!!d.pel,hm:d.hs||2,ric:0,burn:d.burn?d.burn*mult:0,g:d.bg!=null?d.bg:9.8,c:new THREE.Color(thr?0x9fe8ff:d.tr||0xffe0a0),fo:RL.fo(cur,d)})}
- if(d.wyrm&&++STM.n%d.wyrm===0)launchWyrm(mult);if(d.breath&&++breathN%d.breath===0){const fd=new V3();camera.getWorldDirection(fd);dragonBreath(mz.clone(),fd,mult)}
+ if(d.wyrm&&++STM.n%(STE.t>0&&cur==='storm'?3:d.wyrm)===0)launchWyrm(mult);if(d.breath&&++breathN%d.breath===0){const fd=new V3();camera.getWorldDirection(fd);dragonBreath(mz.clone(),fd,mult)}
  if(d.snd==='g')setTimeout(()=>state==='play'&&ejectShell('g'),380);else if(d.snd==='n')setTimeout(()=>state==='play'&&ejectShell('n'),550);else if(d.snd!=='l'&&d.snd!=='r'&&d.snd!=='k'&&d.snd!=='z'&&(d.snd!=='m'||ammoOf[cur]%2))ejectShell('b');
  if(ATT[cur]&&ATT[cur].sil)sfx.gun.sil();else sfx.gun[d.snd]();if(thr){sfx.gun.kT();shake=Math.max(shake,.25)}if(G.cyl)G.cylT+=Math.PI/3;kick=1;RC.vz+=d.kick*62*(1-adsB*.5);RC.vx+=d.kick*95*(1-adsB*.4);RC.vy+=rand(-1,1)*d.kick*30;flashT0=ATT[cur]&&ATT[cur].sil?0:.05;G.flash.rotation.z=rand(0,6);
  const rk=d.kick*rand(.8,1.2)*(1-adsB*.35);P.pitch=Math.min(1.45,P.pitch+rk);P.rec+=rk;P.yaw-=(rand(-.3,.3)+(d.rx||0))*d.kick;RL.kick(d);if(ammoOf[cur]===0){const rw=cur;setTimeout(()=>{if(cur===rw)reload()},180)}}
@@ -3478,12 +3481,14 @@ const SK=[{n:'Grenade',k:'F',key:'KeyF',cd:8,c:'#ff9a4a',svg:'<svg viewBox="0 0 
  {n:'Summon Dragon',k:'T',key:'KeyT',cd:100,c:'#ff7a1a',ult:1,svg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s1.2 3.2-1 6.2C9.3 10.5 7.3 12 7.3 15.4a4.7 4.7 0 009.4 0c0-2.1-1-3.5-1.7-4.6 1 1.8.6 3.4-.6 4.2.6-3 2.6-5.1 2-8.2C15.6 4 12 2 12 2z"/></svg>'},
  {n:'Dimension Rift',k:'Z',key:'KeyZ',cd:75,c:'#c07bff',vu:1,svg:'<svg viewBox="0 0 24 24"><path d="M12 1.2 14.2 7l-1.3 3.4 2 3.6-2.9 8.8-1.5-7.6 1.4-3.6-2-4.5z" fill="currentColor"/><path d="M4.5 5.5 8 8M19.5 5.5 16 8M3 12.5h4.2M21 12.5h-4.2M5 19l3.3-2.6M19 19l-3.3-2.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>'}];
 SK.push({n:'Class skill',k:'H',key:'KeyH',cd:60,c:'#fff',cl:1,svg:''},{n:'Class skill 2',k:'J',key:'KeyJ',cd:50,c:'#fff',cl:1,svg:''});
+/* index 9, after the class skills so they keep slots 7 and 8: the Storm Wyrm ultimate (eye-storm.js) */
+SK.push({n:'Eye of the Storm',k:'Y',key:'KeyY',cd:90,c:'#7fe6ff',ult:1,sw:1,svg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 14.5a4.5 4.5 0 01-.6-8.96A6 6 0 0117.4 6.1 4.2 4.2 0 0117.5 14.5z"/><path d="M12.6 13.2 9.4 18h2.5l-1.3 4.6 4.6-6.2h-2.6l1.6-3.2z"/></svg>'});
 const skEls=SK.map(()=>[]);
 {const mk=(par,touch)=>SK.forEach((k,i)=>{const e=document.createElement('div');e.className=(touch?'tb ':'')+'sk rdy'+(k.bh?' bh lock':'')+(k.ult||k.vu||k.cl?' ult hide':'');e.dataset.i=i;e.style.setProperty('--c',k.c);e.title=k.n;
   e.innerHTML=k.svg+'<em class="cd"></em><s></s><b class="n"></b><kbd>'+k.k+'</kbd>';(k.cl&&!touch?$('csk'):par).appendChild(e);skEls[i].push({e,cd:e.querySelector('.cd'),s:e.querySelector('s'),n:e.querySelector('b.n')})});
  mk($('skills'),false);mk($('tsk'),true)}
 const sc_=()=>1+.12*Math.max(0,wave-1);
-function useSkill(i){if(state!=='play')return;if(PEACE()){msg('No weapons in Metro City','You are unarmed here',1.2);sfx.empty();return}if(skCD[i]>0){sfx.empty();return}let ok=true;if(i>=7){clsSkill(i-7);return}
+function useSkill(i){if(state!=='play')return;if(PEACE()){msg('No weapons in Metro City','You are unarmed here',1.2);sfx.empty();return}if(skCD[i]>0){sfx.empty();return}let ok=true;if(i===9){eyeCast();return}if(i===7||i===8){clsSkill(i-7);return}
  if(i===5){if(!inv.includes('dragon'))return;if(DR.g){if(!DR.dead)msg('Your dragon is already fighting',`${Math.ceil(DR.hp)} / ${DR.max} HP`,1.3);sfx.empty();return}if(skCD[5]>0){msg('Dragon resting',`Ready again in ${Math.ceil(skCD[5])}s`,1.3);sfx.empty();return}if(cur!=='dragon'){msg('Equip the Dragon Rifle','Only its rider can summon the dragon',1.4);sfx.empty();return}summonDragon();return}
  if(i===6){if(!inv.includes('void'))return;if(ultT>0)return;if(cur!=='void'){msg('Equip the Void Sword','Only its wielder can tear open a rift',1.4);sfx.empty();return}if(swapT>0)return;if(rifts.length>=2){msg('The void is unstable','Wait for a rift to close',1.2);sfx.empty();return}riftCast();skCD[6]=SK[6].cd;return}
  if(i===4){if(bhCharges<=0){msg('No black hole yet','1% chance on every zombie kill',1.6);sfx.empty();return}throwBH();if(!TR.on)bhCharges--;skCD[4]=SK[4].cd;return}
@@ -3520,7 +3525,7 @@ function updSkills(dt){
   if(hit){explode(p.clone(),g.dmg,5.5);scene.remove(g.m);grens.splice(i,1)}}
  for(let i=rings.length-1;i>=0;i--){const r=rings[i];r.t+=dt;const k=r.t/.45;r.m.scale.setScalar(.5+k*r.R);r.m.material.opacity=1-k;if(k>=1){scene.remove(r.m);r.m.geometry.dispose();r.m.material.dispose();rings.splice(i,1)}}}
 function hudDr(){const on=!!DR.g&&!DR.dead,k=on+'|'+Math.ceil(DR.hp)+'|'+DR.max+'|'+DR.lv+'|'+(DR.flash>.3);if(k===hudDr.k)return;hudDr.k=k;const b=$('drBar');b.classList.toggle('on',on);b.classList.toggle('hit',DR.flash>.3);if(on){$('drLv').textContent='Dragon guardian · Lv '+(DR.lv+1);$('drHp').textContent=Math.ceil(DR.hp)+' / '+DR.max;$('drFill').style.width=Math.max(0,DR.hp/DR.max*100)+'%'}}
-function hudSkills(){hudDr();hudAl();for(let i=0;i<SK.length;i++){if(SK[i].cl){hudCls(i);continue}if(SK[i].ult){hudUlt(i);continue}if(SK[i].vu){hudRift(i);continue}const cd=skCD[i],act=(i===2&&healT>0)||(i===3&&rageT>0)||(i===4&&bhs.length>0),k=Math.ceil(cd)+'|'+act+'|'+Math.round(cd/SK[i].cd*40)+(i===4?'|'+bhCharges:'');if(k===skKey[i])continue;skKey[i]=k;
+function hudSkills(){hudDr();hudAl();for(let i=0;i<SK.length;i++){if(SK[i].sw){hudEye(i);continue}if(SK[i].cl){hudCls(i);continue}if(SK[i].ult){hudUlt(i);continue}if(SK[i].vu){hudRift(i);continue}const cd=skCD[i],act=(i===2&&healT>0)||(i===3&&rageT>0)||(i===4&&bhs.length>0),k=Math.ceil(cd)+'|'+act+'|'+Math.round(cd/SK[i].cd*40)+(i===4?'|'+bhCharges:'');if(k===skKey[i])continue;skKey[i]=k;
   for(const o of skEls[i]){o.cd.style.height=(cd/SK[i].cd*100)+'%';o.s.textContent=cd>0?Math.ceil(cd):'';o.e.classList.toggle('on',act);o.e.classList.toggle('rdy',cd<=0);if(i===4){o.n.textContent=bhCharges>0?'×'+bhCharges:'';o.e.classList.toggle('lock',bhCharges<=0)}}}
  const bf=orbT>0?'o':clT>0&&pCls!=='none'?(pCls==='tank'?'t':pCls==='fighter'?'f':'a'):FIRE.asc?'fa':FIRE.armor?'fb':rageT>0?'r':healT>0?'h':nearBH>.05||ultT>0||inVoid?'v':'';if(bf!==lastBf){lastBf=bf;$('buff').className=bf}}
 
@@ -4840,7 +4845,7 @@ function update(dt){
   if(z.detour>0){z.detour-=dt;const c=z.dsign;[wx,wz]=[-wz*c,wx*c]}else if(!toD&&!zA){const w=RL.wv(z,dist);wx+=-tz*w;wz+=tx*w}
   for(const q of zombies){if(q===z)continue;const ex=z.p.x-q.p.x,ez=z.p.z-q.p.z,e=Math.hypot(ex,ez),rr=z.r+q.r+.25;if(e<rr&&e>0){wx+=ex/e*(rr-e)*2;wz+=ez/e*(rr-e)*2}}
   if(TRO.nv){_zw.x=wx;_zw.z=wz;zCars(z,_zw);wx=_zw.x;wz=_zw.z}
-  const wl=Math.hypot(wx,wz)||1,close=!z.t.ranged&&dist<z.r+(toD?DR.r+.35:zA?zA.r+.35:.55),sp=close?0:z.spd*(WIND.ult?.2:1)*(z.qs>0?.25:1)*(z.wet?.8:1)*(z.sprint>0?(z.type==='tank'?2.2:1.9):1)*(z.swing>0?.4:1)*(z.lw>0?.05:1)*(z.hold?0:1)*RL.zSpd(z),ka=z.kb>0?Math.min(1,dt*.7):z.leaping>0&&!z.on?0:Math.min(1,dt*(z.on?5:1));
+  const wl=Math.hypot(wx,wz)||1,close=!z.t.ranged&&dist<z.r+(toD?DR.r+.35:zA?zA.r+.35:.55),sp=close?0:z.spd*(WIND.ult?.2:1)*(z.qs>0?.25:1)*(z.wet?.8:1)*(z.sprint>0?(z.type==='tank'?2.2:1.9):1)*(z.swing>0?.4:1)*(z.lw>0?.05:1)*(z.hold||z.stn>0?0:1)*RL.zSpd(z),ka=z.kb>0?Math.min(1,dt*.7):z.leaping>0&&!z.on?0:Math.min(1,dt*(z.on?5:1));
   z.v.x+=(wx/wl*sp-z.v.x)*ka;z.v.z+=(wz/wl*sp-z.v.z)*ka;const ox=z.p.x,oz=z.p.z;z.p.x+=z.v.x*dt;z.p.z+=z.v.z*dt;collide(z.p,z.r,z.p.y,.45);if(TRO.nv)zCars(z,null);
   const zg=groundAt(z.p.x,z.p.z,z.r,z.p.y);z.vy-=22*dt;z.p.y+=z.vy*dt;if(z.p.y<=zg){z.p.y=zg;z.vy=0;z.on=true}else z.on=false;
   const moved=Math.hypot(z.p.x-ox,z.p.z-oz);
@@ -5441,7 +5446,7 @@ const stmCore=GLOW.reg(new THREE.MeshBasicMaterial({color:0xf2fbff,transparent:t
  stmHalo=GLOW.reg(new THREE.MeshBasicMaterial({color:0x3aa8ff,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false}),2.2,false);
 function stmSeg(a,b,r,m){let s=STM.pool.pop();if(!s){s=new THREE.Mesh(stmGeo,m);s.frustumCulled=false}s.material=m;const d=_stA.subVectors(b,a),l=d.length()||.001;
  s.position.copy(a);s.quaternion.setFromUnitVectors(_stY,d.divideScalar(l));s.scale.set(r,l,r);s.userData.r=r;s.visible=true;scene.add(s);return s}
-function stmBolt(a,b,o={}){const segs=[],len=a.distanceTo(b),n=Math.max(3,Math.min(16,Math.round(len/1.1))),jit=o.jit!=null?o.jit:Math.min(1.3,.25+len*.07),w=o.w||1,pts=[a.clone()];
+function stmBolt(a,b,o={}){const segs=[],len=a.distanceTo(b),n=Math.max(3,Math.min(o.max||16,Math.round(len/1.1))),jit=o.jit!=null?o.jit:Math.min(1.3,.25+len*.07),w=o.w||1,pts=[a.clone()];
  for(let i=1;i<n;i++){const t=i/n,k=Math.sin(t*Math.PI),p=a.clone().lerp(b,t);p.x+=rand(-1,1)*jit*k;p.y+=rand(-1,1)*jit*k;p.z+=rand(-1,1)*jit*k;pts.push(p)}pts.push(b.clone());
  for(let i=0;i<pts.length-1;i++){segs.push(stmSeg(pts[i],pts[i+1],.02*w,stmCore));segs.push(stmSeg(pts[i],pts[i+1],.075*w,stmHalo))}
  const nb=o.br!=null?o.br:2;for(let k=0;k<nb&&pts.length>2;k++){const s=pts[1+(Math.random()*(pts.length-2)|0)],e=s.clone().add(_stB.set(rand(-1,1),rand(-1,.5),rand(-1,1)).multiplyScalar(rand(.5,1.4)*Math.min(2.2,.4+len*.12))),m=s.clone().lerp(e,.5);m.x+=rand(-.25,.25);m.y+=rand(-.25,.25);m.z+=rand(-.25,.25);
@@ -5453,7 +5458,7 @@ function stmHit(z,dmg,dir,head,pt){if(z.dead)return false;const k=hurtZ(z,dmg,di
  hitT=.18;$('hit').className=T-lastKillT<.2?'k':'';if(T-lastHitS>.04){sfx.hit();lastHitS=T}return k}
 /* the chain: up to n jumps of 9 m, each losing 20% damage; every Piercing perk level adds a jump */
 const STM_R=9,stmJumps=n=>n+(PRK.pierce||0);
-function stmChain(z0,dmg,n){const hit=new Set([z0]);let cur=stmC(z0);for(let i=0;i<n;i++){const z=stmNear(cur,STM_R,hit);if(!z)break;hit.add(z);const c=stmC(z);stmBolt(cur,c,{w:.8,br:1,life:.15});dmg*=.8;stmHit(z,dmg,null,false,c);sfx.zap(.8-i*.15);cur=c}}
+function stmChain(z0,dmg,n,f=.8,bk=1){const hit=new Set([z0]);let cur=stmC(z0);for(let i=0;i<n;i++){const z=stmNear(cur,STM_R,hit);if(!z)break;hit.add(z);const c=stmC(z);stmBolt(cur,c,{w:.8,br:1,life:.15,max:TOUCH?6:16});dmg*=f;stmHit(z,dmg*(z.t.boss?bk:1),null,false,c);sfx.zap(.8-i*.15);cur=c}}
 function stormFire(d,mult,dir){const mz=muzzleWorld(new V3()),o=camera.position,r=STM.ray;r.set(o,dir);r.far=90;const list=solids.concat(propMeshes);for(const z of zombies)if(!z.dead&&!(z.rise>0))list.push(z.hit);
  const h=r.intersectObjects(list,false)[0],end=h?h.point.clone():o.clone().addScaledVector(dir,90),ud=h?h.object.userData:{},
   /* overcharge: a zombie with nobody in chain range (a lone boss, the last straggler) takes the whole charge, +25% */
@@ -5519,6 +5524,72 @@ window.__duskStorm={pierce:n=>{PRK.pierce=n;return PRK.pierce},
  stats:()=>({wave,kills,score,shots:STM.n,ammo:ammoOf.storm,res:resOf.storm,cur,zombies:zombies.length,boss:(zombies.find(z=>z.t.boss)||{}).hp}),
  /* a Thunder Wyrm from the gun, aimed at zombie i */
  wyrm:i=>{const z=zombies[i|0];if(z)P.yaw=Math.atan2(-(z.p.x-P.pos.x),-(z.p.z-P.pos.z));P.pitch=0;launchWyrm(1);return STM.wyrms.length}};
+/* ---------- Eye of the Storm (key Y): the Storm Wyrm's ultimate ----------
+   A dark storm cloud follows 14 m above you for 10 s. Every 0.3 s a sky bolt strikes the zombie nearest the crosshair
+   within 40 m (else the nearest one) for 120 × mult and chains to 2 more at 70%. Bosses take +30% from the strikes.
+   While it lasts, Storm Wyrm shots cost no ammo and every 3rd shot is a Thunder Wyrm (only with the Storm Wyrm in hand).
+   It ends with Thunderfall: 400 × mult within 10 m (50% at the edge) and a 1.5 s stun on non-boss zombies.
+   mult is wMult('storm'), the same multiplier fire() gives the gun, read once when Y is pressed.
+   The cloud is a few sprites with the shared sprite geometry and six materials made once (registered with GLOW), so a cast
+   allocates no geometry or texture; every sprite leaves the scene when it ends, on death and in stmClear() (map change). */
+const STE={t:0,mult:1,st:0,fl:0,ru:0,g:null,sp:[],c:new V3()},STE_D=10,STE_R=40,STE_H=14;
+let eyeMats=null;
+function eyeMk(){if(eyeMats)return eyeMats;const sm=(c,o)=>new THREE.SpriteMaterial({map:smokeT,color:c,transparent:true,opacity:o,depthWrite:false,fog:false}),
+  am=(c,o)=>GLOW.reg(new THREE.SpriteMaterial({map:flashT,color:c,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}),2,false);
+ return eyeMats={dark:[sm(0x0b0e14,1),sm(0x161c28,1),sm(0x232b3c,.9)],glow:[am(0x7fe6ff,0),am(0x3a7cff,.25),am(0xc8f0ff,0)]}}
+function eyeCast(){
+ if(!inv.includes('storm'))return;
+ if(STE.t>0){msg('The storm is already raging',`${Math.ceil(STE.t)}s left`,1.2);sfx.empty();return}
+ if(cur!=='storm'){msg('Equip the Storm Wyrm','Only its wielder can call the storm',1.4);sfx.empty();return}
+ if(inVoid){msg('No sky in the void','',1.2);sfx.empty();return}
+ const M=eyeMk();STE.t=STE_D;STE.mult=wMult('storm');STE.st=.35;STE.fl=0;STE.ru=0;skCD[9]=SK[9].cd;
+ const g=new THREE.Group(),n=TOUCH?5:9;g.position.set(P.pos.x,P.pos.y+STE_H,P.pos.z);STE.sp.length=0;
+ for(let i=0;i<n;i++){const a=i/n*6.283,r=i?rand(4,12):0,s=new THREE.Sprite(M.dark[i%3]);s.position.set(Math.cos(a)*r,rand(-.8,.8),Math.sin(a)*r);s.scale.setScalar(i?rand(14,19):18);s.renderOrder=2;g.add(s);STE.sp.push({s,a,r,w:rand(.25,.5)*(i%2?1:-1)})}
+ for(let i=0;i<(TOUCH?2:3);i++){const s=new THREE.Sprite(M.glow[i]);s.scale.setScalar(i===1?26:14);s.position.y=-1.2;s.renderOrder=3;g.add(s);STE.sp.push({s,a:0,r:0,w:0,gl:i})}
+ scene.add(g);STE.g=g;STE.c.copy(g.position);
+ glow(g.position,20,.5,0x7fe6ff);shake=Math.max(shake,.4);sfx.thunder(.7);sfx.rumble();msg('STE OF THE STORM','Sky bolts for 10s · free Storm Wyrm ammo · Thunder Wyrm every 3rd shot',2.2)}
+/* the zombie nearest the crosshair within 40 m (angle under ~25°), else the nearest within 40 m */
+function eyePick(){const e=camera.position,d=_stB;camera.getWorldDirection(d);let best=null,ba=.9,near=null,nd=STE_R;
+ for(const z of zombies){if(z.dead||z.rise>0)continue;const dx=z.p.x-P.pos.x,dz=z.p.z-P.pos.z,dist=Math.hypot(dx,dz);if(dist>STE_R)continue;if(dist<nd){nd=dist;near=z}
+  _stA.set(z.p.x-e.x,z.p.y+z.s-e.y,z.p.z-e.z);const l=_stA.length()||1,c=_stA.dot(d)/l;if(c>ba){ba=c;best=z}}return best||near}
+function eyeStrike(){const z=eyePick();if(!z)return;const h0=zombies.map(q=>[q,Math.max(0,q.hp)]);const c=stmC(z),top=new V3(STE.c.x+rand(-3,3),STE.c.y-1,STE.c.z+rand(-3,3)),dm=120*STE.mult;
+ stmBolt(top,c,{w:1.7,br:TOUCH?1:3,life:.2,jit:1.3,max:TOUCH?7:16});glow(c,7,.25,0x9fe8ff);STE.fl=1;
+ stmHit(z,dm*(z.t.boss?1.3:1),null,false,c);if(!z.dead)z.shock=Math.max(z.shock||0,.9);stmChain(z,dm,2,.7,1.3);sfx.zap(1);STE.n=(STE.n||0)+1;for(const[q,h]of h0){const d=h-Math.max(0,q.hp);STE.dmg=(STE.dmg||0)+d;if(q.t.boss)STE.bd=(STE.bd||0)+d}}
+function eyeEnd(fall){const g=STE.g;if(!g){STE.t=0;return}STE.t=0;STE.g=null;scene.remove(g);g.clear();STE.sp.length=0;if(fall)thunderfall(STE.c.clone(),STE.mult)}
+/* Thunderfall: a huge strike under the cloud */
+function thunderfall(p,mult){const gy=groundAt(p.x,p.z,.1,P.pos.y+1),q=new V3(p.x,gy+.05,p.z),R=10;
+ stmBolt(new V3(p.x,p.y,p.z),q,{w:3.4,br:TOUCH?3:7,life:.45,jit:2,max:TOUCH?8:16});if(!TOUCH)stmBolt(new V3(p.x+rand(-3,3),p.y,p.z+rand(-3,3)),q,{w:2,br:3,life:.35,jit:2.4});
+ glow(q,46,.9,0xc8f0ff);glow(q,24,.6,0x7fe6ff);burst(q,0x9fe8ff,TOUCH?16:34,12,.7);shake=Math.max(shake,.9);sfx.thunder(1.3);STE.tf=0;
+ for(const z of zombies.slice()){if(z.dead||z.rise>0)continue;const d=Math.hypot(z.p.x-q.x,z.p.z-q.z);if(d>R+z.r)continue;const k=1-.5*Math.min(1,d/R),c=stmC(z);
+  STE.tf+=Math.min(z.hp,400*mult*k);if(!stmHit(z,400*mult*k,null,false,c)&&!z.t.boss){z.stn=1.5;z.shock=Math.max(z.shock||0,1.5)}}
+ subShow('📢 Announcer','Thunderfall!',2.4);msg('THUNDERFALL','',1.4)}
+function eyeTick(dt){if(!STE.g)return;if(PEACE()){eyeEnd(false);return}
+ STE.t-=dt;const g=STE.g;g.position.x+=(P.pos.x-g.position.x)*Math.min(1,dt*3);g.position.z+=(P.pos.z-g.position.z)*Math.min(1,dt*3);g.position.y+=(P.pos.y+STE_H-g.position.y)*Math.min(1,dt*2);STE.c.copy(g.position);
+ const life=Math.min(1,(STE_D-STE.t)/.6,STE.t/.4+.2);STE.fl=Math.max(0,STE.fl-dt*5);
+ for(const o of STE.sp){if(o.gl!=null){o.s.material.opacity=o.gl===1?.25*life:Math.max(0,STE.fl-(o.gl?.3:0))*life;continue}o.a+=o.w*dt;o.s.position.x=Math.cos(o.a)*o.r;o.s.position.z=Math.sin(o.a)*o.r;o.s.material.rotation+=dt*.05;o.s.scale.setScalar((o.r?16:18)*(.6+.4*life))}
+ if((STE.ru-=dt)<=0){STE.ru=rand(1.6,2.6);sfx.rumble()}
+ if(Math.random()<dt*1.5&&!TOUCH){const a=_stA.set(STE.c.x+rand(-5,5),STE.c.y+rand(-.5,.5),STE.c.z+rand(-5,5)).clone(),b=a.clone().add(_stB.set(rand(-3,3),rand(-1.5,.3),rand(-3,3)));stmBolt(a,b,{w:.9,br:1,life:.12,jit:.8});STE.fl=Math.max(STE.fl,.6)}
+ if((STE.st-=dt)<=0){STE.st+=.3;eyeStrike()}
+ if(STE.t<=0)eyeEnd(true)}
+function eyeZ(dt){for(const z of zombies)if(z.stn>0){z.stn-=dt;z.acd=Math.max(z.acd,.2);z.cd=Math.max(z.cd||0,.2)}}
+function hudEye(i){const own=inv.includes('storm'),cd=skCD[i],act=STE.t>0,k=own+'|'+act+'|'+Math.ceil(cd)+'|'+Math.round(cd/SK[i].cd*40)+'|'+(cur==='storm');if(k===skKey[i])return;skKey[i]=k;
+ for(const o of skEls[i]){o.e.classList.toggle('hide',!own);o.cd.style.height=(cd/SK[i].cd*100)+'%';o.s.textContent=cd>0?Math.ceil(cd):'';o.e.classList.toggle('on',act);o.e.classList.toggle('rdy',cd<=0&&!act);o.e.classList.toggle('dim',cur!=='storm'&&!act)}}
+Object.assign(sfx,{rumble(){gs(.5,()=>{nzs(1.6,420,60,.7,.32,'lowpass');tone(48,30,1.4,.3,'sine')})}});
+{const o=stmClear;stmClear=function(){eyeEnd(false);for(const z of zombies)z.stn=0;return o.apply(this,arguments)}}
+{const o=gameOver;gameOver=function(){eyeEnd(false);return o.apply(this,arguments)}}
+{const o=launchWyrm;launchWyrm=function(){if(STE.t>0)STE.wy=(STE.wy||0)+1;return o.apply(this,arguments)}}
+{const o=stmTick;stmTick=function(dt){const r=o.apply(this,arguments);eyeTick(dt);eyeZ(dt);return r}}
+
+/* for developers: cast the storm with the Storm Wyrm owned and equipped, and read its state */
+window.__duskEye={cast:()=>{__duskStorm.equip();skCD[9]=0;useSkill(9);return STE.t},
+ state:()=>({t:+STE.t.toFixed(2),on:!!STE.g,mult:+STE.mult.toFixed(3),strikes:STE.n||0,dmg:Math.round(STE.dmg||0),boss:Math.round(STE.bd||0),tf:Math.round(STE.tf||0),cd:+skCD[9].toFixed(1),wy:STE.wy||0,stn:zombies.filter(z=>z.stn>0).length,hidden:skEls[9][0].e.classList.contains('hide'),cd7:+skCD[7].toFixed(1),cd8:+skCD[8].toFixed(1),ammo:ammoOf.storm,res:resOf.storm,cur,wyrms:STM.wyrms.length,shots:STM.n,scene:scene.children.length}),
+ cls:id=>{setClass(id);return pCls},reset:()=>{STE.n=STE.dmg=STE.bd=STE.tf=STE.wy=0;return 0},
+ /* no more spawns and every zombie on a million health: nothing dies or spawns, so the leak check sees only the storm */
+ freeze:()=>{toSpawn.length=0;for(const z of zombies){z.hp=z.hp0=1e6}return zombies.length},near:r=>{zombies.forEach((z,i)=>{const a=i/zombies.length*6.283;z.p.x=P.pos.x+Math.cos(a)*r;z.p.z=P.pos.z+Math.sin(a)*r});return zombies.length},
+ geos:()=>{const m={};scene.traverse(o=>{if(o.geometry){const k=o.type+':'+o.geometry.type+':'+(o.parent&&o.parent.type);m[o.geometry.uuid]=k}});return m},
+ /* aim at the boss (else the nearest zombie) every 50 ms and keep health full, without firing */
+ aim:(on,up)=>{clearInterval(STE.aim);if(on)STE.aim=setInterval(()=>{P.hp=P.mhp;const b=zombies.find(z=>z.t.boss&&!z.dead)||zombies.find(z=>!z.dead);if(b){const e=camera.position,dx=b.p.x-e.x,dz=b.p.z-e.z,dy=b.p.y+b.s-e.y;P.yaw=Math.atan2(-dx,-dz);P.pitch=up!=null?up:Math.atan2(dy,Math.hypot(dx,dz))}},50);return!!on},
+ cd:(i,v)=>{skCD[i]=v;return v},clear:()=>{clearWorld();return STE.t},end:()=>{STE.t=.001;return STE.t},mem:()=>({g:renderer.info.memory.geometries,t:renderer.info.memory.textures})};
 /* ---------- Higgsfield art & announcer (generated assets, loaded from Higgsfield's CDN; everything falls back silently if offline) ---------- */
 const HF={title:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094226_51ccfab9-7338-454e-9a5f-7bcb3a073632.png',
  maps:{desert:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094225_371bff71-b315-4235-b34f-49eeac58703e.png',city:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094224_f41b5115-40dd-4677-a933-15624ba0bbb9.png',hospital:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094228_57b18861-d8c5-489a-9356-2f602eea2d5d.png',port:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094222_f4e51b9a-6e78-46b6-adb1-73232d110aa4.png'},
@@ -6299,7 +6370,7 @@ function polTick(dt){if(mapId!=='metro'||inVoid)return;const cops=POL.cops,want=
 function clearWorld(){npcClear();trClear();polClear();drnHide();clearClass();if(inVoid||stashZ.length)voidCleanup();for(const s of sinkV){scene.remove(s.z.g);disposeZ(s.z)}sinkV.length=0;killDragon();ultT=0;for(const r of rifts)killRift(r);rifts.length=0;zombies.forEach(disposeZ);corpses.forEach(c=>disposeZ(c.z));for(const l of[zombies,corpses,orbs,pickups,coinFx,rockets,grens,rings,bhs,bhP,voidW,slashFx,slices,riftP]){for(const o of l)scene.remove(o.g||o.m||o);l.length=0}}
 function reset(){BRW.speed=BRW.iron=BRW.fury=BRW.rev=BRW.rb=0;fireReset();disposeWorld();clearWorld();resetRogue();if(mapDamaged)buildMap(mapId);clearHoles();spawnProps(mapId);landD=leanR=swX=swY=lastYaw=lastPitch=0;Object.assign(P,{rec:0,hp:100,vy:0,yaw:0,pitch:0,onGround:true});adsHeld=adsTog=sprintTog=slideQ=false;slideT=slideCD=adsB=spB=slideB=0;eyeH=EYE;{const st=MAPS[mapId].start;P.pos.set(st?st[0]:0,0,st?st[1]:0);P.yaw=MAPS[mapId].yaw||0;if(mapId==='port')portReset()}P.vel.set(0,0,0);
  score=kills=wave=coins=coinTotal=0;toSpawn=[];reloading=0;heat=0;hurtV=0;waveBreak=2.5;lastHud='';lidT=0;
- document.body.classList.remove('unarmed','shopOn');BAG={};READ.clear();mSpd.t=0;mSpd.k=1;$('bUp').textContent='UP-\nGRADE';inv=['pistol'];lv={pistol:1};ammoOf={pistol:12};resOf={pistol:36};noAmmoT=-9;skCD=[0,0,0,0,0,0,0,0,0];skKey=['','','','','','','','',''];ultT=0;bhCharges=0;killDragon();nearBH=0;healT=rageT=0;prevW=null;if(G)gunCam.remove(G.g);G=null;cur='pistol';equip('pistol');
+ document.body.classList.remove('unarmed','shopOn');BAG={};READ.clear();mSpd.t=0;mSpd.k=1;$('bUp').textContent='UP-\nGRADE';inv=['pistol'];lv={pistol:1};ammoOf={pistol:12};resOf={pistol:36};noAmmoT=-9;skCD=[0,0,0,0,0,0,0,0,0,0];skKey=['','','','','','','','','',''];ultT=0;bhCharges=0;killDragon();nearBH=0;healT=rageT=0;prevW=null;if(G)gunCam.remove(G.g);G=null;cur='pistol';equip('pistol');
  msg('Get ready!',`Collect ${PRICE} coins, then open the golden chest · ammo is limited, grab zombie drops`,3);if(TR.on)applyTraining();setClass(TR.on&&TR.cls&&TR.cls!=='random'?TR.cls:rollCls());modeStart()}
 function lockOn(){if(TOUCH)return;try{const r=cvs.requestPointerLock();r&&r.catch&&r.catch(()=>{})}catch(e){}}
 function play(){initAudio();if(state!=='pause')reset();state='play';document.body.classList.add('playing');lockOn();

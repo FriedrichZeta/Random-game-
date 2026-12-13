@@ -64,6 +64,7 @@ Open `index.html` in a modern browser. If GitHub Pages is turned on for this rep
 | B | Black hole |
 | T | Summon dragon (Dragon Rifle) |
 | Z | Dimension Rift (Void Sword) |
+| Y | Eye of the Storm (Storm Wyrm) |
 | H / J | Class skills |
 | Esc / P | Pause |
 | Backspace | Skip the tutorial |
@@ -78,7 +79,7 @@ Move, jump, sprint, slide, reload, interact, last weapon, upgrades and pause can
 - **Training mode:** gives you every weapon and skill, and you pick the starting round and class.
 - **Weapons:** unlocked through a gacha chest, as single pulls or 5× pulls.
   - Includes the Mythic **Dragon Rifle**, the Mythic **Storm Wyrm** and the Secret **Void Sword**.
-- **Skills:** Grenade, Shockwave, Heal, Rage, Black Hole, Summon Dragon, and the Void Sword ultimate **Dimension Rift**.
+- **Skills:** Grenade, Shockwave, Heal, Rage, Black Hole, Summon Dragon, the Void Sword ultimate **Dimension Rift** and the Storm Wyrm ultimate **Eye of the Storm**.
   - Walk into the rift to fight in the **Void realm**.
 - **Melee:** Void Sword, the two-handed Titan Greatsword (Fighter) and dual-wielded Shadow Twin Blades (Assassin), with 3-hit combos. Slash direction follows your mouse flick or WASD.
 - **Leaderboard:** enter a player name in the setup screen. Every Survival run is saved per difficulty on your device. Training runs are not saved.
@@ -432,6 +433,13 @@ A dragon-headed lightning cannon from the chest (Mythic, shared 50/50 with the D
 - **Overcharge:** when the zombie you hit has nobody else within chain range (a lone boss, the last straggler), the whole charge goes into it: +25% damage and a brighter, thicker bolt.
 - **Every 6th shot:** a **Thunder Wyrm**, a glowing lightning serpent that hunts zombies, zaps anything in reach about 7 times a second and bites whatever it flies through. It ends in a lightning storm with up to 7 strikes from the sky. Bites and zaps have separate cooldowns, so a zap no longer stops the bite; a boss can be bitten and zapped every 0.3 s (other zombies every 0.6 s and 0.45 s).
 - 20-shot magazine, 160 reserve, 1.8 s reload, one shot every 0.2 s: about 276 sustained single-target damage per second before headshots, perks and the wyrm, on par with the Dragon Rifle (270). Its own thunder-crack shot, chain zaps, wyrm roar and rolling thunder.
+- **Eye of the Storm (key Y, 90 s cooldown):** the Storm Wyrm's ultimate. The button appears once you own the gun; it works only with the Storm Wyrm in hand ("Equip the Storm Wyrm" otherwise), not in peaceful Metro City, and in Training mode like every skill.
+  - A dark swirling storm cloud follows 14 m above you for 10 s, with rumbling thunder and flashes.
+  - Every 0.3 s a sky bolt strikes the zombie nearest your crosshair within 40 m (else the nearest one) for 120 damage, then chains to 2 more at 70%. Struck zombies are shocked. Bosses take +30% from the strikes.
+  - While the storm lasts, Storm Wyrm shots cost no ammo and every 3rd shot is a Thunder Wyrm. Swap guns and the storm keeps going, but those two perks wait until the Storm Wyrm is back in hand.
+  - When it ends, **Thunderfall** hits under the cloud: 400 damage within 10 m (half at the edge) and a 1.5 s stun on every non-boss zombie it hits.
+  - All of it scales with the same multiplier as the gun's shots (duplicates, upgrades, Rage, attack bonuses, capped per difficulty), read when you press Y.
+  - Phones draw fewer bolt segments and cloud sprites. The cloud uses the shared sprite geometry and six materials made once, so a cast allocates no geometry or texture.
 
 - **Title screen:** painted key art behind the logo.
 - **Map cards:** painted scenes for Desert Dusk, Ruined City, Abandoned Hospital and Rustport Docks in the setup screen.
@@ -489,6 +497,7 @@ Drink and burp now use a real recording (embedded in `index.html` as two small b
 - **Waves 1 to 100:** waves 1 to 30 play as before. After wave 30, zombie health and damage grow at half the earlier rate, at most 12 tanks join a wave (before the difficulty multiplier), and coins per zombie stop growing at 5 times the wave 1 amount, so late waves stay hard without turning into walls of tanks.
 - **Arcade prize pool:** all four cabinets share a prize pool of 300 chips that refills 5 chips a minute, also while the game is closed. A great run still pays, but the arcade can no longer be farmed for unlimited coins. The cabinet shows how many chips are left in the pool.
 - **City goals:** the job board lists nine long-term goals (deliveries, Zombie Nights survived, every gun, a fully decorated house, and 100,000 coins earned from deliveries). Each pays once, from 250 to 10,000 coins. Goals you already reached in an older save are paid the next time you visit Metro City.
+- `tests/eye.mjs` checks Eye of the Storm: the Y button stays hidden until you own the Storm Wyrm, says "Equip the Storm Wyrm" with another gun, starts its cooldown, strikes zombies over the 10 s, costs no ammo while you fire, launches a Thunder Wyrm every 3rd shot, ends in Thunderfall (damage and stun), keeps the class skills H and J in slots 7 and 8, and leaves geometry and texture counts where they were after a cast. `node tests/eye.mjs`
 - `tests/weapons.mjs` computes every gun's sustained single-target DPS from the weapon table (damage × magazine / (magazine × fire interval + reload)) and checks that the Storm Wyrm reaches 250 and that every Mythic gun beats every Common and Rare gun. No browser needed: `node tests/weapons.mjs`.
 - `tests/balance.mjs` prints the balance tables (difficulty, waves 1 to 100, caps, gacha, casino return, arcade, Metro City income per hour) and checks the rules above. `tests/balance-game.mjs` checks the caps, the pity, the arcade pool and the City goals in the running game.
 

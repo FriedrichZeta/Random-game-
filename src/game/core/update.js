@@ -52,7 +52,7 @@ function update(dt){
   if(z.detour>0){z.detour-=dt;const c=z.dsign;[wx,wz]=[-wz*c,wx*c]}else if(!toD&&!zA){const w=RL.wv(z,dist);wx+=-tz*w;wz+=tx*w}
   for(const q of zombies){if(q===z)continue;const ex=z.p.x-q.p.x,ez=z.p.z-q.p.z,e=Math.hypot(ex,ez),rr=z.r+q.r+.25;if(e<rr&&e>0){wx+=ex/e*(rr-e)*2;wz+=ez/e*(rr-e)*2}}
   if(TRO.nv){_zw.x=wx;_zw.z=wz;zCars(z,_zw);wx=_zw.x;wz=_zw.z}
-  const wl=Math.hypot(wx,wz)||1,close=!z.t.ranged&&dist<z.r+(toD?DR.r+.35:zA?zA.r+.35:.55),sp=close?0:z.spd*(WIND.ult?.2:1)*(z.qs>0?.25:1)*(z.wet?.8:1)*(z.sprint>0?(z.type==='tank'?2.2:1.9):1)*(z.swing>0?.4:1)*(z.lw>0?.05:1)*(z.hold?0:1)*RL.zSpd(z),ka=z.kb>0?Math.min(1,dt*.7):z.leaping>0&&!z.on?0:Math.min(1,dt*(z.on?5:1));
+  const wl=Math.hypot(wx,wz)||1,close=!z.t.ranged&&dist<z.r+(toD?DR.r+.35:zA?zA.r+.35:.55),sp=close?0:z.spd*(WIND.ult?.2:1)*(z.qs>0?.25:1)*(z.wet?.8:1)*(z.sprint>0?(z.type==='tank'?2.2:1.9):1)*(z.swing>0?.4:1)*(z.lw>0?.05:1)*(z.hold||z.stn>0?0:1)*RL.zSpd(z),ka=z.kb>0?Math.min(1,dt*.7):z.leaping>0&&!z.on?0:Math.min(1,dt*(z.on?5:1));
   z.v.x+=(wx/wl*sp-z.v.x)*ka;z.v.z+=(wz/wl*sp-z.v.z)*ka;const ox=z.p.x,oz=z.p.z;z.p.x+=z.v.x*dt;z.p.z+=z.v.z*dt;collide(z.p,z.r,z.p.y,.45);if(TRO.nv)zCars(z,null);
   const zg=groundAt(z.p.x,z.p.z,z.r,z.p.y);z.vy-=22*dt;z.p.y+=z.vy*dt;if(z.p.y<=zg){z.p.y=zg;z.vy=0;z.on=true}else z.on=false;
   const moved=Math.hypot(z.p.x-ox,z.p.z-oz);

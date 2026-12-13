@@ -4,7 +4,7 @@ const LSget=(k,d)=>{try{const v=JSON.parse(SV.get(k));return v==null?d:v}catch(e
    Arrow keys and right Shift keep working as second keys for moving and sprinting. Skill keys stay fixed. */
 const KBD_DEF={fwd:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',jump:'Space',sprint:'ShiftLeft',slide:'KeyC',reload:'KeyR',use:'KeyE',prev:'KeyQ',bag:'KeyU',pause:'KeyP'},
  KBN={fwd:'Move forward',back:'Move back',left:'Move left',right:'Move right',jump:'Jump',sprint:'Sprint (hold)',slide:'Slide',reload:'Reload',use:'Interact',prev:'Last weapon',bag:'Upgrades and bag',pause:'Pause'},
- KB_RES=new Set(['Escape','F3','Tab','Enter','Backspace','KeyM','KeyN','KeyB','KeyF','KeyG','KeyH','KeyI','KeyJ','KeyK','KeyL','KeyO','KeyT','KeyV','KeyX','KeyZ','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftRight','MetaLeft','MetaRight']),
+ KB_RES=new Set(['Escape','F3','Tab','Enter','Backspace','KeyM','KeyN','KeyB','KeyF','KeyG','KeyH','KeyI','KeyJ','KeyK','KeyL','KeyO','KeyT','KeyV','KeyX','KeyY','KeyZ','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftRight','MetaLeft','MetaRight']),
  KB=Object.assign({},KBD_DEF);
 {const o=LSget('duskKeys',{})||{};for(const a in KBD_DEF)if(typeof o[a]==='string'&&/^[A-Za-z0-9]{2,20}$/.test(o[a])&&!KB_RES.has(o[a]))KB[a]=o[a];
  const seen=new Set();for(const a in KB){if(seen.has(KB[a]))KB[a]=KBD_DEF[a];seen.add(KB[a])}}

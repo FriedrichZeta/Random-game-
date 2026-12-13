@@ -8,7 +8,7 @@ const zombies=[],corpses=[],orbs=[],pickups=[],coinFx=[],rockets=[],keys={};
 let breathN=0,landD=0,leanR=0,swX=0,swY=0,lastYaw=0,lastPitch=0,lastKillT=-9,lastHitS=0,lastClink=0;
 let bhCharges=0,nearBH=0;const bhs=[],bhP=[];
 
-let ultT=0,ultHit=false,skCD=[0,0,0,0,0,0,0,0,0],skKey=['','','','','','','','',''],healT=0,rageT=0,lastBf='',healFx=0;const grens=[],rings=[];
+let ultT=0,ultHit=false,skCD=[0,0,0,0,0,0,0,0,0,0],skKey=['','','','','','','','','',''],healT=0,rageT=0,lastBf='',healFx=0;const grens=[],rings=[];
 let adsHeld=false,adsTog=false,sprintTog=false,sprintIdle=0,slideQ=false,slideT=0,slideCD=0,slideDx=0,slideDz=0,slideV0=0,slideDust=0,slideB=0,adsB=0,spB=0,eyeH=1.6,zlIdx=0,senK=1,scopeOn=0;
 let skipMove=0,mouseDown=false,touchFire=false,jumpQ=false,locked=false,hadLock=false,nearChest=false,nearGen=-1,nearBrew=-1;
 const joy={id:null,sx:0,sy:0,x:0,y:0},look={id:null,lx:0,ly:0};

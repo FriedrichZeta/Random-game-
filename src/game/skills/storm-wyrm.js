@@ -5,7 +5,7 @@ const stmCore=GLOW.reg(new THREE.MeshBasicMaterial({color:0xf2fbff,transparent:t
  stmHalo=GLOW.reg(new THREE.MeshBasicMaterial({color:0x3aa8ff,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false}),2.2,false);
 function stmSeg(a,b,r,m){let s=STM.pool.pop();if(!s){s=new THREE.Mesh(stmGeo,m);s.frustumCulled=false}s.material=m;const d=_stA.subVectors(b,a),l=d.length()||.001;
  s.position.copy(a);s.quaternion.setFromUnitVectors(_stY,d.divideScalar(l));s.scale.set(r,l,r);s.userData.r=r;s.visible=true;scene.add(s);return s}
-function stmBolt(a,b,o={}){const segs=[],len=a.distanceTo(b),n=Math.max(3,Math.min(16,Math.round(len/1.1))),jit=o.jit!=null?o.jit:Math.min(1.3,.25+len*.07),w=o.w||1,pts=[a.clone()];
+function stmBolt(a,b,o={}){const segs=[],len=a.distanceTo(b),n=Math.max(3,Math.min(o.max||16,Math.round(len/1.1))),jit=o.jit!=null?o.jit:Math.min(1.3,.25+len*.07),w=o.w||1,pts=[a.clone()];
  for(let i=1;i<n;i++){const t=i/n,k=Math.sin(t*Math.PI),p=a.clone().lerp(b,t);p.x+=rand(-1,1)*jit*k;p.y+=rand(-1,1)*jit*k;p.z+=rand(-1,1)*jit*k;pts.push(p)}pts.push(b.clone());
  for(let i=0;i<pts.length-1;i++){segs.push(stmSeg(pts[i],pts[i+1],.02*w,stmCore));segs.push(stmSeg(pts[i],pts[i+1],.075*w,stmHalo))}
  const nb=o.br!=null?o.br:2;for(let k=0;k<nb&&pts.length>2;k++){const s=pts[1+(Math.random()*(pts.length-2)|0)],e=s.clone().add(_stB.set(rand(-1,1),rand(-1,.5),rand(-1,1)).multiplyScalar(rand(.5,1.4)*Math.min(2.2,.4+len*.12))),m=s.clone().lerp(e,.5);m.x+=rand(-.25,.25);m.y+=rand(-.25,.25);m.z+=rand(-.25,.25);
@@ -17,7 +17,7 @@ function stmHit(z,dmg,dir,head,pt){if(z.dead)return false;const k=hurtZ(z,dmg,di
  hitT=.18;$('hit').className=T-lastKillT<.2?'k':'';if(T-lastHitS>.04){sfx.hit();lastHitS=T}return k}
 /* the chain: up to n jumps of 9 m, each losing 20% damage; every Piercing perk level adds a jump */
 const STM_R=9,stmJumps=n=>n+(PRK.pierce||0);
-function stmChain(z0,dmg,n){const hit=new Set([z0]);let cur=stmC(z0);for(let i=0;i<n;i++){const z=stmNear(cur,STM_R,hit);if(!z)break;hit.add(z);const c=stmC(z);stmBolt(cur,c,{w:.8,br:1,life:.15});dmg*=.8;stmHit(z,dmg,null,false,c);sfx.zap(.8-i*.15);cur=c}}
+function stmChain(z0,dmg,n,f=.8,bk=1){const hit=new Set([z0]);let cur=stmC(z0);for(let i=0;i<n;i++){const z=stmNear(cur,STM_R,hit);if(!z)break;hit.add(z);const c=stmC(z);stmBolt(cur,c,{w:.8,br:1,life:.15,max:TOUCH?6:16});dmg*=f;stmHit(z,dmg*(z.t.boss?bk:1),null,false,c);sfx.zap(.8-i*.15);cur=c}}
 function stormFire(d,mult,dir){const mz=muzzleWorld(new V3()),o=camera.position,r=STM.ray;r.set(o,dir);r.far=90;const list=solids.concat(propMeshes);for(const z of zombies)if(!z.dead&&!(z.rise>0))list.push(z.hit);
  const h=r.intersectObjects(list,false)[0],end=h?h.point.clone():o.clone().addScaledVector(dir,90),ud=h?h.object.userData:{},
   /* overcharge: a zombie with nobody in chain range (a lone boss, the last straggler) takes the whole charge, +25% */

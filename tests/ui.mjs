@@ -84,10 +84,10 @@ const visible = (page, sel) => page.evaluate(s => { const e = document.querySele
   await page.click('#eActs button:has-text("Settings")');
   await page.waitForFunction(() => document.getElementById('menu').dataset.step === 'set');
   for (const id of ['#st_fov', '#st_hud', '#stCb', '#stInv', '#stSub', '#kbList', '#stTut']) check(await page.$(id) !== null, `Settings has ${id}`);
-  await page.click('.kbr[data-a="reload"]'); await page.keyboard.press('KeyY'); await wait(100);
+  await page.click('.kbr[data-a="reload"]'); await page.keyboard.press('Digit9'); await wait(100);
   await page.click('.kbr[data-a="jump"]'); await page.keyboard.press('KeyF'); await wait(100);
   let kb = await page.evaluate(() => ({ ...window.__duskUI.KB, saved: JSON.parse(JSON.parse(localStorage.getItem('dusk.save') || '{}').data?.duskKeys || '{}') }));
-  check(kb.reload === 'KeyY' && kb.saved.reload === 'KeyY', `Reload remapped to Y and saved (${kb.reload})`);
+  check(kb.reload === 'Digit9' && kb.saved.reload === 'Digit9', `Reload remapped to 9 (Y is the Eye of the Storm key now) and saved (${kb.reload})`);
   check(kb.jump === 'Space', `a skill key (F) is refused for Jump (still ${kb.jump})`);
   await page.click('.kbr[data-a="use"]'); await page.keyboard.press('KeyQ'); await wait(100);
   kb = await page.evaluate(() => ({ ...window.__duskUI.KB }));
@@ -111,7 +111,7 @@ const visible = (page, sel) => page.evaluate(s => { const e = document.querySele
   // a random class can start with a melee weapon, and on a slow software renderer the shots may not have left the magazine yet, so hold a gun with room to reload
   await page.evaluate(() => window.__duskUI.spend()); await wait(400);
   const r0 = await page.evaluate(() => document.getElementById('rel').textContent);
-  await page.keyboard.press('KeyY'); await wait(150);
+  await page.keyboard.press('Digit9'); await wait(150);
   const r1 = await page.evaluate(() => document.getElementById('rel').textContent);
   check(/Reloading/.test(r1) || /Reloading/.test(r0), `the remapped key reloads ("${r1 || r0}")`);
 
