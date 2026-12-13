@@ -2723,20 +2723,20 @@ const BAR_BOT=[[0,0],[.042,0],[.043,.20],[.040,.23],[.020,.27],[.014,.29],[.014,
  BAR_BOT_P=[[0,0],[.043,0],[.043,.20],[.020,.27],[.014,.29],[.017,.36],[0,.36]],
  BAR_COL=[[0x3a8a4a,0xc8a040,0x8a2a2a,0xe8e8f0,0x5a3a1a,0x2a5ad0],[0xe8e8f0,0xc8a040,0x8a2a2a,0x1a3a1a]];
 function cpBarGeo(){return cpGeo('bar',()=>{const D=!TOUCH,o={},V2=THREE.Vector2,lp=q=>q.map(([r,y])=>new V2(r,y));
- {const g=new THREE.LatheGeometry(lp(D?BAR_BOT:BAR_BOT_P),D?10:6),P=g.attributes.position,C=new Float32Array(P.count*3);
+ {const g=new THREE.LatheGeometry(lp(D?BAR_BOT:BAR_BOT_P),D?10:5),P=g.attributes.position,C=new Float32Array(P.count*3);
   for(let i=0;i<P.count;i++){const y=P.getY(i),l=y<.23?.55+.45*y/.23:.8;C[i*3]=C[i*3+1]=C[i*3+2]=l}g.setAttribute('color',new THREE.BufferAttribute(C,3));o.bottle=g}
  o.cap=new THREE.CylinderGeometry(.018,.018,.03,6,1,true).translate(0,.35,0);
  /* stool: base, column, foot ring, seat, piping (phones: base, column and seat) */
- o.sBase=new THREE.LatheGeometry(lp([[0,0],[.19,0],[.19,.015],[.16,.03],[.05,.045],[0,.045]]),D?12:8);
+ o.sBase=new THREE.LatheGeometry(lp([[0,0],[.19,0],[.19,.015],[.16,.03],[.05,.045],[0,.045]]),D?12:6);
  o.sCol=new THREE.CylinderGeometry(.028,.028,.575,D?8:6,1,true).translate(0,.3325,0);
- o.sSeat=new THREE.LatheGeometry(lp([[0,.60],[.17,.60],[.195,.62],[.20,.66],[.185,.695],[.12,.705],[0,.705]]),D?16:10);
+ o.sSeat=new THREE.LatheGeometry(lp([[0,.60],[.17,.60],[.195,.62],[.20,.66],[.185,.695],[.12,.705],[0,.705]]),D?16:8);
  if(D){o.sRing=new THREE.TorusGeometry(.15,.012,4,12).rotateX(Math.PI/2).translate(0,.26,0);o.sPipe=new THREE.TorusGeometry(.198,.008,4,16).rotateX(Math.PI/2).translate(0,.64,0)}
  /* counter top: a bullnose front (r 0.03) drawn in (z, y) and run along x */
  {const p=[[-.32,1.04],[.31,1.04]];for(let i=1;i<8;i++){const a=-Math.PI/2+i*Math.PI/8;p.push([.31+Math.cos(a)*.03,1.07+Math.sin(a)*.03])}p.push([.31,1.10],[-.32,1.10]);o.topPro=p}
  /* beer taps: column, crossbar, three handles, drip tray */
  o.tapCol=new THREE.CylinderGeometry(.04,.04,.28,10).translate(0,1.24,0);o.tapBar=new THREE.CylinderGeometry(.025,.025,.36,10).rotateZ(Math.PI/2).translate(0,1.36,0);
  o.spout=new THREE.CylinderGeometry(.008,.008,.06,6).translate(0,1.32,-.03);
- o.handle=new THREE.LatheGeometry(lp([[0,0],[.012,0],[.018,.085],[.018,.10],[0,.10]]),8).translate(0,1.385,0);o.tray=new THREE.BoxGeometry(.40,.02,.10).translate(0,1.11,-.10);
+ o.handle=new THREE.LatheGeometry(lp([[0,0],[.012,0],[.018,.085],[.018,.10],[0,.10]]),D?8:5).translate(0,1.385,0);o.tray=new THREE.BoxGeometry(.40,.02,.10).translate(0,1.11,-.10);
  /* ice bucket, flute, lowball */
  o.bucket=new THREE.LatheGeometry(lp([[0,0],[.085,0],[.095,.18],[.10,.19],[0,.19]]),D?16:8);
  o.flute=new THREE.LatheGeometry(lp([[.03,0],[.005,.01],[.004,.08],[.025,.11],[.03,.20]]),12);
@@ -2763,7 +2763,7 @@ const BAR_SH=[.03,.52,1.01],BAR_TOP=()=>cpGeo('bar').topPro;
 function cpBar(L,x,z,yaw,len,vip,wall,stools){const G=cpBarGeo(),B=cpBarLen(len,wall),D=!TOUCH,M=mtx(x,L,z,0,yaw),put=(k,m,g,c,sol)=>cpPart(k,m,g,M,c,sol);CP.n.bar=(CP.n.bar||0)+1;CP.tag='bar';
  const gold=cpPal('gold'),chrome=cpPal('chrome'),metal=vip?gold:chrome,metK=vip?'gold':'chrome',zw=-wall+.05,glass=cpGlassMat();
  put(vip?'plum':'wood',vip?cpLit('plum',0x3a1a4a,{r:.4}):cpWood(),B.body,null,1);if(D)put('lacq',cpPal('lacq'),B.kick);
- put('bartop',cpLit('bartop',0x3a2014,{r:.35,env:.35,m:.05}),B.top,null,1);put('gold',gold,B.edge);
+ put('lacq',cpPal('lacq'),B.top,null,1);/* black lacquer, glossy with the env reflection on desktop */put('gold',gold,B.edge);
  const tuft=cpUph('uphT',cpTuftTex()),pc=new THREE.Color(vip?0x5a2a8a:0x8a0f1e);for(const q of B.panels)put('uphT',tuft,q,pc);for(const q of B.pil)put('gold',gold,q);
  put('gold',gold,B.rail);for(const q of B.brk)put('gold',gold,q);
  const at=(dx,dy,dz,rx,ry,rz,sc)=>M.clone().multiply(mtx(dx,dy,dz,rx,ry,rz,sc,sc,sc));
@@ -2779,8 +2779,9 @@ function cpBar(L,x,z,yaw,len,vip,wall,stools){const G=cpBarGeo(),B=cpBarLen(len,
  for(const q of B.shelf)put('shelf',cpMat('shelf',()=>new THREE.MeshBasicMaterial({color:0xbfe8ff,transparent:true,opacity:.3,depthWrite:false})),q);
  for(const q of B.led)put('led',cpGlow('led',0xffb050,2.2),q);for(const q of B.up)put('gold',gold,q);put('gold',gold,B.brace);
  put('neon',cpGlow('neon',0xffffff,2.2,{map:cpNeonTex(),transparent:true,alphaTest:.05,depthWrite:false}),B.sign[vip?1:0]);
- const rows=vip?[13,10]:[14,14,10],pal=BAR_COL[vip?1:0];let ci=0;
- rows.forEach((n,r)=>{if(r>=(D?3:vip?1:2))return;for(let k=0;k<n;k++){const c=pal[(k+r*2)%pal.length];ci++;if(!D&&k%2)continue;const s=.85+Math.random()*.3,bxp=(k-(n-1)/2)*.42+(Math.random()-.5)*.12,m=mtx(bxp,1.2+BAR_SH[r]+.0075,zw+.12,0,Math.random()*6,0,1,s,1);
+ /* desktop rows; phones put half as many bottles on two shelves (one in the VIP), spread evenly along the shelf */
+ const rows=D?(vip?[13,10]:[14,14,10]):vip?[12]:[10,9],pal=BAR_COL[vip?1:0],Lp=len-.4;
+ rows.forEach((n,r)=>{const sp=D?.42:Math.min(.6,(Lp-.3)/(n-1));for(let k=0;k<n;k++){const c=pal[(k+r*2)%pal.length],s=.85+Math.random()*.3,bxp=(k-(n-1)/2)*sp+(Math.random()-.5)*.12,m=mtx(bxp,1.2+BAR_SH[r]+.0075,zw+.12,0,Math.random()*6,0,1,s,1);
   cpInst('bottle',G.bottle,bm,CP.tmp.copy(M).multiply(m),c);if(D)cpInst('cap',G.cap,cm,CP.tmp.copy(M).multiply(m),k%2?0xd8dce4:0xffd24a)}});
  /* stools */
  const seat=cpUph('uph'),sc=new THREE.Color(vip?0x6a2a9a:0xa0142a);

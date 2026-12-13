@@ -1,13 +1,13 @@
 // Grand Casino props: checks the code-built casino models (slots, roulette, blackjack, bars, VIP wheel and sofas) without changing the games.
 //  - the prop count, and that every interaction spot, NPC and solid collision box is exactly as on main,
 //  - the casino animation tick runs inside the casino and stops outside,
-//  - renderer memory stays flat when Metro City is rebuilt twice,
+//  - the kit frees what it owns and renderer memory stays flat when Metro City is rebuilt four times,
 //  - a phone draws fewer calls than a desktop in the casino, and under the cap,
 //  - each prop stays within its triangle and draw-call budget (look spec 7, plus about 15%), on desktop and phone,
 //  - slot reels turn during a spin and stop on the symbols the game shows,
 //  - the roulette head turns during a spin and the ball lands in the pocket of the number the game shows,
-//  - the bars are built (phones get half the bottles),
-//  - the VIP wheel turns during the game's spin and stops with the pointer on the segment the game pays; its bulbs
+//  - the bars are built, and phones get half the bottles,
+//  - the VIP lounge has its wheel and sofas; the wheel turns during the game's spin and stops with the pointer on the segment the game pays; its bulbs
 //    chase on desktop and stay still on phones.
 //
 //   node tests/casino.mjs [folder with index.html]
@@ -196,7 +196,7 @@ try {
   console.log(`     phone budget: ${JSON.stringify(await cas(page, 'budget'))}`);
   budget(await cas(page, 'budget'), true);
   const phBottles = await cas(page, 'inst', 'bottle');
-  check(phBottles > 0 && phBottles <= deskBottles / 2 + 1, `phone bars have at most half the bottles (${phBottles} of ${deskBottles})`);
+  check(phBottles >= deskBottles / 2 - 2 && phBottles <= deskBottles / 2 + 1, `phone bars have half the bottles (${phBottles} of ${deskBottles})`);
   check(desk && ph.calls < desk.calls && ph.calls < CAP, `phone draws fewer calls than desktop and under ${CAP} (${ph.calls} vs ${desk && desk.calls})`);
   const res = await cas(page, 'spin', 1); await wait(1900);
   const sym = await cas(page, 'sym', 1);
