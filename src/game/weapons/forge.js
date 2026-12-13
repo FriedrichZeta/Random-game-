@@ -43,9 +43,9 @@ function fgApply(id,l){const b=FG.base[id]||(FG.base[id]={...W[id]}),d=W[id];FG.
 function fgRestore(){for(const id in FG.base){const b=FG.base[id],d=W[id];for(const k of Object.keys(d))if(!(k in b))delete d[k];Object.assign(d,b);fgCamoSet(id,0)}FG.base={};FG.lv={}}
 /* the camo: an additive overlay mesh on every gun part (not the hands), sharing its geometry; removed again on reset */
 function fgCamoSet(id,l=FG.lv[id]||0){const old=FG.ov[id];if(old){for(const o of old)o.parent&&o.parent.remove(o);delete FG.ov[id]}const G0=gunCache[id];if(!G0||!l)return;
- const ov=[];G0.g.traverse(o=>{if(!o.isMesh||o.userData.hand||o.userData.fgo||!o.geometry||(o.material&&o.material.transparent))return;ov.push(o)});
+ const ov=[];G0.g.traverse(o=>{if(!o.isMesh||o.userData.hand||o.userData.fgo||!o.geometry||(o.material&&(o.material.transparent||o.material.userData.hand)))return;ov.push(o)});
  FG.ov[id]=ov.map(o=>{const m=new THREE.Mesh(o.geometry,fgCamo[l]);m.userData.fgo=1;m.scale.setScalar(1.015);m.renderOrder=1;o.add(m);return m})}
-{const o=hand;hand=function(g){const before=new Set();g.traverse(x=>before.add(x));const r=o.apply(this,arguments);g.traverse(x=>{if(!before.has(x))x.userData.hand=1});return r}}
+{const o=hand;hand=function(g){const before=new Set();g.traverse(x=>before.add(x));const r=o.apply(this,arguments);g.traverse(x=>{if(!before.has(x)){x.userData.hand=1;if(x.material&&x.material!==GM.metal)x.material.userData.hand=1}});return r}}
 
 /* E at the forge */
 function fgInfo(){const id=FG.hold;if(id)return FG.ready?[1,`Take back the ${fgName(id)} from the Arcane Forge`]:[0,`Arcane Forge · the ${(FG.base[id]||W[id]).n} is being forged · ${Math.max(0,FG.t).toFixed(1)}s`];

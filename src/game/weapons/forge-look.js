@@ -14,7 +14,7 @@ const FGL_TH={pistol:{c:0xff8a3a,k:'ember'},smg:{c:0x7fe0ff,k:'ring'},ar:{c:0x9f
 const FGL={rv:null,inner:null,flash:null,_m:new THREE.Matrix4(),_m2:new THREE.Matrix4(),_b:new THREE.Box3(),_v:new V3()};
 /* gun-space box of the model's own meshes (no hands, camo or deco) */
 function fglBox(root){root.updateMatrixWorld(true);FGL._m.copy(root.matrixWorld).invert();const bb=new THREE.Box3();
- root.traverse(o=>{if(!o.isMesh||o.userData.hand||o.userData.fgo||!o.geometry)return;let p=o.parent;while(p&&p!==root){if(p.userData.fgd)return;p=p.parent}
+ root.traverse(o=>{if(!o.isMesh||o.userData.hand||o.userData.fgo||!o.geometry||(o.material&&(o.material.transparent||o.material.userData.hand)))return;let p=o.parent;while(p&&p!==root){if(p.userData.fgd)return;p=p.parent}
   if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();FGL._b.copy(o.geometry.boundingBox).applyMatrix4(FGL._m2.multiplyMatrices(FGL._m,o.matrixWorld));bb.union(FGL._b)});return bb}
 function fglClear(id){const G0=gunCache[id];if(!G0||!G0.fgd)return;for(const d of G0.fgd){d.parent&&d.parent.remove(d);d.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}G0.fgd=null;
  if(G0.fgFl){G0.flash.material.color.setHex(G0.fgFl[0]);G0.flash.scale.setScalar(1);G0.fgFl=null}}
@@ -42,8 +42,7 @@ function fglBuild(id,l,root,mz,melee){const col=FG_COL[l],th=FGL_TH[id]||{c:col,
   const fg=new THREE.BoxGeometry(.004,.035,.09);for(const s of[-1,1])mesh(fg,metal,s*(sz.x/2+.012),ce.y+.01,ce.z-sz.z*.15,0,0,s*.35);
   parts.core=mesh(new THREE.OctahedronGeometry(l>=3?.026:.016),glowM(th.c),0,bb.max.y+.04,ce.z)}
  /* level III: armour plates, bigger core (above), orbiting runes, a bigger muzzle flash in the level colour */
- if(l>=3){const pg=new THREE.BoxGeometry(.008,sz.y*.55,sz.z*.35);for(const s of[-1,1]){mesh(pg,metal,s*(sz.x/2+.006),ce.y,ce.z+sz.z*.12);if(!lo)mesh(pg,metal,s*(sz.x/2+.006),ce.y-.004,ce.z-sz.z*.22)}
-  mesh(new THREE.BoxGeometry(sz.x*.7,.008,sz.z*.4),metal,ce.x,bb.max.y+.005,ce.z+sz.z*.1);
+ if(l>=3){const pg=new THREE.BoxGeometry(.006,sz.y*.3,sz.z*.2);for(const s of[-1,1]){mesh(pg,metal,s*(sz.x/2+.006),ce.y,ce.z+sz.z*.12);if(!lo)mesh(pg,metal,s*(sz.x/2+.006),ce.y-.004,ce.z-sz.z*.22)}
   if(!lo){const rg=new THREE.PlaneGeometry(.018,.018);for(let i=0;i<6;i++){const m=new THREE.MeshBasicMaterial({map:flashT,color:i%2?col:th.c,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});parts.orb.push({o:mesh(rg,m,0,0,0),a:i/6*6.283,r:r*2.6,y:y0,c:new V3(0,y0,zb-blen*.5)})}}}
  /* the gun's own theme */
  const k=th.k;
