@@ -5,7 +5,7 @@ addEventListener('keydown',e=>{keys[e.code]=true;if(state==='gacha'){if(e.code==
  const n=/^Digit([1-8])$/.exec(e.code);if(n&&inv[n[1]-1])equip(inv[n[1]-1]);
  if(e.code===KB.jump){jumpQ=true;e.preventDefault()}if(e.code==='KeyN')skipWave();if(e.code==='Backspace'&&TUT.on){e.preventDefault();tutEnd(true)}if(e.code===KB.pause||(e.code==='Escape'&&!locked))pause()});
 /* one interaction, the same order the prompt and the touch button show */
-function interact(){if(nearBrew>=0)brewBuy(nearBrew);else if(nearGen>=0)portUse(nearGen);else if(nearHome)homeUse();else if(nearNpc)npcTalk();else if(nearChest)openChest()}
+function interact(){if(nearBrew>=0)brewBuy(nearBrew);else if(nearGen>=0)portUse(nearGen);else if(nearHome)homeUse();else if(nearNpc)npcTalk();else if(nearFg)fgUse();else if(nearChest)openChest()}
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('wheel',e=>{if(state!=='play')return;if(adsB>.5&&W[cur].scope)zlIdx=clamp(zlIdx+(e.deltaY>0?-1:1),0,SZ.length-1);else if(inv.length>1)cycle(e.deltaY>0?1:-1)},{passive:true});
 cvs.addEventListener('mousedown',e=>{if(state!=='play'||TOUCH)return;if(!locked)lockOn();if(e.button===0)mouseDown=true;if(e.button===2)adsHeld=true});

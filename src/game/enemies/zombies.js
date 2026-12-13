@@ -100,10 +100,10 @@ function outOfAmmo(){sfx.empty();if(T-noAmmoT<1.2)return;noAmmoT=T;const o=inv.f
  if(o){msg('Out of ammo',`Switching to ${W[o].n}`,1.4);equip(o)}else msg('All ammo gone!','Grab ammo boxes dropped by zombies',2.2)}
 function addAmmo(frac,ids){let any=false;for(const id of ids||inv){const m=W[id].mx,add=Math.min(m-(resOf[id]||0),Math.ceil(m*frac));if(add>0){resOf[id]=(resOf[id]||0)+add;any=true}}return any}
 
-/* the damage multiplier of weapon id: duplicates, upgrades, rage and attack bonus (capped by BALANCE atkCap); shared by fire() and the Eye of the Storm */
-const wMult=id=>dupM(lv[id])*(rageT>0?1.5:1)*atkM()*upDmg(id);
+/* the damage multiplier of weapon id: duplicates, upgrades, rage and attack bonus (capped by BALANCE atkCap), then the Arcane Forge level on top of the cap; shared by fire() and the Eye of the Storm */
+const wMult=id=>dupM(lv[id])*(rageT>0?1.5:1)*atkM()*upDmg(id)*fgM(id);
 function fire(){const d=W[cur];if(!ARM()||CAR.on||orbT>0||DRK.t>0)return;if(d.melee){if(fireCD>0||swapT>0||swT>0||ultT>0)return;meleeSwing(d,wMult(cur));return}if(reloading>0&&G&&G.rl&&G.rl.s==='shell'&&ammoOf[cur]>0&&rlDur-reloading>.15)reloading=0;if(reloading>0||fireCD>0||swapT>0)return;if(ammoOf[cur]<=0){fireCD=.25;if((resOf[cur]||0)>0)reload();else outOfAmmo();return}
- if(!(TR.on&&TR.ammo)&&ARM()&&!(STE.t>0&&cur==='storm'))ammoOf[cur]--;if(PEACE())npcScare(P.pos.x,P.pos.z,ATT[cur]&&ATT[cur].sil?5:11);const thr=cur==='revolver'&&ammoOf[cur]===0;fireCD=d.rate*(rageT>0?.7:1)*rateM();const mult=wMult(cur),mv=Math.hypot(P.vel.x,P.vel.z)>1;
+ if(!(TR.on&&TR.ammo)&&ARM()&&!(STE.t>0&&cur==='storm'))ammoOf[cur]--;if(PEACE())npcScare(P.pos.x,P.pos.z,ATT[cur]&&ATT[cur].sil?5:11);const thr=cur==='revolver'&&(ammoOf[cur]===0||!!FG.lv.revolver);fireCD=d.rate*(rageT>0?.7:1)*rateM();const mult=wMult(cur),mv=Math.hypot(P.vel.x,P.vel.z)>1;
  const sp=attSp(cur)*(d.spr*(1+heat*2.2)+(mv?.01:0)+(P.onGround?0:.03))*(1-adsB*.7)+(d.scope===1&&adsB<.6?.035:0);heat=Math.min(1,heat+.3);
  const mz=muzzleWorld(new V3());let hitAny=false,killAny=false;
  for(let p=0;p<(d.pel||1);p++){ray.setFromCamera({x:rand(-sp,sp),y:rand(-sp,sp)*camera.aspect},camera);const dir=ray.ray.direction.clone();

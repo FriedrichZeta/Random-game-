@@ -3295,10 +3295,10 @@ function outOfAmmo(){sfx.empty();if(T-noAmmoT<1.2)return;noAmmoT=T;const o=inv.f
  if(o){msg('Out of ammo',`Switching to ${W[o].n}`,1.4);equip(o)}else msg('All ammo gone!','Grab ammo boxes dropped by zombies',2.2)}
 function addAmmo(frac,ids){let any=false;for(const id of ids||inv){const m=W[id].mx,add=Math.min(m-(resOf[id]||0),Math.ceil(m*frac));if(add>0){resOf[id]=(resOf[id]||0)+add;any=true}}return any}
 
-/* the damage multiplier of weapon id: duplicates, upgrades, rage and attack bonus (capped by BALANCE atkCap); shared by fire() and the Eye of the Storm */
-const wMult=id=>dupM(lv[id])*(rageT>0?1.5:1)*atkM()*upDmg(id);
+/* the damage multiplier of weapon id: duplicates, upgrades, rage and attack bonus (capped by BALANCE atkCap), then the Arcane Forge level on top of the cap; shared by fire() and the Eye of the Storm */
+const wMult=id=>dupM(lv[id])*(rageT>0?1.5:1)*atkM()*upDmg(id)*fgM(id);
 function fire(){const d=W[cur];if(!ARM()||CAR.on||orbT>0||DRK.t>0)return;if(d.melee){if(fireCD>0||swapT>0||swT>0||ultT>0)return;meleeSwing(d,wMult(cur));return}if(reloading>0&&G&&G.rl&&G.rl.s==='shell'&&ammoOf[cur]>0&&rlDur-reloading>.15)reloading=0;if(reloading>0||fireCD>0||swapT>0)return;if(ammoOf[cur]<=0){fireCD=.25;if((resOf[cur]||0)>0)reload();else outOfAmmo();return}
- if(!(TR.on&&TR.ammo)&&ARM()&&!(STE.t>0&&cur==='storm'))ammoOf[cur]--;if(PEACE())npcScare(P.pos.x,P.pos.z,ATT[cur]&&ATT[cur].sil?5:11);const thr=cur==='revolver'&&ammoOf[cur]===0;fireCD=d.rate*(rageT>0?.7:1)*rateM();const mult=wMult(cur),mv=Math.hypot(P.vel.x,P.vel.z)>1;
+ if(!(TR.on&&TR.ammo)&&ARM()&&!(STE.t>0&&cur==='storm'))ammoOf[cur]--;if(PEACE())npcScare(P.pos.x,P.pos.z,ATT[cur]&&ATT[cur].sil?5:11);const thr=cur==='revolver'&&(ammoOf[cur]===0||!!FG.lv.revolver);fireCD=d.rate*(rageT>0?.7:1)*rateM();const mult=wMult(cur),mv=Math.hypot(P.vel.x,P.vel.z)>1;
  const sp=attSp(cur)*(d.spr*(1+heat*2.2)+(mv?.01:0)+(P.onGround?0:.03))*(1-adsB*.7)+(d.scope===1&&adsB<.6?.035:0);heat=Math.min(1,heat+.3);
  const mz=muzzleWorld(new V3());let hitAny=false,killAny=false;
  for(let p=0;p<(d.pel||1);p++){ray.setFromCamera({x:rand(-sp,sp),y:rand(-sp,sp)*camera.aspect},camera);const dir=ray.ray.direction.clone();
@@ -3440,7 +3440,7 @@ const _hipV=new V3();function updShots(dt){if(!shots.length){shotGeo.setDrawRang
   b.v.y-=b.g*dt;const sp=b.v.length(),step=sp*dt;_sd.copy(b.v).divideScalar(sp);bray.set(b.p,_sd);bray.far=step;let end=null,ric=false;
   for(const h of bray.intersectObjects(list,false)){const ud=h.object.userData,z=ud.z;
    if(z){if(z.dead||b.hs.has(z))continue;b.hs.add(z);z.head.getWorldPosition(_sh);const head=h.point.distanceTo(_sh)<.34*z.s*(TOUCH?1.25:1);z.L.hip.getWorldPosition(_hipV);const leg=!head&&h.point.y<_hipV.y,fm=RL.fall(b)*(leg?.75:1),k=hurtZ(z,b.dmg*(head?b.hm||2:1)*fm,_sd,head);if(leg&&!k)RL.leg(z,b.dmg*fm);
-    if(b.burn&&!k)ignite(z,b.burn,3);zWound(z,b.dmg);if(head&&k&&b.dmg>=100&&z.headP.visible){z.headP.visible=false;burst(_sh,0x7fb050,18,6,.8);burst(_sh,0x3a2a22,8,5,.8)}if(k)lastKillT=T;hitT=.18;$('hit').className=(T-lastKillT<.2?'k':'')+(head?' h':'');burst(h.point,0x7fb050,4,4,.3);if(head&&!k)score+=5;if(k)sfx.kill(head);else if(T-lastHitS>.04){head?sfx.hitH():sfx.hit();lastHitS=T}
+    if(b.burn&&!k)ignite(z,b.burn,3);if(b.fx)fgHit(b,z,h.point,k);zWound(z,b.dmg);if(head&&k&&b.dmg>=100&&z.headP.visible){z.headP.visible=false;burst(_sh,0x7fb050,18,6,.8);burst(_sh,0x3a2a22,8,5,.8)}if(k)lastKillT=T;hitT=.18;$('hit').className=(T-lastKillT<.2?'k':'')+(head?' h':'');burst(h.point,0x7fb050,4,4,.3);if(head&&!k)score+=5;if(k)sfx.kill(head);else if(T-lastHitS>.04){head?sfx.hitH():sfx.hit();lastHitS=T}
     if(--b.pierce<=0){end=h.point;break}}
    else if(ud.vl){const nn=faceN(h)||UPV;trHit(ud.vl[h.instanceId],h.point);sparks(h.point,nn,0xffd080,6,6);s3(h.point,()=>sfx.ric(h.point),{roll:0,dur:.4});end=h.point;break}
    else if(ud.rng){const nn=faceN(h)||UPV;rngHit(ud.rng);sparks(h.point,nn,0xffe0a0,6,6);end=h.point;break}
@@ -4865,7 +4865,7 @@ function update(dt){
   if(o.userData.l<0||o.position.y<0||solidAt(o.position)){burst(o.position,o.userData.c||0x8cff4a,5,3,.4);scene.remove(o);orbs.splice(i,1)}}
  for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.m.position.addScaledVector(r.v,dt);r.l-=dt;if(r.fb)fbTick(r,dt);else if(r.fire){burst(r.m.position,Math.random()<.5?0xff6a1a:0xffc040,TOUCH?1:2,1.5,.35);r.fa.scale.setScalar((r.fs||1)*(1.1+Math.random()*.5))}else{const q=r.m.position;r.st=(r.st||0)-dt;while(r.st<=0){r.st+=TOUCH?.05:.022;fx(q.x+rand(-.1,.1),q.y+rand(-.1,.1),q.z+rand(-.1,.1),-r.v.x*.03+rand(-.4,.4),rand(.3,1),-r.v.z*.03+rand(-.4,.4),rand(1,1.6),rand(.25,.4),rand(1.2,1.9),2);if(Math.random()<.6)fx(q.x,q.y,q.z,-r.v.x*.05+rand(-1,1),rand(-.5,.5),-r.v.z*.05+rand(-1,1),rand(.1,.18),rand(.35,.55),.1,0)}}
   const p=r.m.position;let hit=r.l<0||p.y<.1||solidAt(p)||!!propAt(p,.1);if(!hit)for(const z of zombies){tv.set(z.p.x,z.p.y+z.s,z.p.z);if(tv.distanceTo(p)<.75*z.s+.2){hit=true;break}}
-  if(hit){explode(p.clone(),r.dmg,r.R);if(r.fire){if(r.fb)fbImpact(p.clone(),r);igniteArea(p,r.R+1,r.burn);glow(p,16,.5,0xff5a1a);r.m.traverse(o=>{if(o.material)o.material.dispose()})}scene.remove(r.m);rockets.splice(i,1)}}
+  if(hit){explode(p.clone(),r.dmg,r.R);if(r.cl)fgCluster(p.clone(),r.dmg);if(r.fire){if(r.fb)fbImpact(p.clone(),r);igniteArea(p,r.R+1,r.burn);glow(p,16,.5,0xff5a1a);r.m.traverse(o=>{if(o.material)o.material.dispose()})}scene.remove(r.m);rockets.splice(i,1)}}
  for(let i=coinFx.length-1;i>=0;i--){const c=coinFx[i];c.t+=dt;c.m.rotation.set(Math.PI/2,0,c.sp+T*8);
   if(c.t<.55){c.vel.y-=18*dt;c.m.position.addScaledVector(c.vel,dt);if(c.m.position.y<.2){c.m.position.y=.2;c.vel.y*=-.4}}
   else{tv.set(eyeP.x,eyeP.y-.5,eyeP.z).sub(c.m.position);const dd=tv.length();if(dd<.6){coins+=c.v;coinTotal+=c.v;sfx.coin();const b=$('sCoin');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');scene.remove(c.m);coinFx.splice(i,1);continue}
@@ -4910,7 +4910,7 @@ function curGoal(){if(PEACE()){if(ZN.on)return'Survive Zombie Night until 05:00'
  if(md==='bossrush')return'Defeat the boss of wave '+wave;return left>0?'Clear wave '+wave+' · '+left+' zombie'+(left===1?'':'s')+' left':'Get ready for wave '+(wave+1)}
 function hud(){
  brwHud();fireHud();shopHud();
- const d=W[cur],left=zombies.length+(inVoid?voidQ.length:toSpawn.length),a=ammoOf[cur],rs=resOf[cur]||0,key=[score,coins,wave,left,Math.ceil(P.hp),P.mhp,pCls,a,rs,inv.map(id=>(ammoOf[id]||0)+(resOf[id]||0)>0?1:0).join(''),cur,reloading>0,inv.length,lv[cur],nearChest,nearGen,nearBrew,nearNpc?nearNpc.shop||1:0,nearHome,coins>=0&&brwKey,PT?PT.n+'|'+(PT.cd>0?1:0)+'|'+(PT.fin>0?Math.ceil(PT.fin):0):0,PEACE()&&!ZN.on?dnClock()+'|'+curGoal():ZN.on].join();
+ const d=W[cur],left=zombies.length+(inVoid?voidQ.length:toSpawn.length),a=ammoOf[cur],rs=resOf[cur]||0,key=[score,coins,wave,left,Math.ceil(P.hp),P.mhp,pCls,a,rs,inv.map(id=>(ammoOf[id]||0)+(resOf[id]||0)>0?1:0).join(''),cur,reloading>0,inv.length,lv[cur],nearChest,nearFg&&fgInfo().join('|'),nearGen,nearBrew,nearNpc?nearNpc.shop||1:0,nearHome,coins>=0&&brwKey,PT?PT.n+'|'+(PT.cd>0?1:0)+'|'+(PT.fin>0?Math.ceil(PT.fin):0):0,PEACE()&&!ZN.on?dnClock()+'|'+curGoal():ZN.on].join();
  if(key!==lastHud){lastHud=key;$('sScore').textContent=score;$('sCoin').textContent=coins;$('sWave').textContent=wave;$('sLeft').textContent=left;$('hpNum').textContent=Math.ceil(P.hp);$('hpMax').textContent=P.mhp!==100?'/ '+Math.ceil(P.mhp):'';
   const f=$('hpFill');{const q=P.hp/P.mhp;f.style.width=q*100+'%';{const h=PAL().hp;f.style.background=q>.5?h[0]:q>.25?h[1]:h[2]}$('hpBox').classList.toggle('low',q<=.25)}
   const wn=$('wName');wn.textContent=d.n+(lv[cur]>1?' · Lv '+lv[cur]:'');wn.style.color=RAR[d.r].c;
@@ -4921,6 +4921,7 @@ function hud(){
   let ia=null;if(bi)ia=bi.full?[0,`${bi.b.n} · ${bi.b.id==='rev'?'all 3 revives bought':'already drunk'}`]:coins>=bi.p?[1,`Buy ${bi.b.n} · ${bi.p} coins`,bi.b.d]:[0,`${bi.b.n} · needs ${bi.p} coins (you have ${coins})`,bi.b.d];
   else if(nearGen>=0)ia=nearGen===10&&PT.cd>0?[0,gl]:[1,gl+(PT.fin>0?' · hold out '+Math.ceil(PT.fin)+'s':'')];
   else if(nearHome)ia=[1,HOME_TXT[nearHome]];else if(nearNpc)ia=[1,nearNpc.shop?`Shop at the ${MSHOPS[nearNpc.shop].n}`:'Talk to the local'];
+  else if(nearFg)ia=fgInfo();
   else if(nearChest)ia=coins>=PRICE?[1,`Open weapon chest · ${PRICE} coins`]:[0,`Weapon chest · needs ${PRICE} coins (you have ${coins})`];
   pr.classList.toggle('on',!!ia&&!TOUCH);bc.classList.toggle('on',!!ia&&TOUCH);bc.classList.toggle('no',!!ia&&!ia[0]);
   if(ia){if(TOUCH)bc.innerHTML=(ia[0]?TAPI:'')+'<span>'+ia[1]+'</span>';else pr.innerHTML=(ia[0]?'<kbd>'+KN('use')+'</kbd> — ':'')+ia[1]+(ia[2]?'<br><small>'+ia[2]+'</small>':'')}
@@ -4935,7 +4936,7 @@ function hud(){
  rc.fillStyle='rgba(27,21,32,.55)';rc.beginPath();rc.arc(R,R,R-2,0,7);rc.fill();rc.strokeStyle='rgba(243,192,138,.5)';rc.lineWidth=3;rc.stroke();
  rc.strokeStyle='rgba(243,192,138,.2)';rc.beginPath();rc.arc(R,R,R/2,0,7);rc.stroke();
  const dot=(x,z,col,s,sq)=>{const dx=x-P.pos.x,dz=z-P.pos.z;let px=(dx*cy-dz*sy)*sc,py=(dx*sy+dz*cy)*sc;const d2=Math.hypot(px,py);if(d2>R-10){px*=(R-10)/d2;py*=(R-10)/d2}rc.fillStyle=col;rc.beginPath();if(sq===2){rc.moveTo(R+px,R+py-s*1.25);rc.lineTo(R+px+s,R+py-s*.2);rc.lineTo(R+px+s,R+py+s);rc.lineTo(R+px-s,R+py+s);rc.lineTo(R+px-s,R+py-s*.2);rc.closePath()}else if(sq)rc.rect(R+px-s,R+py-s,s*2,s*2);else rc.arc(R+px,R+py,s,0,7);rc.fill()};
- if(!PEACE())dot(CH.x,CH.z,'#ffc83a',8,1);else{if(JOB.cur)dot(JOB.cur.x,JOB.cur.z,'#47e0ff',8,1);else if(JOBK.x!=null)dot(JOBK.x,JOBK.z,'#8fd0ff',5,1);if(HOME.x!=null)dot(HOME.x,HOME.z,'#5fe08a',7,2);for(const b of BLD)if(b.kind==='guns'||b.kind==='armory')dot(b.cx,b.cz,'#ff5a5a',b.kind==='armory'?7:5,1);if(CAS.x!=null)dot(CAS.x,CAS.z,'#ffd24a',6,1)}for(const k of pickups)dot(k.g.position.x,k.g.position.z,k.bh?'#c07bff':k.ammo?'#f2c94c':pl.heal,k.bh?7:5,!k.bh);
+ if(!PEACE())dot(CH.x,CH.z,'#ffc83a',8,1);if(fgLive())dot(FG.x,FG.z,'#b98bff',7,2);else{if(JOB.cur)dot(JOB.cur.x,JOB.cur.z,'#47e0ff',8,1);else if(JOBK.x!=null)dot(JOBK.x,JOBK.z,'#8fd0ff',5,1);if(HOME.x!=null)dot(HOME.x,HOME.z,'#5fe08a',7,2);for(const b of BLD)if(b.kind==='guns'||b.kind==='armory')dot(b.cx,b.cz,'#ff5a5a',b.kind==='armory'?7:5,1);if(CAS.x!=null)dot(CAS.x,CAS.z,'#ffd24a',6,1)}for(const k of pickups)dot(k.g.position.x,k.g.position.z,k.bh?'#c07bff':k.ammo?'#f2c94c':pl.heal,k.bh?7:5,!k.bh);
  hudSkills();
  for(const z of zombies)dot(z.p.x,z.p.z,z.elite?'#c06bff':z.type==='spitter'?pl.spit:pl.foe,z.type==='tank'||z.elite?9:6);
  for(const a of allies)if(!a.hid)dot(a.p.x,a.p.z,pl.ally,a.kind==='demon'?9:5);
@@ -5590,6 +5591,102 @@ window.__duskEye={cast:()=>{__duskStorm.equip();skCD[9]=0;useSkill(9);return STE
  /* aim at the boss (else the nearest zombie) every 50 ms and keep health full, without firing */
  aim:(on,up)=>{clearInterval(STE.aim);if(on)STE.aim=setInterval(()=>{P.hp=P.mhp;const b=zombies.find(z=>z.t.boss&&!z.dead)||zombies.find(z=>!z.dead);if(b){const e=camera.position,dx=b.p.x-e.x,dz=b.p.z-e.z,dy=b.p.y+b.s-e.y;P.yaw=Math.atan2(-dx,-dz);P.pitch=up!=null?up:Math.atan2(dy,Math.hypot(dx,dz))}},50);return!!on},
  cd:(i,v)=>{skCD[i]=v;return v},clear:()=>{clearWorld();return STE.t},end:()=>{STE.t=.001;return STE.t},mem:()=>({g:renderer.info.memory.geometries,t:renderer.info.memory.textures})};
+/* ---------- Arcane Forge: an in-match weapon upgrade machine ----------
+   One forge per survival map (and in Metro City during Zombie Night), at a random reachable spot, with a hum, a minimap dot and a compass marker.
+   E near it puts the weapon in hand into the forge for 3 s (you switch to another gun, or bare hands), then E takes it back one level higher.
+   Price in score: 5,000 / 15,000 / 30,000 for levels I / II / III (free in Training). One weapon in the forge at a time.
+   Per level: damage ×1.6 / ×2.2 / ×3 (not compounding) applied after the BALANCE attack cap (see wMult), magazine +25% per level,
+   ammo refilled, a roman numeral on the name, a glowing animated camo in the level colour (GLOW-registered overlay materials that share
+   the gun's geometry), and from level I one special effect per gun (FG_FX).
+   Upgrades last for the current match only: reset() restores the weapon table. If you die, the match ends or the map changes while a gun
+   is inside, it comes back already upgraded. */
+const FG={on:false,x:0,z:0,g:null,ring:null,core:null,hold:null,t:0,ready:false,bare:false,lv:{},base:{},ov:{},hum:0,mk:null},
+ FG_COST=[5000,15000,30000],FG_MULT=[1,1.6,2.2,3],FG_COL=[0,0x3ad1ff,0xb06bff,0xffb02a],FG_RN=['','I','II','III'];
+let nearFg=false;
+const fgM=id=>FG_MULT[FG.lv[id]||0];
+/* one special effect per gun from level I: [what the prompt says, weapon-table changes] (shot and swing effects are in fgShot/fgHit/meleeHit) */
+const FG_FX={pistol:['explosive rounds'],smg:['extra pierce'],ar:['extra pierce'],shotgun:['burning pellets'],sniper:['freezing rounds'],minigun:['ricochets'],
+ plasma:['longer piercing beam',{pierce:9,bs:170}],revolver:['every shot is a Thunder round'],rocket:['cluster bomblets'],dragon:['blue fire, more burn',{burn:29,tr:0x4fb0ff}],
+ storm:['chains to 6',{chain:6}],void:['a wave on every swing'],great:['a wave on every swing'],twin:['a wave on every swing']};
+const fgCamo=[null,1,2,3].map(l=>l&&GLOW.reg(new THREE.MeshBasicMaterial({color:FG_COL[l],transparent:true,opacity:.3,blending:THREE.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}),1.8,false));
+const fgName=id=>(FG.base[id]||W[id]).n+(FG.lv[id]?' '+FG_RN[FG.lv[id]]:'');
+
+/* placement: after the perk machines, a random open spot reachable from the start, away from the start, the chest and the machines */
+function fgPlace(M){FG.on=false;FG.g=null;if(mapId==='colosseum'||MD()==='elem')return;const ST=M.start||[0,0];buildGrid();
+ const R=new Uint8Array(GN*GN),q=fq;let h=0,t=0;const s=gi(ST[0],ST[1]);if(s<0||grid[s])return;R[s]=1;q[t++]=s;
+ while(h<t){const c=q[h++],ci=c%GN,cj=(c/GN)|0;for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){const ni=ci+di,nj=cj+dj;if(ni<0||nj<0||ni>=GN||nj>=GN)continue;const m=nj*GN+ni;if(R[m]||grid[m])continue;R[m]=1;q[t++]=m}}
+ const ok=(x,z)=>{const c=gi(x,z);if(c<0||!R[c]||homeZone(x,z))return false;if(Math.hypot(x-ST[0],z-ST[1])<10||Math.hypot(x-M.chest[0],z-M.chest[1])<7)return false;
+  for(const b of BM)if(Math.hypot(x-b.x,z-b.z)<7)return false;for(let dj=-2;dj<=2;dj++)for(let di=-2;di<=2;di++){const m=gi(x+di,z+dj);if(m<0||grid[m]||!R[m])return false}return true};
+ /* big Metro City: look within 70 m of the start so the forge is not across the map */
+ const big=PEACE(),cx=big?ST[0]:0,cz=big?ST[1]:0,lim=big?70:A-6,cl=v=>Math.max(-A+6,Math.min(A-6,v));let x=0,z=0,f=false;for(let i=0;i<600&&!f;i++){x=Math.round(cl(cx+rand(-lim,lim)));z=Math.round(cl(cz+rand(-lim,lim)));f=ok(x,z)}if(!f)return;
+ FG.x=x;FG.z=z;FG.on=true;addCol(x,z,1.5,1.5,1.3);
+ const g=new THREE.Group();g.position.set(x,0,z);world.add(g);FG.g=g;
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.85,1,.9,TOUCH?8:12),std(0x2a2236,.4,.5));base.position.y=.45;base.castShadow=!TOUCH;base.receiveShadow=true;g.add(base);solids.push(base);
+ const top=new THREE.Mesh(new THREE.BoxGeometry(1.3,.22,.8),std(0x3a3248,.6,.4));top.position.y=1.0;g.add(top);
+ const rune=GLOW.reg(new THREE.MeshBasicMaterial({color:0x9b6bff}),2,false),ring=new THREE.Mesh(new THREE.TorusGeometry(.75,.045,6,TOUCH?20:36),rune);ring.position.y=1.75;g.add(ring);FG.ring=ring;
+ const core=new THREE.Mesh(new THREE.OctahedronGeometry(.22),GLOW.reg(new THREE.MeshBasicMaterial({color:0xd6c2ff}),2.4,false));core.position.y=1.75;g.add(core);FG.core=core;
+ const gs=new THREE.Sprite(new THREE.SpriteMaterial({map:flashT,color:0x9b6bff,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.45}));gs.position.y=1.6;gs.scale.set(3.4,3.4,1);g.add(gs);FG.gs=gs}
+{const o=brewPlace;brewPlace=function(M){const r=o.apply(this,arguments);fgPlace(M);return r}}
+const fgLive=()=>FG.on&&(!PEACE()||ZN.on)&&state==='play';
+
+/* weapon table changes for level l (restored by fgRestore) */
+function fgApply(id,l){const b=FG.base[id]||(FG.base[id]={...W[id]}),d=W[id];FG.lv[id]=l;
+ d.n=b.n+' '+FG_RN[l];if(!b.melee)d.mag=Math.round(b.mag*(1+.25*l));const x=FG_FX[id]&&FG_FX[id][1];if(x)Object.assign(d,x);
+ if(!b.melee){ammoOf[id]=d.mag;resOf[id]=d.mx}fgCamoSet(id)}
+function fgRestore(){for(const id in FG.base){const b=FG.base[id],d=W[id];for(const k of Object.keys(d))if(!(k in b))delete d[k];Object.assign(d,b);fgCamoSet(id,0)}FG.base={};FG.lv={}}
+/* the camo: an additive overlay mesh on every gun part (not the hands), sharing its geometry; removed again on reset */
+function fgCamoSet(id,l=FG.lv[id]||0){const old=FG.ov[id];if(old){for(const o of old)o.parent&&o.parent.remove(o);delete FG.ov[id]}const G0=gunCache[id];if(!G0||!l)return;
+ const ov=[];G0.g.traverse(o=>{if(!o.isMesh||o.userData.hand||o.userData.fgo||!o.geometry||(o.material&&o.material.transparent))return;ov.push(o)});
+ FG.ov[id]=ov.map(o=>{const m=new THREE.Mesh(o.geometry,fgCamo[l]);m.userData.fgo=1;m.scale.setScalar(1.015);m.renderOrder=1;o.add(m);return m})}
+{const o=hand;hand=function(g){const before=new Set();g.traverse(x=>before.add(x));const r=o.apply(this,arguments);g.traverse(x=>{if(!before.has(x))x.userData.hand=1});return r}}
+
+/* E at the forge */
+function fgInfo(){const id=FG.hold;if(id)return FG.ready?[1,`Take back the ${fgName(id)} from the Arcane Forge`]:[0,`Arcane Forge · the ${(FG.base[id]||W[id]).n} is being forged · ${Math.max(0,FG.t).toFixed(1)}s`];
+ const l=FG.lv[cur]||0;if(l>=3)return[0,`Arcane Forge · the ${W[cur].n} is at max level`];const p=TR.on?0:FG_COST[l],fx=FG_FX[cur]?FG_FX[cur][0]:'';
+ return score>=p?[1,`Forge the ${W[cur].n} to level ${FG_RN[l+1]} · ${p?p.toLocaleString('en-US')+' score':'free in Training'}`,`Damage ×${FG_MULT[l+1]} · magazine +${25*(l+1)}% · ${fx}`]:[0,`Arcane Forge · level ${FG_RN[l+1]} needs ${p.toLocaleString('en-US')} score (you have ${score})`]}
+function fgUse(){if(!fgLive())return;if(FG.hold){if(FG.ready)fgTake();else{msg('Still forging',Math.max(0,FG.t).toFixed(1)+'s',1);sfx.empty()}return}
+ const l=FG.lv[cur]||0;if(l>=3){msg('Max level','This weapon is already level III',1.4);sfx.empty();return}
+ const p=TR.on?0:FG_COST[l];if(score<p){msg('Not enough score',`Level ${FG_RN[l+1]} costs ${p.toLocaleString('en-US')}`,1.4);sfx.empty();return}
+ if(reloading>0||ultT>0||swT>0)return;score-=p;FG.hold=cur;FG.t=3;FG.ready=false;lastHud='';
+ const o=inv.find(i=>i!==cur&&(W[i].melee||(ammoOf[i]||0)+(resOf[i]||0)>0))||inv.find(i=>i!==cur);
+ if(o){equip(o);FG.bare=false}else{FG.bare=true;if(G)G.g.visible=false}
+ sfx.fanfare(2);glow(new V3(FG.x,1.6,FG.z),10,.5,FG_COL[l+1]);burst(new V3(FG.x,1.6,FG.z),FG_COL[l+1],TOUCH?8:18,5,.6);msg('ARCANE FORGE',`Forging the ${W[FG.hold].n}…`,1.6)}
+function fgTake(quiet){const id=FG.hold;if(!id)return;FG.hold=null;FG.ready=false;const l=Math.min(3,(FG.lv[id]||0)+1);fgApply(id,l);lastHud='';
+ if(quiet)return;if(inv.includes(id)){if(G&&cur===id){G.g.visible=true}else equip(id)}FG.bare=false;if(G)G.g.visible=true;
+ sfx.fanfare(3);glow(new V3(FG.x,1.6,FG.z),18,.7,FG_COL[l]);burst(new V3(FG.x,1.6,FG.z),FG_COL[l],TOUCH?12:30,8,.8);shake=Math.max(shake,.25);msg(W[id].n.toUpperCase(),`Damage ×${FG_MULT[l]} · ${FG_FX[id]?FG_FX[id][0]:''}`,2.2)}
+
+/* the held gun is away: no firing it, no equipping it */
+{const o=equip;equip=function(id){if(FG.hold&&id===FG.hold&&G){msg('In the Arcane Forge','',1);return}return o.apply(this,arguments)}}
+{const o=fire;fire=function(){if(FG.hold&&cur===FG.hold)return;const s0=shots.length?shots[shots.length-1]:null,r0=rockets.length?rockets[rockets.length-1]:null,r=o.apply(this,arguments);if(FG.lv[cur])fgShot(s0,r0);return r}}
+function fgShot(s0,r0){const id=cur;let i=shots.length-1;for(;i>=0&&shots[i]!==s0;i--){const b=shots[i];if(b.fq)break;b.fq=1;b.fx=id;
+  if(id==='smg'||id==='ar')b.pierce+=2;else if(id==='shotgun')b.burn=Math.max(b.burn,b.dmg*.45);else if(id==='minigun'||id==='sniper'||id==='pistol')b.c.setHex(FG_COL[FG.lv[id]])}
+ if(id==='rocket')for(let j=rockets.length-1;j>=0&&rockets[j]!==r0;j--)rockets[j].cl=1}
+function fgHit(b,z,p,k){const id=b.fx;
+ if(id==='pistol'){burst(p,0xff8a3a,TOUCH?5:10,6,.35);glow(p,3.5,.18,0xff8a3a);tone(140,45,.16,.07,'sawtooth');for(const q of zombies.slice())if(!q.dead&&q!==z&&!(q.rise>0)&&Math.hypot(q.p.x-p.x,q.p.y+q.s-p.y,q.p.z-p.z)<2.2+q.r)hurtZ(q,b.dmg*.5,null,false)}
+ else if(id==='sniper'&&!k){if(z.t.boss)z.qs=Math.max(z.qs||0,1.5);else z.stn=Math.max(z.stn||0,1.8);burst(p,0xbfe8ff,TOUCH?6:14,4,.6);glow(p,4,.3,0x9fd8ff)}
+ else if(id==='minigun'&&!b.rc){const n=stmNear(p,9,new Set([z]));if(n){const c=stmC(n),r=Object.assign({},b,{p:p.clone(),v:c.sub(p).normalize().multiplyScalar(300),o:new V3(),t:0,d:0,dmg:b.dmg*.6,pierce:1,hs:new Set([z]),rc:1,dead:false,c:new THREE.Color(0xffd27a)});shots.push(r)}}}
+/* rocket cluster: 4 bomblets (3 on phones) around the blast */
+function fgCluster(p,dmg){const n=TOUCH?3:4;for(let i=0;i<n;i++){const a=i/n*6.283+rand(-.3,.3),q=new V3(p.x+Math.cos(a)*rand(2.5,4),p.y,p.z+Math.sin(a)*rand(2.5,4));setTimeout(()=>{if(state==='play')explode(q,dmg*.35,2.6)},120+i*90)}}
+/* swords: a void wave on every swing (the Void Sword's own wave at full strength) */
+{const o=meleeHit;meleeHit=function(d){const r=o.apply(this,arguments);if(d&&d.melee&&FG.lv[cur]&&!swHeavy){const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);voidWave(fx,fz,d.dmg*swMult*(cur==='void'?.6:.8),.75,.6,cur==='void')}return r}}
+
+/* tick: forge timer, ring spin, hum, compass marker, camo pulse */
+function fgTick(dt){const live=fgLive();if(FG.g)FG.g.visible=FG.on&&(!PEACE()||ZN.on);nearFg=live&&Math.hypot(P.pos.x-FG.x,P.pos.z-FG.z)<2.6;
+ if(FG.g&&FG.g.visible){FG.ring.rotation.x=Math.PI/2+Math.sin(T*.7)*.3;FG.ring.rotation.z+=dt*(FG.hold?4:1);FG.core.rotation.y+=dt*(FG.hold?6:1.5);FG.core.position.y=1.75+Math.sin(T*2)*.06;FG.gs.material.opacity=.35+.15*Math.sin(T*(FG.hold?9:2.5));
+  const d=Math.hypot(P.pos.x-FG.x,P.pos.z-FG.z);if(d<16&&(FG.hum-=dt)<=0){FG.hum=1.4;const v=.06*(1-d/16);tone(62,60,1.35,v,'sine');tone(124,122,1.2,v*.4,'triangle')}}
+ if(FG.hold){if(!FG.ready&&(FG.t-=dt)<=0){FG.ready=true;lastHud='';sfx.ready();msg('Arcane Forge',`The ${fgName(FG.hold)} is ready · ${TOUCH?'tap the action button':'press '+KN('use')} at the forge`,2);burst(new V3(FG.x,1.8,FG.z),0xffffff,TOUCH?6:14,5,.5)}
+  if(P.hp<=0)fgTake(true)}
+ for(let l=1;l<=3;l++){const m=fgCamo[l];m.opacity=.32+.18*Math.sin(T*3+l*2)}
+ const mk=FG.mk||(FG.mk=(()=>{const e=document.createElement('span');e.id='fgMark';e.textContent='◆';e.style.cssText='position:absolute;top:20px;left:50%;color:#b98bff;font-size:13px;text-shadow:0 0 6px #9b6bff;display:none;pointer-events:none';$('comp').appendChild(e);return e})());
+ if(live){const hd=-P.yaw*180/Math.PI,br=Math.atan2(FG.x-P.pos.x,-(FG.z-P.pos.z))*180/Math.PI;let rel=((br-hd)%360+540)%360-180;const vis=Math.abs(rel)<70;mk.style.display=vis?'':'none';if(vis)mk.style.transform=`translateX(${(rel*COMPK-6).toFixed(1)}px)`}else mk.style.display='none'}
+{const o=stmTick;stmTick=function(dt){const r=o.apply(this,arguments);fgTick(dt);return r}}
+/* match end, death and leaving the map: a gun still inside comes back upgraded; a new match (reset) clears every upgrade */
+{const o=gameOver;gameOver=function(){fgTake(true);return o.apply(this,arguments)}}
+{const o=reset;reset=function(){fgTake(true);FG.bare=false;fgRestore();FG.hold=null;return o.apply(this,arguments)}}
+{const o=clearWorld;clearWorld=function(){if(FG.hold)fgTake(true);return o.apply(this,arguments)}}
+/* for developers: forge state, walk to the forge, set the score */
+window.__duskForge={st:()=>({on:FG.on,x:FG.x,z:FG.z,near:nearFg,hold:FG.hold,ready:FG.ready,t:+FG.t.toFixed(2),lv:{...FG.lv},cur,name:W[cur].n,mag:W[cur].mag,ammo:ammoOf[cur],res:resOf[cur],score,mult:+wMult(cur).toFixed(3),ov:Object.fromEntries(Object.entries(FG.ov).map(([k,v])=>[k,v.length])),vis:G?G.g.visible:null,prompt:nearFg?fgInfo()[1]:''}),
+ go:()=>{P.pos.x=FG.x+1.6;P.pos.z=FG.z;return nearFg},score:n=>{score=n;lastHud='';return score},give:id=>{if(!inv.includes(id))inv.push(id);equip(id);return cur}};
 /* ---------- Higgsfield art & announcer (generated assets, loaded from Higgsfield's CDN; everything falls back silently if offline) ---------- */
 const HF={title:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094226_51ccfab9-7338-454e-9a5f-7bcb3a073632.png',
  maps:{desert:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094225_371bff71-b315-4235-b34f-49eeac58703e.png',city:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094224_f41b5115-40dd-4677-a933-15624ba0bbb9.png',hospital:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094228_57b18861-d8c5-489a-9356-2f602eea2d5d.png',port:'https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_094222_f4e51b9a-6e78-46b6-adb1-73232d110aa4.png'},
@@ -7072,7 +7169,7 @@ addEventListener('keydown',e=>{keys[e.code]=true;if(state==='gacha'){if(e.code==
  const n=/^Digit([1-8])$/.exec(e.code);if(n&&inv[n[1]-1])equip(inv[n[1]-1]);
  if(e.code===KB.jump){jumpQ=true;e.preventDefault()}if(e.code==='KeyN')skipWave();if(e.code==='Backspace'&&TUT.on){e.preventDefault();tutEnd(true)}if(e.code===KB.pause||(e.code==='Escape'&&!locked))pause()});
 /* one interaction, the same order the prompt and the touch button show */
-function interact(){if(nearBrew>=0)brewBuy(nearBrew);else if(nearGen>=0)portUse(nearGen);else if(nearHome)homeUse();else if(nearNpc)npcTalk();else if(nearChest)openChest()}
+function interact(){if(nearBrew>=0)brewBuy(nearBrew);else if(nearGen>=0)portUse(nearGen);else if(nearHome)homeUse();else if(nearNpc)npcTalk();else if(nearFg)fgUse();else if(nearChest)openChest()}
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('wheel',e=>{if(state!=='play')return;if(adsB>.5&&W[cur].scope)zlIdx=clamp(zlIdx+(e.deltaY>0?-1:1),0,SZ.length-1);else if(inv.length>1)cycle(e.deltaY>0?1:-1)},{passive:true});
 cvs.addEventListener('mousedown',e=>{if(state!=='play'||TOUCH)return;if(!locked)lockOn();if(e.button===0)mouseDown=true;if(e.button===2)adsHeld=true});
