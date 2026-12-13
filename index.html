@@ -2226,9 +2226,10 @@ function metroBuild(){cpClear();MAPS.metro.cars=[];const tlLamps=[],tlNodes=[];l
   /* ground floor: four back-to-back slot islands, the bar, the cashier */
   {const L=LV[0],CC=[0x8a1a2a,0x1a3a8a,0x6a1a8a,0x1a6a4a],TC=[0xffd24a,0xff5a8a,0x5ad8ff,0x9aff6a];
    let i=0;for(const b0 of[-2.6,2.6])for(const a of[-2.6,-.8,1,2.8]){slot(L,a,b0-.33,-1,CC[i%4],0x9fe8ff,TC[i%4],'slot');slot(L,a,b0+.33,1,CC[(i+2)%4],0x9fe8ff,TC[(i+1)%4],'slot');i++}
-   cb(5,5.6,L,L+1.1,-3,3.6,0x4a2a1a,{top:0x2a1a10,solid:1});cb(I-.3,I-.02,L+1.2,L+2.7,-2.8,3.4,0x2a1a10);
-   for(let k=0;k<14;k++)for(const y of[1.25,1.95])cb(I-.25,I-.12,L+y,L+y+.42,-2.6+k*.42,-2.45+k*.42,[0x3a8a4a,0xc8a040,0x8a2a2a,0xe8e8f0][(k+(y>1.5?1:0))%4]);
-   for(const z of[-2.2,-.8,.6,2])cb(4.35,4.75,L,L+.7,z-.2,z+.2,0xa0142a,{solid:1});
+   /* the Casino Bar: counter, back bar and stools from the prop kit; the solid boxes stay as they were (not drawn) */
+   cb(5,5.6,L,L+1.1,-3,3.6,0x4a2a1a,{top:0x2a1a10,solid:1,hide:1});
+   for(const z of[-2.2,-.8,.6,2])cb(4.35,4.75,L,L+.7,z-.2,z+.2,0xa0142a,{solid:1,hide:1});
+   cpBar(L,X+5.3,Z+.3,-Math.PI/2,6.6,false,I-5.3,[-2.2,-.8,.6,2].map(z=>[X+4.55,Z+z]));
    cb(-I,-4.6,L,L+1.1,5,I,0x2a2a2a,{top:GOLD,solid:1});for(let k=0;k<8;k++)cb(-4.65,-4.6,L+1.1,L+2.6,5.1+k*.3,5.14+k*.3,GOLD);
    CAS.spots.push({k:'cash',x:X-3.7,z:Z+6.2,y:L});sign('CASHIER · CHIPS',3.4,.7,512,106,'bold 54px Georgia,serif',-6,2.9,I-.05,Math.PI);
    npc(-6.3,2.6,Math.PI/2,L,'dealer',['Welcome to the Grand Casino!','Good evening!'],['Slots are on this floor, the tables are upstairs.','The VIP lounge with the Wheel of Fortune is on the top floor.','Take the elevator in the corner, or the stairs.','Please play responsibly.','Try a cocktail at the bar.']);
@@ -2242,8 +2243,10 @@ function metroBuild(){cpClear();MAPS.metro.cars=[];const tlLamps=[],tlNodes=[];l
   /* 2nd floor: VIP lounge with the Wheel of Fortune, gold high-stakes slots and a VIP bar */
   {const L=LV[2];cb(I-.12,I-.02,L+.3,L+4.3,-1.5,2.7,0x2a1a10);cb(I-.32,I-.12,L+4.02,L+4.32,.45,.75,0xffd24a);CAS.spots.push({k:'wheel',x:X+5.1,z:Z+.6,y:L});
    [-4.6,-3.2,-1.8,-.4].forEach((a,k)=>slot(L,a,-I+.33,1,0xb8902a,0xffe7a0,[0xffffff,0xff5a8a,0x5ad8ff,0xffd24a][k],'vip'));
-   cb(-6,-5.4,L,L+1.1,-3,3,0x3a1a4a,{top:0x1a0a24,solid:1});cb(-I+.02,-I+.3,L+1.2,L+2.7,-2.8,2.8,0x1a0a24);for(let k=0;k<13;k++)cb(-I+.12,-I+.25,L+1.25,L+1.67,-2.6+k*.42,-2.45+k*.42,[0xe8e8f0,0xc8a040,0x8a2a2a][k%3]);
-   for(const z of[-2,-.6,.8,2.2])cb(-5.1,-4.7,L,L+.7,z-.2,z+.2,0x6a2a9a,{solid:1});
+   /* the VIP bar from the prop kit (solid boxes kept, not drawn) */
+   cb(-6,-5.4,L,L+1.1,-3,3,0x3a1a4a,{top:0x1a0a24,solid:1,hide:1});
+   for(const z of[-2,-.6,.8,2.2])cb(-5.1,-4.7,L,L+.7,z-.2,z+.2,0x6a2a9a,{solid:1,hide:1});
+   cpBar(L,X-5.7,Z,Math.PI/2,6,true,I-5.7,[-2,-.6,.8,2.2].map(z=>[X-4.9,Z+z]));
    npc(-6.8,0,Math.PI/2,L,'bar',['Welcome to the VIP bar.'],['Champagne?']);
    for(const b of[2.2,4.6])cb(.7,2.9,L,L+.45,b-.4,b+.4,0x5a2a8a,{solid:1});cb(1.3,2.3,L,L+.4,3.1,3.7,GOLD,{solid:1})}
   const cm=new THREE.Mesh(inGeo(CA,true),INM||(INM=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})));world.add(cm);solids.push(cm);
@@ -2349,7 +2352,7 @@ MAPS.metro={name:'Metro City',A:100,peace:true,clouds:1,exposure:1.02,sunDir:MSU
    build.js keeps the solid collision boxes and calls the builders; cpFlush makes the meshes once the casino is built.
    cpTick animates only while the player is inside the casino, and only the props on the player's floor.
    cpClear frees everything when Metro City is rebuilt. Phones (TOUCH) get a simpler version of every prop. ---------- */
-const CP={live:{geo:0,tex:0,mat:0},tag:'',bud:{},R:null,seen:new WeakSet(),g:[],tick:[],geo:{},mat:{},tex:{},n:{},S:[],B:new Map(),I:new Map(),im:{},nt:0,at:0,tmp:new THREE.Matrix4(),tc:new THREE.Color()};
+const CP={live:{geo:0,tex:0,mat:0},tag:'',bud:{},R:null,bars:[],seen:new WeakSet(),g:[],tick:[],geo:{},mat:{},tex:{},n:{},S:[],B:new Map(),I:new Map(),im:{},nt:0,at:0,tmp:new THREE.Matrix4(),tc:new THREE.Color()};
 const cpGeo=(k,make)=>CP.geo[k]||(CP.geo[k]=make()),cpMat=(k,make)=>CP.mat[k]||(CP.mat[k]=make()),cpTex=(k,make)=>CP.tex[k]||(CP.tex[k]=make());
 function cpAdd(o){o.castShadow=o.receiveShadow=false;world.add(o);CP.g.push(o);return o}
 /* lit material with the emissive floor (0.1 of the look spec); vc = per-vertex colour, which the emissive floor follows too */
@@ -2396,7 +2399,7 @@ function cpFlush(){for(const[k,e]of CP.B){const o=cpAdd(new THREE.Mesh(cpMerge(e
 function cpClear(){for(const o of CP.g){if(o.parent)o.parent.remove(o);const k=solids.indexOf(o);if(k>=0)solids.splice(k,1);if(o.isInstancedMesh)o.dispatchEvent({type:'dispose'});if(o.geometry)o.geometry.dispose()}
  const dg=g=>{if(!g)return;if(g.isBufferGeometry)g.dispose();else for(const k in g)dg(g[k])};dg(CP.geo);for(const k in CP.tex)CP.tex[k].dispose();
  for(const k in CP.mat){const m=CP.mat[k];m.dispose();const i=RFL.list.findIndex(e=>e[0]===m);if(i>=0)RFL.list.splice(i,1)}
- CP.g.length=CP.S.length=CP.tick.length=0;CP.R=null;CP.bud={};CP.tag='';CP.geo={};CP.mat={};CP.tex={};CP.n={};CP.im={};CP.B.clear();CP.I.clear();CP.at=0}
+ CP.g.length=CP.S.length=CP.tick.length=CP.bars.length=0;CP.R=null;CP.bud={};CP.tag='';CP.geo={};CP.mat={};CP.tex={};CP.n={};CP.im={};CP.B.clear();CP.I.clear();CP.at=0}
 /* a new run (clearWorld) keeps the map: finish any spin at once so nothing is left mid-motion */
 function cpStop(){for(const s of CP.S)if(s.sp){s.sp.t0=-1e9;s.fx=null}if(CP.R&&CP.R.sp)CP.R.sp.t0=-1e9}
 {const o=clearWorld;clearWorld=function(){cpStop();return o.apply(this,arguments)}}
@@ -2697,10 +2700,105 @@ function cpBJ(L,x,z,yaw,n=0){const G=cpBJGeo(),D=!TOUCH,M=mtx(x,L,z,0,yaw),put=(
  BJ_TH.forEach((t,s)=>{if(!D&&s!==2)return;const[sx,sz]=BJ_SEAT(t,.64),b=Math.PI/2-t;card((s+n)%4,sx-.01,sz,b+.14,.785);card((s*3+n+2)%4,sx+.01,sz+.015,b-.14,.786)});
  if(D)for(const s of n?[1,3,4]:[0,2,3]){const[sx,sz]=BJ_SEAT(BJ_TH[s],.82);cpChips(M,sx,.782,sz,3+(s*5+n)%8,CHIPC[(s+n)%5])}
  CP.tag='';return{table:n}}
+/* ---------- upholstery and bars (look spec 4) ---------- */
+/* upholstery (leather, velvet, satin): Lambert tinted by vertex colour. As with the felt, the lit part is kept low and the
+   colour comes mostly from the emissive floor, so the noon sun does not wash it pale and it does not go black at night */
+function cpUph(k,tex){return cpMat(k,()=>{const g=v=>new THREE.Color(v,v,v),m=new THREE.MeshLambertMaterial({color:g(.26),vertexColors:true,map:tex||null,emissive:g(TOUCH?.62:.58),emissiveMap:tex||null});
+ m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('vec3 totalEmissiveRadiance = emissive;','vec3 totalEmissiveRadiance = emissive * vColor;')};m.userData.obc=1;/* the desktop PBR swap keeps the shader change */return m})}
+/* diamond tufting in greys (tinted by the vertex colour): repeats every 0.6 m on extruded faces, whose uv is in metres */
+function cpTuftTex(){return cpTex('tuft',()=>{const S=TOUCH?128:256,k=S/256,[c,g]=cpCan(S,S);g.scale(k,k);const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#e6e6e6');gr.addColorStop(1,'#c4c4c4');g.fillStyle=gr;g.fillRect(0,0,256,256);
+ g.strokeStyle='rgba(0,0,0,.3)';g.lineWidth=2;for(let d=-256;d<=512;d+=64){g.beginPath();g.moveTo(d,0);g.lineTo(d+256,256);g.moveTo(d,256);g.lineTo(d+256,0);g.stroke()}
+ for(let y=0;y<=256;y+=32)for(let x=(y/32)%2?32:0;x<=256;x+=64){g.fillStyle='rgba(0,0,0,.5)';g.beginPath();g.arc(x,y,4,0,7);g.fill();g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.arc(x-1,y-1,1.5,0,7);g.fill()}
+ const t=cpCT(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/.6,1/.6);return t})}
+/* back-bar mirror: Casino in the top half, VIP in the bottom half. Dark glass, a warm glow behind each shelf, faint tile lines */
+function cpMirrorTex(){return cpTex('mirror',()=>{const[c,g]=cpCan(256,512);
+ [['#2a1a10',0],['#1a0a24',256]].forEach(([base,y0])=>{g.fillStyle=base;g.fillRect(0,y0,256,256);g.save();g.beginPath();g.rect(0,y0,256,256);g.clip();g.filter='blur(14px)';
+  for(const f of[.2,.53,.86]){g.fillStyle='rgba(106,64,32,.85)';g.fillRect(-20,y0+256*(1-f)-22,296,44)}g.filter='none';
+  g.strokeStyle='rgba(138,106,64,.45)';g.lineWidth=1;for(let x=0;x<=256;x+=25.6){g.beginPath();g.moveTo(x+.5,y0);g.lineTo(x+.5,y0+256);g.stroke()}for(const y of[1,128,255]){g.beginPath();g.moveTo(0,y0+y+.5);g.lineTo(256,y0+y+.5);g.stroke()}g.restore()});
+ return cpCT(c)})}
+/* neon signs: Cocktails (pink) on top, Champagne (gold) below; transparent, three passes (wide glow, glow, sharp core) */
+function cpNeonTex(){return cpTex('neon',()=>{const W=TOUCH?256:512,k=W/512,[c,g]=cpCan(W,288*k);g.scale(k,k);g.font='italic bold 84px Georgia,serif';g.textAlign='center';g.textBaseline='middle';
+ [['Cocktails','#ff3a6a','#ffe6f0',72],['Champagne','#ffd24a','#fff6d0',216]].forEach(([t,col,core,y])=>{
+  if(!TOUCH){g.shadowColor=col;g.shadowBlur=24;g.globalAlpha=.6;g.fillStyle=col;g.fillText(t,256,y);g.globalAlpha=1}
+  g.shadowColor=col;g.shadowBlur=8;g.fillStyle=col;g.fillText(t,256,y);g.shadowBlur=0;g.lineWidth=4;g.strokeStyle=core;g.strokeText(t,256,y)});return cpCT(c)})}
+/* bottle: a lathe with vertex shading (darker base, bright shoulder, darker neck); the instance colour tints it */
+const BAR_BOT=[[0,0],[.042,0],[.043,.20],[.040,.23],[.020,.27],[.014,.29],[.014,.34],[.017,.36],[0,.36]],
+ BAR_BOT_P=[[0,0],[.043,0],[.043,.20],[.020,.27],[.014,.29],[.017,.36],[0,.36]],
+ BAR_COL=[[0x3a8a4a,0xc8a040,0x8a2a2a,0xe8e8f0,0x5a3a1a,0x2a5ad0],[0xe8e8f0,0xc8a040,0x8a2a2a,0x1a3a1a]];
+function cpBarGeo(){return cpGeo('bar',()=>{const D=!TOUCH,o={},V2=THREE.Vector2,lp=q=>q.map(([r,y])=>new V2(r,y));
+ {const g=new THREE.LatheGeometry(lp(D?BAR_BOT:BAR_BOT_P),D?10:6),P=g.attributes.position,C=new Float32Array(P.count*3);
+  for(let i=0;i<P.count;i++){const y=P.getY(i),l=y<.23?.55+.45*y/.23:.8;C[i*3]=C[i*3+1]=C[i*3+2]=l}g.setAttribute('color',new THREE.BufferAttribute(C,3));o.bottle=g}
+ o.cap=new THREE.CylinderGeometry(.018,.018,.03,6,1,true).translate(0,.35,0);
+ /* stool: base, column, foot ring, seat, piping (phones: base, column and seat) */
+ o.sBase=new THREE.LatheGeometry(lp([[0,0],[.19,0],[.19,.015],[.16,.03],[.05,.045],[0,.045]]),D?12:8);
+ o.sCol=new THREE.CylinderGeometry(.028,.028,.575,D?8:6,1,true).translate(0,.3325,0);
+ o.sSeat=new THREE.LatheGeometry(lp([[0,.60],[.17,.60],[.195,.62],[.20,.66],[.185,.695],[.12,.705],[0,.705]]),D?16:10);
+ if(D){o.sRing=new THREE.TorusGeometry(.15,.012,4,12).rotateX(Math.PI/2).translate(0,.26,0);o.sPipe=new THREE.TorusGeometry(.198,.008,4,16).rotateX(Math.PI/2).translate(0,.64,0)}
+ /* counter top: a bullnose front (r 0.03) drawn in (z, y) and run along x */
+ {const p=[[-.32,1.04],[.31,1.04]];for(let i=1;i<8;i++){const a=-Math.PI/2+i*Math.PI/8;p.push([.31+Math.cos(a)*.03,1.07+Math.sin(a)*.03])}p.push([.31,1.10],[-.32,1.10]);o.topPro=p}
+ /* beer taps: column, crossbar, three handles, drip tray */
+ o.tapCol=new THREE.CylinderGeometry(.04,.04,.28,10).translate(0,1.24,0);o.tapBar=new THREE.CylinderGeometry(.025,.025,.36,10).rotateZ(Math.PI/2).translate(0,1.36,0);
+ o.spout=new THREE.CylinderGeometry(.008,.008,.06,6).translate(0,1.32,-.03);
+ o.handle=new THREE.LatheGeometry(lp([[0,0],[.012,0],[.018,.085],[.018,.10],[0,.10]]),8).translate(0,1.385,0);o.tray=new THREE.BoxGeometry(.40,.02,.10).translate(0,1.11,-.10);
+ /* ice bucket, flute, lowball */
+ o.bucket=new THREE.LatheGeometry(lp([[0,0],[.085,0],[.095,.18],[.10,.19],[0,.19]]),D?16:8);
+ o.flute=new THREE.LatheGeometry(lp([[.03,0],[.005,.01],[.004,.08],[.025,.11],[.03,.20]]),12);
+ o.lowball=cpMerge([[new THREE.CylinderGeometry(.035,.035,.08,12,1,true),mtx(0,.04,0)],[new THREE.CircleGeometry(.035,12).rotateX(-Math.PI/2),mtx(0,.005,0)]]);
+ return o})}
+/* the panel / plane geometries depend on the counter length */
+const cpBarLen=(Lc,wall)=>cpGeo('bar'+Lc,()=>{const D=!TOUCH,o={},Lp=Lc-.4,zw=-wall+.05;
+ o.body=new THREE.BoxGeometry(Lc,.96,.56).translate(0,.54,-.02);o.kick=new THREE.BoxGeometry(Lc,.06,.52).translate(0,.03,-.04);
+ o.top=cpProfX(BAR_TOP(),Lc+.04,0,1);o.edge=new THREE.BoxGeometry(Lc+.04,.02,.012).translate(0,1.03,.336);
+ const n=Math.round(Lc/.6),pw=Lc/n;o.panels=[];o.pil=[];
+ if(D){for(let i=0;i<n;i++)o.panels.push(cpRBox(pw-.1,.62,.015,.006,1).translate(-Lc/2+(i+.5)*pw,.53,.2675));for(let i=0;i<=n;i++)o.pil.push(new THREE.BoxGeometry(.04,.80,.02).translate(-Lc/2+i*pw+(i===0?.02:i===n?-.02:0),.52,.275))}
+ else o.panels.push(cpUV(new THREE.PlaneGeometry(Lc-.04,.66),0,Lc-.04,0,.66).translate(0,.53,.261));
+ o.rail=new THREE.CylinderGeometry(.022,.022,Lc-.3,10).rotateZ(Math.PI/2).translate(0,.18,.38);o.brk=[];
+ const nb=Math.max(2,Math.round((Lc-.3)/1.2)+1);for(let i=0;i<nb;i++)o.brk.push(new THREE.CylinderGeometry(.012,.012,.12,6).rotateX(Math.PI/2).translate(-(Lc-.5)/2+i*(Lc-.5)/(nb-1),.18,.32));
+ /* back bar against the wall */
+ o.mirror=[0,1].map(v=>cpUV(new THREE.PlaneGeometry(Lp,1.5),0,1,v?0:.5,v?.5:1).translate(0,1.95,zw));
+ o.shelf=[];o.led=[];for(const y of BAR_SH.slice(0,D?3:2)){o.shelf.push(new THREE.BoxGeometry(Lp,.015,.24).translate(0,1.2+y,zw+.12));o.led.push(new THREE.BoxGeometry(Lp,.012,.012).translate(0,1.2+y-.0135,zw+.234))}
+ o.up=[];const nu=Math.max(2,Math.round(Lp/2)+1);for(let i=0;i<nu;i++)o.up.push(new THREE.BoxGeometry(.03,1.5,.03).translate(-Lp/2+.015+i*(Lp-.03)/(nu-1),1.95,zw+.25));
+ o.brace=new THREE.BoxGeometry(Lp,.03,.03).translate(0,2.7,zw+.25);
+ o.sign=[0,1].map(v=>cpUV(new THREE.PlaneGeometry(1.6,.45),0,1,v?0:.5,v?.5:1).translate(0,3.1,zw+.01));return o});
+const BAR_SH=[.03,.52,1.01],BAR_TOP=()=>cpGeo('bar').topPro;
+/* one bar. x, z: world centre of the counter's collision box; yaw: the customer side faces local +z (Casino -π/2, VIP +π/2);
+   len: counter length; wall: distance from the counter centre to the wall behind the bartender; stools: [[x, z]] world centres */
+function cpBar(L,x,z,yaw,len,vip,wall,stools){const G=cpBarGeo(),B=cpBarLen(len,wall),D=!TOUCH,M=mtx(x,L,z,0,yaw),put=(k,m,g,c,sol)=>cpPart(k,m,g,M,c,sol);CP.n.bar=(CP.n.bar||0)+1;CP.tag='bar';
+ const gold=cpPal('gold'),chrome=cpPal('chrome'),metal=vip?gold:chrome,metK=vip?'gold':'chrome',zw=-wall+.05,glass=cpGlassMat();
+ put(vip?'plum':'wood',vip?cpLit('plum',0x3a1a4a,{r:.4}):cpWood(),B.body,null,1);if(D)put('lacq',cpPal('lacq'),B.kick);
+ put('bartop',cpLit('bartop',0x3a2014,{r:.35,env:.35,m:.05}),B.top,null,1);put('gold',gold,B.edge);
+ const tuft=cpUph('uphT',cpTuftTex()),pc=new THREE.Color(vip?0x5a2a8a:0x8a0f1e);for(const q of B.panels)put('uphT',tuft,q,pc);for(const q of B.pil)put('gold',gold,q);
+ put('gold',gold,B.rail);for(const q of B.brk)put('gold',gold,q);
+ const at=(dx,dy,dz,rx,ry,rz,sc)=>M.clone().multiply(mtx(dx,dy,dz,rx,ry,rz,sc,sc,sc));
+ if(!vip){/* beer taps at local x 0.6 */const tx=.6,hm=cpMat('tapH',()=>new THREE.MeshBasicMaterial({vertexColors:true}));
+  for(const q of[G.tapCol,G.tapBar,G.tray])cpPart('chrome',chrome,q,at(tx,0,0));
+  [0xc01a2a,0xc9a046,0x2a2224].forEach((c,i)=>{cpPart('tapH',hm,G.handle,at(tx+(i-1)*.12,0,0),new THREE.Color(c));cpPart('chrome',chrome,G.spout,at(tx+(i-1)*.12,0,0))})}
+ const bm=cpMat('bottle',()=>new THREE.MeshBasicMaterial({vertexColors:true})),cm=cpMat('cap',()=>new THREE.MeshBasicMaterial({color:0xffffff}));
+ if(vip){/* champagne on ice at local x -0.8, and two flutes (desktop) */const bx=-.8,bt=mtx(bx,1.13,.05,.35,0,0,1.1,1.1,1.1);cpPart('chrome',chrome,G.bucket,at(bx,1.10,.05));
+  cpInst('bottle',G.bottle,bm,CP.tmp.copy(M).multiply(bt),0x1a3a1a);if(D){cpInst('cap',G.cap,cm,CP.tmp.copy(M).multiply(bt),0xffd24a);for(const fx of[-.5,-.4])cpPart('glass',glass,G.flute,at(fx,1.10,.12))}}
+ else if(D)for(const[gx,gz]of[[-1.6,.14],[-1.45,.1],[2.1,.12]])cpPart('glass',glass,G.lowball,at(gx,1.10,gz));
+ /* the back bar: mirror, glass shelves with LED strips, gold uprights, bottles, the neon sign */
+ put('mirror',cpMat('mirror',()=>new THREE.MeshBasicMaterial({map:cpMirrorTex()})),B.mirror[vip?1:0]);
+ for(const q of B.shelf)put('shelf',cpMat('shelf',()=>new THREE.MeshBasicMaterial({color:0xbfe8ff,transparent:true,opacity:.3,depthWrite:false})),q);
+ for(const q of B.led)put('led',cpGlow('led',0xffb050,2.2),q);for(const q of B.up)put('gold',gold,q);put('gold',gold,B.brace);
+ put('neon',cpGlow('neon',0xffffff,2.2,{map:cpNeonTex(),transparent:true,alphaTest:.05,depthWrite:false}),B.sign[vip?1:0]);
+ const rows=vip?[13,10]:[14,14,10],pal=BAR_COL[vip?1:0];let ci=0;
+ rows.forEach((n,r)=>{if(r>=(D?3:vip?1:2))return;for(let k=0;k<n;k++){const c=pal[(k+r*2)%pal.length];ci++;if(!D&&k%2)continue;const s=.85+Math.random()*.3,bxp=(k-(n-1)/2)*.42+(Math.random()-.5)*.12,m=mtx(bxp,1.2+BAR_SH[r]+.0075,zw+.12,0,Math.random()*6,0,1,s,1);
+  cpInst('bottle',G.bottle,bm,CP.tmp.copy(M).multiply(m),c);if(D)cpInst('cap',G.cap,cm,CP.tmp.copy(M).multiply(m),k%2?0xd8dce4:0xffd24a)}});
+ /* stools */
+ const seat=cpUph('uph'),sc=new THREE.Color(vip?0x6a2a9a:0xa0142a);
+ for(const[sx,sz]of stools){const S=mtx(sx,L,sz);cpPart(metK,metal,G.sBase,S);cpPart(metK,metal,G.sCol,S);cpPart('uph',seat,G.sSeat,S,sc,1);if(G.sRing){cpPart(metK,metal,G.sRing,S);cpPart('gold',gold,G.sPipe,S)}}
+ CP.bars.push({L,vip,nx:3+Math.random()*5});CP.tag='';return{bar:vip?'vip':'casino'}}
+/* a glowing material's colour scaled by f (on top of the night GLOW boost) */
+function cpGlowSet(m,f){const o=m._gl||(m._gl=GLOW.l.find(e=>e.m===m));if(!o)return;const c=o.e?m.emissive:m.color;c.copy(o.c).multiplyScalar(f*(GLOW.on?o.k:1))}
+/* bars: the neon sign flickers now and then, the shelf LEDs breathe (desktop) */
+function cpBarTick(b,now){const n=CP.mat.neon,l=CP.mat.led;if(l)cpGlowSet(l,.925+.075*Math.sin(now*Math.PI/2));
+ if(n){if(now>b.nx+.2)b.nx=now+6+Math.random()*4;const e=now-b.nx;cpGlowSet(n,e>=0&&(e<.06||(e>=.1&&e<.18))?.12:1)}}
 /* ---------- the casino tick: only inside the casino, only the player's floor ---------- */
 function cpTick(dt){if(CAS.fl<0||!CP.S.length||mapId!=='metro')return;CP.nt++;const now=performance.now()/1000,Lf=CASL[CAS.fl],D=!TOUCH,I=CP.im,c=CP.tc;
  let rd=0,ld=0,cd=0,bd=0,bt=0;
  if(CP.R&&Math.abs(CP.R.L-Lf)<.5)cpRoulTick(CP.R,dt,now);
+ if(D)for(const b of CP.bars)if(Math.abs(b.L-Lf)<.5)cpBarTick(b,now);
  for(const s of CP.S){if(Math.abs(s.L-Lf)>.5)continue;const sp=s.sp;
   if(sp){const e=now-sp.t0;let done=true;
    for(let k=0;k<3;k++){const tk=sp.tk[k],tb=tk-.28;let a;
@@ -2732,6 +2830,7 @@ window.__duskCasino={
  spots:()=>CAS.spots.map(q=>[q.k,+q.x.toFixed(3),+q.z.toFixed(3),+q.y.toFixed(3)]),
  ints:()=>INT.filter(o=>CAS.x!=null&&Math.abs(o.x-CAS.x)<8&&Math.abs(o.z-CAS.z)<8).map(o=>[o.kind,+o.x.toFixed(3),+o.z.toFixed(3),+o.y.toFixed(3),+o.yaw.toFixed(3)]),
  solids:()=>boxes.filter(b=>CAS.x!=null&&b.x0>CAS.x-8.6&&b.x1<CAS.x+8.6&&b.z0>CAS.z-8.6&&b.z1<CAS.z+8.6).map(b=>[b.x0,b.x1,b.z0,b.z1,b.y0,b.top].map(v=>+v.toFixed(3))),
+ inst:k=>CP.im[k]?CP.im[k].count:0,
  ticks:()=>{const n=CP.nt;CP.nt=0;return n},
  mem:()=>({geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures}),
  draws:()=>({calls:renderer.info.render.calls,tris:renderer.info.render.triangles}),

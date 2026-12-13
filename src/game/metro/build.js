@@ -102,9 +102,10 @@ function metroBuild(){cpClear();MAPS.metro.cars=[];const tlLamps=[],tlNodes=[];l
   /* ground floor: four back-to-back slot islands, the bar, the cashier */
   {const L=LV[0],CC=[0x8a1a2a,0x1a3a8a,0x6a1a8a,0x1a6a4a],TC=[0xffd24a,0xff5a8a,0x5ad8ff,0x9aff6a];
    let i=0;for(const b0 of[-2.6,2.6])for(const a of[-2.6,-.8,1,2.8]){slot(L,a,b0-.33,-1,CC[i%4],0x9fe8ff,TC[i%4],'slot');slot(L,a,b0+.33,1,CC[(i+2)%4],0x9fe8ff,TC[(i+1)%4],'slot');i++}
-   cb(5,5.6,L,L+1.1,-3,3.6,0x4a2a1a,{top:0x2a1a10,solid:1});cb(I-.3,I-.02,L+1.2,L+2.7,-2.8,3.4,0x2a1a10);
-   for(let k=0;k<14;k++)for(const y of[1.25,1.95])cb(I-.25,I-.12,L+y,L+y+.42,-2.6+k*.42,-2.45+k*.42,[0x3a8a4a,0xc8a040,0x8a2a2a,0xe8e8f0][(k+(y>1.5?1:0))%4]);
-   for(const z of[-2.2,-.8,.6,2])cb(4.35,4.75,L,L+.7,z-.2,z+.2,0xa0142a,{solid:1});
+   /* the Casino Bar: counter, back bar and stools from the prop kit; the solid boxes stay as they were (not drawn) */
+   cb(5,5.6,L,L+1.1,-3,3.6,0x4a2a1a,{top:0x2a1a10,solid:1,hide:1});
+   for(const z of[-2.2,-.8,.6,2])cb(4.35,4.75,L,L+.7,z-.2,z+.2,0xa0142a,{solid:1,hide:1});
+   cpBar(L,X+5.3,Z+.3,-Math.PI/2,6.6,false,I-5.3,[-2.2,-.8,.6,2].map(z=>[X+4.55,Z+z]));
    cb(-I,-4.6,L,L+1.1,5,I,0x2a2a2a,{top:GOLD,solid:1});for(let k=0;k<8;k++)cb(-4.65,-4.6,L+1.1,L+2.6,5.1+k*.3,5.14+k*.3,GOLD);
    CAS.spots.push({k:'cash',x:X-3.7,z:Z+6.2,y:L});sign('CASHIER · CHIPS',3.4,.7,512,106,'bold 54px Georgia,serif',-6,2.9,I-.05,Math.PI);
    npc(-6.3,2.6,Math.PI/2,L,'dealer',['Welcome to the Grand Casino!','Good evening!'],['Slots are on this floor, the tables are upstairs.','The VIP lounge with the Wheel of Fortune is on the top floor.','Take the elevator in the corner, or the stairs.','Please play responsibly.','Try a cocktail at the bar.']);
@@ -118,8 +119,10 @@ function metroBuild(){cpClear();MAPS.metro.cars=[];const tlLamps=[],tlNodes=[];l
   /* 2nd floor: VIP lounge with the Wheel of Fortune, gold high-stakes slots and a VIP bar */
   {const L=LV[2];cb(I-.12,I-.02,L+.3,L+4.3,-1.5,2.7,0x2a1a10);cb(I-.32,I-.12,L+4.02,L+4.32,.45,.75,0xffd24a);CAS.spots.push({k:'wheel',x:X+5.1,z:Z+.6,y:L});
    [-4.6,-3.2,-1.8,-.4].forEach((a,k)=>slot(L,a,-I+.33,1,0xb8902a,0xffe7a0,[0xffffff,0xff5a8a,0x5ad8ff,0xffd24a][k],'vip'));
-   cb(-6,-5.4,L,L+1.1,-3,3,0x3a1a4a,{top:0x1a0a24,solid:1});cb(-I+.02,-I+.3,L+1.2,L+2.7,-2.8,2.8,0x1a0a24);for(let k=0;k<13;k++)cb(-I+.12,-I+.25,L+1.25,L+1.67,-2.6+k*.42,-2.45+k*.42,[0xe8e8f0,0xc8a040,0x8a2a2a][k%3]);
-   for(const z of[-2,-.6,.8,2.2])cb(-5.1,-4.7,L,L+.7,z-.2,z+.2,0x6a2a9a,{solid:1});
+   /* the VIP bar from the prop kit (solid boxes kept, not drawn) */
+   cb(-6,-5.4,L,L+1.1,-3,3,0x3a1a4a,{top:0x1a0a24,solid:1,hide:1});
+   for(const z of[-2,-.6,.8,2.2])cb(-5.1,-4.7,L,L+.7,z-.2,z+.2,0x6a2a9a,{solid:1,hide:1});
+   cpBar(L,X-5.7,Z,Math.PI/2,6,true,I-5.7,[-2,-.6,.8,2.2].map(z=>[X-4.9,Z+z]));
    npc(-6.8,0,Math.PI/2,L,'bar',['Welcome to the VIP bar.'],['Champagne?']);
    for(const b of[2.2,4.6])cb(.7,2.9,L,L+.45,b-.4,b+.4,0x5a2a8a,{solid:1});cb(1.3,2.3,L,L+.4,3.1,3.7,GOLD,{solid:1})}
   const cm=new THREE.Mesh(inGeo(CA,true),INM||(INM=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})));world.add(cm);solids.push(cm);

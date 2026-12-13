@@ -1,11 +1,14 @@
-// Grand Casino props: checks the code-built casino models (slot machines, roulette, blackjack so far) without changing the games.
+// Grand Casino props: checks the code-built casino models (slots, roulette, blackjack, bars, VIP wheel and sofas) without changing the games.
 //  - the prop count, and that every interaction spot, NPC and solid collision box is exactly as on main,
 //  - the casino animation tick runs inside the casino and stops outside,
 //  - renderer memory stays flat when Metro City is rebuilt twice,
 //  - a phone draws fewer calls than a desktop in the casino, and under the cap,
 //  - each prop stays within its triangle and draw-call budget (look spec 7, plus about 15%), on desktop and phone,
 //  - slot reels turn during a spin and stop on the symbols the game shows,
-//  - the roulette head turns during a spin and the ball lands in the pocket of the number the game shows.
+//  - the roulette head turns during a spin and the ball lands in the pocket of the number the game shows,
+//  - the bars are built (phones get half the bottles),
+//  - the VIP wheel turns during the game's spin and stops with the pointer on the segment the game pays; its bulbs
+//    chase on desktop and stay still on phones.
 //
 //   node tests/casino.mjs [folder with index.html]
 //   CASINO_SHOTS=folder   also save review screenshots there
@@ -24,7 +27,8 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const CAP = 400;
 // per-prop budgets from the look spec (section 7) with about 15% headroom: [desktop tris, desktop draws, phone tris, phone draws]
-const BUDGET = { slot: [32000, 20, 7000, 13], roulette: [5750, 11, 1380, 7], blackjack: [5750, 11, 1380, 7] };
+const BUDGET = { slot: [32000, 20, 7000, 13], roulette: [5750, 11, 1380, 7], blackjack: [5750, 11, 1380, 7],
+  bar: [19550, 28, 4600, 16] };
 const budget = (b, phone) => { for (const [k, [dt, dd, pt, pd]] of Object.entries(BUDGET)) { const v = b[k] || { tris: 0, draws: 0 }, t = phone ? pt : dt, d = phone ? pd : dd;
   check(v.tris > 0 && v.tris <= t && v.draws <= d, `${phone ? 'phone' : 'desktop'} ${k} within budget (${v.tris} <= ${t} triangles, ${v.draws} <= ${d} meshes)`); } };
 
@@ -63,7 +67,7 @@ const cas = (page, f, ...a) => page.evaluate(([f, a]) => { const c = window.__du
 const hash = v => { const s = JSON.stringify(v); let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16); };
 const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: join(SHOTS, name + '.png') }); };
 
-let desk = null;
+let desk = null, deskBottles = 0;
 try {
   // ---------- desktop ----------
   const { ctx, page } = await open('desktop');
@@ -75,6 +79,8 @@ try {
   await cas(page, 'go', 0); await wait(1500);
   const props = await cas(page, 'props');
   check(props.slot === 20, `20 slot machines built (16 + 4 VIP): ${props.slot}`);
+  check(props.bar === 2, `2 bars built (Casino Bar and VIP bar): ${props.bar}`);
+  deskBottles = await cas(page, 'inst', 'bottle');
   const spots = await cas(page, 'spots');
   check(spots.length === MAIN.spots && JSON.stringify(spots.slice(0, 3)) === JSON.stringify(MAIN.first) && hash(spots) === MAIN.spotsHash,
     `interaction spots unchanged from main (${spots.length}, hash ${hash(spots)})`);
@@ -177,6 +183,8 @@ try {
   console.log(`     phone parts: ${await cas(page, 'parts')}`);
   console.log(`     phone budget: ${JSON.stringify(await cas(page, 'budget'))}`);
   budget(await cas(page, 'budget'), true);
+  const phBottles = await cas(page, 'inst', 'bottle');
+  check(phBottles > 0 && phBottles <= deskBottles / 2 + 1, `phone bars have at most half the bottles (${phBottles} of ${deskBottles})`);
   check(desk && ph.calls < desk.calls && ph.calls < CAP, `phone draws fewer calls than desktop and under ${CAP} (${ph.calls} vs ${desk && desk.calls})`);
   const res = await cas(page, 'spin', 1); await wait(1900);
   const sym = await cas(page, 'sym', 1);
