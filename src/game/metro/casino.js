@@ -35,7 +35,7 @@ function csRender(L,T,S,nav,btn){const v=SHP.v.slice(3),hd=`Chips: <b>${csF(CHIP
    +'<div class="shh">Cash out chips for coins</div><div class="cashg">'+[10,100,500,1000].map(n=>cb('c_sell',n,'−'+csF(n)+' chips','+'+csF(n*CHIPV)+' coins',CHIPS<n)).join('')+cb('c_sell','all','Cash out all',csF(CHIPS*CHIPV)+' coins',CHIPS<1)+'</div>';
   nav.innerHTML=btn('close','Leave');return}
  if(v==='lift'){T.textContent='Elevator';S.textContent='Choose a floor';L.innerHTML='<div class="lift">'+[2,1,0].map(k=>`<button type="button" class="lbtn" data-a="c_lift" data-i="${k}" ${k===CAS.fl?'disabled':''}><b>${['G','1','2'][k]}</b><span>${['Gaming floor · slots and the bar','Table games · roulette and blackjack','VIP lounge · Wheel of Fortune and VIP slots'][k]}${k===CAS.fl?' · you are here':''}</span></button>`).join('')+'</div>';nav.innerHTML=btn('close','Cancel');return}}
-function csSlotSpin(){const vip=SHP.v==='cs_vip',bet=CS.bet,tok=CS.tok;if(CS.spin||CHIPS<bet)return;CHIPS-=bet;CS.spin=true;CS.win=0;SHP.note='';const res=[slotRoll(),slotRoll(),slotRoll()];let stop=0;shopRender();
+function csSlotSpin(){const vip=SHP.v==='cs_vip',bet=CS.bet,tok=CS.tok;if(CS.spin||CHIPS<bet)return;CHIPS-=bet;CS.spin=true;CS.win=0;SHP.note='';const res=[slotRoll(),slotRoll(),slotRoll()];let stop=0;shopRender();cpSpin(null,1.38,res);
  const draw=()=>{if(tok!==CS.tok||!csView())return;const el=document.querySelectorAll('#shL .reel');CS.reels.forEach((r,k)=>{if(el[k]){el[k].textContent=SLS[r];el[k].classList.toggle('spin',k>=stop)}})};
  const iv=setInterval(()=>{for(let k=stop;k<3;k++)CS.reels[k]=Math.random()*6|0;draw();if(csView())tone(600+Math.random()*400,500,.03,.025,'square')},80);
  [0,1,2].forEach(k=>setTimeout(()=>{stop=k+1;CS.reels[k]=res[k];draw();tone(240,150,.09,.1,'triangle');if(k<2)return;clearInterval(iv);
@@ -47,7 +47,9 @@ function csRSpin(){const tot=csTot(),tok=CS.tok;if(CS.spin||!tot)return;CS.spin=
  for(let i=1;i<=st;i++){t+=30+Math.pow(i/st,3)*260;const num=ROUL_ORD[(s0+i)%37],last=i===st;setTimeout(()=>{const e=$('rball');if(e&&tok===CS.tok&&csView()){e.textContent=num;e.className='rball '+(num===0?'z':REDS.has(num)?'r':'b')}if(csView())tone(1700,1500,.02,.03,'triangle');
   if(!last)return;let win=0;for(const[k,a]of Object.entries(CS.rb)){const d=RDEF(k);if(d&&d.t(n))win+=a*d.m}CHIPS+=win;CS.rb={};CS.spin=false;CS.rnum=n;CS.rhist.unshift(n);CS.rhist.length=Math.min(CS.rhist.length,12);
   const col=n===0?'green':REDS.has(n)?'red':'black';SHP.note=`${n} ${col}! `+(win>0?`You win ${csF(win)} chips`+(win>tot?` (+${csF(win-tot)})`:''):'The house takes the table.');if(win>tot)sfx.coin();if(win>=tot*10)sfx.fanfare(3);
-  if(tok===CS.tok&&csView())shopRender()},t)}}
+  if(tok===CS.tok&&csView())shopRender()},t)}
+ /* the wheel model: the ball lands in pocket pos as the last number shows */
+ cpRoulSpin(t/1000,pos)}
 function csDeal(){if(CS.bj&&CS.bj.ph!=='done'||CHIPS<CS.bet)return;CHIPS-=CS.bet;const b=CS.bj={p:[bjCard(),bjCard()],d:[bjCard(),bjCard()],bet:CS.bet,ph:'play',hide:true};SHP.note='';tone(900,700,.05,.06,'triangle');
  if(bjVal(b.p)===21){b.hide=false;b.ph='done';if(bjVal(b.d)===21){CHIPS+=b.bet;SHP.note='Both have blackjack · push, bet returned'}else{CHIPS+=b.bet*2.5;SHP.note='BLACKJACK! You win '+csF(b.bet*1.5)+' chips';sfx.coin();sfx.fanfare(2)}}}
 function csHit(){const b=CS.bj;if(!b||b.ph!=='play')return;b.p.push(bjCard());tone(900,700,.05,.06,'triangle');const v=bjVal(b.p);if(v>21){b.ph='done';b.hide=false;SHP.note='Bust! You lose '+csF(b.bet)+' chips'}else if(v===21)csStand()}
@@ -59,7 +61,7 @@ function csStand(){const b=CS.bj,tok=CS.tok;if(!b||b.ph!=='play')return;b.ph='de
 /* Wheel of Fortune: press E at the wheel and the big wheel on the wall spins by itself, no menu. The result appears as a message */
 function wheelSpin(){if(CS.wspin||!CAS.ww)return;chipsLoad();if(CHIPS<WCOST){msg('Not enough chips','The wheel costs '+csF(WCOST)+' chips · buy chips at the cashier',2.4);return}
  CHIPS-=WCOST;CS.wspin=true;const n=WSEG.length,sgr=6.2832/n,i=Math.random()*n|0,a0=CAS.ww.rotation.z,tw=((i*sgr-a0)%6.2832+6.2832)%6.2832,a1=a0+6.2832*5+tw+(Math.random()-.5)*sgr*.6,d=5200;
- CAS.w3={a0,a1,t0:performance.now(),d,ti:null};msg('Spinning…','Good luck!',2);
+ CAS.w3={a0,a1,t0:performance.now(),d,ti:null};cpWheelSpin(d/1000,i);/* bulbs and pointer (casino-props.js) */msg('Spinning…','Good luck!',2);
  setTimeout(()=>{const m=WSEG[i],win=WCOST*m;CHIPS+=win;CS.wspin=false;if(mapId!=='metro')return;
   if(m>=10)msg('MEGA WIN! ×10','+'+csF(win)+' chips!',3.4);else if(m>1)msg('×'+m+' · You win!','+'+csF(win)+' chips',3);else if(m===1)msg('×1','Your chips come back',2.6);else if(m>0)msg('×'+m,csF(win)+' chips back',2.6);else msg('Zero!','Better luck next spin',2.6);
   if(m>1){sfx.coin();sfx.fanfare(m>=10?4:2)}},d+80)}
@@ -67,8 +69,8 @@ function csLift(k){closeUpg();const f=$('sleepFade');f.classList.add('on');tone(
  setTimeout(()=>{if(CAS.x==null)return;P.pos.set(CAS.x+4.6,CASL[k],CAS.z-6.4);P.vel.set(0,0,0);P.vy=0;tone(1318,1318,.25,.1,'sine');tone(1046,1046,.4,.1,'sine',.2)},500);setTimeout(()=>f.classList.remove('on'),900)}
 function csAct(a,id){const n=+id;
  if(a==='c_buy'||a==='c_sell'){chipsLoad();const buy=a==='c_buy',k=id==='max'?Math.floor(coins/CHIPV):id==='all'?CHIPS:n;
-  if(buy){if(k<1||coins<k*CHIPV){SHP.note='Not enough coins.'}else{coins-=k*CHIPV;CHIPS+=k;SHP.note='You bought '+csF(k)+' chips for '+csF(k*CHIPV)+' coins.';sfx.coin()}}
-  else{if(k<1||CHIPS<k){SHP.note='Not enough chips.'}else{CHIPS-=k;coins+=k*CHIPV;SHP.note='You cashed out '+csF(k)+' chips for '+csF(k*CHIPV)+' coins.';sfx.coin()}}
+  if(buy){if(k<1||coins<k*CHIPV){SHP.note='Not enough coins.'}else{coins-=k*CHIPV;CHIPS+=k;SHP.note='You bought '+csF(k)+' chips for '+csF(k*CHIPV)+' coins.';sfx.coin();cpCashHop()}}
+  else{if(k<1||CHIPS<k){SHP.note='Not enough chips.'}else{CHIPS-=k;coins+=k*CHIPV;SHP.note='You cashed out '+csF(k)+' chips for '+csF(k*CHIPV)+' coins.';sfx.coin();cpCashHop()}}
   shopRender();return}
  if(a==='c_spin')return csSlotSpin();if(a==='c_rspin')return csRSpin();if(a==='c_lift')return csLift(n);
  if(a==='c_bet'){if(!CS.spin&&!(CS.bj&&CS.bj.ph==='dealer'))CS.bet=CS.bm[SHP.v.slice(3)]=n}

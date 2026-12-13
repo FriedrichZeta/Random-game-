@@ -227,6 +227,7 @@ A big three-storey casino stands on the central block south-east of the roundabo
   - **Wheel of Fortune:** 1,000 chips (10,000 coins) a spin for ×0, ×0.5, ×1, ×2 or ×10. There is no menu: press E (or tap the button) at the wheel and the big wheel on the wall spins for about five seconds with a ticking sound. The result and your winnings appear as a message.
   - The slot, roulette and blackjack screens shrink to fit short phone screens in landscape, and the Spin / Leave buttons stay visible.
 - The bars still sell drinks for coins.
+- **The props are code-built models**, not boxes: curved slot cabinets with chrome trim, spinning reels, a lever and chasing bulbs (gold on the VIP floor); a roulette table with a numbered wheel whose ball lands in the pocket the game shows; half-moon blackjack tables with a padded rail, cards and chip racks; bars with lit bottle shelves, a mirror, neon signs, beer taps and stools; a Wheel of Fortune with chasing bulbs and a flapping pointer; tufted sofas with black lacquer coffee tables; and a cashier with a marble counter, a teller window with glass and a brass grille, a banker's lamp and chip trays whose chips hop when you buy or cash out. The games, prices, interaction spots and collisions are unchanged. Phones get a simpler version of every prop (fewer parts, no bulb chasing).
 
 ### Arcade & Cinema
 

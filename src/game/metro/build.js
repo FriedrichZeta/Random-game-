@@ -1,4 +1,4 @@
-function metroBuild(){MAPS.metro.cars=[];const tlLamps=[],tlNodes=[];let curDoors=new Set();INT.length=0;BLD.length=0;curBld=null;HOME.spots.length=0;HOME.x=null;CAR.g=null;CAR.on=false;DEC.g=null;JOBK.x=null;ARC.spots.length=0;ARC.x=null;ARC.fr=null;CIN.on=false;akStop();if(JOB.cur)jobEnd();CAS.spots.length=0;CAS.x=null;RNG.t.length=0;ARMS.x=null;CAS.fl=-1;CAS.rw=CAS.ww=null;const ent=(x,z,w,d,h,fm,kind,sd)=>{curDoors.add(sd[0]+','+sd[1]);inBuild(x,z,w,d,h,fm,kind,sd,8)};const M=metroMats(),C=CM,UB=C.UB,UC=M.c8,ICO=C.ICO;BAT=new Map();cityDec.length=0;
+function metroBuild(){cpClear();MAPS.metro.cars=[];const tlLamps=[],tlNodes=[];let curDoors=new Set();INT.length=0;BLD.length=0;curBld=null;HOME.spots.length=0;HOME.x=null;CAR.g=null;CAR.on=false;DEC.g=null;JOBK.x=null;ARC.spots.length=0;ARC.x=null;ARC.fr=null;CIN.on=false;akStop();if(JOB.cur)jobEnd();CAS.spots.length=0;CAS.x=null;RNG.t.length=0;ARMS.x=null;CAS.fl=-1;CAS.rw=CAS.ww=null;const ent=(x,z,w,d,h,fm,kind,sd)=>{curDoors.add(sd[0]+','+sd[1]);inBuild(x,z,w,d,h,fm,kind,sd,8)};const M=metroMats(),C=CM,UB=C.UB,UC=M.c8,ICO=C.ICO;BAT=new Map();cityDec.length=0;
  const BC=[-80,-48,-16,16,48,80],RD=[-64,-32,0,32,64],RR=95,few=TOUCH?.6:1;
  const ck=(x,z)=>(x<0?0:1)+(z<0?0:2),B=(k,m,geo,x,z,mt,sh=true)=>bAdd(k+'|'+ck(x,z),m,geo,mt,null,sh);
  const pt=(x,z,ry,lx,lz)=>[x+lx*Math.cos(ry)+lz*Math.sin(ry),z-lx*Math.sin(ry)+lz*Math.cos(ry)];
@@ -68,7 +68,7 @@ function metroBuild(){MAPS.metro.cars=[];const tlLamps=[],tlNodes=[];let curDoor
   const bulbs=new THREE.InstancedMesh(new THREE.SphereGeometry(.09,8,6),GLOW.reg(new THREE.MeshBasicMaterial({color:0xffffff}),2.6),bp.length),m4=new THREE.Matrix4(),dim=new THREE.Color(0x5a3a10);
   bp.forEach((q,i)=>{m4.makeTranslation(X+q[0],q[1],Z+q[2]);bulbs.setMatrixAt(i,m4);bulbs.setColorAt(i,dim)});bulbs.frustumCulled=false;world.add(bulbs);
   /* interior: vertex-coloured and unlit like the other interiors. cb() takes block-local coordinates */
-  const CA=inAcc(),cb=(x0,x1,y0,y1,z0,z1,col,o={})=>{const X0=X+x0,X1=X+x1,Z0=Z+z0,Z1=Z+z1,c=hc3(col),tc=o.top!=null?hc3(o.top):c,bc=o.bot!=null?hc3(o.bot):c;for(let f=0;f<6;f++)inQuadI(CA,f,X0,X1,y0,y1,Z0,Z1,f===2?tc:f===3?bc:c);if(o.solid)boxes.push({x0:X0,x1:X1,z0:Z0,z1:Z1,y0,top:y1})};
+  const CA=inAcc(),cb=(x0,x1,y0,y1,z0,z1,col,o={})=>{const X0=X+x0,X1=X+x1,Z0=Z+z0,Z1=Z+z1,c=hc3(col),tc=o.top!=null?hc3(o.top):c,bc=o.bot!=null?hc3(o.bot):c;if(!o.hide)for(let f=0;f<6;f++)inQuadI(CA,f,X0,X1,y0,y1,Z0,Z1,f===2?tc:f===3?bc:c);if(o.solid)boxes.push({x0:X0,x1:X1,z0:Z0,z1:Z1,y0,top:y1})};
   const TH=[{w:0x6a1424,lo:0x3a0a14,c1:0x8a1a2a,c2:0x74162a,ce:0x2a0a12},{w:0x0f4a3a,lo:0x08261e,c1:0x1f5a3a,c2:0x1a4c32,ce:0x0a1f18},{w:0x3a1a5a,lo:0x1e0c30,c1:0x4a2270,c2:0x3c1c5e,ce:0x170a24}];
   const HOLE=[null,{x0:-6.4,x1:-.4,z0:-I,z1:-5.8},{x0:-6.4,x1:-.4,z0:5.8,z1:I}];
   for(let f=0;f<3;f++){const L=LV[f],t=TH[f],H=HOLE[f];
@@ -97,45 +97,41 @@ function metroBuild(){MAPS.metro.cars=[];const tlLamps=[],tlNodes=[];let curDoor
   /* door frame */
   cb(-O-.05,-I+.05,0,DH,-DW-.12,-DW,GOLD);cb(-O-.05,-I+.05,0,DH,DW,DW+.12,GOLD);cb(-O-.05,-I+.05,DH-.1,DH+.05,-DW-.12,DW+.12,GOLD);
   const npc=(a,b,yaw,L,kind,hi,lines)=>INT.push({x:X+a,z:Z+b,yaw,y:L,kind,hi,lines});
-  const slot=(L,a,b,sz,cab,scr,top,k)=>{cb(a-.42,a+.42,L,L+1.55,b-.32,b+.32,cab,{solid:1});const f0=b+sz*.32,f1=b+sz*.345,l0=b+sz*.32,l1=b+sz*.46;
-   cb(a-.32,a+.32,L+.9,L+1.45,Math.min(f0,f1),Math.max(f0,f1),scr);{const r0=b+sz*.345,r1=b+sz*.352;for(let q=0;q<3;q++){const c=a-.2+q*.2;cb(c-.075,c+.075,L+1.08,L+1.28,Math.min(r0,r1),Math.max(r0,r1),[0xe0203a,0xf0c020,0x2a6ad0,0x20a050][(q*3+Math.round(a*7)+(sz>0?1:0))&3])}}cb(a-.38,a+.38,L+.74,L+.84,Math.min(l0,l1),Math.max(l0,l1),0x222226);cb(a-.4,a+.4,L+1.55,L+1.92,b-.3,b+.3,top);
-   cb(a+.44,a+.48,L+.9,L+1.35,b-.03,b+.03,0xc8ccd4);cb(a+.42,a+.52,L+1.35,L+1.45,b-.05,b+.05,0xe02a2a);CAS.spots.push({k,x:X+a,z:Z+b+sz*1.05,y:L})};
+  /* slot machine: the solid box stays as it was (not drawn); the model comes from the prop kit (casino-props.js) */
+  const slot=(L,a,b,sz,cab,scr,top,k)=>{cb(a-.42,a+.42,L,L+1.55,b-.32,b+.32,cab,{solid:1,hide:1});cpSlot(L,X+a,Z+b,sz,cab,top,k==='vip');CAS.spots.push({k,x:X+a,z:Z+b+sz*1.05,y:L})};
   /* ground floor: four back-to-back slot islands, the bar, the cashier */
   {const L=LV[0],CC=[0x8a1a2a,0x1a3a8a,0x6a1a8a,0x1a6a4a],TC=[0xffd24a,0xff5a8a,0x5ad8ff,0x9aff6a];
    let i=0;for(const b0 of[-2.6,2.6])for(const a of[-2.6,-.8,1,2.8]){slot(L,a,b0-.33,-1,CC[i%4],0x9fe8ff,TC[i%4],'slot');slot(L,a,b0+.33,1,CC[(i+2)%4],0x9fe8ff,TC[(i+1)%4],'slot');i++}
-   cb(5,5.6,L,L+1.1,-3,3.6,0x4a2a1a,{top:0x2a1a10,solid:1});cb(I-.3,I-.02,L+1.2,L+2.7,-2.8,3.4,0x2a1a10);
-   for(let k=0;k<14;k++)for(const y of[1.25,1.95])cb(I-.25,I-.12,L+y,L+y+.42,-2.6+k*.42,-2.45+k*.42,[0x3a8a4a,0xc8a040,0x8a2a2a,0xe8e8f0][(k+(y>1.5?1:0))%4]);
-   for(const z of[-2.2,-.8,.6,2])cb(4.35,4.75,L,L+.7,z-.2,z+.2,0xa0142a,{solid:1});
-   cb(-I,-4.6,L,L+1.1,5,I,0x2a2a2a,{top:GOLD,solid:1});for(let k=0;k<8;k++)cb(-4.65,-4.6,L+1.1,L+2.6,5.1+k*.3,5.14+k*.3,GOLD);
+   /* the Casino Bar: counter, back bar and stools from the prop kit; the solid boxes stay as they were (not drawn) */
+   cb(5,5.6,L,L+1.1,-3,3.6,0x4a2a1a,{top:0x2a1a10,solid:1,hide:1});
+   for(const z of[-2.2,-.8,.6,2])cb(4.35,4.75,L,L+.7,z-.2,z+.2,0xa0142a,{solid:1,hide:1});
+   cpBar(L,X+5.3,Z+.3,-Math.PI/2,6.6,false,I-5.3,[-2.2,-.8,.6,2].map(z=>[X+4.55,Z+z]));
+   /* the cashier from the prop kit: counter, teller window, brass grille (the solid box stays as it was, not drawn) */
+   cb(-I,-4.6,L,L+1.1,5,I,0x2a2a2a,{top:GOLD,solid:1,hide:1});cpCashier(L,X-6,Z+6.2);
    CAS.spots.push({k:'cash',x:X-3.7,z:Z+6.2,y:L});sign('CASHIER · CHIPS',3.4,.7,512,106,'bold 54px Georgia,serif',-6,2.9,I-.05,Math.PI);
    npc(-6.3,2.6,Math.PI/2,L,'dealer',['Welcome to the Grand Casino!','Good evening!'],['Slots are on this floor, the tables are upstairs.','The VIP lounge with the Wheel of Fortune is on the top floor.','Take the elevator in the corner, or the stairs.','Please play responsibly.','Try a cocktail at the bar.']);
    npc(6.4,.3,-Math.PI/2,L,'bar',['Welcome to the bar!'],['What will it be?'])}
   /* 1st floor: a roulette table and two blackjack tables */
-  {const L=LV[1];cb(.6,3.9,L,L+.8,-2.8,-1.2,0x4a2a1a,{top:0x0e5a2a,solid:1});cb(.8,2.6,L+.801,L+.806,-2.55,-1.45,0x1f7a42);for(let k=0;k<7;k++)cb(.86+k*.25,.88+k*.25,L+.806,L+.809,-2.55,-1.45,0xd8d8c8);
+  {const L=LV[1];cb(.6,3.9,L,L+.8,-2.8,-1.2,0x4a2a1a,{top:0x0e5a2a,solid:1,hide:1});cpRoulette(L,X+2.25,Z-2,0);/* the roulette model, wheel included, comes from the prop kit */
    npc(2.2,-3.5,0,L,'dealer',['Place your bets!'],['No more bets!','Red or black?','The wheel is fair, I promise.','Seventeen is my lucky number.']);CAS.spots.push({k:'roul',x:X+2.2,z:Z-.45,y:L});
-   for(const[a,b]of[[2.2,2.6],[-3.4,1.4]]){cb(a-1.3,a+1.3,L,L+.8,b-.6,b+.6,0x4a2a1a,{top:0x0e5a2a,solid:1});cb(a-.4,a+.4,L+.8,L+.86,b-.55,b-.35,0x222226);for(let k=0;k<5;k++)cb(a-1+k*.5-.12,a-1+k*.5+.12,L+.801,L+.806,b+.2,b+.42,0xd8d8c8);
-    npc(a,b-1.2,0,L,'dealer',['Take a seat!'],['Dealer stands on 17.','Blackjack pays 3 to 2.','Feeling lucky?','Hit or stand, the choice is yours.']);CAS.spots.push({k:'bj',x:X+a,z:Z+b+1.25,y:L})}
-   cb(6.6,7.3,L,L+.45,-2,2,0x7a1a2a,{solid:1});cb(7.1,7.38,L+.45,L+1,-2,2,0x7a1a2a);cb(5.2,6,L,L+.4,-.6,.6,0x4a2a1a,{solid:1})}
+   [[2.2,2.6],[-3.4,1.4]].forEach(([a,b],n)=>{cb(a-1.3,a+1.3,L,L+.8,b-.6,b+.6,0x4a2a1a,{top:0x0e5a2a,solid:1,hide:1});cpBJ(L,X+a,Z+b,0,n);/* half-moon table from the prop kit */
+    npc(a,b-1.2,0,L,'dealer',['Take a seat!'],['Dealer stands on 17.','Blackjack pays 3 to 2.','Feeling lucky?','Hit or stand, the choice is yours.']);CAS.spots.push({k:'bj',x:X+a,z:Z+b+1.25,y:L})});
+   /* sofa and coffee table from the prop kit (solid boxes kept, not drawn) */
+   cb(6.6,7.3,L,L+.45,-2,2,0x7a1a2a,{solid:1,hide:1});cb(5.2,6,L,L+.4,-.6,.6,0x4a2a1a,{solid:1,hide:1});
+   cpSofa(L,X+6.99,Z,-Math.PI/2,4,.78,0x7a1a2a,false);cpTable(L,X+5.2,X+6,Z-.6,Z+.6,.4,false)}
   /* 2nd floor: VIP lounge with the Wheel of Fortune, gold high-stakes slots and a VIP bar */
-  {const L=LV[2];cb(I-.12,I-.02,L+.3,L+4.3,-1.5,2.7,0x2a1a10);cb(I-.32,I-.12,L+4.02,L+4.32,.45,.75,0xffd24a);CAS.spots.push({k:'wheel',x:X+5.1,z:Z+.6,y:L});
+  {const L=LV[2];cpWheel(L,X+I-.2,L+2.3,Z+.6,-Math.PI/2);/* the Wheel of Fortune (board, disc CAS.ww, bulbs, pointer) from the prop kit */CAS.spots.push({k:'wheel',x:X+5.1,z:Z+.6,y:L});
    [-4.6,-3.2,-1.8,-.4].forEach((a,k)=>slot(L,a,-I+.33,1,0xb8902a,0xffe7a0,[0xffffff,0xff5a8a,0x5ad8ff,0xffd24a][k],'vip'));
-   cb(-6,-5.4,L,L+1.1,-3,3,0x3a1a4a,{top:0x1a0a24,solid:1});cb(-I+.02,-I+.3,L+1.2,L+2.7,-2.8,2.8,0x1a0a24);for(let k=0;k<13;k++)cb(-I+.12,-I+.25,L+1.25,L+1.67,-2.6+k*.42,-2.45+k*.42,[0xe8e8f0,0xc8a040,0x8a2a2a][k%3]);
-   for(const z of[-2,-.6,.8,2.2])cb(-5.1,-4.7,L,L+.7,z-.2,z+.2,0x6a2a9a,{solid:1});
+   /* the VIP bar from the prop kit (solid boxes kept, not drawn) */
+   cb(-6,-5.4,L,L+1.1,-3,3,0x3a1a4a,{top:0x1a0a24,solid:1,hide:1});
+   for(const z of[-2,-.6,.8,2.2])cb(-5.1,-4.7,L,L+.7,z-.2,z+.2,0x6a2a9a,{solid:1,hide:1});
+   cpBar(L,X-5.7,Z,Math.PI/2,6,true,I-5.7,[-2,-.6,.8,2.2].map(z=>[X-4.9,Z+z]));
    npc(-6.8,0,Math.PI/2,L,'bar',['Welcome to the VIP bar.'],['Champagne?']);
-   for(const b of[2.2,4.6])cb(.7,2.9,L,L+.45,b-.4,b+.4,0x5a2a8a,{solid:1});cb(1.3,2.3,L,L+.4,3.1,3.7,GOLD,{solid:1})}
+   /* VIP sofas facing each other over a coffee table, from the prop kit (solid boxes kept, not drawn) */
+   for(const b of[2.2,4.6]){cb(.7,2.9,L,L+.45,b-.4,b+.4,0x5a2a8a,{solid:1,hide:1});cpSofa(L,X+1.8,Z+b,b<3?0:Math.PI,2.2,.8,0x5a2a8a,true)}
+   cb(1.3,2.3,L,L+.4,3.1,3.7,GOLD,{solid:1,hide:1});cpTable(L,X+1.3,X+2.3,Z+3.1,Z+3.7,.4,true)}
   const cm=new THREE.Mesh(inGeo(CA,true),INM||(INM=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})));world.add(cm);solids.push(cm);
-  /* roulette wheel and Wheel of Fortune (canvas textures) spun by casinoTick */
-  {const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');for(let k=0;k<37;k++){const n=ROUL_ORD[k],a0=k/37*6.2832,a1=(k+1)/37*6.2832;g.fillStyle=n===0?'#1a8a3a':REDS.has(n)?'#c02020':'#141414';g.beginPath();g.moveTo(128,128);g.arc(128,128,126,a0,a1);g.closePath();g.fill()}
-   g.fillStyle='#6a4020';g.beginPath();g.arc(128,128,62,0,7);g.fill();g.fillStyle='#d8b048';g.beginPath();g.arc(128,128,16,0,7);g.fill();
-   const base=new THREE.Mesh(new THREE.CylinderGeometry(.62,.66,.12,32),new THREE.MeshBasicMaterial({color:0x4a2a14}));base.position.set(X+3.2,LV[1]+.86,Z-2);world.add(base);
-   const rw=new THREE.Mesh(new THREE.CircleGeometry(.55,37),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));rw.rotation.x=-Math.PI/2;rw.position.set(X+3.2,LV[1]+.925,Z-2);world.add(rw);CAS.rw=rw}
-  {const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d'),n=WSEG.length;
-   for(let k=0;k<n;k++){const a0=k/n*6.2832-Math.PI/2-Math.PI/n,a1=a0+6.2832/n;g.fillStyle=WCOL[WSEG[k]];g.beginPath();g.moveTo(256,256);g.arc(256,256,250,a0,a1);g.closePath();g.fill();g.strokeStyle='#d8b048';g.lineWidth=3;g.stroke();
-    g.save();g.translate(256,256);g.rotate(k/n*6.2832);g.fillStyle='#fff';g.font='bold 34px Arial';g.textAlign='center';g.fillText(WSEG[k]?'×'+WSEG[k]:'0',0,-190);g.restore()}
-   g.fillStyle='#d8b048';g.beginPath();g.arc(256,256,34,0,7);g.fill();
-   const ww=new THREE.Mesh(new THREE.CircleGeometry(1.8,64),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));ww.position.set(X+I-.2,LV[2]+2.3,Z+.6);ww.rotation.y=-Math.PI/2;world.add(ww);CAS.ww=ww;
-   const rim=new THREE.Mesh(new THREE.TorusGeometry(1.84,.07,8,64),new THREE.MeshBasicMaterial({color:0xd8b048}));rim.position.copy(ww.position);rim.rotation.y=-Math.PI/2;world.add(rim)}
-  CAS.x=X;CAS.z=Z;mapFx.push({type:'casino',bulbs,n:bp.length,t:0,step:0,dim})};
+  cpFlush();CAS.x=X;CAS.z=Z;mapFx.push({type:'casino',bulbs,n:bp.length,t:0,step:0,dim})};
  /* Job board: a wooden notice board by the fountain park near the start. Press E to take a delivery job */
  const jobKiosk=(kx,kz)=>{const wm=M.jwood||(M.jwood=new THREE.MeshLambertMaterial({color:0x6a4a2c})),rm=M.jroof||(M.jroof=new THREE.MeshLambertMaterial({color:0x9e2a2a}));
   const c=document.createElement('canvas');c.width=512;c.height=384;const g=c.getContext('2d');g.fillStyle='#c79a5b';g.fillRect(0,0,512,384);g.fillStyle='#2a1a0c';g.fillRect(0,0,512,74);g.fillStyle='#ffd24a';g.font='bold 54px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText('JOB BOARD',256,40);

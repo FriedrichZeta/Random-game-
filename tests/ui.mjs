@@ -36,7 +36,8 @@ async function start(page, map, mode = 'survival') {
   await page.waitForFunction(() => document.getElementById('menu').dataset.step === 'setup');
   await page.click(`.mc[data-mode="${mode}"]`);
   await page.click(`.mapc[data-m="${map}"]`);
-  await page.click('#bPlay');
+  // Deploy builds the map inside the click handler (Metro: ~9 s here, over 30 s on slow CI runners), so the click needs more than the 30 s default
+  await page.click('#bPlay', { timeout: 90000 });
   await page.waitForFunction(() => document.body.classList.contains('playing'), null, { timeout: 60000 });
   await wait(800);
 }
