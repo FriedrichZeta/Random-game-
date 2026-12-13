@@ -2478,7 +2478,7 @@ function cpSlotGeo(){return cpGeo('slot',()=>{const D=!TOUCH,o={},sl=1,b=D?.012:
  o.marq=(()=>{const g=new THREE.ShapeGeometry(SL_ARCH(.03),D?10:4);const U=g.attributes.uv;for(let i=0;i<U.count;i++)U.setXY(i,(U.getX(i)+.37)/.74,(U.getY(i)-.03)/.34);g.translate(0,1.55,.205);return g})();
  o.reel=new THREE.CylinderGeometry(.12,.12,.17,D?24:8,1,true).rotateZ(-Math.PI/2);
  o.button=D?cpCap(8):new THREE.CircleGeometry(1,6).rotateX(-Math.PI/2).translate(0,.5,0);
- o.lever=D?cpMerge([[new THREE.CylinderGeometry(.045,.045,.06,10).rotateZ(Math.PI/2),new THREE.Matrix4()],[new THREE.CylinderGeometry(.012,.012,.40,8),mtx(.02,.20,0)]]):new THREE.CylinderGeometry(.012,.012,.40,4,1,true).translate(.02,.20,0);
+ o.lever=D?cpMerge([[new THREE.CylinderGeometry(.045,.045,.06,10).rotateZ(Math.PI/2),new THREE.Matrix4()],[new THREE.CylinderGeometry(.012,.012,.40,8),mtx(.02,.20,0)]]):cpMerge([[new THREE.CylinderGeometry(.012,.012,.40,4,1,true),mtx(.02,.20,0)],[new THREE.CylinderGeometry(.03,.03,.11,6,1,true).rotateZ(Math.PI/2),mtx(-.015,0,0)]]);/* phone: rod plus a small hub reaching back to the shell side */
  o.ball=(D?new THREE.SphereGeometry(.045,8,6):new THREE.OctahedronGeometry(.05,0)).translate(.02,.40,0);
  o.candle=D?cpMerge([[new THREE.CylinderGeometry(.035,.035,.08,8),mtx(0,.04,0)],[new THREE.CylinderGeometry(.028,.028,.08,8),mtx(0,.12,0)]]):new THREE.CylinderGeometry(.03,.035,.16,6,1,true).translate(0,.08,0);
  o.bulb=new THREE.OctahedronGeometry(.016,0);return o})}
