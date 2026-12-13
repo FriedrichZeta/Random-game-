@@ -271,7 +271,7 @@ function cpRoulette(L,x,z,yaw){const G=cpRoulGeo(),D=!TOUCH,M=mtx(x,L,z,0,yaw),p
  /* decor chips (desktop): 10 stacks in the dealer's float, 8 on numbers */
  if(D){for(let i=0;i<10;i++)cpChips(M,-.4+(i%5-2)*.12+(i<5?0:.06),.83,-.58+(i<5?-.025:.025),8+(i*7)%5,CHIPC[i%5]);
   for(let i=0;i<8;i++){const n=1+(i*13+5)%36,[cx,cz]=RL_CELL(n);cpChips(M,cx+(i%2?.02:-.02),.802,cz,2+(i*5)%10,CHIPC[(i+2)%5])}}
- const R={L,M,yaw,sp:null,a:Math.random()*6.28,bk:Math.random()*37|0,dk:-1};
+ const R={L,M,yaw,sp:null,a:Math.random()*6.28,bk:Math.random()*37|0,dk:-1,trav:0};
  R.di=cpInst('dolly',G.dolly,gold,CP.tmp.copy(M).multiply(mtx(0,.8,0,0,0,0,0,0,0)));
  /* the head turns about +y at the wheel centre; the ball lives in its frame, so it lands exactly in the pocket */
  const head=new THREE.Group(),wp=new V3(RL_WX,.80,0).applyMatrix4(M);head.position.copy(wp);head.name='cp:roulHead';head.rotation.y=yaw+R.a;
@@ -288,7 +288,8 @@ function cpRoulTick(R,dt,now){CAS.rv+=(.35-CAS.rv)*Math.min(1,dt*.45);R.a+=CAS.r
  const k=Math.min(1,(now-sp.t0)/sp.dur),fk=sp.pos*2*Math.PI/37,f=fk+12*Math.PI*Math.pow(1-k,3);let r=.555,y=.104;
  if(k>=.86){r=.37;y=.066}else if(k>=.72){const u=(k-.72)/.14,e=u*u*(3-2*u);r=.555-.185*e;y=.104-.038*e+.02*Math.abs(Math.sin(4*Math.PI*u))*(1-u);
   const ph=Math.floor(u*4);if(ph!==sp.ph&&sp.ph>=0)tone(2200,1800,.015,.03,'triangle');sp.ph=ph}
- cpRoulBall(R,f,r,y);
+ /* trav: the ball's unwrapped travel round the head (radians), for the motion check */
+ if(sp.pf!=null)R.trav+=Math.abs(f-sp.pf);sp.pf=f;cpRoulBall(R,f,r,y);
  if(k>=1){R.sp=null;R.bk=sp.pos;const[cx,cz]=RL_CELL(ROUL_ORD[sp.pos]);CP.im.dolly.setMatrixAt(R.di,CP.tmp.copy(R.M).multiply(mtx(cx,.802,cz)));CP.im.dolly.instanceMatrix.needsUpdate=true;R.dk=ROUL_ORD[sp.pos]}}
 /* ---------- blackjack tables (look spec 3) ---------- */
 /* seats: 5 on an arc of radius 0.82 round the middle of the dealer edge (0, -0.6), from the player's left to right */
@@ -615,7 +616,7 @@ window.__duskCasino={
  /* roulette: the pocket under the ball, worked out from where the ball is in the world and how the head is turned */
  roul(){const R=CP.R;if(!R)return null;R.head.updateMatrixWorld(true);const p=R.ball.getWorldPosition(new V3());R.head.worldToLocal(p);
   const f=((Math.atan2(-p.z,p.x)%6.2832)+6.2832)%6.2832,k=Math.round(f/(2*Math.PI/37))%37;
-  return{rot:+R.head.rotation.y.toFixed(3),ang:+f.toFixed(3),r:+Math.hypot(p.x,p.z).toFixed(3),y:+p.y.toFixed(3),pocket:k,num:ROUL_ORD[k],off:+Math.abs(f-k*2*Math.PI/37-(k===0&&f>3?2*Math.PI:0)).toFixed(3),spin:!!R.sp,dolly:R.dk}},
+  return{rot:+R.head.rotation.y.toFixed(3),ang:+f.toFixed(3),r:+Math.hypot(p.x,p.z).toFixed(3),y:+p.y.toFixed(3),pocket:k,num:ROUL_ORD[k],off:+Math.abs(f-k*2*Math.PI/37-(k===0&&f>3?2*Math.PI:0)).toFixed(3),spin:!!R.sp,dolly:R.dk,trav:+R.trav.toFixed(3)}},
  rplay(){const q=CAS.spots.find(s=>s.k==='roul');P.pos.set(q.x,q.y,q.z);P.yaw=0;P.pitch=-.35;P.vel.set(0,0,0);chipsLoad();CHIPS=Math.max(CHIPS,5000);csOpen('roul');CS.rb={red:10};CHIPS-=10;csRSpin();return CS.spin},
  rnum:()=>CS.rnum,
  rspin:(pos,dur)=>{cpRoulSpin(dur||2.98,pos);return ROUL_ORD[pos]},

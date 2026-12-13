@@ -125,7 +125,8 @@ try {
   check(await cas(page, 'rplay'), `the game's roulette spin starts`);
   await wait(900);
   const r1 = await cas(page, 'roul');
-  check(r1.spin && Math.abs(r1.rot - r0.rot) > 0.3 && Math.abs(r1.ang - r0.ang) > 0.3, `the roulette head and ball move during a spin (head ${r0.rot} -> ${r1.rot}, ball ${r0.ang} -> ${r1.ang})`);
+  // the ball's travel is summed unwrapped each tick (roul().trav), so a whole turn cannot alias to no motion
+  check(r1.spin && Math.abs(r1.rot - r0.rot) > 0.3 && r1.trav - r0.trav > 1, `the roulette head and ball move during a spin (head ${r0.rot} -> ${r1.rot}, ball travel ${(r1.trav - r0.trav).toFixed(2)} rad in 0.9 s)`);
   await page.waitForFunction(() => window.__duskCasino.rnum() != null && !window.__duskCasino.roul().spin, null, { timeout: 15000 }).catch(() => {});
   const r2 = await cas(page, 'roul'), rn = await cas(page, 'rnum');
   check(!r2.spin && r2.num === rn && r2.off < 0.03 && Math.abs(r2.r - 0.37) < 0.01 && r2.dolly === rn, `the ball lands in the pocket of the number the game shows (${r2.num} = ${rn}, ${r2.off} rad off centre, r ${r2.r}, dolly on ${r2.dolly})`);
