@@ -2,6 +2,13 @@
 
 What changed in Dusk Arena FPS, newest first. Numbers in brackets are pull requests. Details of each feature are in the [README](README.md).
 
+## Weapon sound rework (2026-12-13)
+
+- Gunshots are now pre-rendered layered shots instead of thin noise bursts: a sharp crack, a saturated low thump, a mechanical click and a tail, each gun with its own character and 3-4 variations so repeats don't sound identical.
+- Reloads, dry fire, weapon swaps, brass casings, ricochets, hit markers and kill confirms are rebuilt as physical foley (mag out/in, slide and bolt, revolver cylinder, shotgun shells, plasma cell charge).
+- Explosions hit harder with a long rumble tail; new bullet impact sounds on zombies and on concrete, metal, wood, sand and dirt; heavier ground-pound, stomp, landing, zombie death and bite.
+- Phones render fewer variations with shorter tails.
+
 ## Arcane Forge (2026-12-13)
 
 - New in-match weapon upgrade machine on every survival map (and in Metro City during Zombie Night): E puts the weapon in hand in for 3 s for 5,000 / 15,000 / 30,000 score (free in Training), up to level III.

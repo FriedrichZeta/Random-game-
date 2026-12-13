@@ -26,6 +26,9 @@ weapons/weapons.js
 weapons/viewmodel.js
 weapons/reload.js
 audio/audio.js
+audio/gun-voice.js
+audio/gun-foley.js
+audio/impact-voice.js
 renderer/effects.js
 core/state.js
 enemies/bodies.js

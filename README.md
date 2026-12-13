@@ -554,6 +554,14 @@ New Settings panel (title screen and pause menu): master volume, music volume, s
 
 ## Graphics, sound and performance
 
+### Weapon sounds
+
+All weapon sounds are still made in code (no audio files), but each one is rendered once into a short sample when the game starts instead of being built from a few noise bursts on every shot.
+- **Gunshots** (`audio/gun-voice.js`): a sharp crack, a saturated low thump, a mechanical click and a tail. Each gun has its own sound (snappy pistol, tight SMG, heavy rifle, booming shotgun with the pump, sniper with a rolling echo and the bolt, dense minigun, sci-fi plasma, magnum revolver, rocket whoosh) and 3-4 variations.
+- **Handling** (`audio/gun-foley.js`): reload parts timed to the animation (mag out and in, slide and bolt, revolver cylinder, shotgun shells, plasma cell), dry fire, swap, brass casings by surface, ricochets, hit markers and kill confirm.
+- **Impacts** (`audio/impact-voice.js`): explosions with a long rumble, bullet hits on zombies and on concrete, metal, wood, sand and dirt (rate-limited so automatic guns don't flood the mix), ground pound, stomp, landing, zombie death and bite.
+- Phones render fewer variations with shorter tails.
+
 ### Graphics and atmosphere
 
 - **Each map has its own look:** Metro City and the Colosseum now have their own colour grade (Metro City used the desert one). The Colosseum is a hot, clear afternoon with a deeper blue sky and pale sandstone haze instead of the orange dusk of Desert Dusk.
