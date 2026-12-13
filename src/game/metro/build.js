@@ -1,4 +1,4 @@
-function metroBuild(){MAPS.metro.cars=[];const tlLamps=[],tlNodes=[];let curDoors=new Set();INT.length=0;BLD.length=0;curBld=null;HOME.spots.length=0;HOME.x=null;CAR.g=null;CAR.on=false;DEC.g=null;JOBK.x=null;ARC.spots.length=0;ARC.x=null;ARC.fr=null;CIN.on=false;akStop();if(JOB.cur)jobEnd();CAS.spots.length=0;CAS.x=null;RNG.t.length=0;ARMS.x=null;CAS.fl=-1;CAS.rw=CAS.ww=null;const ent=(x,z,w,d,h,fm,kind,sd)=>{curDoors.add(sd[0]+','+sd[1]);inBuild(x,z,w,d,h,fm,kind,sd,8)};const M=metroMats(),C=CM,UB=C.UB,UC=M.c8,ICO=C.ICO;BAT=new Map();cityDec.length=0;
+function metroBuild(){cpClear();MAPS.metro.cars=[];const tlLamps=[],tlNodes=[];let curDoors=new Set();INT.length=0;BLD.length=0;curBld=null;HOME.spots.length=0;HOME.x=null;CAR.g=null;CAR.on=false;DEC.g=null;JOBK.x=null;ARC.spots.length=0;ARC.x=null;ARC.fr=null;CIN.on=false;akStop();if(JOB.cur)jobEnd();CAS.spots.length=0;CAS.x=null;RNG.t.length=0;ARMS.x=null;CAS.fl=-1;CAS.rw=CAS.ww=null;const ent=(x,z,w,d,h,fm,kind,sd)=>{curDoors.add(sd[0]+','+sd[1]);inBuild(x,z,w,d,h,fm,kind,sd,8)};const M=metroMats(),C=CM,UB=C.UB,UC=M.c8,ICO=C.ICO;BAT=new Map();cityDec.length=0;
  const BC=[-80,-48,-16,16,48,80],RD=[-64,-32,0,32,64],RR=95,few=TOUCH?.6:1;
  const ck=(x,z)=>(x<0?0:1)+(z<0?0:2),B=(k,m,geo,x,z,mt,sh=true)=>bAdd(k+'|'+ck(x,z),m,geo,mt,null,sh);
  const pt=(x,z,ry,lx,lz)=>[x+lx*Math.cos(ry)+lz*Math.sin(ry),z-lx*Math.sin(ry)+lz*Math.cos(ry)];
@@ -68,7 +68,7 @@ function metroBuild(){MAPS.metro.cars=[];const tlLamps=[],tlNodes=[];let curDoor
   const bulbs=new THREE.InstancedMesh(new THREE.SphereGeometry(.09,8,6),GLOW.reg(new THREE.MeshBasicMaterial({color:0xffffff}),2.6),bp.length),m4=new THREE.Matrix4(),dim=new THREE.Color(0x5a3a10);
   bp.forEach((q,i)=>{m4.makeTranslation(X+q[0],q[1],Z+q[2]);bulbs.setMatrixAt(i,m4);bulbs.setColorAt(i,dim)});bulbs.frustumCulled=false;world.add(bulbs);
   /* interior: vertex-coloured and unlit like the other interiors. cb() takes block-local coordinates */
-  const CA=inAcc(),cb=(x0,x1,y0,y1,z0,z1,col,o={})=>{const X0=X+x0,X1=X+x1,Z0=Z+z0,Z1=Z+z1,c=hc3(col),tc=o.top!=null?hc3(o.top):c,bc=o.bot!=null?hc3(o.bot):c;for(let f=0;f<6;f++)inQuadI(CA,f,X0,X1,y0,y1,Z0,Z1,f===2?tc:f===3?bc:c);if(o.solid)boxes.push({x0:X0,x1:X1,z0:Z0,z1:Z1,y0,top:y1})};
+  const CA=inAcc(),cb=(x0,x1,y0,y1,z0,z1,col,o={})=>{const X0=X+x0,X1=X+x1,Z0=Z+z0,Z1=Z+z1,c=hc3(col),tc=o.top!=null?hc3(o.top):c,bc=o.bot!=null?hc3(o.bot):c;if(!o.hide)for(let f=0;f<6;f++)inQuadI(CA,f,X0,X1,y0,y1,Z0,Z1,f===2?tc:f===3?bc:c);if(o.solid)boxes.push({x0:X0,x1:X1,z0:Z0,z1:Z1,y0,top:y1})};
   const TH=[{w:0x6a1424,lo:0x3a0a14,c1:0x8a1a2a,c2:0x74162a,ce:0x2a0a12},{w:0x0f4a3a,lo:0x08261e,c1:0x1f5a3a,c2:0x1a4c32,ce:0x0a1f18},{w:0x3a1a5a,lo:0x1e0c30,c1:0x4a2270,c2:0x3c1c5e,ce:0x170a24}];
   const HOLE=[null,{x0:-6.4,x1:-.4,z0:-I,z1:-5.8},{x0:-6.4,x1:-.4,z0:5.8,z1:I}];
   for(let f=0;f<3;f++){const L=LV[f],t=TH[f],H=HOLE[f];
@@ -97,9 +97,8 @@ function metroBuild(){MAPS.metro.cars=[];const tlLamps=[],tlNodes=[];let curDoor
   /* door frame */
   cb(-O-.05,-I+.05,0,DH,-DW-.12,-DW,GOLD);cb(-O-.05,-I+.05,0,DH,DW,DW+.12,GOLD);cb(-O-.05,-I+.05,DH-.1,DH+.05,-DW-.12,DW+.12,GOLD);
   const npc=(a,b,yaw,L,kind,hi,lines)=>INT.push({x:X+a,z:Z+b,yaw,y:L,kind,hi,lines});
-  const slot=(L,a,b,sz,cab,scr,top,k)=>{cb(a-.42,a+.42,L,L+1.55,b-.32,b+.32,cab,{solid:1});const f0=b+sz*.32,f1=b+sz*.345,l0=b+sz*.32,l1=b+sz*.46;
-   cb(a-.32,a+.32,L+.9,L+1.45,Math.min(f0,f1),Math.max(f0,f1),scr);{const r0=b+sz*.345,r1=b+sz*.352;for(let q=0;q<3;q++){const c=a-.2+q*.2;cb(c-.075,c+.075,L+1.08,L+1.28,Math.min(r0,r1),Math.max(r0,r1),[0xe0203a,0xf0c020,0x2a6ad0,0x20a050][(q*3+Math.round(a*7)+(sz>0?1:0))&3])}}cb(a-.38,a+.38,L+.74,L+.84,Math.min(l0,l1),Math.max(l0,l1),0x222226);cb(a-.4,a+.4,L+1.55,L+1.92,b-.3,b+.3,top);
-   cb(a+.44,a+.48,L+.9,L+1.35,b-.03,b+.03,0xc8ccd4);cb(a+.42,a+.52,L+1.35,L+1.45,b-.05,b+.05,0xe02a2a);CAS.spots.push({k,x:X+a,z:Z+b+sz*1.05,y:L})};
+  /* slot machine: the solid box stays as it was (not drawn); the model comes from the prop kit (casino-props.js) */
+  const slot=(L,a,b,sz,cab,scr,top,k)=>{cb(a-.42,a+.42,L,L+1.55,b-.32,b+.32,cab,{solid:1,hide:1});cpSlot(L,X+a,Z+b,sz,cab,top,k==='vip');CAS.spots.push({k,x:X+a,z:Z+b+sz*1.05,y:L})};
   /* ground floor: four back-to-back slot islands, the bar, the cashier */
   {const L=LV[0],CC=[0x8a1a2a,0x1a3a8a,0x6a1a8a,0x1a6a4a],TC=[0xffd24a,0xff5a8a,0x5ad8ff,0x9aff6a];
    let i=0;for(const b0 of[-2.6,2.6])for(const a of[-2.6,-.8,1,2.8]){slot(L,a,b0-.33,-1,CC[i%4],0x9fe8ff,TC[i%4],'slot');slot(L,a,b0+.33,1,CC[(i+2)%4],0x9fe8ff,TC[(i+1)%4],'slot');i++}
@@ -135,7 +134,7 @@ function metroBuild(){MAPS.metro.cars=[];const tlLamps=[],tlNodes=[];let curDoor
    g.fillStyle='#d8b048';g.beginPath();g.arc(256,256,34,0,7);g.fill();
    const ww=new THREE.Mesh(new THREE.CircleGeometry(1.8,64),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));ww.position.set(X+I-.2,LV[2]+2.3,Z+.6);ww.rotation.y=-Math.PI/2;world.add(ww);CAS.ww=ww;
    const rim=new THREE.Mesh(new THREE.TorusGeometry(1.84,.07,8,64),new THREE.MeshBasicMaterial({color:0xd8b048}));rim.position.copy(ww.position);rim.rotation.y=-Math.PI/2;world.add(rim)}
-  CAS.x=X;CAS.z=Z;mapFx.push({type:'casino',bulbs,n:bp.length,t:0,step:0,dim})};
+  cpFlush();CAS.x=X;CAS.z=Z;mapFx.push({type:'casino',bulbs,n:bp.length,t:0,step:0,dim})};
  /* Job board: a wooden notice board by the fountain park near the start. Press E to take a delivery job */
  const jobKiosk=(kx,kz)=>{const wm=M.jwood||(M.jwood=new THREE.MeshLambertMaterial({color:0x6a4a2c})),rm=M.jroof||(M.jroof=new THREE.MeshLambertMaterial({color:0x9e2a2a}));
   const c=document.createElement('canvas');c.width=512;c.height=384;const g=c.getContext('2d');g.fillStyle='#c79a5b';g.fillRect(0,0,512,384);g.fillStyle='#2a1a0c';g.fillRect(0,0,512,74);g.fillStyle='#ffd24a';g.font='bold 54px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText('JOB BOARD',256,40);

@@ -26,7 +26,7 @@ function buildMap(id){if(!MAPS[id])id='desert';const M=MAPS[id];disposeWorld();G
 /* water drops of the roundabout fountain: a centre jet rising from the spire and streams pouring off the upper bowl into the basin */
 /* casino marquee: chasing bulbs in gold, red and white; roulette wheel turns; Wheel of Fortune eases to its result */
 const CBUL=[new THREE.Color(0xffd24a),new THREE.Color(0xff3a5a),new THREE.Color(0xfff6e0)];
-function casinoTick(f){const dt=Math.min(.1,T-(f.lt||T));f.lt=T;
+function casinoTick(f){const dt=Math.min(.1,T-(f.lt||T));f.lt=T;cpTick(dt);
  if(CAS.rw){CAS.rv+=(.35-CAS.rv)*Math.min(1,dt*.45);CAS.rw.rotation.z+=CAS.rv*dt}
  if(CAS.ww&&CAS.w3){const w=CAS.w3,k=Math.min(1,(performance.now()-w.t0)/w.d),e=1-Math.pow(1-k,3);CAS.ww.rotation.z=w.a0+(w.a1-w.a0)*e;const ti=Math.floor((CAS.ww.rotation.z+.1963)/.3927);if(ti!==w.ti){if(w.ti!=null&&k<.985&&CAS.fl===2)tone(1500,1250,.025,.05,'triangle');w.ti=ti}if(k>=1)CAS.w3=null}
  if(Math.hypot(P.pos.x-CAS.x,P.pos.z-CAS.z)>140)return;f.t+=dt;if(f.t<.13)return;f.t=0;f.step++;
