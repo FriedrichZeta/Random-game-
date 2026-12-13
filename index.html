@@ -2867,14 +2867,14 @@ function cpWheelTick(W,dt,now){const D=!TOUCH,n=WSEG.length,sg=2*Math.PI/n,r=W.d
 /* sofas and coffee tables (5.5 - 5.6). Sofa local frame: origin on the floor at the footprint centre, +z = the seat front */
 function cpSofaGeo(len,d){return cpGeo('sofa'+len+'x'+d,()=>{const D=!TOUCH,o={},s=D?2:1,n=len>3?3:2,iw=len-.44,b=-d/2;
  o.plinth=new THREE.BoxGeometry(len-.06,.08,d-.06).translate(0,.08,0);
- o.feet=D?[-1,1].flatMap(sx=>[-1,1].map(sz=>new THREE.CylinderGeometry(.03,.02,.06,8).translate(sx*(len/2-.08),.03,sz*(d/2-.08)))):[];
+ o.feet=D?[-1,1].flatMap(sx=>[-1,1].map(sz=>new THREE.CylinderGeometry(.03,.02,.06,6,1,true).translate(sx*(len/2-.08),.03,sz*(d/2-.08)))):[];
  o.base=cpRBox(len,.18,d,.04,1).translate(0,.21,0);
- o.cush=Array.from({length:n},(_,i)=>cpRBox(iw/n-.02,.15,d-.24,.05,s).translate(-iw/2+(i+.5)*iw/n,.375,b+.20+(d-.24)/2));
+ o.cush=Array.from({length:n},(_,i)=>(D?cpRBox(iw/n-.02,.15,d-.24,.05,1):new THREE.BoxGeometry(iw/n-.02,.15,d-.24)).translate(-iw/2+(i+.5)*iw/n,.375,b+.20+(d-.24)/2));
  o.back=cpRBox(len,.55,.20,.07,s).translate(0,.575,b+.10);
- o.arms=[-1,1].map(sx=>D?cpRBox(.22,.22,d-.04,.04,1).translate(sx*(len/2-.11),.41,.0):cpRBox(.22,.30,d-.04,.05,1).translate(sx*(len/2-.11),.45,0));
- o.rolls=D?[-1,1].map(sx=>new THREE.CylinderGeometry(.11,.11,d-.04,16).rotateX(Math.PI/2).translate(sx*(len/2-.11),.52,0)):[];
+ o.arms=[-1,1].map(sx=>D?cpRBox(.22,.22,d-.04,.04,1).translate(sx*(len/2-.11),.41,.0):new THREE.BoxGeometry(.22,.30,d-.04).translate(sx*(len/2-.11),.45,0));
+ o.rolls=D?[-1,1].map(sx=>new THREE.CylinderGeometry(.11,.11,d-.04,12).rotateX(Math.PI/2).translate(sx*(len/2-.11),.52,0)):[];
  o.pipe=D?[new THREE.CylinderGeometry(.008,.008,len-.44,6,1,true).rotateZ(Math.PI/2).translate(0,.80,b+.205),
-  ...[-1,1].flatMap(sx=>[-1,1].map(sz=>new THREE.TorusGeometry(.11,.008,4,16).translate(sx*(len/2-.11),.52,sz*(d/2-.02))))]:[];
+  ...[-1,1].map(sx=>new THREE.TorusGeometry(.11,.008,3,12).translate(sx*(len/2-.11),.52,d/2-.02))]:[];
  o.pillow=D?[-1,1].map(sx=>cpRBox(.36,.32,.10,.05,1).applyMatrix4(mtx(sx*(len/2-.45),.62,b+.28,-.26))):[];
  return o})}
 function cpSofa(L,x,z,yaw,len,d,col,vip){const G=cpSofaGeo(len,d),D=!TOUCH,M=mtx(x,L,z,0,yaw),c=new THREE.Color(col),cl=c.clone().multiplyScalar(1.1),uph=cpUph('uph');CP.n.sofa=(CP.n.sofa||0)+1;CP.tag='sofa';
