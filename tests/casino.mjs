@@ -1,7 +1,7 @@
 // Grand Casino props: checks the code-built casino models (slots, roulette, blackjack, bars, VIP wheel and sofas) without changing the games.
 //  - the prop count, and that every interaction spot, NPC and solid collision box is exactly as on main,
 //  - the casino animation tick runs inside the casino and stops outside,
-//  - the kit frees what it owns and renderer memory stays flat when Metro City is rebuilt four times,
+//  - the kit frees what it owns and renderer memory stays flat when Metro City is rebuilt six times,
 //  - a phone draws fewer calls than a desktop in the casino, and under the cap,
 //  - each prop stays within its triangle and draw-call budget (look spec 7, plus about 15%), on desktop and phone,
 //  - slot reels turn during a spin and stop on the symbols the game shows,
@@ -164,22 +164,26 @@ try {
 
   // memory across Metro rebuilds. Each cycle waits until gcSweep has freed the old world and looks round the same
   // three views so the same textures are uploaded. The leak guard is exact: what the kit owns and has not disposed
-  // must come back to the same count every cycle. The renderer totals also move with zombies and effects, so they are
-  // read after a new run (clearWorld) has cleared those, skip the first (warm-up) cycle, and fail only on steady
-  // growth (every cycle up) or a large rise overall.
+  // must come back to the same count every cycle. The renderer totals are read after a new run (clearWorld) has cleared
+  // zombies and effects, and after one frame drawn with frustum culling off (memAll), so every geometry in the scene has
+  // been uploaded. The total still moves by about ±10 from cycle to cycle, also on main without the casino props: Metro
+  // City is laid out at random on each build, so the number of merged street batches (bat:*) in the scene changes. A leak
+  // is an uploaded geometry that is no longer in the scene, so that count (total minus the geometries in the scene) is
+  // what must stay flat: the first (warm-up) cycle is skipped and cycle 6 must not be 8 or more above cycle 2 (a leak of
+  // even 2 geometries per rebuild would add 8 over four rebuilds).
   const gcIdle = () => page.waitForFunction(() => window.__duskCasino.gcIdle(), null, { timeout: 60000 });
   const rb = async () => {
     await cas(page, 'rebuild'); await gcIdle();
     for (const f of [0, 2, -1]) { await cas(page, 'go', f); await wait(1200); }
     await cas(page, 'newRun'); await gcIdle(); await wait(1500);
-    return { mem: await cas(page, 'mem'), live: await cas(page, 'live') };
+    return { mem: await cas(page, 'memAll'), live: await cas(page, 'live') };
   };
   const live0 = await cas(page, 'live'), cyc = [];
-  for (let i = 0; i < 4; i++) cyc.push(await rb());
+  for (let i = 0; i < 6; i++) cyc.push(await rb());
   check(cyc.every(c => JSON.stringify(c.live) === JSON.stringify(live0)), `casino kit geometry/texture/material counts return to the same value after each rebuild (${JSON.stringify(live0)} · ${cyc.map(c => JSON.stringify(c.live)).join(' ')})`);
-  const mc = cyc.slice(1).map(c => c.mem), up = k => mc.every((m, i) => !i || m[k] > mc[i - 1][k]);
-  check(!up('geometries') && !up('textures') && mc[2].geometries <= mc[0].geometries + 30 && mc[2].textures <= mc[0].textures + 6,
-    `renderer memory flat across Metro rebuilds (${cyc.map(c => c.mem.geometries + '/' + c.mem.textures).join(' -> ')} geometries/textures; cycles 2-4 compared)`);
+  const m2 = cyc[1].mem, m6 = cyc[5].mem;
+  check(m6.orphans - m2.orphans < 8 && m6.textures - m2.textures <= 6,
+    `renderer memory flat across Metro rebuilds (${cyc.map(c => c.mem.geometries + '/' + c.mem.textures + ' [' + c.mem.scene + ' in scene, ' + c.mem.orphans + ' not]').join(' -> ')} geometries/textures; cycle 6 vs 2: ${m6.orphans - m2.orphans} geometries not in the scene, ${m6.textures - m2.textures} textures)`);
   await cas(page, 'go', 0); await wait(1200);
   const p2 = await cas(page, 'props');
   check(p2.slot === 20, `slots rebuilt after a Metro rebuild (${p2.slot})`);

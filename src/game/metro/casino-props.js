@@ -588,6 +588,11 @@ window.__duskCasino={
  inst:k=>CP.im[k]?CP.im[k].count:0,
  ticks:()=>{const n=CP.nt;CP.nt=0;return n},
  mem:()=>({geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures}),
+ /* the same, after one frame drawn with frustum culling off, so every geometry in the scene has been uploaded: the renderer
+    counts a geometry only once it has drawn it, so without this the total moves with what the cameras happened to see */
+ memAll(){const f=[];scene.traverse(o=>{if(o.frustumCulled&&o.geometry){o.frustumCulled=false;f.push(o)}});try{renderer.render(scene,camera)}finally{for(const o of f)o.frustumCulled=true}
+  const g=new Set();for(const sc of[scene,gunScene])sc.traverseVisible(o=>{if(o.geometry)g.add(o.geometry)});
+  return{geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,scene:g.size,orphans:renderer.info.memory.geometries-g.size}},
  draws:()=>({calls:renderer.info.render.calls,tris:renderer.info.render.triangles}),
  stats:()=>{let tris=0,meshes=0;for(const r of CP.g)r.traverse(o=>{if(!o.geometry)return;meshes++;tris+=cpTriN(o.geometry)*(o.isInstancedMesh?o.count:1)});return{meshes,tris:Math.round(tris)}},
  parts:()=>{const q=[];for(const r of CP.g)r.traverse(o=>{if(o.geometry)q.push(o.name.slice(3)+':'+Math.round(cpTriN(o.geometry)*(o.isInstancedMesh?o.count:1)))});return q.join(' ')},
