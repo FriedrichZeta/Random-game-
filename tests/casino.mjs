@@ -1,4 +1,4 @@
-// Grand Casino props: checks the code-built casino models (slot machines, roulette so far) without changing the games.
+// Grand Casino props: checks the code-built casino models (slot machines, roulette, blackjack so far) without changing the games.
 //  - the prop count, and that every interaction spot, NPC and solid collision box is exactly as on main,
 //  - the casino animation tick runs inside the casino and stops outside,
 //  - renderer memory stays flat when Metro City is rebuilt twice,
@@ -24,7 +24,7 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const CAP = 400;
 // per-prop budgets from the look spec (section 7) with about 15% headroom: [desktop tris, desktop draws, phone tris, phone draws]
-const BUDGET = { slot: [32000, 20, 7000, 13], roulette: [5750, 11, 1380, 7] };
+const BUDGET = { slot: [32000, 20, 7000, 13], roulette: [5750, 11, 1380, 7], blackjack: [5750, 11, 1380, 7] };
 const budget = (b, phone) => { for (const [k, [dt, dd, pt, pd]] of Object.entries(BUDGET)) { const v = b[k] || { tris: 0, draws: 0 }, t = phone ? pt : dt, d = phone ? pd : dd;
   check(v.tris > 0 && v.tris <= t && v.draws <= d, `${phone ? 'phone' : 'desktop'} ${k} within budget (${v.tris} <= ${t} triangles, ${v.draws} <= ${d} meshes)`); } };
 
@@ -114,6 +114,7 @@ try {
   // roulette (1st floor): one table; the game's spin turns the head and the ball lands in the pocket of the number the menu shows
   await cas(page, 'go', 1); await wait(1500);
   check((await cas(page, 'props')).roulette === 1, `1 roulette table built`);
+  check((await cas(page, 'props')).blackjack === 2, `2 blackjack tables built: ${(await cas(page, 'props')).blackjack}`);
   const r0 = await cas(page, 'roul');
   check(await cas(page, 'rplay'), `the game's roulette spin starts`);
   await wait(900);

@@ -2236,8 +2236,8 @@ function metroBuild(){cpClear();MAPS.metro.cars=[];const tlLamps=[],tlNodes=[];l
   /* 1st floor: a roulette table and two blackjack tables */
   {const L=LV[1];cb(.6,3.9,L,L+.8,-2.8,-1.2,0x4a2a1a,{top:0x0e5a2a,solid:1,hide:1});cpRoulette(L,X+2.25,Z-2,0);/* the roulette model, wheel included, comes from the prop kit */
    npc(2.2,-3.5,0,L,'dealer',['Place your bets!'],['No more bets!','Red or black?','The wheel is fair, I promise.','Seventeen is my lucky number.']);CAS.spots.push({k:'roul',x:X+2.2,z:Z-.45,y:L});
-   for(const[a,b]of[[2.2,2.6],[-3.4,1.4]]){cb(a-1.3,a+1.3,L,L+.8,b-.6,b+.6,0x4a2a1a,{top:0x0e5a2a,solid:1});cb(a-.4,a+.4,L+.8,L+.86,b-.55,b-.35,0x222226);for(let k=0;k<5;k++)cb(a-1+k*.5-.12,a-1+k*.5+.12,L+.801,L+.806,b+.2,b+.42,0xd8d8c8);
-    npc(a,b-1.2,0,L,'dealer',['Take a seat!'],['Dealer stands on 17.','Blackjack pays 3 to 2.','Feeling lucky?','Hit or stand, the choice is yours.']);CAS.spots.push({k:'bj',x:X+a,z:Z+b+1.25,y:L})}
+   [[2.2,2.6],[-3.4,1.4]].forEach(([a,b],n)=>{cb(a-1.3,a+1.3,L,L+.8,b-.6,b+.6,0x4a2a1a,{top:0x0e5a2a,solid:1,hide:1});cpBJ(L,X+a,Z+b,0,n);/* half-moon table from the prop kit */
+    npc(a,b-1.2,0,L,'dealer',['Take a seat!'],['Dealer stands on 17.','Blackjack pays 3 to 2.','Feeling lucky?','Hit or stand, the choice is yours.']);CAS.spots.push({k:'bj',x:X+a,z:Z+b+1.25,y:L})});
    cb(6.6,7.3,L,L+.45,-2,2,0x7a1a2a,{solid:1});cb(7.1,7.38,L+.45,L+1,-2,2,0x7a1a2a);cb(5.2,6,L,L+.4,-.6,.6,0x4a2a1a,{solid:1})}
   /* 2nd floor: VIP lounge with the Wheel of Fortune, gold high-stakes slots and a VIP bar */
   {const L=LV[2];cb(I-.12,I-.02,L+.3,L+4.3,-1.5,2.7,0x2a1a10);cb(I-.32,I-.12,L+4.02,L+4.32,.45,.75,0xffd24a);CAS.spots.push({k:'wheel',x:X+5.1,z:Z+.6,y:L});
@@ -2494,8 +2494,7 @@ function cpSlot(L,x,z,face,cab,top,gold){const G=cpSlotGeo(),D=!TOUCH,M=mtx(x,L,
  for(const t of G.trim)put(trimK,trim,t);put(trimK,trim,G.bezel);if(G.rim)put(trimK,trim,G.rim);put(trimK,trim,G.lip);put('gold',gm,G.kick);
  const cav=cpGlow('cav',0xffffff,1.8,{vertexColors:true});put('cav',cav,G.cavity,new THREE.Color(0x050505));put('cav',cav,G.payline,new THREE.Color(0xff2a3a));
  put('art',cpGlow('art',0xffffff,1.6,{map:cpArtTex()}),G.art[gold?1:0]);if(D)put('art',cpMat('art'),G.meter);
- if(D)put('glass',cpMat('glass',()=>new THREE.MeshBasicMaterial({map:cpTex('glass',()=>{const[c,g]=cpCan(64,32);g.fillStyle='rgba(190,232,255,.08)';g.fillRect(0,0,64,32);g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=6;g.beginPath();g.moveTo(8,34);g.lineTo(26,-2);g.stroke();g.lineWidth=2;g.beginPath();g.moveTo(22,34);g.lineTo(40,-2);g.stroke();
-  return cpCT(c)}),transparent:true,depthWrite:false})),G.glass);
+ if(D)put('glass',cpGlassMat(),G.glass);
  const s={i,L,x,z,face,gold,M,sx:x,sz:z+face*1.05,tc:new THREE.Color(top),mc:new THREE.Color(gold?0xffd24a:top),a:[0,0,0],sp:null,fx:null,pull:0,ph:Math.random()*6.28,step:-1};
  const reelM=cpMat('reel',()=>new THREE.MeshBasicMaterial({map:cpReelTex(),color:0xfff6e8}));
  s.ri=SL_RX.map((rx,k)=>{s.a[k]=-((Math.random()*6|0)+.5)*SL_SEG;return cpInst('reel',G.reel,reelM,cpSlotM(s,rx,1.16,.17,s.a[k]))});
@@ -2636,6 +2635,68 @@ function cpRoulTick(R,dt,now){CAS.rv+=(.35-CAS.rv)*Math.min(1,dt*.45);R.a+=CAS.r
   const ph=Math.floor(u*4);if(ph!==sp.ph&&sp.ph>=0)tone(2200,1800,.015,.03,'triangle');sp.ph=ph}
  cpRoulBall(R,f,r,y);
  if(k>=1){R.sp=null;R.bk=sp.pos;const[cx,cz]=RL_CELL(ROUL_ORD[sp.pos]);CP.im.dolly.setMatrixAt(R.di,CP.tmp.copy(R.M).multiply(mtx(cx,.802,cz)));CP.im.dolly.instanceMatrix.needsUpdate=true;R.dk=ROUL_ORD[sp.pos]}}
+/* ---------- blackjack tables (look spec 3) ---------- */
+/* seats: 5 on an arc of radius 0.82 round the middle of the dealer edge (0, -0.6), from the player's left to right */
+const BJ_TH=[150,120,90,60,30].map(d=>d*Math.PI/180),BJ_SEAT=(t,r)=>[r*Math.cos(t),-.6+r*Math.sin(t)];
+/* suits as vector paths (no emoji), centred on (x, y), size s */
+function cpSuit(g,k,x,y,s){g.beginPath();
+ if(k===0){g.moveTo(x,y-s*.45);g.bezierCurveTo(x-s*.62,y-s*.02,x-s*.38,y+s*.42,x,y+s*.15);g.bezierCurveTo(x+s*.38,y+s*.42,x+s*.62,y-s*.02,x,y-s*.45);g.fill();g.beginPath();g.moveTo(x,y+s*.05);g.lineTo(x+s*.14,y+s*.45);g.lineTo(x-s*.14,y+s*.45);g.closePath()}
+ else if(k===1){g.moveTo(x,y+s*.42);g.bezierCurveTo(x-s*.62,y,x-s*.4,y-s*.55,x,y-s*.2);g.bezierCurveTo(x+s*.4,y-s*.55,x+s*.62,y,x,y+s*.42)}
+ else if(k===2){g.moveTo(x,y-s*.45);g.lineTo(x+s*.32,y);g.lineTo(x,y+s*.45);g.lineTo(x-s*.32,y);g.closePath()}
+ else{for(const[dx,dy]of[[0,-.2],[-.21,.06],[.21,.06]]){g.moveTo(x+dx*s+s*.17,y+dy*s);g.arc(x+dx*s,y+dy*s,s*.17,0,7)}g.fill();g.beginPath();g.moveTo(x,y);g.lineTo(x+s*.13,y+s*.45);g.lineTo(x-s*.13,y+s*.45);g.closePath()}
+ g.fill()}
+/* cards: one atlas of five 128 × 176 cells, A♠ K♥ 10♦ 7♣ and the card back (3.4) */
+function cpCardTex(){return cpTex('cards',()=>{const k=TOUCH?.5:1,[c,g]=cpCan(640*k,176*k);g.scale(k,k);
+ const rr=(x,i)=>{g.beginPath();cpRR(g,x+i,i,128-2*i,176-2*i,12-i/2)};
+ [['A',0],['K',1],['10',2],['7',3]].forEach(([r,s],i)=>{const x=i*128,col=s===1||s===2?'#c01a2a':'#121212';g.fillStyle='#c8bfae';rr(x,2);g.fill();g.fillStyle='#fbf8f0';rr(x,5);g.fill();
+  g.fillStyle=col;g.font='bold 30px Georgia';g.textAlign='center';g.textBaseline='middle';g.fillText(r,x+24,26);cpSuit(g,s,x+24,54,22);cpSuit(g,s,x+64,98,62)});
+ {const x=512;g.fillStyle='#fbf8f0';rr(x,2);g.fill();g.fillStyle='#8a0f1e';rr(x,10);g.fill();g.save();rr(x,10);g.clip();g.strokeStyle='#d8b048';g.lineWidth=1.5;
+  for(let d=-176;d<300;d+=16){g.beginPath();g.moveTo(x+d,0);g.lineTo(x+d+176,176);g.moveTo(x+d+176,0);g.lineTo(x+d,176);g.stroke()}g.restore();
+  g.fillStyle='#4a0812';g.beginPath();g.ellipse(x+64,88,34,26,0,0,7);g.fill();g.strokeStyle='#d8b048';g.lineWidth=2;g.stroke();g.fillStyle='#d8b048';g.font='bold 34px Georgia';g.textAlign='center';g.textBaseline='middle';g.fillText('GC',x+64,90)}
+ return cpCT(c,true)})}
+/* felt print: covers x -1.3..1.3, z -0.6..0.6, drawn in units of 1/400 m */
+function cpBJFeltTex(){return cpTex('bjfelt',()=>{const W=TOUCH?512:1024,H=W/2,[c,g]=cpCan(W,H);cpCloth(g,W,H);g.setTransform(W/1040,0,0,H/480,0,0);
+ const C=[520,0],gold='#d8b048',arcText=(t,r,font,col)=>{g.font=font;g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';const R=r*400,ws=[...t].map(ch=>g.measureText(ch).width),tot=ws.reduce((a,b)=>a+b,0)/R;
+  let th=Math.PI/2+tot/2;[...t].forEach((ch,i)=>{const a=th-ws[i]/2/R;g.save();g.translate(C[0]+R*Math.cos(a),C[1]+R*Math.sin(a));g.rotate(a-Math.PI/2);g.fillText(ch,0,0);g.restore();th-=ws[i]/R})};
+ g.strokeStyle=gold;for(const t of BJ_TH){const[x,z]=BJ_SEAT(t,.82),X=(x+1.3)*400,Y=(z+.6)*400;g.lineWidth=3;g.beginPath();g.arc(X,Y,30,0,7);g.stroke();if(!TOUCH){g.lineWidth=1;g.beginPath();g.arc(X,Y,24,0,7);g.stroke()}}
+ if(!TOUCH){g.lineWidth=2;g.beginPath();g.arc(C[0],C[1],.55*400,Math.PI*.12,Math.PI*.88);g.stroke()}
+ arcText('BLACKJACK PAYS 3 TO 2',.42,'bold 30px Georgia',gold);if(!TOUCH)arcText('Dealer must stand on 17',.34,'italic 22px Georgia','#f6efe0');
+ return cpCT(c,true)})}
+const cpGlassMat=()=>cpMat('glass',()=>new THREE.MeshBasicMaterial({map:cpTex('glass',()=>{const[c,g]=cpCan(64,32);g.fillStyle='rgba(190,232,255,.08)';g.fillRect(0,0,64,32);g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=6;g.beginPath();g.moveTo(8,34);g.lineTo(26,-2);g.stroke();g.lineWidth=2;g.beginPath();g.moveTo(22,34);g.lineTo(40,-2);g.stroke();
+ return cpCT(c)}),transparent:true,depthWrite:false}));
+function cpBJGeo(){return cpGeo('bj',()=>{const D=!TOUCH,o={},V2=THREE.Vector2;
+ const moon=new THREE.Shape();moon.moveTo(-1.3,-.6);moon.lineTo(1.3,-.6);moon.absellipse(0,-.6,1.3,1.2,0,Math.PI,false);o.top=cpSlab(moon,.66,.78,D?.015:0,D?24:12);
+ /* the felt: the half-moon inset 0.06, drawn in (x, -z) so it faces up once laid flat */
+ {const s=new THREE.Shape();s.moveTo(-1.24,.6);s.absellipse(0,.6,1.24,1.14,Math.PI,2*Math.PI,false);s.lineTo(-1.24,.6);const g=new THREE.ShapeGeometry(s,D?24:12),U=g.attributes.uv;
+  for(let i=0;i<U.count;i++)U.setXY(i,(U.getX(i)+1.3)/2.6,(U.getY(i)+.6)/1.2);o.felt=g.rotateX(-Math.PI/2).translate(0,.782,0)}
+ const arc=(rx,rz,y,n)=>new THREE.CatmullRomCurve3(Array.from({length:n+1},(_,i)=>{const t=i/n*Math.PI;return new V3(rx*Math.cos(t),y,-.6+rz*Math.sin(t))}));
+ o.rail=new THREE.TubeGeometry(arc(1.25,1.15,.80,40),D?40:20,.05,D?8:5,false);
+ o.caps=[-1,1].map(s=>new THREE.SphereGeometry(.05,D?8:6,D?6:4).translate(s*1.25,.80,-.6));
+ if(D)o.bead=new THREE.TubeGeometry(arc(1.31,1.21,.76,40),40,.008,4,false);
+ o.strip=new THREE.BoxGeometry(2.6,.04,.04).translate(0,.80,-.6);
+ o.ped=[-.6,.6].map(x=>new THREE.LatheGeometry([new V2(.25,0),new V2(.15,.33),new V2(.30,.66)],D?16:8).translate(x,0,-.15));
+ o.ring=D?[-.6,.6].map(x=>new THREE.TorusGeometry(.26,.02,4,16).rotateX(Math.PI/2).translate(x,.02,-.15)):[];
+ o.rack=cpRBox(.70,.05,.18,.012,D?2:1).translate(0,.805,-.47);
+ o.shoe=cpProfX([[-.11,0],[.11,0],[.05,.10],[-.11,.10]],.11,0).translate(.85,.78,-.38);
+ o.lip=new THREE.BoxGeometry(.11,.012,.012).translate(.85,.786,-.27);
+ if(D)o.discard=new THREE.BoxGeometry(.10,.06,.08).translate(-.85,.81,-.40);
+ o.card=[0,1,2,3,4].map(i=>cpUV(new THREE.PlaneGeometry(.063,.088),i/5,(i+1)/5,0,1).rotateX(-Math.PI/2));
+ o.peek=cpUV(new THREE.PlaneGeometry(.09,.06),4/5,1,.3,.7).applyMatrix4(mtx(.85,.78+.05+.514*.002,-.38+.08+.857*.002,-.54));
+ return o})}
+/* one blackjack table. x, z: world centre of its collision box; yaw about y (0: the player side is +z); n: table number (varies the decor) */
+function cpBJ(L,x,z,yaw,n=0){const G=cpBJGeo(),D=!TOUCH,M=mtx(x,L,z,0,yaw),put=(k,m,g,sol)=>cpPart(k,m,g,M,null,sol);CP.n.blackjack=(CP.n.blackjack||0)+1;CP.tag='blackjack';
+ const gold=cpPal('gold'),lacq=cpPal('lacq'),cm=cpMat('cards',()=>new THREE.MeshBasicMaterial({map:cpCardTex(),color:0xf0ece4}));
+ put('wood',cpWood(),G.top,1);put('bjfelt',cpFelt('bjfelt',cpBJFeltTex()),G.felt);put('leather',cpLeather(),G.rail);for(const q of G.caps)put('leather',cpLeather(),q);
+ if(G.bead)put('gold',gold,G.bead);put('gold',gold,G.strip);for(const q of G.ped)put('lacq',lacq,q,1);for(const q of G.ring)put('gold',gold,q);
+ put('lacq',lacq,G.rack);put('lacq',lacq,G.shoe);put('gold',gold,G.lip);put('cards',cm,G.peek);if(G.discard)put('glass',cpGlassMat(),G.discard);
+ /* the chip rack: six rows of chips lying in their channels (phones: the tray only) */
+ if(D)[0x1a1a1a,0x7a2aa0,0x1a8a3a,0xc01a2a,0x2a4ad0,0xe8e8e8].forEach((c,i)=>cpInst('chip',cpChipGeo(),cpChipMat(),CP.tmp.copy(M).multiply(mtx(-.25+i*.1,.828,-.55,Math.PI/2,0,0,1,.16,1)),c));
+ /* decor cards: the dealer's two (one face down), then two fanned at each seat (phones: seat 3 only) */
+ const card=(cell,cx,cz,a,y)=>cpPart('cards',cm,G.card[cell],M.clone().multiply(mtx(cx,y,cz,0,a)));
+ card(4,-.04,-.33,.04,.785);card((n+1)%4,.04,-.33,-.05,.786);
+ BJ_TH.forEach((t,s)=>{if(!D&&s!==2)return;const[sx,sz]=BJ_SEAT(t,.64),b=Math.PI/2-t;card((s+n)%4,sx-.01,sz,b+.14,.785);card((s*3+n+2)%4,sx+.01,sz+.015,b-.14,.786)});
+ if(D)for(const s of n?[1,3,4]:[0,2,3]){const[sx,sz]=BJ_SEAT(BJ_TH[s],.82);cpChips(M,sx,.782,sz,3+(s*5+n)%8,CHIPC[(s+n)%5])}
+ CP.tag='';return{table:n}}
 /* ---------- the casino tick: only inside the casino, only the player's floor ---------- */
 function cpTick(dt){if(CAS.fl<0||!CP.S.length||mapId!=='metro')return;CP.nt++;const now=performance.now()/1000,Lf=CASL[CAS.fl],D=!TOUCH,I=CP.im,c=CP.tc;
  let rd=0,ld=0,cd=0,bd=0,bt=0;

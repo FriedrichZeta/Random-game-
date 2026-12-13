@@ -112,8 +112,8 @@ function metroBuild(){cpClear();MAPS.metro.cars=[];const tlLamps=[],tlNodes=[];l
   /* 1st floor: a roulette table and two blackjack tables */
   {const L=LV[1];cb(.6,3.9,L,L+.8,-2.8,-1.2,0x4a2a1a,{top:0x0e5a2a,solid:1,hide:1});cpRoulette(L,X+2.25,Z-2,0);/* the roulette model, wheel included, comes from the prop kit */
    npc(2.2,-3.5,0,L,'dealer',['Place your bets!'],['No more bets!','Red or black?','The wheel is fair, I promise.','Seventeen is my lucky number.']);CAS.spots.push({k:'roul',x:X+2.2,z:Z-.45,y:L});
-   for(const[a,b]of[[2.2,2.6],[-3.4,1.4]]){cb(a-1.3,a+1.3,L,L+.8,b-.6,b+.6,0x4a2a1a,{top:0x0e5a2a,solid:1});cb(a-.4,a+.4,L+.8,L+.86,b-.55,b-.35,0x222226);for(let k=0;k<5;k++)cb(a-1+k*.5-.12,a-1+k*.5+.12,L+.801,L+.806,b+.2,b+.42,0xd8d8c8);
-    npc(a,b-1.2,0,L,'dealer',['Take a seat!'],['Dealer stands on 17.','Blackjack pays 3 to 2.','Feeling lucky?','Hit or stand, the choice is yours.']);CAS.spots.push({k:'bj',x:X+a,z:Z+b+1.25,y:L})}
+   [[2.2,2.6],[-3.4,1.4]].forEach(([a,b],n)=>{cb(a-1.3,a+1.3,L,L+.8,b-.6,b+.6,0x4a2a1a,{top:0x0e5a2a,solid:1,hide:1});cpBJ(L,X+a,Z+b,0,n);/* half-moon table from the prop kit */
+    npc(a,b-1.2,0,L,'dealer',['Take a seat!'],['Dealer stands on 17.','Blackjack pays 3 to 2.','Feeling lucky?','Hit or stand, the choice is yours.']);CAS.spots.push({k:'bj',x:X+a,z:Z+b+1.25,y:L})});
    cb(6.6,7.3,L,L+.45,-2,2,0x7a1a2a,{solid:1});cb(7.1,7.38,L+.45,L+1,-2,2,0x7a1a2a);cb(5.2,6,L,L+.4,-.6,.6,0x4a2a1a,{solid:1})}
   /* 2nd floor: VIP lounge with the Wheel of Fortune, gold high-stakes slots and a VIP bar */
   {const L=LV[2];cb(I-.12,I-.02,L+.3,L+4.3,-1.5,2.7,0x2a1a10);cb(I-.32,I-.12,L+4.02,L+4.32,.45,.75,0xffd24a);CAS.spots.push({k:'wheel',x:X+5.1,z:Z+.6,y:L});
