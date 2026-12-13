@@ -116,7 +116,7 @@ function updPhysics(dt){propPairs();
  for(let i=shells.length-1;i>=0;i--){const q=shells[i],p=q.m.position;q.l-=dt;if(q.l<=0){shDrop(q);shells.splice(i,1);continue}if(q.rest)continue;
   q.v.y-=20*dt;p.addScaledVector(q.v,dt);q.m.rotation.x+=q.w.x*dt;q.m.rotation.y+=q.w.y*dt;q.m.rotation.z+=q.w.z*dt;
   if(solidAt(p)){p.x-=q.v.x*dt;p.z-=q.v.z*dt;q.v.x*=-.4;q.v.z*=-.4}
-  const g=groundAt(p.x,p.z,.02,p.y)+.012;if(p.y<g){p.y=g;if(q.v.y<-1.2){if(q.b<3&&ac&&T-lastClink>.03){lastClink=T;const f=q.big?rand(400,520):rand(3200,4400),vv=.035/(q.b+1);tone(f,f*.97,.06,vv,'triangle');if(!q.big)tone(f*1.5,f*1.45,.04,vv*.6,'sine',.012)}
+  const g=groundAt(p.x,p.z,.02,p.y)+.012;if(p.y<g){p.y=g;if(q.v.y<-1.2){if(q.b<3&&ac&&T-lastClink>.03){lastClink=T;sfx.casing(q.k,q.b,p)}
    q.v.y*=-.42;q.v.x*=.55;q.v.z*=.55;q.w.multiplyScalar(.5);q.b++}else{q.v.set(0,0,0);q.rest=1;q.m.rotation.x=0;q.m.rotation.z=Math.PI/2}}}
  for(let i=decals.length-1;i>=0;i--){const q=decals[i];q.l-=dt;q.m.material.opacity=Math.min(1,q.l/3);if(q.l<=0){scene.remove(q.m);q.m.material.dispose();decals.splice(i,1)}}}
 function land(v){landD=Math.min(.32,v*.022);sfx.land(Math.min(1,v/12));if(v>9)burst(new V3(P.pos.x,P.pos.y+.05,P.pos.z),0xc8b090,6,3,.5);if(v>17)damage(Math.round((v-17)*5))}

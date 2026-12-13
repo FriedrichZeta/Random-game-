@@ -28,8 +28,8 @@ function update(dt){
  {const r=Math.min(P.rec,dt*(firing?.05:.9));P.pitch-=r;P.rec-=r}
  updSkills(dt);fireCD-=dt;swapT=Math.max(0,swapT-dt);heat=Math.max(0,heat-dt*1.6);if(firing)fire();updShots(dt);stmTick(dt);updPhysics(dt);
  if(reloading>0){reloading-=dt;if(G&&G.rl&&G.rl.s==='shell'){const el=rlDur-Math.max(0,reloading),tE=(.3+rlN*.34)*rlKs,dn=Math.min(rlN,Math.max(0,Math.floor((el-.3*rlKs)/(.34*rlKs)+.5)));
-  while(rlAdd<dn&&(resOf[cur]||0)>0&&ammoOf[cur]<d.mag){ammoOf[cur]++;resOf[cur]--;rlAdd++;nz(.03,1600,1.2,.2,'bandpass');tone(340,260,.03,.11,'square',.01)}
-  if(rlPump&&!rlPS&&el>tE+.08*rlKs){rlPS=true;nz(.03,2200,1.4,.2,'bandpass');tone(520,380,.03,.1,'square');nz(.04,1400,1.2,.2,'bandpass',.14);tone(300,220,.04,.11,'square',.14)}}
+  while(rlAdd<dn&&(resOf[cur]||0)>0&&ammoOf[cur]<d.mag){ammoOf[cur]++;resOf[cur]--;rlAdd++;sfx.shellIn()}
+  if(rlPump&&!rlPS&&el>tE+.08*rlKs){rlPS=true;sfx.pump()}}
   if(reloading<=0){reloading=0;const tk=Math.min(d.mag+(RL.ch?1:0)-ammoOf[cur],resOf[cur]||0);ammoOf[cur]+=tk;resOf[cur]-=tk}}
  kick=Math.max(0,kick-dt*10);rcTick(dt);drkTick(dt);if(ultT>0){ultT=Math.max(0,ultT-dt);if(!ultHit&&1-ultT/RIFT_D>=.5){ultHit=true;riftStrike()}}if(swT>0){swT=Math.max(0,swT-dt);if(!swHit&&1-swT/swDur>=swHitP){swHit=true;meleeHit(W[cur])}}rlAnim(dt);const rl=reloading>0&&!G.rl?Math.sin((1-reloading/d.rt)*Math.PI):0,bm=moving&&slideT<=0?1:0,o=d.off||[0,0,0],ao=d.ads||[0,-.012,.03],a=adsB,sp_=spB,sl=slideB,bw=(1-a)*(1+sp_*1.2);
  const sw=1-a*.8;G.g.position.set(GP.x+o[0]+swX*sw+(-GP.x-o[0]+ao[0])*a-.1*sp_+Math.sin(bobT)*.012*bm*bw+sl*.03,GP.y+o[1]+swY*sw-landD*.25+ao[1]*a-.07*sp_-.05*sl-Math.abs(Math.cos(bobT))*.012*bm*bw-rl*.12+RA.y-swapT-DRK.low,GP.z+o[2]+ao[2]*a+kick*.06*(1-a*.5)+RC.z+RA.z);G.g.position.x+=RA.x;
