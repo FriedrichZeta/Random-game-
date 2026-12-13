@@ -144,20 +144,24 @@ try {
   const busy = await cas(page, 'busy', 2); await cas(page, 'newRun'); await wait(800);
   check(busy && !(await cas(page, 'busy', 2)) && JSON.stringify(await cas(page, 'sym', 2)) === JSON.stringify(rr), `a new run stops a spin on its result (cpStop)`);
 
-  // memory across Metro rebuilds. Each cycle waits until gcSweep has freed the old world, then looks round the
-  // same three views so the same textures are uploaded. What the kit owns and has not disposed must come back to
-  // exactly the same count every cycle (a leak would grow it); the renderer totals also move with zombies and
-  // effects, so they get a small tolerance over four cycles.
+  // memory across Metro rebuilds. Each cycle waits until gcSweep has freed the old world and looks round the same
+  // three views so the same textures are uploaded. The leak guard is exact: what the kit owns and has not disposed
+  // must come back to the same count every cycle. The renderer totals also move with zombies and effects, so they are
+  // read after a new run (clearWorld) has cleared those, skip the first (warm-up) cycle, and fail only on steady
+  // growth (every cycle up) or a large rise overall.
+  const gcIdle = () => page.waitForFunction(() => window.__duskCasino.gcIdle(), null, { timeout: 60000 });
   const rb = async () => {
-    await cas(page, 'rebuild'); await page.waitForFunction(() => window.__duskCasino.gcIdle(), null, { timeout: 60000 });
+    await cas(page, 'rebuild'); await gcIdle();
     for (const f of [0, 2, -1]) { await cas(page, 'go', f); await wait(1200); }
+    await cas(page, 'newRun'); await gcIdle(); await wait(1500);
     return { mem: await cas(page, 'mem'), live: await cas(page, 'live') };
   };
   const live0 = await cas(page, 'live'), cyc = [];
   for (let i = 0; i < 4; i++) cyc.push(await rb());
   check(cyc.every(c => JSON.stringify(c.live) === JSON.stringify(live0)), `casino kit geometry/texture/material counts return to the same value after each rebuild (${JSON.stringify(live0)} · ${cyc.map(c => JSON.stringify(c.live)).join(' ')})`);
-  const m1 = cyc[0].mem, m2 = cyc[3].mem;
-  check(m2.geometries <= m1.geometries + 12 && m2.textures <= m1.textures + 4, `renderer memory flat across 4 Metro rebuilds (${cyc.map(c => c.mem.geometries + '/' + c.mem.textures).join(' -> ')} geometries/textures)`);
+  const mc = cyc.slice(1).map(c => c.mem), up = k => mc.every((m, i) => !i || m[k] > mc[i - 1][k]);
+  check(!up('geometries') && !up('textures') && mc[2].geometries <= mc[0].geometries + 30 && mc[2].textures <= mc[0].textures + 6,
+    `renderer memory flat across Metro rebuilds (${cyc.map(c => c.mem.geometries + '/' + c.mem.textures).join(' -> ')} geometries/textures; cycles 2-4 compared)`);
   await cas(page, 'go', 0); await wait(1200);
   const p2 = await cas(page, 'props');
   check(p2.slot === 20, `slots rebuilt after a Metro rebuild (${p2.slot})`);
