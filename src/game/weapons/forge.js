@@ -32,7 +32,7 @@ function fgPlace(M){FG.on=false;FG.g=null;if(mapId==='colosseum'||MD()==='elem')
  const top=new THREE.Mesh(new THREE.BoxGeometry(1.3,.22,.8),std(0x3a3248,.6,.4));top.position.y=1.0;g.add(top);
  const rune=GLOW.reg(new THREE.MeshBasicMaterial({color:0x9b6bff}),2,false),ring=new THREE.Mesh(new THREE.TorusGeometry(.75,.045,6,TOUCH?20:36),rune);ring.position.y=1.75;g.add(ring);FG.ring=ring;
  const core=new THREE.Mesh(new THREE.OctahedronGeometry(.22),GLOW.reg(new THREE.MeshBasicMaterial({color:0xd6c2ff}),2.4,false));core.position.y=1.75;g.add(core);FG.core=core;
- const gs=new THREE.Sprite(new THREE.SpriteMaterial({map:flashT,color:0x9b6bff,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.45}));gs.position.y=1.6;gs.scale.set(3.4,3.4,1);g.add(gs);FG.gs=gs}
+ const gs=new THREE.Sprite(new THREE.SpriteMaterial({map:flashT,color:0x9b6bff,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.45}));gs.position.y=1.6;gs.scale.set(3.4,3.4,1);g.add(gs);FG.gs=gs;g.traverse(o=>o.frustumCulled=false)}
 {const o=brewPlace;brewPlace=function(M){const r=o.apply(this,arguments);fgPlace(M);return r}}
 const fgLive=()=>FG.on&&(!PEACE()||ZN.on)&&state==='play';
 
