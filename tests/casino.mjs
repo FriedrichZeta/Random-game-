@@ -156,10 +156,11 @@ try {
   check(vp.wheel === 1 && vp.sofa >= 2, `VIP lounge built: ${vp.wheel} wheel, ${vp.sofa} sofas`);
   // the game's wheel spin: the disc turns, the bulbs chase, and the pointer ends on the segment the game pays
   const w0 = await cas(page, 'wheel'), wc = await cas(page, 'wplay'); await wait(1000);
-  const w1 = await cas(page, 'wheel'); await wait(300);
+  const w1 = await cas(page, 'wheel');
+  const bt0 = Date.now(), bOk = await page.waitForFunction(n => window.__duskCasino.wheel().nst >= n + 2, w1.nst, { timeout: 2000 }).then(() => true, () => false);
   const w1b = await cas(page, 'wheel');
   check(w1.spin && Math.abs(w1.rot - w0.rot) > 0.5, `the wheel disc turns during the game's spin (${w0.rot} -> ${w1.rot})`);
-  check(w1.bulbs !== w1b.bulbs, `the wheel bulbs chase on desktop`);
+  check(bOk && w1b.nst - w1.nst >= 2, `the wheel bulbs chase on desktop (${w1b.nst - w1.nst} steps in ${Date.now() - bt0} ms)`);
   await page.waitForFunction(() => !window.__duskCasino.wheel().spin, null, { timeout: 15000 }).catch(() => {}); await wait(300);
   const w2 = await cas(page, 'wheel'), pay = await cas(page, 'chips') - wc.after, m = pay / wc.cost;
   check(!w2.spin && w2.seg === w2.res && w2.mult === m && w2.off < 0.31, `the wheel stops with the pointer on the game's segment (${w2.seg} = ${w2.res}, ×${w2.mult} = paid ×${m}, ${w2.off} segment off centre)`);

@@ -499,7 +499,7 @@ function cpWheel(L,x,y,z,yaw){const G=cpWheelGeo(),D=!TOUCH,M=mtx(x,y,z,0,yaw),p
  mk('wheelFace',G.face,cpMat('wheelFace',()=>new THREE.MeshBasicMaterial({map:cpWheelTex()})),disc);mk('wheelGold',G.gold,gold,disc);
  if(G.pegs)mk('wheelPegs',G.pegs,cpPal('chrome'),disc);if(G.star)mk('wheelStar',G.star,cpGlow('wstar',0xffd24a,1.4),disc);cpAdd(disc);CAS.ww=disc;
  /* bulbs on a fixed ring on the board, none at the very top (the pointer mount) */
- const W={L,disc,bi:[],sp:null,fx:null,ti:null,ft:-9,step:-1,mode:-1,seg:-1};const bm=cpGlow('wbulb',0xffffff,2.6);
+ const W={L,disc,bi:[],sp:null,fx:null,ti:null,ft:-9,step:-1,mode:-1,seg:-1,nst:0};const bm=cpGlow('wbulb',0xffffff,2.6);
  for(let i=0;i<WH_NB;i++){const a=Math.PI/2+(i+.5)*2*Math.PI/WH_NB,bx=Math.cos(a)*WH_R,by=Math.sin(a)*WH_R;
   W.bi.push(cpInst('wbulb',G.bulb,bm,CP.tmp.copy(M).multiply(mtx(bx,by,-.04)),D?WH_DIM:i&1?WH_PAL[2]:WH_PAL[0]));if(G.sock)cpPart('gold',gold,G.sock,M.clone().multiply(mtx(bx,by,0)))}
  /* the pointer: a pivot frame at the mount; the blade swings about its z axis */
@@ -518,7 +518,7 @@ function cpWheelTick(W,dt,now){const D=!TOUCH,n=WSEG.length,sg=2*Math.PI/n,r=W.d
  if(fx&&fx.k==='jack'){mode=3;st=Math.floor(fe*8);if(CP.mat.burst)cpGlowSet(CP.mat.burst,1+.6*Math.sin(Math.PI*Math.min(1,fe/fx.d)))}
  else if(fx&&fx.k==='win'){mode=4;st=Math.floor(fe*8)}else if(fx){mode=5;st=0}
  else if(W.sp){mode=1;st=Math.floor(now/.06)}else{mode=2;st=Math.floor(now/.25)}
- if(st===W.step&&mode===W.mode)return;W.step=st;W.mode=mode;
+ if(st===W.step&&mode===W.mode)return;W.step=st;W.mode=mode;W.nst++;/* nst: bulb steps taken, for the chase check */
  W.bi.forEach((j,i)=>{let c;if(mode===3)c=WH_JP[(st+i)%4];else if(mode===4)c=st%2?WH_DIM:i&1?WH_WHITE:WH_PAL[0];else if(mode===5)c=WH_DIM;
   else{const q=(i+st)%3;c=mode===1?(q===2?WH_DIM:WH_PAL[((i+st)/3|0)%3]):(q===0?WH_DIM:WH_PAL[((i+st)/3|0)%3])}I.setColorAt(j,c)});I.instanceColor.needsUpdate=true}
 /* sofas and coffee tables (5.5 - 5.6). Sofa local frame: origin on the floor at the footprint centre, +z = the seat front */
@@ -690,7 +690,7 @@ window.__duskCasino={
  rspin:(pos,dur)=>{cpRoulSpin(dur||2.98,pos);return ROUL_ORD[pos]},
  /* the wheel: the segment under the pointer, worked out from the disc's turn; res is the segment the game rolled */
  wheel(){const W=CP.W;if(!W||!CAS.ww)return null;const n=WSEG.length,q=CAS.ww.rotation.z/(2*Math.PI/n),k=((Math.round(q)%n)+n)%n,I=CP.im.wbulb;
-  return{rot:+CAS.ww.rotation.z.toFixed(3),seg:k,mult:WSEG[k],off:+Math.abs(q-Math.round(q)).toFixed(3),spin:!!CAS.w3||CS.wspin,res:W.seg,flap:+W.blade.rotation.z.toFixed(3),bulbs:Array.from(I.instanceColor.array).map(v=>v.toFixed(2)).join()}},
+  return{rot:+CAS.ww.rotation.z.toFixed(3),seg:k,mult:WSEG[k],off:+Math.abs(q-Math.round(q)).toFixed(3),spin:!!CAS.w3||CS.wspin,res:W.seg,flap:+W.blade.rotation.z.toFixed(3),nst:W.nst,bulbs:Array.from(I.instanceColor.array).map(v=>v.toFixed(2)).join()}},
  wplay(){const q=CAS.spots.find(s=>s.k==='wheel');P.pos.set(q.x,q.y,q.z);P.yaw=-Math.PI/2;P.pitch=.2;P.vel.set(0,0,0);chipsLoad();CHIPS=Math.max(CHIPS,5000);wheelSpin();return{after:CHIPS,cost:WCOST}},
  chips:()=>CHIPS,
  /* the cashier: a real buy through the menu's action (csAct), and the height of the first chip stack in the tray nearest the player */
