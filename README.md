@@ -428,9 +428,10 @@ New six-shooter from the gacha (Epic pool). 95 damage, pierce 2, 6 rounds, slow 
 ![Storm Wyrm key art](https://d8j0ntlcm91z4.cloudfront.net/user_3NBNo662rCAJOqwJZ2Ld7QSxyl4/hf_20261208_093327_c16ea594-42be-41d9-a546-621f8c1635ef.png)
 
 A dragon-headed lightning cannon from the chest (Mythic, shared 50/50 with the Dragon Rifle). Blue-scaled body, gold horns, glowing eyes and spinning coil rings on the barrel.
-- **Every shot:** an instant lightning bolt (58 damage, more on headshots) that jumps to up to 3 nearby zombies, losing 30% damage per jump. Survivors are shocked: they stumble and crackle with sparks. A bolt that hits a wall arcs to a zombie near the impact.
-- **Every 8th shot:** a **Thunder Wyrm**, a glowing lightning serpent that hunts zombies, zaps anything in reach about 7 times a second and hits whatever it flies through. It ends in a lightning storm with up to 7 strikes from the sky.
-- 16-shot magazine, 96 reserve, 2.1 s reload. Its own thunder-crack shot, chain zaps, wyrm roar and rolling thunder.
+- **Every shot:** an instant lightning bolt (80 damage, ×2 on headshots) that jumps to up to 3 more zombies within 9 m, losing 20% damage per jump. Each level of the **Armor Piercing** perk adds one more jump. Survivors are shocked: they stumble and crackle with sparks. A bolt that hits a wall arcs to a zombie near the impact.
+- **Overcharge:** when the zombie you hit has nobody else within chain range (a lone boss, the last straggler), the whole charge goes into it: +25% damage and a brighter, thicker bolt.
+- **Every 6th shot:** a **Thunder Wyrm**, a glowing lightning serpent that hunts zombies, zaps anything in reach about 7 times a second and bites whatever it flies through. It ends in a lightning storm with up to 7 strikes from the sky. Bites and zaps have separate cooldowns, so a zap no longer stops the bite; a boss can be bitten and zapped every 0.3 s (other zombies every 0.6 s and 0.45 s).
+- 20-shot magazine, 160 reserve, 1.8 s reload, one shot every 0.2 s: about 276 sustained single-target damage per second before headshots, perks and the wyrm, on par with the Dragon Rifle (270). Its own thunder-crack shot, chain zaps, wyrm roar and rolling thunder.
 
 - **Title screen:** painted key art behind the logo.
 - **Map cards:** painted scenes for Desert Dusk, Ruined City, Abandoned Hospital and Rustport Docks in the setup screen.
@@ -488,6 +489,7 @@ Drink and burp now use a real recording (embedded in `index.html` as two small b
 - **Waves 1 to 100:** waves 1 to 30 play as before. After wave 30, zombie health and damage grow at half the earlier rate, at most 12 tanks join a wave (before the difficulty multiplier), and coins per zombie stop growing at 5 times the wave 1 amount, so late waves stay hard without turning into walls of tanks.
 - **Arcade prize pool:** all four cabinets share a prize pool of 300 chips that refills 5 chips a minute, also while the game is closed. A great run still pays, but the arcade can no longer be farmed for unlimited coins. The cabinet shows how many chips are left in the pool.
 - **City goals:** the job board lists nine long-term goals (deliveries, Zombie Nights survived, every gun, a fully decorated house, and 100,000 coins earned from deliveries). Each pays once, from 250 to 10,000 coins. Goals you already reached in an older save are paid the next time you visit Metro City.
+- `tests/weapons.mjs` computes every gun's sustained single-target DPS from the weapon table (damage × magazine / (magazine × fire interval + reload)) and checks that the Storm Wyrm reaches 250 and that every Mythic gun beats every Common and Rare gun. No browser needed: `node tests/weapons.mjs`.
 - `tests/balance.mjs` prints the balance tables (difficulty, waves 1 to 100, caps, gacha, casino return, arcade, Metro City income per hour) and checks the rules above. `tests/balance-game.mjs` checks the caps, the pity, the arcade pool and the City goals in the running game.
 
 ## Interface

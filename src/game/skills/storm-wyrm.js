@@ -15,15 +15,20 @@ const stmC=z=>new V3(z.p.x,z.p.y+z.s*1.05,z.p.z);
 function stmNear(p,R,ex){let best=null,bd=R;for(const z of zombies){if(z.dead||z.rise>0||ex.has(z))continue;const d=Math.hypot(z.p.x-p.x,z.p.y+z.s-p.y,z.p.z-p.z);if(d<bd&&los(p,_stH.set(z.p.x,z.p.y+z.s,z.p.z))){bd=d;best=z}}return best}
 function stmHit(z,dmg,dir,head,pt){if(z.dead)return false;const k=hurtZ(z,dmg,dir,head);burst(pt||stmC(z),0x9fe8ff,TOUCH?4:7,4,.3);if(!k){z.stb=Math.max(z.stb||0,.35);z.shock=Math.max(z.shock||0,.7)}else lastKillT=T;
  hitT=.18;$('hit').className=T-lastKillT<.2?'k':'';if(T-lastHitS>.04){sfx.hit();lastHitS=T}return k}
-function stmChain(z0,dmg,n){const hit=new Set([z0]);let cur=stmC(z0);for(let i=0;i<n;i++){const z=stmNear(cur,7.5,hit);if(!z)break;hit.add(z);const c=stmC(z);stmBolt(cur,c,{w:.8,br:1,life:.15});dmg*=.7;stmHit(z,dmg,null,false,c);sfx.zap(.8-i*.15);cur=c}}
+/* the chain: up to n jumps of 9 m, each losing 20% damage; every Piercing perk level adds a jump */
+const STM_R=9,stmJumps=n=>n+(PRK.pierce||0);
+function stmChain(z0,dmg,n){const hit=new Set([z0]);let cur=stmC(z0);for(let i=0;i<n;i++){const z=stmNear(cur,STM_R,hit);if(!z)break;hit.add(z);const c=stmC(z);stmBolt(cur,c,{w:.8,br:1,life:.15});dmg*=.8;stmHit(z,dmg,null,false,c);sfx.zap(.8-i*.15);cur=c}}
 function stormFire(d,mult,dir){const mz=muzzleWorld(new V3()),o=camera.position,r=STM.ray;r.set(o,dir);r.far=90;const list=solids.concat(propMeshes);for(const z of zombies)if(!z.dead&&!(z.rise>0))list.push(z.hit);
- const h=r.intersectObjects(list,false)[0],end=h?h.point.clone():o.clone().addScaledVector(dir,90),dm=d.dmg*mult;
- stmBolt(mz,end,{w:1.25,br:3,life:.12});glow(end,3.2,.22,0x7fd8ff);if(!h)return;const ud=h.object.userData;
- if(ud.z){const z=ud.z;z.head.getWorldPosition(_stH);const head=h.point.distanceTo(_stH)<.34*z.s*(TOUCH?1.25:1);stmHit(z,dm*(head?1.6:1),dir,head,h.point);stmChain(z,dm,d.chain||3);if(head&&!z.dead)score+=5}
+ const h=r.intersectObjects(list,false)[0],end=h?h.point.clone():o.clone().addScaledVector(dir,90),ud=h?h.object.userData:{},
+  /* overcharge: a zombie with nobody in chain range (a lone boss, the last straggler) takes the whole charge, +25% */
+  oc=!!ud.z&&!stmNear(stmC(ud.z),STM_R,new Set([ud.z])),dm=d.dmg*mult*(oc?1.25:1);
+ stmBolt(mz,end,oc?{w:1.9,br:5,life:.16}:{w:1.25,br:3,life:.12});glow(end,oc?5:3.2,oc?.3:.22,oc?0xc8f0ff:0x7fd8ff);if(!h)return;
+ if(ud.z){const z=ud.z;z.head.getWorldPosition(_stH);const head=h.point.distanceTo(_stH)<.34*z.s*(TOUCH?1.25:1);stmHit(z,dm*(head?d.hs||2:1),dir,head,h.point);if(oc)STM.oc=(STM.oc||0)+1;else stmChain(z,dm,stmJumps(d.chain||3));if(head&&!z.dead)score+=5}
  else{const nn=faceN(h)||UPV;sparks(h.point,nn,0x9fe8ff,TOUCH?5:10,7);sparks(h.point,nn,0xffffff,3,9);
   if(ud.prop){const pr=ud.prop;if(pr.g.parent){pImpulse(pr,h.point,_stB.copy(dir).multiplyScalar(dm*.08));if(pr.ex&&!pr.fuse){pr.hp-=dm;if(pr.hp<=0)pr.fuse=.06}}}else bulletHole(h.point,nn,dm);
-  const z=stmNear(h.point,4.5,new Set());if(z){const c=stmC(z);stmBolt(h.point,c,{w:.8,br:1});stmHit(z,dm*.6,null,false,c);stmChain(z,dm*.6,(d.chain||3)-1)}}}
-/* the Thunder Wyrm: a serpent of living lightning that hunts, zaps everything it passes, then calls down a storm */
+  const z=stmNear(h.point,4.5,new Set());if(z){const c=stmC(z);stmBolt(h.point,c,{w:.8,br:1});stmHit(z,dm*.6,null,false,c);stmChain(z,dm*.6,stmJumps((d.chain||3)-1))}}}
+/* the Thunder Wyrm: a serpent of living lightning that hunts, zaps everything it passes, then calls down a storm.
+   Its bite (contact) and its zaps have separate cooldowns per zombie; a boss can be bitten and zapped every 0.3 s (others 0.6 s and 0.45 s), so a zap no longer blocks the bite */
 function launchWyrm(mult){const p=muzzleWorld(new V3()),dir=new V3();camera.getWorldDirection(dir);
  const g=new THREE.Group(),bm=new THREE.MeshBasicMaterial({color:0x1f78ff,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false}),
   hm=new THREE.MeshBasicMaterial({color:0x8fd4ff,transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false}),em=new THREE.MeshBasicMaterial({color:0xffffff});
@@ -32,7 +37,7 @@ function launchWyrm(mult){const p=muzzleWorld(new V3()),dir=new V3();camera.getW
   const e=new THREE.Mesh(new THREE.SphereGeometry(.06,8,6),em);e.position.set(s*.15,.12,.3);head.add(e)}g.add(head);
  const segs=[];for(let i=0;i<18;i++){const r=.24*(1-i/22),m=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),bm);g.add(m);segs.push(m);if(i%3===1&&i<15){const f=new THREE.Mesh(new THREE.ConeGeometry(r*.45,r*1.6,5),hm);f.position.y=r*.9;m.add(f)}}
  scene.add(g);const v=dir.clone().multiplyScalar(22);v.y=Math.max(v.y,-2);
- STM.wyrms.push({g,head,jaw,segs,mats:[bm,hm,em],b:p.clone(),p:p.clone(),v,t:0,life:2.8,zt:.1,ct:0,mult,hits:new Map(),hist:[p.clone()],ph:rand(0,6.28)});
+ STM.wyrms.push({g,head,jaw,segs,mats:[bm,hm,em],b:p.clone(),p:p.clone(),v,t:0,life:2.8,zt:.1,ct:0,mult,hits:new Map(),zh:new Map(),hist:[p.clone()],ph:rand(0,6.28)});
  sfx.wyrm();msg('THUNDER WYRM','',1.2)}
 function wyrmEnd(w,burst_){scene.remove(w.g);w.g.traverse(o=>{if(o.geometry)o.geometry.dispose()});w.mats.forEach(m=>m.dispose());if(burst_)wyrmStorm(w.p.clone(),w.mult)}
 function wyrmStorm(p,mult){explode(p,80*mult,3.4);glow(p,26,.6,0x7fd8ff);shake=Math.max(shake,.55);sfx.thunder(1);let n=0;
@@ -54,8 +59,8 @@ function stmTick(dt){
   if(!TOUCH||Math.random()<.5){const n=Math.min(w.hist.length-1,36);if(n>3){let a=w.p;for(let k=3;k<=n;k+=3){const b=w.hist[k];stmBolt(a,b,{w:.55,br:0,life:.05,jit:.12});a=b}}}
   const fade=Math.min(1,(w.life-w.t)/.3);w.segs[0].material.opacity=.75*fade;
   if((w.ct-=dt)<=0&&w.hist.length>6){w.ct=rand(.05,.11);const a=w.hist[(Math.random()*6|0)+1],e=w.hist[Math.min(w.hist.length-1,(Math.random()*12|0)+4)];stmBolt(a,e,{w:.6,br:0,life:.08,jit:.35})}
-  for(const z of zombies){if(z.dead||z.rise>0)continue;const d=Math.hypot(z.p.x-w.p.x,z.p.y+z.s-w.p.y,z.p.z-w.p.z);if(d<z.r+.7&&!(w.hits.get(z)>T)){w.hits.set(z,T+.6);stmHit(z,70*w.mult,w.v.clone().normalize(),false,stmC(z))}}
-  if((w.zt-=dt)<=0){w.zt=.14;const ex=new Set();for(const[z,t]of w.hits)if(t>T)ex.add(z);const z=stmNear(w.p,8,ex);if(z){const c=stmC(z);stmBolt(w.p.clone(),c,{w:1,br:2});w.hits.set(z,T+.45);stmHit(z,45*w.mult,null,false,c);sfx.zap(.9)}}
+  for(const z of zombies){if(z.dead||z.rise>0)continue;const d=Math.hypot(z.p.x-w.p.x,z.p.y+z.s-w.p.y,z.p.z-w.p.z);if(d<z.r+.7&&!(w.hits.get(z)>T)){w.hits.set(z,T+(z.t.boss?.3:.6));stmHit(z,70*w.mult,w.v.clone().normalize(),false,stmC(z))}}
+  if((w.zt-=dt)<=0){w.zt=.14;const ex=new Set();for(const[z,t]of w.zh)if(t>T)ex.add(z);const z=stmNear(w.p,8,ex);if(z){const c=stmC(z);stmBolt(w.p.clone(),c,{w:1,br:2});w.zh.set(z,T+(z.t.boss?.3:.45));stmHit(z,45*w.mult,null,false,c);sfx.zap(.9)}}
   if(w.t>=w.life||solidAt(w.p)||w.b.y>30){wyrmEnd(w,true);STM.wyrms.splice(i,1)}}}
 function stmClear(){for(const b of STM.bolts)for(const s of b.segs){scene.remove(s);if(STM.pool.length<500)STM.pool.push(s)}STM.bolts.length=0;for(const w of STM.wyrms)wyrmEnd(w,false);STM.wyrms.length=0}
 {const o=clearWorld;clearWorld=function(){const r=o.apply(this,arguments);stmClear();return r}}
@@ -64,3 +69,17 @@ Object.assign(sfx,{zap(v){if(v<.05)return;gs(.15,()=>{tone(rand(1800,2700),rand(
  thunder(k){gs(.6,()=>{nz(.025,7000,.6,.75*k,'highpass');nz(.08,2400,.6,.5*k);nzs(1.7,3800,110,.6,.6*k,'lowpass');tone(62,26,1.3,.6*k,'sine');nzs(1.3,900,80,.5,.38*k,'lowpass',.18)})},
  wyrm(){gs(.45,()=>{tone(150,62,.8,.32,'sawtooth',0,1000);nzs(.9,2000,280,.8,.32,'bandpass');tone(300,130,.7,.12,'square',.05,1500);tone(2200,900,.4,.06,'sawtooth',.1,6000);nz(.6,5000,.7,.1,'highpass',.05)})}});
 
+/* for developers: fire one Storm Wyrm bolt straight at zombie i (body or head) and report the damage each zombie took and whether it overcharged */
+window.__duskStorm={pierce:n=>{PRK.pierce=n;return PRK.pierce},
+ shot:(i,head)=>{const z=zombies[i|0];if(!z)return null;camera.updateMatrixWorld();z.g.updateMatrixWorld(true);const t=head?z.head.getWorldPosition(new V3()):stmC(z),dir=t.sub(camera.position).normalize();
+  const hp=new Map(zombies.map(q=>[q,q.hp])),oc=STM.oc||0;stormFire(W.storm,1,dir);
+  return{oc:(STM.oc||0)>oc,dmg:[...hp].map(([q,h])=>+(h-q.hp).toFixed(1)),types:[...hp.keys()].map(q=>q.type)}},
+ hp:()=>zombies.map(z=>[z.type,Math.round(z.hp)]),
+ /* hold the trigger with the Storm Wyrm, aimed at the nearest zombie every 50 ms, health kept full: a scripted play test */
+ equip:()=>{if(!inv.includes('storm'))inv.push('storm');equip('storm');return cur},
+ auto:on=>{clearInterval(STM.auto);touchFire=!!on;if(on)STM.auto=setInterval(()=>{P.hp=P.mhp;let b=null,bd=60;for(const z of zombies){if(z.dead||z.rise>0)continue;const d=Math.hypot(z.p.x-P.pos.x,z.p.z-P.pos.z);if(d<bd){bd=d;b=z}}
+  if(b){const e=camera.position,dx=b.p.x-e.x,dz=b.p.z-e.z,dy=b.p.y+b.s*1.05-e.y;P.yaw=Math.atan2(-dx,-dz);P.pitch=Math.atan2(dy,Math.hypot(dx,dz))}},50);return touchFire},
+ wave:n=>{wave=n-1;waveBreak=.05;return wave},
+ stats:()=>({wave,kills,score,shots:STM.n,ammo:ammoOf.storm,res:resOf.storm,cur,zombies:zombies.length,boss:(zombies.find(z=>z.t.boss)||{}).hp}),
+ /* a Thunder Wyrm from the gun, aimed at zombie i */
+ wyrm:i=>{const z=zombies[i|0];if(z)P.yaw=Math.atan2(-(z.p.x-P.pos.x),-(z.p.z-P.pos.z));P.pitch=0;launchWyrm(1);return STM.wyrms.length}};

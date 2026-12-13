@@ -2,6 +2,17 @@
 
 What changed in Dusk Arena FPS, newest first. Numbers in brackets are pull requests. Details of each feature are in the [README](README.md).
 
+## Storm Wyrm buff (2026-12-12)
+
+The Mythic Storm Wyrm was weaker than the Common Assault Rifle at single targets (about 148 sustained DPS against 164) and poor against bosses, because its chain needs other zombies.
+- **Stats:** damage 58 → 80, fire interval 0.26 → 0.20 s, magazine 16 → 20, reload 2.1 → 1.8 s, reserve 96 → 160. Sustained single-target DPS is now about 276, on par with the Dragon Rifle (270).
+- **Headshots** use the weapon's own multiplier (×2) instead of a hard-coded ×1.6.
+- **Chain:** range 7.5 → 9 m, damage loss per jump 30% → 20%, and each Armor Piercing perk level adds one jump (the perk did nothing for this gun before).
+- **Thunder Wyrm** every 6th shot instead of every 8th. A boss can be bitten and zapped every 0.3 s instead of 0.6 s. The wyrm's bite and zap now have separate cooldowns: before, the zap just before the bite blocked it, so a passing wyrm only ever zapped a lone boss (90 damage per wyrm in the tests, now 160).
+- **Overcharge:** a bolt that hits a zombie with no other zombie in chain range deals +25% damage, with a brighter bolt.
+- Against a lone boss with body shots this adds up to roughly 430 damage per second, up from about 175.
+- New `tests/weapons.mjs` (sustained DPS of every gun from the weapon table) in the balance CI job. Developers can fire a test bolt with `window.__duskStorm`.
+
 ## Phase 10e: smooth character models (2026-12-12)
 
 - **Zombies and Metro City townsfolk are smooth procedural humanoids** instead of boxes, cylinders and spheres: capsule arms and legs, a shaped torso (with a belly on bloaters and tanks), a rounded head with jaw, nose, ears and brow, hands with a thumb (fingers on zombies on a computer), shoes, and a simple face (glowing eyes and a gaping mouth on zombies; eyes, brows and lips on townsfolk). All built in code at start-up: no model files, still one `index.html`.
