@@ -532,7 +532,7 @@ function cpSofaGeo(len,d){return cpGeo('sofa'+len+'x'+d,()=>{const D=!TOUCH,o={}
  o.rolls=D?[-1,1].map(sx=>new THREE.CylinderGeometry(.11,.11,d-.04,12).rotateX(Math.PI/2).translate(sx*(len/2-.11),.52,0)):[];
  o.pipe=D?[new THREE.CylinderGeometry(.008,.008,len-.44,6,1,true).rotateZ(Math.PI/2).translate(0,.80,b+.205),
   ...[-1,1].map(sx=>new THREE.TorusGeometry(.11,.008,3,12).translate(sx*(len/2-.11),.52,d/2-.02))]:[];
- o.pillow=D?[-1,1].map(sx=>cpRBox(.36,.32,.10,.05,1).applyMatrix4(mtx(sx*(len/2-.45),.62,b+.28,-.26))):[];
+ o.pillow=D?[-1,1].map(sx=>cpRBox(.36,.32,.10,.05,2).applyMatrix4(mtx(sx*(len/2-.45),.62,b+.28,-.26))):[];
  return o})}
 function cpSofa(L,x,z,yaw,len,d,col,vip){const G=cpSofaGeo(len,d),D=!TOUCH,M=mtx(x,L,z,0,yaw),c=new THREE.Color(col),cl=c.clone().multiplyScalar(1.1),uph=cpUph('uph');CP.n.sofa=(CP.n.sofa||0)+1;CP.tag='sofa';
  const put=(k,m,g,cc,sol)=>cpPart(k,m,g,M,cc,sol);put('lacq',cpPal('lacq'),G.plinth);for(const q of G.feet)put('gold',cpPal('gold'),q);
@@ -540,11 +540,12 @@ function cpSofa(L,x,z,yaw,len,d,col,vip){const G=cpSofaGeo(len,d),D=!TOUCH,M=mtx
  for(const q of G.arms)put('uph',uph,q,c,1);for(const q of G.rolls)put('uph',uph,q,c);for(const q of G.pipe)put('gold',cpPal('gold'),q);
  if(vip)for(const q of G.pillow)put('uph',uph,q,new THREE.Color(0xc9a046));CP.tag='';return{sofa:CP.n.sofa}}
 /* a coffee table over the footprint a0..a1, b0..b1 (world), height h: a top with a gold edge band on a drum base and a gold kick.
-   VIP: plum top and drum with champagne on ice; 1st floor: walnut with three chip stacks (desktop) */
+   VIP: black glass top with champagne on ice; 1st floor: black lacquer with three chip stacks (desktop) */
 function cpTable(L,a0,a1,b0,b1,h,vip){const D=!TOUCH,w=a1-a0,d=b1-b0,M=mtx((a0+a1)/2,L,(b0+b1)/2),put=(k,m,g)=>cpPart(k,m,g,M);CP.n.table=(CP.n.table||0)+1;CP.tag='sofa';
  const G=cpGeo('table'+w+'x'+d,()=>({top:cpRBox(w,.04,d,.015,1).translate(0,h-.02,0),band:new THREE.BoxGeometry(w+.01,.02,d+.01).translate(0,h-.05,0),
   drum:cpRBox(w-.24,h-.09,d-.24,.04,1).translate(0,.03+(h-.09)/2,0),kick:new THREE.BoxGeometry(w-.2,.03,d-.2).translate(0,.015,0)}));
- const top=vip?cpLit('plum',0x3a1a4a,{r:.4}):cpWood(),gold=cpPal('gold');put(vip?'plum':'wood',top,G.top);put('gold',gold,G.band);put(vip?'plum':'wood',top,G.drum);put('gold',gold,G.kick);
+ /* tops: black glass in the VIP (desktop), black lacquer on the 1st floor; both on a lacquer drum with gold trim */
+ const gold=cpPal('gold'),lacq=cpPal('lacq'),bg=vip&&D;put(bg?'bglass':'lacq',bg?cpLit('bglass',0x0d0a0c,{m:.1,r:.1,env:1,em:0x060406}):lacq,G.top);put('gold',gold,G.band);put('lacq',lacq,G.drum);put('gold',gold,G.kick);
  if(D){if(vip){const bg=cpBarGeo();cpPart('chrome',cpPal('chrome'),bg.bucket,M.clone().multiply(mtx(.15,h,0)));
    cpInst('bottle',bg.bottle,cpMat('bottle',()=>new THREE.MeshBasicMaterial({vertexColors:true})),CP.tmp.copy(M).multiply(mtx(.15,h+.03,0,.3,0,0,1.1,1.1,1.1)),0x1a3a1a)}
   else[[-.15,-.08],[0,.1],[.16,-.05]].forEach(([cx,cz],i)=>cpChips(M,cx,h,cz,4+i*3,CHIPC[i]))}
