@@ -106,7 +106,8 @@ function metroBuild(){cpClear();MAPS.metro.cars=[];const tlLamps=[],tlNodes=[];l
    cb(5,5.6,L,L+1.1,-3,3.6,0x4a2a1a,{top:0x2a1a10,solid:1,hide:1});
    for(const z of[-2.2,-.8,.6,2])cb(4.35,4.75,L,L+.7,z-.2,z+.2,0xa0142a,{solid:1,hide:1});
    cpBar(L,X+5.3,Z+.3,-Math.PI/2,6.6,false,I-5.3,[-2.2,-.8,.6,2].map(z=>[X+4.55,Z+z]));
-   cb(-I,-4.6,L,L+1.1,5,I,0x2a2a2a,{top:GOLD,solid:1});for(let k=0;k<8;k++)cb(-4.65,-4.6,L+1.1,L+2.6,5.1+k*.3,5.14+k*.3,GOLD);
+   /* the cashier from the prop kit: counter, teller window, brass grille (the solid box stays as it was, not drawn) */
+   cb(-I,-4.6,L,L+1.1,5,I,0x2a2a2a,{top:GOLD,solid:1,hide:1});cpCashier(L,X-6,Z+6.2);
    CAS.spots.push({k:'cash',x:X-3.7,z:Z+6.2,y:L});sign('CASHIER · CHIPS',3.4,.7,512,106,'bold 54px Georgia,serif',-6,2.9,I-.05,Math.PI);
    npc(-6.3,2.6,Math.PI/2,L,'dealer',['Welcome to the Grand Casino!','Good evening!'],['Slots are on this floor, the tables are upstairs.','The VIP lounge with the Wheel of Fortune is on the top floor.','Take the elevator in the corner, or the stairs.','Please play responsibly.','Try a cocktail at the bar.']);
    npc(6.4,.3,-Math.PI/2,L,'bar',['Welcome to the bar!'],['What will it be?'])}

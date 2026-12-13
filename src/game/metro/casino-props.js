@@ -4,7 +4,7 @@
    build.js keeps the solid collision boxes and calls the builders; cpFlush makes the meshes once the casino is built.
    cpTick animates only while the player is inside the casino, and only the props on the player's floor.
    cpClear frees everything when Metro City is rebuilt. Phones (TOUCH) get a simpler version of every prop. ---------- */
-const CP={live:{geo:0,tex:0,mat:0},tag:'',bud:{},R:null,W:null,bars:[],seen:new WeakSet(),g:[],tick:[],geo:{},mat:{},tex:{},n:{},S:[],B:new Map(),I:new Map(),im:{},nt:0,at:0,tmp:new THREE.Matrix4(),tc:new THREE.Color()};
+const CP={live:{geo:0,tex:0,mat:0},tag:'',bud:{},R:null,W:null,C:null,bars:[],seen:new WeakSet(),g:[],tick:[],geo:{},mat:{},tex:{},n:{},S:[],B:new Map(),I:new Map(),im:{},nt:0,at:0,tmp:new THREE.Matrix4(),tc:new THREE.Color()};
 const cpGeo=(k,make)=>CP.geo[k]||(CP.geo[k]=make()),cpMat=(k,make)=>CP.mat[k]||(CP.mat[k]=make()),cpTex=(k,make)=>CP.tex[k]||(CP.tex[k]=make());
 function cpAdd(o){o.castShadow=o.receiveShadow=false;world.add(o);CP.g.push(o);return o}
 /* lit material with the emissive floor (0.1 of the look spec); vc = per-vertex colour, which the emissive floor follows too */
@@ -51,7 +51,7 @@ function cpFlush(){for(const[k,e]of CP.B){const o=cpAdd(new THREE.Mesh(cpMerge(e
 function cpClear(){for(const o of CP.g){if(o.parent)o.parent.remove(o);const k=solids.indexOf(o);if(k>=0)solids.splice(k,1);if(o.isInstancedMesh)o.dispatchEvent({type:'dispose'});if(o.geometry)o.geometry.dispose()}
  const dg=g=>{if(!g)return;if(g.isBufferGeometry)g.dispose();else for(const k in g)dg(g[k])};dg(CP.geo);for(const k in CP.tex)CP.tex[k].dispose();
  for(const k in CP.mat){const m=CP.mat[k];m.dispose();const i=RFL.list.findIndex(e=>e[0]===m);if(i>=0)RFL.list.splice(i,1)}
- CP.g.length=CP.S.length=CP.tick.length=CP.bars.length=0;CP.R=CP.W=null;CP.bud={};CP.tag='';CP.geo={};CP.mat={};CP.tex={};CP.n={};CP.im={};CP.B.clear();CP.I.clear();CP.at=0}
+ CP.g.length=CP.S.length=CP.tick.length=CP.bars.length=0;CP.R=CP.W=CP.C=null;CP.bud={};CP.tag='';CP.geo={};CP.mat={};CP.tex={};CP.n={};CP.im={};CP.B.clear();CP.I.clear();CP.at=0}
 /* a new run (clearWorld) keeps the map: finish any spin at once so nothing is left mid-motion */
 function cpStop(){for(const s of CP.S)if(s.sp){s.sp.t0=-1e9;s.fx=null}if(CP.R&&CP.R.sp)CP.R.sp.t0=-1e9;if(CP.W){CP.W.sp=CP.W.fx=null}}
 {const o=clearWorld;clearWorld=function(){cpStop();return o.apply(this,arguments)}}
@@ -550,12 +550,79 @@ function cpTable(L,a0,a1,b0,b1,h,vip){const D=!TOUCH,w=a1-a0,d=b1-b0,M=mtx((a0+a
    cpInst('bottle',bg.bottle,cpMat('bottle',()=>new THREE.MeshBasicMaterial({vertexColors:true})),CP.tmp.copy(M).multiply(mtx(.15,h+.03,0,.3,0,0,1.1,1.1,1.1)),0x1a3a1a)}
   else[[-.15,-.08],[0,.1],[.16,-.05]].forEach(([cx,cz],i)=>cpChips(M,cx,h,cz,4+i*3,CHIPC[i]))}
  CP.tag='';return{table:CP.n.table}}
+/* ---------- cashier (look spec 6) ---------- */
+/* marble for the counter top: cream with grey and gold veins; uv in metres, repeats every 1.2 m */
+function cpMarbleTex(){return cpTex('marble',()=>{const S=TOUCH?128:256,[c,g]=cpCan(S,S),k=S/256;g.fillStyle='#e0d6c2';g.fillRect(0,0,S,S);g.globalAlpha=.6;
+ for(let i=0;i<12;i++){g.strokeStyle=i%3?'#b8ae9a':'#c9a046';g.lineWidth=(1.5+Math.random()*2.5)*k;g.beginPath();const y=Math.random()*S;g.moveTo(-10,y);
+  g.bezierCurveTo(S*.3,y+(Math.random()-.5)*S*.6,S*.6,y+(Math.random()-.5)*S*.6,S+10,y+(Math.random()-.5)*S*.4);g.stroke()}g.globalAlpha=1;
+ const t=cpCT(c,1);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/1.2,1/1.2);return t})}
+/* the header sign (CHIPS · CASH, top half) and the speaking grille (a brass disc with holes, bottom-left square) in one atlas */
+function cpCashTex(){return cpTex('cash',()=>{const W=TOUCH?512:1024,k=W/1024,[c,g]=cpCan(W,128*k);g.scale(k,k);g.fillStyle='#14081e';g.fillRect(0,0,1024,64);
+ g.strokeStyle='#e8c060';g.lineWidth=3;g.strokeRect(3,3,1018,58);const gr=g.createLinearGradient(0,12,0,52);gr.addColorStop(0,'#fff2b0');gr.addColorStop(.5,'#ffc83a');gr.addColorStop(1,'#d07a10');
+ g.fillStyle=gr;g.font='bold 40px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.shadowColor='#ff3a6a';g.shadowBlur=6;g.fillText('CHIPS  ·  CASH',512,34);g.shadowBlur=0;
+ g.fillStyle='#6a4a18';g.fillRect(0,64,64,64);g.fillStyle='#a07a30';g.beginPath();g.arc(32,96,31,0,7);g.fill();g.fillStyle='#1a1008';
+ for(let r=0;r<4;r++){const n=r?r*6:1;for(let i=0;i<n;i++){const a=i*2*Math.PI/n;g.beginPath();g.arc(32+Math.cos(a)*r*7.5,96+Math.sin(a)*r*7.5,2.2,0,7);g.fill()}}
+ return cpCT(c)})}
+/* local frame: origin on the floor at the counter's footprint centre (block a -6.0, b 6.2); +x = east (the teller window, a -4.6),
+   -z = north (b 5, the display). Footprint x -1.4..1.4, z -1.2..1.2, top at 1.10 */
+function cpCashGeo(){return cpGeo('cash',()=>{const D=!TOUCH,o={},Z2=[-.565,.565],side=g=>g.rotateY(Math.PI/2);
+ /* body: on desktop the north 0.22 m holds a recessed display, so the main box stops short of it */
+ o.body=D?[new THREE.BoxGeometry(2.76,.98,2.14).translate(0,.55,.11),new THREE.BoxGeometry(2.76,.39,.22).translate(0,.255,-1.07),new THREE.BoxGeometry(2.76,.09,.22).translate(0,.995,-1.07),
+  ...[-1,1].map(s=>new THREE.BoxGeometry(.48,.5,.22).translate(s*1.14,.70,-1.07))]:[new THREE.BoxGeometry(2.76,.98,2.36).translate(0,.55,0)];
+ o.kick=new THREE.BoxGeometry(2.8,.06,2.4).translate(0,.03,0);
+ /* raised red panels with gold pinstripes: four on the east face; on the north face one under the display and one at each side */
+ o.panels=[];o.stripes=[];const pan=(w,h,cx,cy,cz,east)=>{const p=new THREE.BoxGeometry(w,h,.015),q=[new THREE.BoxGeometry(w,.008,.008).translate(0,h/2,.008),new THREE.BoxGeometry(w,.008,.008).translate(0,-h/2,.008),
+  new THREE.BoxGeometry(.008,h,.008).translate(w/2,0,.008),new THREE.BoxGeometry(.008,h,.008).translate(-w/2,0,.008)];const m=east?mtx(cx,cy,cz,0,Math.PI/2):mtx(cx,cy,cz,0,Math.PI);
+  o.panels.push(p.applyMatrix4(m));o.stripes.push(...q.map(g=>g.applyMatrix4(m)))};
+ if(D){for(let i=0;i<4;i++)pan(.5,.72,1.388,.54,-1.18+.295+i*.59,true);pan(1.7,.24,0,.29,-1.188);for(const s of[-1,1])pan(.36,.72,s*1.14,.54,-1.188)}
+ else for(const[w,x,z,e]of[[2.36,1.388,0,1],[2.76,0,-1.188,0]])o.panels.push(new THREE.BoxGeometry(w,.10,.012).applyMatrix4(e?mtx(x,.62,z,0,Math.PI/2):mtx(x,.62,z,0,Math.PI)));
+ /* marble top, 3 cm over the two open faces, with a rounded edge */
+ o.top=cpSlab(cpRR(new THREE.Shape(),-1.4,-1.23,2.83,2.43,.03),1.04,1.10,D?.02:0,D?4:1);
+ /* teller window: three posts and a header beam (gold), the sign on the beam, two glass panes, deal trays under them */
+ o.frame=[-1.15,0,1.15].map(z=>new THREE.BoxGeometry(.06,1.6,.06).translate(1.37,1.90,z));o.frame.push(new THREE.BoxGeometry(.10,.16,2.36).translate(1.35,2.70,0));
+ o.sign=side(cpUV(new THREE.PlaneGeometry(2.2,.13),0,1,.5,1)).translate(1.401,2.70,0);
+ o.glass=Z2.map(z=>side(new THREE.PlaneGeometry(1.07,1.30)).translate(1.38,1.97,z));
+ o.tray=Z2.map(z=>new THREE.BoxGeometry(.22,.012,.40).translate(1.30,1.104,z));
+ /* the speaking grille in each pane (desktop) */
+ o.speak=D?Z2.map(z=>side(cpUV(new THREE.CircleGeometry(.07,14),0,64/1024,0,.5)).translate(1.386,1.75,z)):[];
+ /* brass grille over the upper glass: vertical bars every 0.10 m (0.20 on phones), a rail at 1.95 and an arch per pane (desktop) */
+ o.bars=[];const st=D?.1:.2;for(let z=-1.1;z<1.11;z+=st){if(Math.abs(z)<.05)continue;o.bars.push(new THREE.CylinderGeometry(.009,.009,.67,D?6:4,1,true).translate(1.395,2.285,z))}
+ o.bars.push(new THREE.CylinderGeometry(.009,.009,2.2,D?6:4,1,true).rotateX(Math.PI/2).translate(1.395,1.95,0));
+ o.arch=D?Z2.map(z=>side(new THREE.TorusGeometry(.53,.01,3,20,Math.PI)).translate(1.395,2.09,z)):[];
+ /* the north display (desktop): a velvet-red shelf behind glass in the recess */
+ if(D){o.shelf=new THREE.BoxGeometry(1.8,.03,.2).translate(0,.465,-1.07);o.dglass=new THREE.PlaneGeometry(1.8,.5).rotateY(Math.PI).translate(0,.70,-1.185)}
+ /* chip trays behind the panes, and the banker's lamp (gold stem, green shade, a warm glow under it on desktop) */
+ o.ctray=Z2.map(z=>cpRBox(.25,.04,.40,.012,1).translate(1.05,1.12,z));
+ o.lamp=[new THREE.CylinderGeometry(.055,.06,.02,D?12:6).translate(.95,1.11,0),new THREE.CylinderGeometry(.01,.01,.30,D?6:4,1,true).translate(.95,1.27,0)];
+ o.shade=new THREE.CylinderGeometry(.08,.08,.36,D?12:6,1,false,-Math.PI/2,Math.PI).rotateX(Math.PI/2).translate(.95,1.42,0);
+ if(D)o.glow=new THREE.PlaneGeometry(.15,.34).rotateX(Math.PI/2).translate(.95,1.415,0);
+ return o})}
+/* the cashier counter. x, z: world centre of its footprint (block a -6.0, b 6.2) */
+function cpCashier(L,x,z){const G=cpCashGeo(),D=!TOUCH,M=mtx(x,L,z),put=(k,m,g,c,sol)=>cpPart(k,m,g,M,c,sol);CP.n.cashier=(CP.n.cashier||0)+1;CP.tag='cashier';
+ const gold=cpPal('gold'),lacq=cpPal('lacq'),body=cpPal('body'),red=new THREE.Color(0x8a0f1e),glass=cpGlassMat();
+ for(const q of G.body)put('lacq',lacq,q,null,1);put('gold',gold,G.kick);for(const q of G.panels)put('body',body,q,red);for(const q of G.stripes)put('gold',gold,q);
+ if(D)put('marble',cpMat('marble',()=>{const t=cpMarbleTex();return new THREE.MeshLambertMaterial({color:0x5a5a5a,map:t,emissive:new THREE.Color(1,1,1).multiplyScalar(.3),emissiveMap:t})}),G.top,null,1);else put('body',body,G.top,new THREE.Color(0xe8e0d0),1);
+ for(const q of G.frame)put('gold',gold,q);put('cash',cpGlow('cash',0xffffff,1.8,{map:cpCashTex()}),G.sign);for(const q of G.speak)put('cash',cpMat('cash'),q);
+ for(const q of G.glass)put('glass',glass,q);for(const q of G.tray)put('gold',gold,q);for(const q of G.bars)put('gold',gold,q);for(const q of G.arch)put('gold',gold,q);
+ if(D){put('body',body,G.shelf,red);put('glass',glass,G.dglass)}
+ for(const q of G.ctray)put('lacq',lacq,q);for(const q of G.lamp)put('gold',gold,q);put('body',body,G.shade,new THREE.Color(0x1a6a3a));if(G.glow)put('lampGlow',cpGlow('lampGlow',0xffe2a0,1.8),G.glow);
+ /* chips: 6 stacks per tray (3 on phones), 8 in the north display (desktop) */
+ const C={L,z,t0:-9,st:[]},n=D?6:3;
+ [-.565,.565].forEach((tz,t)=>{for(let i=0;i<n;i++){const cx=1.05+(D?(i%2?.05:-.05):0),cz=tz+(D?((i>>1)-1)*.12:(i-1)*.12),h=6+(i*5+t*3)%9;
+  C.st.push({i:cpChips(M,cx,1.14,cz,h,CHIPC[(i+t)%5]),t,m:CP.tmp.clone()})}});
+ if(D)for(let i=0;i<8;i++)cpChips(M,-.77+i*.22,.48,-1.07,5+(i*7)%10,CHIPC[i%5]);
+ CP.C=C;CP.tag='';return{cashier:CP.n.cashier}}
+/* a buy or a sell at the cashier: the chips in the tray nearest the player hop (desktop) */
+function cpCashHop(){if(CP.C&&!TOUCH)CP.C.t0=performance.now()/1000}
+function cpCashTick(C,now){const e=now-C.t0;if(e>=.3&&!C.up)return;const I=CP.im.chip,u=e<.3?Math.sin(Math.PI*Math.max(0,e)/.3)*.02:0;C.up=u>0;
+ const tn=P.pos.z<C.z?0:1;
+ for(const s of C.st)if(s.t===tn){CP.tmp.copy(s.m);CP.tmp.elements[13]+=u;I.setMatrixAt(s.i,CP.tmp)}I.instanceMatrix.needsUpdate=true}
 /* ---------- the casino tick: only inside the casino, only the player's floor ---------- */
 function cpTick(dt){if(CAS.fl<0||!CP.S.length||mapId!=='metro')return;CP.nt++;const now=performance.now()/1000,Lf=CASL[CAS.fl],D=!TOUCH,I=CP.im,c=CP.tc;
  let rd=0,ld=0,cd=0,bd=0,bt=0;
  if(CP.R&&Math.abs(CP.R.L-Lf)<.5)cpRoulTick(CP.R,dt,now);
  if(D)for(const b of CP.bars)if(Math.abs(b.L-Lf)<.5)cpBarTick(b,now);
- if(CP.W&&Math.abs(CP.W.L-Lf)<.5)cpWheelTick(CP.W,dt,now);
+ if(CP.W&&Math.abs(CP.W.L-Lf)<.5)cpWheelTick(CP.W,dt,now);if(CP.C&&D&&Math.abs(CP.C.L-Lf)<.5)cpCashTick(CP.C,now);
  for(const s of CP.S){if(Math.abs(s.L-Lf)>.5)continue;const sp=s.sp;
   if(sp){const e=now-sp.t0;let done=true;
    for(let k=0;k<3;k++){const tk=sp.tk[k],tb=tk-.28;let a;
@@ -625,4 +692,7 @@ window.__duskCasino={
  wheel(){const W=CP.W;if(!W||!CAS.ww)return null;const n=WSEG.length,q=CAS.ww.rotation.z/(2*Math.PI/n),k=((Math.round(q)%n)+n)%n,I=CP.im.wbulb;
   return{rot:+CAS.ww.rotation.z.toFixed(3),seg:k,mult:WSEG[k],off:+Math.abs(q-Math.round(q)).toFixed(3),spin:!!CAS.w3||CS.wspin,res:W.seg,flap:+W.blade.rotation.z.toFixed(3),bulbs:Array.from(I.instanceColor.array).map(v=>v.toFixed(2)).join()}},
  wplay(){const q=CAS.spots.find(s=>s.k==='wheel');P.pos.set(q.x,q.y,q.z);P.yaw=-Math.PI/2;P.pitch=.2;P.vel.set(0,0,0);chipsLoad();CHIPS=Math.max(CHIPS,5000);wheelSpin();return{after:CHIPS,cost:WCOST}},
- chips:()=>CHIPS};
+ chips:()=>CHIPS,
+ /* the cashier: a real buy through the menu's action (csAct), and the height of the first chip stack in the tray nearest the player */
+ cashBuy(){coins=Math.max(coins,1000);const v=SHP.v;SHP.v='cs_cash';try{csAct('c_buy','10')}finally{SHP.v=v}return CHIPS},
+ cashY(){const C=CP.C;if(!C)return null;const tn=P.pos.z<C.z?0:1,s=C.st.find(q=>q.t===tn);CP.im.chip.getMatrixAt(s.i,CP.tmp);return+CP.tmp.elements[13].toFixed(4)}};

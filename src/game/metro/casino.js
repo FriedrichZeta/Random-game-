@@ -69,8 +69,8 @@ function csLift(k){closeUpg();const f=$('sleepFade');f.classList.add('on');tone(
  setTimeout(()=>{if(CAS.x==null)return;P.pos.set(CAS.x+4.6,CASL[k],CAS.z-6.4);P.vel.set(0,0,0);P.vy=0;tone(1318,1318,.25,.1,'sine');tone(1046,1046,.4,.1,'sine',.2)},500);setTimeout(()=>f.classList.remove('on'),900)}
 function csAct(a,id){const n=+id;
  if(a==='c_buy'||a==='c_sell'){chipsLoad();const buy=a==='c_buy',k=id==='max'?Math.floor(coins/CHIPV):id==='all'?CHIPS:n;
-  if(buy){if(k<1||coins<k*CHIPV){SHP.note='Not enough coins.'}else{coins-=k*CHIPV;CHIPS+=k;SHP.note='You bought '+csF(k)+' chips for '+csF(k*CHIPV)+' coins.';sfx.coin()}}
-  else{if(k<1||CHIPS<k){SHP.note='Not enough chips.'}else{CHIPS-=k;coins+=k*CHIPV;SHP.note='You cashed out '+csF(k)+' chips for '+csF(k*CHIPV)+' coins.';sfx.coin()}}
+  if(buy){if(k<1||coins<k*CHIPV){SHP.note='Not enough coins.'}else{coins-=k*CHIPV;CHIPS+=k;SHP.note='You bought '+csF(k)+' chips for '+csF(k*CHIPV)+' coins.';sfx.coin();cpCashHop()}}
+  else{if(k<1||CHIPS<k){SHP.note='Not enough chips.'}else{CHIPS-=k;coins+=k*CHIPV;SHP.note='You cashed out '+csF(k)+' chips for '+csF(k*CHIPV)+' coins.';sfx.coin();cpCashHop()}}
   shopRender();return}
  if(a==='c_spin')return csSlotSpin();if(a==='c_rspin')return csRSpin();if(a==='c_lift')return csLift(n);
  if(a==='c_bet'){if(!CS.spin&&!(CS.bj&&CS.bj.ph==='dealer'))CS.bet=CS.bm[SHP.v.slice(3)]=n}

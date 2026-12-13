@@ -1,4 +1,4 @@
-// Grand Casino props: checks the code-built casino models (slots, roulette, blackjack, bars, VIP wheel and sofas) without changing the games.
+// Grand Casino props: checks the code-built casino models (slots, roulette, blackjack, bars, VIP wheel and sofas, cashier) without changing the games.
 //  - the prop count, and that every interaction spot, NPC and solid collision box is exactly as on main,
 //  - the casino animation tick runs inside the casino and stops outside,
 //  - the kit frees what it owns and renderer memory stays flat when Metro City is rebuilt six times,
@@ -7,6 +7,7 @@
 //  - slot reels turn during a spin and stop on the symbols the game shows,
 //  - the roulette head turns during a spin and the ball lands in the pocket of the number the game shows,
 //  - the bars are built, and phones get half the bottles,
+//  - the cashier is built, its spot unchanged, and its tray chips hop on a buy or sell (desktop),
 //  - the VIP lounge has its wheel and sofas; the wheel turns during the game's spin and stops with the pointer on the segment the game pays; its bulbs
 //    chase on desktop and stay still on phones.
 //
@@ -28,7 +29,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const CAP = 400;
 // per-prop budgets from the look spec (section 7) with about 15% headroom: [desktop tris, desktop draws, phone tris, phone draws]
 const BUDGET = { slot: [32000, 20, 7000, 13], roulette: [5750, 11, 1380, 7], blackjack: [5750, 11, 1380, 7],
-  bar: [19550, 28, 4600, 16], wheel: [4025, 10, 1035, 7], sofa: [4025, 9, 1035, 5] };
+  bar: [19550, 28, 4600, 16], wheel: [4025, 10, 1035, 7], sofa: [4025, 9, 1035, 5], cashier: [2875, 9, 690, 6] };
 const budget = (b, phone) => { for (const [k, [dt, dd, pt, pd]] of Object.entries(BUDGET)) { const v = b[k] || { tris: 0, draws: 0 }, t = phone ? pt : dt, d = phone ? pd : dd;
   check(v.tris > 0 && v.tris <= t && v.draws <= d, `${phone ? 'phone' : 'desktop'} ${k} within budget (${v.tris} <= ${t} triangles, ${v.draws} <= ${d} meshes)`); } };
 
@@ -41,6 +42,7 @@ const MAIN = {
   ints: 'b83da61c',
   solids: 99,
   solidsHash: 'b6967379',
+  cash: ['cash', 12.3, -9.8, 0.15],
 };
 
 async function open(label, phone) {
@@ -80,10 +82,13 @@ try {
   const props = await cas(page, 'props');
   check(props.slot === 20, `20 slot machines built (16 + 4 VIP): ${props.slot}`);
   check(props.bar === 2, `2 bars built (Casino Bar and VIP bar): ${props.bar}`);
+  check(props.cashier === 1, `1 cashier built: ${props.cashier}`);
   deskBottles = await cas(page, 'inst', 'bottle');
   const spots = await cas(page, 'spots');
   check(spots.length === MAIN.spots && JSON.stringify(spots.slice(0, 3)) === JSON.stringify(MAIN.first) && hash(spots) === MAIN.spotsHash,
     `interaction spots unchanged from main (${spots.length}, hash ${hash(spots)})`);
+  const cash = spots.find(q => q[0] === 'cash');
+  check(JSON.stringify(cash) === JSON.stringify(MAIN.cash), `cashier spot unchanged from main (${JSON.stringify(cash)})`);
   const ints = await cas(page, 'ints');
   check(hash(ints) === MAIN.ints, `casino NPCs unchanged from main (${ints.length}, hash ${hash(ints)})`);
   const solids = await cas(page, 'solids');
@@ -116,6 +121,13 @@ try {
   const gs = await cas(page, 'sym', g.slot), gr = await cas(page, 'reels');
   check(JSON.stringify(gs) === JSON.stringify(gr), `reels stop on the symbols the menu shows (${gs} = ${gr})`);
   await cas(page, 'close');
+
+  // the cashier: a buy or a sell makes the chips in the tray nearest the player hop
+  await cas(page, 'go', 0, -3.7, 6.2, Math.PI / 2, -0.2); await wait(600);
+  const h0 = await cas(page, 'cashY'); await cas(page, 'cashBuy'); await wait(150);
+  const h1 = await cas(page, 'cashY'); await wait(600);
+  const h2 = await cas(page, 'cashY');
+  check(h1 - h0 > 0.01 && Math.abs(h2 - h0) < 1e-4, `the cashier tray chips hop on a buy or sell (${h0} -> ${h1} -> ${h2})`);
 
   // roulette (1st floor): one table; the game's spin turns the head and the ball lands in the pocket of the number the menu shows
   await cas(page, 'go', 1); await wait(1500);

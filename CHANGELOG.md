@@ -2,6 +2,13 @@
 
 What changed in Dusk Arena FPS, newest first. Numbers in brackets are pull requests. Details of each feature are in the [README](README.md).
 
+## Casino props (2026-12-13)
+
+- The Grand Casino's box props are replaced by code-built models: slot machines with spinning reels, a lever and chasing bulbs; a roulette wheel and table; half-moon blackjack tables; lit bars with bottles, taps and stools; the VIP Wheel of Fortune and tufted sofas; and a cashier with a marble counter, glass teller window and brass grille.
+- The reels, roulette ball and wheel follow the game: they turn during a spin and stop on the result the menu or message shows.
+- Games, payouts, interaction spots and collisions are unchanged. Animation runs only inside the casino, on your floor, and phones get a simpler version of every prop.
+- Repeated parts share merged and instanced meshes, and everything is freed when Metro City is rebuilt.
+
 ## Weapon sound rework (2026-12-13)
 
 - Gunshots are now pre-rendered layered shots instead of thin noise bursts: a sharp crack, a saturated low thump, a mechanical click and a tail, each gun with its own character and 3-4 variations so repeats don't sound identical.
