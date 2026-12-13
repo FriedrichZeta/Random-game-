@@ -89,7 +89,7 @@ const _hipV=new V3();function updShots(dt){if(!shots.length){shotGeo.setDrawRang
   b.v.y-=b.g*dt;const sp=b.v.length(),step=sp*dt;_sd.copy(b.v).divideScalar(sp);bray.set(b.p,_sd);bray.far=step;let end=null,ric=false;
   for(const h of bray.intersectObjects(list,false)){const ud=h.object.userData,z=ud.z;
    if(z){if(z.dead||b.hs.has(z))continue;b.hs.add(z);z.head.getWorldPosition(_sh);const head=h.point.distanceTo(_sh)<.34*z.s*(TOUCH?1.25:1);z.L.hip.getWorldPosition(_hipV);const leg=!head&&h.point.y<_hipV.y,fm=RL.fall(b)*(leg?.75:1),k=hurtZ(z,b.dmg*(head?b.hm||2:1)*fm,_sd,head);if(leg&&!k)RL.leg(z,b.dmg*fm);
-    if(b.burn&&!k)ignite(z,b.burn,3);zWound(z,b.dmg);if(head&&k&&b.dmg>=100&&z.headP.visible){z.headP.visible=false;burst(_sh,0x7fb050,18,6,.8);burst(_sh,0x3a2a22,8,5,.8)}if(k)lastKillT=T;hitT=.18;$('hit').className=(T-lastKillT<.2?'k':'')+(head?' h':'');burst(h.point,0x7fb050,4,4,.3);if(head&&!k)score+=5;if(k)sfx.kill(head);else if(T-lastHitS>.04){head?sfx.hitH():sfx.hit();lastHitS=T}
+    if(b.burn&&!k)ignite(z,b.burn,3);if(b.fx)fgHit(b,z,h.point,k);zWound(z,b.dmg);if(head&&k&&b.dmg>=100&&z.headP.visible){z.headP.visible=false;burst(_sh,0x7fb050,18,6,.8);burst(_sh,0x3a2a22,8,5,.8)}if(k)lastKillT=T;hitT=.18;$('hit').className=(T-lastKillT<.2?'k':'')+(head?' h':'');burst(h.point,0x7fb050,4,4,.3);if(head&&!k)score+=5;if(k)sfx.kill(head);else if(T-lastHitS>.04){head?sfx.hitH():sfx.hit();lastHitS=T}
     if(--b.pierce<=0){end=h.point;break}}
    else if(ud.vl){const nn=faceN(h)||UPV;trHit(ud.vl[h.instanceId],h.point);sparks(h.point,nn,0xffd080,6,6);s3(h.point,()=>sfx.ric(h.point),{roll:0,dur:.4});end=h.point;break}
    else if(ud.rng){const nn=faceN(h)||UPV;rngHit(ud.rng);sparks(h.point,nn,0xffe0a0,6,6);end=h.point;break}

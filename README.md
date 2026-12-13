@@ -16,6 +16,7 @@ A 3D zombie-survival FPS that runs in the browser. The whole game ships as one f
 - [Classes and elements](#classes-and-elements)
 - [Weapons](#weapons)
 - [Brew machines](#brew-machines)
+- [Arcane Forge](#arcane-forge)
 - [Zombies and pacing](#zombies-and-pacing)
 - [Balance and progression](#balance-and-progression)
 - [Interface](#interface)
@@ -53,7 +54,7 @@ Open `index.html` in a modern browser. If GitHub Pages is turned on for this rep
 | C | Slide |
 | Space | Jump |
 | R | Reload |
-| E | Interact (chest, brew machine, door, car, person) |
+| E | Interact (chest, brew machine, Arcane Forge, door, car, person) |
 | M | Music on/off |
 | U | Weapon upgrades |
 | 1–8 / scroll | Switch weapon |
@@ -460,6 +461,24 @@ A dragon-headed lightning cannon from the chest (Mythic, shared 50/50 with the D
 - **Critical hits:** 25% chance per hit to deal double damage (white-purple spark).
 - **Shadow dash** (every 3rd swing): a longer lunge that cuts through every zombie in an 8 m line for double damage, and you are untouchable for 0.45 s while dashing.
 - Kills heal 6 HP (was 4), including dash kills.
+
+## Arcane Forge
+
+An in-match weapon upgrade machine. One glowing forge stands at a random reachable spot on every survival map from wave 1 (and in Metro City during Zombie Night), with a low hum, a purple minimap marker and a ◆ on the compass.
+- Press **E** (touch: the action button) next to it with a weapon in hand. It costs in-match score: **5,000** for level I, **15,000** for II, **30,000** for III. The prompt shows the price; without enough score you get a short message. Training mode forges for free.
+- The weapon stays in the forge for 3 s while you switch to another gun (or bare hands if you have none), then take it back with E. One weapon at a time. If you die, the match ends or you leave the map while it is inside, it comes back already upgraded.
+- **Per level:** damage ×1.6 / ×2.2 / ×3 (not compounding, applied after the difficulty's attack cap, so Rage, menu upgrades and perks still count), magazine +25% per level, ammo refilled, a roman numeral on the name ("Storm Wyrm II") and a glowing animated camo (cyan, violet, gold).
+- **One special effect per gun from level I:** Pistol explosive rounds · SMG and Assault Rifle extra pierce · Shotgun burning pellets · Sniper freezing rounds (bosses are slowed) · Minigun ricochets to a nearby zombie · Plasma Ray a longer, faster, more piercing beam · Thunder Revolver every shot is a Thunder round · Rocket Launcher cluster bomblets · Dragon Rifle blue fire with more burn · Storm Wyrm chains to 6 · swords fire a void wave on every swing.
+- Upgrades last for the current match only. Phones draw fewer forge parts and particles.
+
+### Forged weapon looks
+
+The gun model changes with each level (built in code on top of the normal model, nothing loaded from files):
+- **Level I:** energy coils around the barrel and glowing trim lines on the body in the level colour.
+- **Level II:** a heavier barrel shroud, side fins and a small floating core that pulses when you fire.
+- **Level III:** armour plates, a larger core, runes orbiting the gun and a brighter muzzle flash in the level colour.
+- Each gun has its own theme: lightning arcs crackle on the Storm Wyrm and Thunder Revolver, the Dragon Rifle gets blue flame vents and scale plates, the sniper gets ice crystals, the rocket launcher fins, the minigun a spinning ring, the pistol and shotgun ember sparks, and swords a longer glowing blade.
+- Taking a weapon back from the forge plays a short reveal: the gun rises and spins with a flash, then drops into your hands. Hands, aiming, scopes, reload and the muzzle keep working; the old parts are freed when the level changes. Phones get fewer parts and no orbiting runes.
 
 ## Brew machines
 

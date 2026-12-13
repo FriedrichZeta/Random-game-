@@ -2,6 +2,13 @@
 
 What changed in Dusk Arena FPS, newest first. Numbers in brackets are pull requests. Details of each feature are in the [README](README.md).
 
+## Arcane Forge (2026-12-13)
+
+- New in-match weapon upgrade machine on every survival map (and in Metro City during Zombie Night): E puts the weapon in hand in for 3 s for 5,000 / 15,000 / 30,000 score (free in Training), up to level III.
+- Per level: damage ×1.6 / ×2.2 / ×3 on top of the attack cap, magazine +25%, ammo refilled, roman numeral name, glowing camo, and one special effect per gun (explosive, pierce, burn, freeze, ricochet, Thunder rounds, cluster bomblets, blue fire, 6-zombie chains, sword waves).
+- Upgrades last for the match; a weapon left in the forge comes back upgraded on death, match end or map change.
+- Forged weapons change shape per level: energy coils and glowing trim (I), a heavier shroud, side fins and a core that pulses when you fire (II), then armour plates, orbiting runes and a muzzle flash in the level colour (III). Each gun has its own theme: lightning arcs on the Storm Wyrm and revolver, blue flame vents and scale plates on the Dragon Rifle, ice crystals on the sniper, fins on the rocket launcher, longer glowing blades on swords. Taking a weapon back plays a short spin-and-flash reveal. Phones get fewer parts and no runes.
+
 ## Eye of the Storm (2026-12-12)
 
 A new ultimate for the Storm Wyrm on **Y** (90 s cooldown), next to the Dragon Rifle's T and the Void Sword's Z. It needs the Storm Wyrm in hand, is hidden until you own it and is blocked in peaceful Metro City.

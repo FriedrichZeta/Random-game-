@@ -72,7 +72,7 @@ function update(dt){
   if(o.userData.l<0||o.position.y<0||solidAt(o.position)){burst(o.position,o.userData.c||0x8cff4a,5,3,.4);scene.remove(o);orbs.splice(i,1)}}
  for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.m.position.addScaledVector(r.v,dt);r.l-=dt;if(r.fb)fbTick(r,dt);else if(r.fire){burst(r.m.position,Math.random()<.5?0xff6a1a:0xffc040,TOUCH?1:2,1.5,.35);r.fa.scale.setScalar((r.fs||1)*(1.1+Math.random()*.5))}else{const q=r.m.position;r.st=(r.st||0)-dt;while(r.st<=0){r.st+=TOUCH?.05:.022;fx(q.x+rand(-.1,.1),q.y+rand(-.1,.1),q.z+rand(-.1,.1),-r.v.x*.03+rand(-.4,.4),rand(.3,1),-r.v.z*.03+rand(-.4,.4),rand(1,1.6),rand(.25,.4),rand(1.2,1.9),2);if(Math.random()<.6)fx(q.x,q.y,q.z,-r.v.x*.05+rand(-1,1),rand(-.5,.5),-r.v.z*.05+rand(-1,1),rand(.1,.18),rand(.35,.55),.1,0)}}
   const p=r.m.position;let hit=r.l<0||p.y<.1||solidAt(p)||!!propAt(p,.1);if(!hit)for(const z of zombies){tv.set(z.p.x,z.p.y+z.s,z.p.z);if(tv.distanceTo(p)<.75*z.s+.2){hit=true;break}}
-  if(hit){explode(p.clone(),r.dmg,r.R);if(r.fire){if(r.fb)fbImpact(p.clone(),r);igniteArea(p,r.R+1,r.burn);glow(p,16,.5,0xff5a1a);r.m.traverse(o=>{if(o.material)o.material.dispose()})}scene.remove(r.m);rockets.splice(i,1)}}
+  if(hit){explode(p.clone(),r.dmg,r.R);if(r.cl)fgCluster(p.clone(),r.dmg);if(r.fire){if(r.fb)fbImpact(p.clone(),r);igniteArea(p,r.R+1,r.burn);glow(p,16,.5,0xff5a1a);r.m.traverse(o=>{if(o.material)o.material.dispose()})}scene.remove(r.m);rockets.splice(i,1)}}
  for(let i=coinFx.length-1;i>=0;i--){const c=coinFx[i];c.t+=dt;c.m.rotation.set(Math.PI/2,0,c.sp+T*8);
   if(c.t<.55){c.vel.y-=18*dt;c.m.position.addScaledVector(c.vel,dt);if(c.m.position.y<.2){c.m.position.y=.2;c.vel.y*=-.4}}
   else{tv.set(eyeP.x,eyeP.y-.5,eyeP.z).sub(c.m.position);const dd=tv.length();if(dd<.6){coins+=c.v;coinTotal+=c.v;sfx.coin();const b=$('sCoin');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');scene.remove(c.m);coinFx.splice(i,1);continue}
@@ -117,7 +117,7 @@ function curGoal(){if(PEACE()){if(ZN.on)return'Survive Zombie Night until 05:00'
  if(md==='bossrush')return'Defeat the boss of wave '+wave;return left>0?'Clear wave '+wave+' · '+left+' zombie'+(left===1?'':'s')+' left':'Get ready for wave '+(wave+1)}
 function hud(){
  brwHud();fireHud();shopHud();
- const d=W[cur],left=zombies.length+(inVoid?voidQ.length:toSpawn.length),a=ammoOf[cur],rs=resOf[cur]||0,key=[score,coins,wave,left,Math.ceil(P.hp),P.mhp,pCls,a,rs,inv.map(id=>(ammoOf[id]||0)+(resOf[id]||0)>0?1:0).join(''),cur,reloading>0,inv.length,lv[cur],nearChest,nearGen,nearBrew,nearNpc?nearNpc.shop||1:0,nearHome,coins>=0&&brwKey,PT?PT.n+'|'+(PT.cd>0?1:0)+'|'+(PT.fin>0?Math.ceil(PT.fin):0):0,PEACE()&&!ZN.on?dnClock()+'|'+curGoal():ZN.on].join();
+ const d=W[cur],left=zombies.length+(inVoid?voidQ.length:toSpawn.length),a=ammoOf[cur],rs=resOf[cur]||0,key=[score,coins,wave,left,Math.ceil(P.hp),P.mhp,pCls,a,rs,inv.map(id=>(ammoOf[id]||0)+(resOf[id]||0)>0?1:0).join(''),cur,reloading>0,inv.length,lv[cur],nearChest,nearFg&&fgInfo().join('|'),nearGen,nearBrew,nearNpc?nearNpc.shop||1:0,nearHome,coins>=0&&brwKey,PT?PT.n+'|'+(PT.cd>0?1:0)+'|'+(PT.fin>0?Math.ceil(PT.fin):0):0,PEACE()&&!ZN.on?dnClock()+'|'+curGoal():ZN.on].join();
  if(key!==lastHud){lastHud=key;$('sScore').textContent=score;$('sCoin').textContent=coins;$('sWave').textContent=wave;$('sLeft').textContent=left;$('hpNum').textContent=Math.ceil(P.hp);$('hpMax').textContent=P.mhp!==100?'/ '+Math.ceil(P.mhp):'';
   const f=$('hpFill');{const q=P.hp/P.mhp;f.style.width=q*100+'%';{const h=PAL().hp;f.style.background=q>.5?h[0]:q>.25?h[1]:h[2]}$('hpBox').classList.toggle('low',q<=.25)}
   const wn=$('wName');wn.textContent=d.n+(lv[cur]>1?' · Lv '+lv[cur]:'');wn.style.color=RAR[d.r].c;
@@ -128,6 +128,7 @@ function hud(){
   let ia=null;if(bi)ia=bi.full?[0,`${bi.b.n} · ${bi.b.id==='rev'?'all 3 revives bought':'already drunk'}`]:coins>=bi.p?[1,`Buy ${bi.b.n} · ${bi.p} coins`,bi.b.d]:[0,`${bi.b.n} · needs ${bi.p} coins (you have ${coins})`,bi.b.d];
   else if(nearGen>=0)ia=nearGen===10&&PT.cd>0?[0,gl]:[1,gl+(PT.fin>0?' · hold out '+Math.ceil(PT.fin)+'s':'')];
   else if(nearHome)ia=[1,HOME_TXT[nearHome]];else if(nearNpc)ia=[1,nearNpc.shop?`Shop at the ${MSHOPS[nearNpc.shop].n}`:'Talk to the local'];
+  else if(nearFg)ia=fgInfo();
   else if(nearChest)ia=coins>=PRICE?[1,`Open weapon chest · ${PRICE} coins`]:[0,`Weapon chest · needs ${PRICE} coins (you have ${coins})`];
   pr.classList.toggle('on',!!ia&&!TOUCH);bc.classList.toggle('on',!!ia&&TOUCH);bc.classList.toggle('no',!!ia&&!ia[0]);
   if(ia){if(TOUCH)bc.innerHTML=(ia[0]?TAPI:'')+'<span>'+ia[1]+'</span>';else pr.innerHTML=(ia[0]?'<kbd>'+KN('use')+'</kbd> — ':'')+ia[1]+(ia[2]?'<br><small>'+ia[2]+'</small>':'')}
@@ -142,7 +143,7 @@ function hud(){
  rc.fillStyle='rgba(27,21,32,.55)';rc.beginPath();rc.arc(R,R,R-2,0,7);rc.fill();rc.strokeStyle='rgba(243,192,138,.5)';rc.lineWidth=3;rc.stroke();
  rc.strokeStyle='rgba(243,192,138,.2)';rc.beginPath();rc.arc(R,R,R/2,0,7);rc.stroke();
  const dot=(x,z,col,s,sq)=>{const dx=x-P.pos.x,dz=z-P.pos.z;let px=(dx*cy-dz*sy)*sc,py=(dx*sy+dz*cy)*sc;const d2=Math.hypot(px,py);if(d2>R-10){px*=(R-10)/d2;py*=(R-10)/d2}rc.fillStyle=col;rc.beginPath();if(sq===2){rc.moveTo(R+px,R+py-s*1.25);rc.lineTo(R+px+s,R+py-s*.2);rc.lineTo(R+px+s,R+py+s);rc.lineTo(R+px-s,R+py+s);rc.lineTo(R+px-s,R+py-s*.2);rc.closePath()}else if(sq)rc.rect(R+px-s,R+py-s,s*2,s*2);else rc.arc(R+px,R+py,s,0,7);rc.fill()};
- if(!PEACE())dot(CH.x,CH.z,'#ffc83a',8,1);else{if(JOB.cur)dot(JOB.cur.x,JOB.cur.z,'#47e0ff',8,1);else if(JOBK.x!=null)dot(JOBK.x,JOBK.z,'#8fd0ff',5,1);if(HOME.x!=null)dot(HOME.x,HOME.z,'#5fe08a',7,2);for(const b of BLD)if(b.kind==='guns'||b.kind==='armory')dot(b.cx,b.cz,'#ff5a5a',b.kind==='armory'?7:5,1);if(CAS.x!=null)dot(CAS.x,CAS.z,'#ffd24a',6,1)}for(const k of pickups)dot(k.g.position.x,k.g.position.z,k.bh?'#c07bff':k.ammo?'#f2c94c':pl.heal,k.bh?7:5,!k.bh);
+ if(!PEACE())dot(CH.x,CH.z,'#ffc83a',8,1);if(fgLive())dot(FG.x,FG.z,'#b98bff',7,2);else{if(JOB.cur)dot(JOB.cur.x,JOB.cur.z,'#47e0ff',8,1);else if(JOBK.x!=null)dot(JOBK.x,JOBK.z,'#8fd0ff',5,1);if(HOME.x!=null)dot(HOME.x,HOME.z,'#5fe08a',7,2);for(const b of BLD)if(b.kind==='guns'||b.kind==='armory')dot(b.cx,b.cz,'#ff5a5a',b.kind==='armory'?7:5,1);if(CAS.x!=null)dot(CAS.x,CAS.z,'#ffd24a',6,1)}for(const k of pickups)dot(k.g.position.x,k.g.position.z,k.bh?'#c07bff':k.ammo?'#f2c94c':pl.heal,k.bh?7:5,!k.bh);
  hudSkills();
  for(const z of zombies)dot(z.p.x,z.p.z,z.elite?'#c06bff':z.type==='spitter'?pl.spit:pl.foe,z.type==='tank'||z.elite?9:6);
  for(const a of allies)if(!a.hid)dot(a.p.x,a.p.z,pl.ally,a.kind==='demon'?9:5);
