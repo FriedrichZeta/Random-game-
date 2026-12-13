@@ -2234,7 +2234,7 @@ function metroBuild(){cpClear();MAPS.metro.cars=[];const tlLamps=[],tlNodes=[];l
    npc(-6.3,2.6,Math.PI/2,L,'dealer',['Welcome to the Grand Casino!','Good evening!'],['Slots are on this floor, the tables are upstairs.','The VIP lounge with the Wheel of Fortune is on the top floor.','Take the elevator in the corner, or the stairs.','Please play responsibly.','Try a cocktail at the bar.']);
    npc(6.4,.3,-Math.PI/2,L,'bar',['Welcome to the bar!'],['What will it be?'])}
   /* 1st floor: a roulette table and two blackjack tables */
-  {const L=LV[1];cb(.6,3.9,L,L+.8,-2.8,-1.2,0x4a2a1a,{top:0x0e5a2a,solid:1});cb(.8,2.6,L+.801,L+.806,-2.55,-1.45,0x1f7a42);for(let k=0;k<7;k++)cb(.86+k*.25,.88+k*.25,L+.806,L+.809,-2.55,-1.45,0xd8d8c8);
+  {const L=LV[1];cb(.6,3.9,L,L+.8,-2.8,-1.2,0x4a2a1a,{top:0x0e5a2a,solid:1,hide:1});cpRoulette(L,X+2.25,Z-2,0);/* the roulette model, wheel included, comes from the prop kit */
    npc(2.2,-3.5,0,L,'dealer',['Place your bets!'],['No more bets!','Red or black?','The wheel is fair, I promise.','Seventeen is my lucky number.']);CAS.spots.push({k:'roul',x:X+2.2,z:Z-.45,y:L});
    for(const[a,b]of[[2.2,2.6],[-3.4,1.4]]){cb(a-1.3,a+1.3,L,L+.8,b-.6,b+.6,0x4a2a1a,{top:0x0e5a2a,solid:1});cb(a-.4,a+.4,L+.8,L+.86,b-.55,b-.35,0x222226);for(let k=0;k<5;k++)cb(a-1+k*.5-.12,a-1+k*.5+.12,L+.801,L+.806,b+.2,b+.42,0xd8d8c8);
     npc(a,b-1.2,0,L,'dealer',['Take a seat!'],['Dealer stands on 17.','Blackjack pays 3 to 2.','Feeling lucky?','Hit or stand, the choice is yours.']);CAS.spots.push({k:'bj',x:X+a,z:Z+b+1.25,y:L})}
@@ -2247,11 +2247,7 @@ function metroBuild(){cpClear();MAPS.metro.cars=[];const tlLamps=[],tlNodes=[];l
    npc(-6.8,0,Math.PI/2,L,'bar',['Welcome to the VIP bar.'],['Champagne?']);
    for(const b of[2.2,4.6])cb(.7,2.9,L,L+.45,b-.4,b+.4,0x5a2a8a,{solid:1});cb(1.3,2.3,L,L+.4,3.1,3.7,GOLD,{solid:1})}
   const cm=new THREE.Mesh(inGeo(CA,true),INM||(INM=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})));world.add(cm);solids.push(cm);
-  /* roulette wheel and Wheel of Fortune (canvas textures) spun by casinoTick */
-  {const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');for(let k=0;k<37;k++){const n=ROUL_ORD[k],a0=k/37*6.2832,a1=(k+1)/37*6.2832;g.fillStyle=n===0?'#1a8a3a':REDS.has(n)?'#c02020':'#141414';g.beginPath();g.moveTo(128,128);g.arc(128,128,126,a0,a1);g.closePath();g.fill()}
-   g.fillStyle='#6a4020';g.beginPath();g.arc(128,128,62,0,7);g.fill();g.fillStyle='#d8b048';g.beginPath();g.arc(128,128,16,0,7);g.fill();
-   const base=new THREE.Mesh(new THREE.CylinderGeometry(.62,.66,.12,32),new THREE.MeshBasicMaterial({color:0x4a2a14}));base.position.set(X+3.2,LV[1]+.86,Z-2);world.add(base);
-   const rw=new THREE.Mesh(new THREE.CircleGeometry(.55,37),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));rw.rotation.x=-Math.PI/2;rw.position.set(X+3.2,LV[1]+.925,Z-2);world.add(rw);CAS.rw=rw}
+  /* Wheel of Fortune (canvas texture) spun by casinoTick */
   {const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d'),n=WSEG.length;
    for(let k=0;k<n;k++){const a0=k/n*6.2832-Math.PI/2-Math.PI/n,a1=a0+6.2832/n;g.fillStyle=WCOL[WSEG[k]];g.beginPath();g.moveTo(256,256);g.arc(256,256,250,a0,a1);g.closePath();g.fill();g.strokeStyle='#d8b048';g.lineWidth=3;g.stroke();
     g.save();g.translate(256,256);g.rotate(k/n*6.2832);g.fillStyle='#fff';g.font='bold 34px Arial';g.textAlign='center';g.fillText(WSEG[k]?'×'+WSEG[k]:'0',0,-190);g.restore()}
@@ -2353,7 +2349,7 @@ MAPS.metro={name:'Metro City',A:100,peace:true,clouds:1,exposure:1.02,sunDir:MSU
    build.js keeps the solid collision boxes and calls the builders; cpFlush makes the meshes once the casino is built.
    cpTick animates only while the player is inside the casino, and only the props on the player's floor.
    cpClear frees everything when Metro City is rebuilt. Phones (TOUCH) get a simpler version of every prop. ---------- */
-const CP={live:{geo:0,tex:0,mat:0},seen:new WeakSet(),g:[],tick:[],geo:{},mat:{},tex:{},n:{},S:[],B:new Map(),I:new Map(),im:{},nt:0,at:0,tmp:new THREE.Matrix4(),tc:new THREE.Color()};
+const CP={live:{geo:0,tex:0,mat:0},tag:'',bud:{},R:null,seen:new WeakSet(),g:[],tick:[],geo:{},mat:{},tex:{},n:{},S:[],B:new Map(),I:new Map(),im:{},nt:0,at:0,tmp:new THREE.Matrix4(),tc:new THREE.Color()};
 const cpGeo=(k,make)=>CP.geo[k]||(CP.geo[k]=make()),cpMat=(k,make)=>CP.mat[k]||(CP.mat[k]=make()),cpTex=(k,make)=>CP.tex[k]||(CP.tex[k]=make());
 function cpAdd(o){o.castShadow=o.receiveShadow=false;world.add(o);CP.g.push(o);return o}
 /* lit material with the emissive floor (0.1 of the look spec); vc = per-vertex colour, which the emissive floor follows too */
@@ -2379,10 +2375,13 @@ function cpMerge(list){let nv=0,ni=0,vc=false;for(const[q,,c]of list){nv+=q.attr
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));if(col)g.setAttribute('color',new THREE.BufferAttribute(col,3));
  g.setIndex(new THREE.BufferAttribute(idx,1));g.computeBoundingSphere();return g}
 const _cpW=new THREE.Color(1,1,1);
+/* per-prop budget (tests/casino.mjs pins it): triangles each prop adds, and the meshes (draw calls) it uses; CP.tag names the prop being built */
+const cpTriN=g=>(g.index?g.index.count:g.attributes.position.count)/3;
+function cpCnt(k,g){if(!CP.tag)return;const e=CP.bud[CP.tag]||(CP.bud[CP.tag]={tris:0,keys:new Set()});e.tris+=cpTriN(g);e.keys.add(k)}
 /* a static part: merged with every other part that uses the same material */
-function cpPart(k,mat,geo,m,c,solid){let e=CP.B.get(k);if(!e)CP.B.set(k,e={mat,list:[],solid:false});e.list.push([geo,m,c||null]);if(solid)e.solid=true}
+function cpPart(k,mat,geo,m,c,solid){cpCnt(k,geo);let e=CP.B.get(k);if(!e)CP.B.set(k,e={mat,list:[],solid:false});e.list.push([geo,m,c||null]);if(solid)e.solid=true}
 /* a repeated part with its own colour or motion: returns its instance index */
-function cpInst(k,geo,mat,m,c){let e=CP.I.get(k);if(!e)CP.I.set(k,e={geo,mat,list:[]});e.list.push([m.clone(),c?new THREE.Color(c):new THREE.Color(1,1,1)]);return e.list.length-1}
+function cpInst(k,geo,mat,m,c){cpCnt(k,geo);let e=CP.I.get(k);if(!e)CP.I.set(k,e={geo,mat,list:[]});e.list.push([m.clone(),c?new THREE.Color(c):new THREE.Color(1,1,1)]);return e.list.length-1}
 function cpFlush(){for(const[k,e]of CP.B){const o=cpAdd(new THREE.Mesh(cpMerge(e.list),e.mat));o.name='cp:'+k;if(e.solid)solids.push(o)}CP.B.clear();
  const s=new THREE.Sphere(),bx=new THREE.Box3(),p=new V3();
  for(const[k,e]of CP.I){const o=new THREE.InstancedMesh(e.geo,e.mat,e.list.length);o.name='cp:'+k;bx.makeEmpty();
@@ -2397,9 +2396,9 @@ function cpFlush(){for(const[k,e]of CP.B){const o=cpAdd(new THREE.Mesh(cpMerge(e
 function cpClear(){for(const o of CP.g){if(o.parent)o.parent.remove(o);const k=solids.indexOf(o);if(k>=0)solids.splice(k,1);if(o.isInstancedMesh)o.dispatchEvent({type:'dispose'});if(o.geometry)o.geometry.dispose()}
  const dg=g=>{if(!g)return;if(g.isBufferGeometry)g.dispose();else for(const k in g)dg(g[k])};dg(CP.geo);for(const k in CP.tex)CP.tex[k].dispose();
  for(const k in CP.mat){const m=CP.mat[k];m.dispose();const i=RFL.list.findIndex(e=>e[0]===m);if(i>=0)RFL.list.splice(i,1)}
- CP.g.length=CP.S.length=CP.tick.length=0;CP.geo={};CP.mat={};CP.tex={};CP.n={};CP.im={};CP.B.clear();CP.I.clear();CP.at=0}
+ CP.g.length=CP.S.length=CP.tick.length=0;CP.R=null;CP.bud={};CP.tag='';CP.geo={};CP.mat={};CP.tex={};CP.n={};CP.im={};CP.B.clear();CP.I.clear();CP.at=0}
 /* a new run (clearWorld) keeps the map: finish any spin at once so nothing is left mid-motion */
-function cpStop(){for(const s of CP.S)if(s.sp){s.sp.t0=-1e9;s.fx=null}}
+function cpStop(){for(const s of CP.S)if(s.sp){s.sp.t0=-1e9;s.fx=null}if(CP.R&&CP.R.sp)CP.R.sp.t0=-1e9}
 {const o=clearWorld;clearWorld=function(){cpStop();return o.apply(this,arguments)}}
 /* loading any other map frees the kit at once (Metro frees it itself at the start of metroBuild) */
 {const o=buildMap;buildMap=function(id){if(id!=='metro')cpClear();return o.apply(this,arguments)}}
@@ -2486,7 +2485,7 @@ function cpSlotGeo(){return cpGeo('slot',()=>{const D=!TOUCH,o={},sl=1,b=D?.012:
 const cpCap=n=>cpMerge([[new THREE.CylinderGeometry(1,1,1,n,1,true),new THREE.Matrix4()],[new THREE.CircleGeometry(1,n).rotateX(-Math.PI/2),mtx(0,.5,0)]]);
 /* one slot machine. x, z: world centre of its collision box; face ±1: which way it faces (+z or -z) */
 function cpSlot(L,x,z,face,cab,top,gold){const G=cpSlotGeo(),D=!TOUCH,M=mtx(x,L,z,0,face>0?0:Math.PI),put=(k,m,g,c,sol)=>cpPart(k,m,g,M,c,sol),cc=new THREE.Color(cab),i=CP.S.length;
- CP.n.slot=(CP.n.slot||0)+1;
+ CP.n.slot=(CP.n.slot||0)+1;CP.tag='slot';
  const gm=cpPal('gold'),ch=cpPal('chrome'),trim=gold?gm:ch,trimK=gold?'gold':'chrome';
  if(gold){put('gold',gm,G.shell,null,1);put('gold',gm,G.top,null,1)}else{put('body',cpPal('body'),G.shell,cc,1);put('body',cpPal('body'),G.top,cc,1)}
  /* cheeks: deep lacquer in the cabinet's own colour (gold on VIP); phones skip them, the shell side has the same profile */
@@ -2520,9 +2519,127 @@ function cpSpin(spot,dur=1.38,result,attract){const s=typeof spot==='number'?CP.
  for(let k=0;k<3;k++){const tb=tk[k]-.28;ab[k]=s.a[k]+run(tb);let t=-(res[k]+.5)*SL_SEG;t+=6.2832*Math.ceil((ab[k]+1.2-t)/6.2832);tg[k]=t}
  const ch=res.filter(r=>r===0).length,m=res[0]===res[1]&&res[1]===res[2]?slotPay(s.gold)[res[0]]:ch===2?1:0;
  s.sp={t0:performance.now()/1000,a0:s.a.slice(),res:res.slice(),tk,ab,tg,run,m:attract?0:m};return s.i}
+/* ---------- shared table kit: materials, rounded slabs, felt, chips (look spec 0.2, 2.5) ---------- */
+const cpWood=()=>cpLit('wood',0x4a2a1a,{r:.55}),cpLeather=()=>cpLit('leather',0x1a1214,{r:.6,em:0x0c0809}),cpWine=()=>cpLit('wine',0x4a0812,{r:.6});
+/* felt: the texture sets both colour and the emissive floor (0.40), so the print stays readable at night */
+const cpFelt=(k,tex)=>cpMat(k,()=>{const o={color:0xffffff,map:tex,emissive:new THREE.Color(1,1,1).multiplyScalar(TOUCH?.5:.4),emissiveMap:tex};
+ return TOUCH?new THREE.MeshLambertMaterial(o):new THREE.MeshStandardMaterial(Object.assign(o,{roughness:.92,metalness:0}))});
+/* a rounded box (0.3 rbox): w × h × d centred on the origin */
+function cpRBox(w,h,d,r,seg){const s=cpRR(new THREE.Shape(),-w/2+r,-h/2+r,w-2*r,h-2*r,Math.min(r,(w-2*r)/2,(h-2*r)/2)*.999||.001);
+ const g=new THREE.ExtrudeGeometry(s,{depth:d-2*r,bevelEnabled:true,bevelThickness:r,bevelSize:r,bevelSegments:seg,curveSegments:seg});g.translate(0,0,-(d-2*r)/2);return g}
+/* a flat slab: a Shape drawn in (x, z) and extruded down from y1 to y0, bevel b inside the outline */
+function cpSlab(sh,y0,y1,b,cs){const d=y1-y0-2*b,g=new THREE.ExtrudeGeometry(sh,b?{depth:d,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelOffset:-b,bevelSegments:1,curveSegments:cs}:{depth:y1-y0,bevelEnabled:false,curveSegments:cs});
+ g.rotateX(Math.PI/2);g.translate(0,b?y1-b:y1,0);return g}
+/* cloth: faint light and dark dots over the felt green */
+function cpCloth(g,W,H){g.fillStyle='#0e5a2a';g.fillRect(0,0,W,H);const n=W*H*.02|0;for(let i=0;i<n;i++){g.fillStyle=i&1?'#15703a':'#0a4a22';g.fillRect(Math.random()*W|0,Math.random()*H|0,1,1)}}
+/* chips: one InstancedMesh for every stack. Its scale.y is the stack height (0.0035 per chip), and the edge texture repeats once per chip */
+function cpChipGeo(){return cpGeo('chip',()=>new THREE.CylinderGeometry(.02,.02,1,TOUCH?8:12).translate(0,.5,0))}
+function cpChipMat(){return cpMat('chip',()=>{const t=cpTex('chip',()=>{const[c,g]=cpCan(64,16);g.fillStyle='#fff';g.fillRect(0,0,64,16);g.fillStyle='#9a9a9a';for(let i=0;i<6;i++)g.fillRect(i*64/6+3,1,5,14);g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,15,64,1);
+  const t=cpCT(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t});
+ const o={color:0xffffff,map:t,emissive:new THREE.Color(1,1,1).multiplyScalar(TOUCH?.45:.3)},m=TOUCH?new THREE.MeshLambertMaterial(o):new THREE.MeshStandardMaterial(Object.assign(o,{roughness:.45,metalness:0}));
+ /* the side repeats the texture once per chip; the emissive floor follows the instance colour */
+ m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_INSTANCING\nif(abs(normal.y)<.5)vUv.y*=length(instanceMatrix[1].xyz)/.0035;\n#endif');
+  s.fragmentShader=s.fragmentShader.replace('vec3 totalEmissiveRadiance = emissive;','vec3 totalEmissiveRadiance = emissive * vColor;')};return m})}
+const CHIPC=[0xc01a2a,0x1a8a3a,0x1a1a1a,0x2a4ad0,0x7a2aa0];
+/* a stack of n chips standing at (x, y, z) of frame M */
+const cpChips=(M,x,y,z,n,col)=>cpInst('chip',cpChipGeo(),cpChipMat(),CP.tmp.copy(M).multiply(mtx(x,y,z,0,Math.random()*6,0,1,.0035*n,1)),col);
+/* ---------- roulette (look spec 2) ---------- */
+const RL_WX=.9;/* wheel centre along the table (the spec's 0.95, moved 5 cm so the bowl clears the padded rail) */
+/* the wheel head: pocket k (index into ROUL_ORD) is centred at head angle k·2π/37, about +y from +x toward -z */
+function cpRoulTex(){return cpTex('roul',()=>{const S=TOUCH?512:1024,k=S/1024,C=S/2,R=S/2,[c,g]=cpCan(S,S),h=Math.PI/37;
+ g.fillStyle='#e8eaf0';g.fillRect(0,0,16*k,16*k);g.fillStyle='#d8b048';g.fillRect(16*k,0,16*k,16*k);/* light and gold texels in the corner: frets, and the phone turret */
+ g.fillStyle='#6a4020';g.beginPath();g.arc(C,C,R*.733,0,7);g.fill();
+ /* the cone: darker turned rings and four gold spokes */
+ g.strokeStyle='#4a2a14';g.lineWidth=3*k;for(const f of[.2,.36,.52,.68]){g.beginPath();g.arc(C,C,R*f,0,7);g.stroke()}
+ g.strokeStyle='#d8b048';g.lineWidth=10*k;g.lineCap='round';for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4;g.beginPath();g.moveTo(C+Math.cos(a)*R*.17,C+Math.sin(a)*R*.17);g.lineTo(C+Math.cos(a)*R*.68,C+Math.sin(a)*R*.68);g.stroke()}
+ const col=n=>n===0?['#127a3a','#0b5226']:REDS.has(n)?['#b3121f','#740c14']:['#121212','#060606'];
+ for(let i=0;i<37;i++){const n=ROUL_ORD[i],f=i*2*h,[c1,c2]=col(n);
+  g.fillStyle=c1;g.beginPath();g.arc(C,C,R,-f-h,-f+h);g.arc(C,C,R*.889,-f+h,-f-h,true);g.closePath();g.fill();
+  g.fillStyle=c2;g.beginPath();g.arc(C,C,R*.889,-f-h,-f+h);g.arc(C,C,R*.733,-f+h,-f-h,true);g.closePath();g.fill();
+  g.save();g.translate(C+Math.cos(f)*R*.945,C-Math.sin(f)*R*.945);g.rotate(-f+Math.PI/2);g.fillStyle='#f6efe0';g.font=`bold ${34*k}px Arial`;g.textAlign='center';g.textBaseline='middle';g.fillText(n,0,0);g.restore()}
+ g.strokeStyle='#d8b048';g.lineWidth=2*k;g.lineCap='butt';
+ for(let i=0;i<37;i++){const a=-i*2*h-h;g.beginPath();g.moveTo(C+Math.cos(a)*R*.733,C+Math.sin(a)*R*.733);g.lineTo(C+Math.cos(a)*R,C+Math.sin(a)*R);g.stroke()}
+ for(const f of[.733,.889,.997]){g.beginPath();g.arc(C,C,R*f,0,7);g.stroke()}return cpCT(c)})}
+/* the layout print (2.4): 3.14 × 1.44 m; numbers, dozens and outside bets from the zero end (x 0.03..0.15) leftward */
+const RL_CELL=n=>{if(!n)return[.09,-.09];const c=(n-1)/3|0,r=2-(n-1)%3;return[.03-(c+.5)*.12,-.36+(r+.5)*.18]};
+function cpRFeltTex(){return cpTex('rfelt',()=>{const W=TOUCH?1024:2048,H=W*940/2048|0,s=W/3.14,k=W/2048,[c,g]=cpCan(W,H);cpCloth(g,W,H);
+ const P=(x,z)=>[(x+1.57)*s,(z+.72)*s],gold='#d8b048',txt=(t,x,z,f)=>{g.fillStyle='#f6efe0';g.font=f;g.textAlign='center';g.textBaseline='middle';g.fillText(t,...P(x,z))};
+ const rect=(x0,z0,x1,z1)=>{const[a,b]=P(x0,z0),[e,d]=P(x1,z1);g.strokeRect(a,b,e-a,d-b)};
+ g.strokeStyle=gold;g.lineWidth=3*k;
+ /* zero: a pentagon pointing toward the wheel */
+ {g.fillStyle='#127a3a';g.beginPath();for(const[x,z]of[[.03,-.36],[.11,-.36],[.15,-.09],[.11,.18],[.03,.18]])g.lineTo(...P(x,z));g.closePath();g.fill();g.stroke();txt('0',.085,-.09,`bold ${48*k}px Georgia`)}
+ for(let cI=0;cI<12;cI++)for(let r=0;r<3;r++){const n=3*cI+3-r,x0=.03-(cI+1)*.12,z0=-.36+r*.18,[a,b]=P(x0,z0),w=.12*s,i=6*k;
+  g.fillStyle=REDS.has(n)?'#b3121f':'#121212';g.beginPath();cpRR(g,a+i,b+i,w-2*i,.18*s-2*i,6*k);g.fill();rect(x0,z0,x0+.12,z0+.18);txt(n,x0+.06,z0+.09,`bold ${48*k}px Georgia`)}
+ ['1st 12','2nd 12','3rd 12'].forEach((t,i)=>{const x1=.03-i*.48;rect(x1-.48,.18,x1,.32);txt(t,x1-.24,.25,`bold ${36*k}px Georgia`)});
+ ['1-18','EVEN','R','B','ODD','19-36'].forEach((t,i)=>{const x1=.03-i*.24;rect(x1-.24,.32,x1,.46);
+  if(t.length>1)txt(t,x1-.12,.39,`bold ${32*k}px Georgia`);else{const[cx,cz]=P(x1-.12,.39),d=.05*s;g.fillStyle=t==='R'?'#b3121f':'#121212';g.beginPath();g.moveTo(cx-d*1.3,cz);g.lineTo(cx,cz-d*.8);g.lineTo(cx+d*1.3,cz);g.lineTo(cx,cz+d*.8);g.closePath();g.fill();g.stroke()}});
+ g.lineWidth=4*k;g.beginPath();g.arc(...P(RL_WX,0),.69*s,0,7);g.stroke();
+ g.fillStyle=gold;g.font=`italic ${40*k}px Georgia`;g.textAlign='center';g.textBaseline='middle';g.fillText('GRAND CASINO',...P(-.7,.6));
+ return cpCT(c,true)})}
+function cpRoulGeo(){return cpGeo('roul',()=>{const D=!TOUCH,o={},V2=THREE.Vector2,W=RL_WX;
+ /* table: base cabinet with panels, gold kick, wooden top slab, felt, padded rail and brass bead */
+ o.base=cpRBox(2.9,.58,1.2,.04,D?2:1).translate(0,.33,0);o.kick=new THREE.BoxGeometry(2.94,.04,1.24).translate(0,.02,0);
+ o.panels=[];o.frames=[];for(const[px,pz,w,ry]of[[-.95,.601,.8,0],[0,.601,.8,0],[.95,.601,.8,0],[-.95,-.601,.8,0],[0,-.601,.8,0],[.95,-.601,.8,0],[1.451,0,.9,Math.PI/2],[-1.451,0,.9,Math.PI/2]]){
+  if(D)o.panels.push(new THREE.BoxGeometry(w,.36,.012).applyMatrix4(mtx(px,.33,pz,0,ry)));
+  if(D)for(const[fx,fy,fw,fh]of[[0,.19,w+.04,.02],[0,-.19,w+.04,.02],[w/2+.01,0,.02,.36],[-w/2-.01,0,.02,.36]])o.frames.push(new THREE.BoxGeometry(fw,fh,.02).applyMatrix4(mtx(px,.33,pz,0,ry).multiply(mtx(fx,fy,0))))}
+ o.top=cpSlab(cpRR(new THREE.Shape(),-1.65,-.8,3.3,1.6,.12),.62,.80,D?.02:0,D?6:3);
+ o.felt=new THREE.PlaneGeometry(3.14,1.44).rotateX(-Math.PI/2).translate(0,.802,0);
+ const loop=(w,d,r,y,n)=>new THREE.CatmullRomCurve3(cpRR(new THREE.Path(),-w/2,-d/2,w,d,r).getSpacedPoints(n).slice(0,-1).map(p=>new V3(p.x,y,p.y)),true,'centripetal');
+ o.rail=new THREE.TubeGeometry(loop(3.22,1.52,.14,.83,96),D?64:32,.045,D?8:5,true);
+ if(D)o.bead=new THREE.TubeGeometry(loop(3.31,1.61,.125,.80,96),48,.008,3,true);
+ o.float=new THREE.BoxGeometry(.7,.03,.14).translate(-.4,.815,-.58);
+ o.dolly=new THREE.CylinderGeometry(.018,.018,.05,D?10:6).translate(0,.025,0);
+ /* the bowl, on the felt at the wheel centre */
+ const bs=D?40:20,lp=q=>q.map(([r,y])=>new V2(r,y));
+ o.bowlW=new THREE.LatheGeometry(lp([[.66,0],[.66,.095],[.645,.115],[.62,.12]]),bs).translate(W,.80,0);
+ o.bowlL=new THREE.LatheGeometry(lp([[.62,.12],[.60,.11],[.57,.098],[.52,.075],[.47,.055],[.455,.05],[.44,.047]]),bs).translate(W,.80,0);
+ o.rim=new THREE.TorusGeometry(.64,.012,D?4:3,D?40:20).rotateX(Math.PI/2).translate(W,.918,0);
+ o.defl=[];if(D)for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.PI/8;o.defl.push(new THREE.OctahedronGeometry(.016,0).scale(1,.6,1).translate(W+Math.cos(a)*.52,.88,-Math.sin(a)*.52))}
+ /* the head (rotates): number disc, cone and frets in one unlit mesh, shaded by vertex colour; gold turret; the ball */
+ const tex=(g,sh)=>{const P=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv,C=new Float32Array(P.count*3);
+  for(let i=0;i<P.count;i++){if(sh!=null){U.setXY(i,sh[0],sh[1])}else U.setXY(i,.5+P.getX(i)/.9,.5-P.getZ(i)/.9);const l=sh?sh[2]*(.7+.3*Math.abs(N.getY(i))):.78+.22*N.getY(i);C[i*3]=C[i*3+1]=C[i*3+2]=l}
+  g.setAttribute('color',new THREE.BufferAttribute(C,3));return g};
+ const disc=new THREE.CircleGeometry(.45,D?74:37).rotateX(-Math.PI/2).translate(0,.05,0),cone=new THREE.LatheGeometry(lp([[.33,.05],[.30,.058],[.14,.09],[.07,.10],[0,.102]]),D?32:12);
+ const hp=[[tex(disc),new THREE.Matrix4()],[tex(cone),new THREE.Matrix4()]];
+ if(D)for(let i=0;i<37;i++){const a=(i+.5)*2*Math.PI/37;hp.push([tex(new THREE.BoxGeometry(.07,.014,.004).translate(.365,.057,0),[.004,.996,1]),mtx(0,0,0,0,a)])}
+ const tur=new THREE.LatheGeometry(lp([[.05,.10],[.045,.11],[.018,.13],[.018,.17],[.03,.185],[0,.20]]),D?16:8);
+ if(!D)hp.push([tex(tur,[.024,.996,1.1]),new THREE.Matrix4()]);/* phones: the turret is part of the head mesh (gold texel) */
+ o.head=cpMerge(hp.map(([g,m])=>[g,m]));{const C=[];for(const[g,m]of hp){const a=g.attributes.color.array;for(let i=0;i<a.length;i++)C.push(a[i])}o.head.setAttribute('color',new THREE.BufferAttribute(new Float32Array(C),3))}
+ if(D){const q=[[tur,new THREE.Matrix4()]];for(let i=0;i<4;i++){const a=i*Math.PI/2;q.push([new THREE.CylinderGeometry(.007,.007,.11,6,1,true).rotateZ(Math.PI/2).translate(.055,.175,0),mtx(0,0,0,0,a)],[new THREE.SphereGeometry(.014,8,6).translate(.11,.175,0),mtx(0,0,0,0,a)])}o.turret=cpMerge(q)}
+ o.ball=new THREE.SphereGeometry(.016,D?12:8,D?8:5);return o})}
+/* the roulette table. x, z: world centre of its collision box; yaw about y (0: the player side is +z, the wheel at +x) */
+function cpRoulette(L,x,z,yaw){const G=cpRoulGeo(),D=!TOUCH,M=mtx(x,L,z,0,yaw),put=(k,m,g,sol)=>cpPart(k,m,g,M,null,sol);CP.n.roulette=(CP.n.roulette||0)+1;CP.tag='roulette';
+ const gold=cpPal('gold');
+ /* phones: the base is wood (no wide black faces), panels only */
+ put(D?'lacq':'wood',D?cpPal('lacq'):cpWood(),G.base,1);put('gold',gold,G.kick);if(D)for(const q of G.panels)put('wine',cpWine(),q);for(const q of G.frames)put('gold',gold,q);
+ put('wood',cpWood(),G.top,1);put('rfelt',cpFelt('rfelt',cpRFeltTex()),G.felt);put('leather',cpLeather(),G.rail);if(G.bead)put('gold',gold,G.bead);put(D?'lacq':'wood',D?cpPal('lacq'):cpWood(),G.float);
+ put('wood',cpWood(),G.bowlW,1);put(D?'lacq':'wood',D?cpPal('lacq'):cpWood(),G.bowlL);put('gold',gold,G.rim);for(const q of G.defl)put('gold',gold,q);
+ /* decor chips (desktop): 10 stacks in the dealer's float, 8 on numbers */
+ if(D){for(let i=0;i<10;i++)cpChips(M,-.4+(i%5-2)*.12+(i<5?0:.06),.83,-.58+(i<5?-.025:.025),8+(i*7)%5,CHIPC[i%5]);
+  for(let i=0;i<8;i++){const n=1+(i*13+5)%36,[cx,cz]=RL_CELL(n);cpChips(M,cx+(i%2?.02:-.02),.802,cz,2+(i*5)%10,CHIPC[(i+2)%5])}}
+ const R={L,M,yaw,sp:null,a:Math.random()*6.28,bk:Math.random()*37|0,dk:-1};
+ R.di=cpInst('dolly',G.dolly,gold,CP.tmp.copy(M).multiply(mtx(0,.8,0,0,0,0,0,0,0)));
+ /* the head turns about +y at the wheel centre; the ball lives in its frame, so it lands exactly in the pocket */
+ const head=new THREE.Group(),wp=new V3(RL_WX,.80,0).applyMatrix4(M);head.position.copy(wp);head.name='cp:roulHead';head.rotation.y=yaw+R.a;
+ const hm=cpMat('roulHead',()=>new THREE.MeshBasicMaterial({map:cpRoulTex(),vertexColors:true}));
+ const mk=(k,g,m)=>{const o=new THREE.Mesh(g,m);o.name='cp:'+k;head.add(o);cpCnt(k,g);return o};
+ mk('roulHead',G.head,hm);if(G.turret)mk('roulTurret',G.turret,gold);R.ball=mk('roulBall',G.ball,cpMat('roulBall',()=>new THREE.MeshBasicMaterial({color:0xfafafa})));
+ R.head=head;cpAdd(head);CP.R=R;CAS.rw=head;cpRoulBall(R,R.bk*2*Math.PI/37,.37,.066);CP.tag='';return{wheel:head,ball:R.ball}}
+function cpRoulBall(R,f,r,y){R.ball.position.set(Math.cos(f)*r,y,-Math.sin(f)*r)}
+/* a spin: the ball runs against the head and ends in pocket pos (index into ROUL_ORD) after dur seconds (2.6) */
+function cpRoulSpin(dur,pos){const R=CP.R;if(!R)return false;R.sp={t0:performance.now()/1000,dur,pos,ph:-1};R.dk=-1;R.bk=-1;
+ /* the dolly comes off the table while the ball runs */
+ CP.im.dolly.setMatrixAt(R.di,CP.tmp.copy(R.M).multiply(mtx(0,.8,0,0,0,0,0,0,0)));CP.im.dolly.instanceMatrix.needsUpdate=true;return true}
+function cpRoulTick(R,dt,now){CAS.rv+=(.35-CAS.rv)*Math.min(1,dt*.45);R.a+=CAS.rv*dt;R.head.rotation.y=R.yaw+R.a;const sp=R.sp;if(!sp)return;
+ const k=Math.min(1,(now-sp.t0)/sp.dur),fk=sp.pos*2*Math.PI/37,f=fk+12*Math.PI*Math.pow(1-k,3);let r=.555,y=.104;
+ if(k>=.86){r=.37;y=.066}else if(k>=.72){const u=(k-.72)/.14,e=u*u*(3-2*u);r=.555-.185*e;y=.104-.038*e+.02*Math.abs(Math.sin(4*Math.PI*u))*(1-u);
+  const ph=Math.floor(u*4);if(ph!==sp.ph&&sp.ph>=0)tone(2200,1800,.015,.03,'triangle');sp.ph=ph}
+ cpRoulBall(R,f,r,y);
+ if(k>=1){R.sp=null;R.bk=sp.pos;const[cx,cz]=RL_CELL(ROUL_ORD[sp.pos]);CP.im.dolly.setMatrixAt(R.di,CP.tmp.copy(R.M).multiply(mtx(cx,.802,cz)));CP.im.dolly.instanceMatrix.needsUpdate=true;R.dk=ROUL_ORD[sp.pos]}}
 /* ---------- the casino tick: only inside the casino, only the player's floor ---------- */
 function cpTick(dt){if(CAS.fl<0||!CP.S.length||mapId!=='metro')return;CP.nt++;const now=performance.now()/1000,Lf=CASL[CAS.fl],D=!TOUCH,I=CP.im,c=CP.tc;
  let rd=0,ld=0,cd=0,bd=0,bt=0;
+ if(CP.R&&Math.abs(CP.R.L-Lf)<.5)cpRoulTick(CP.R,dt,now);
  for(const s of CP.S){if(Math.abs(s.L-Lf)>.5)continue;const sp=s.sp;
   if(sp){const e=now-sp.t0;let done=true;
    for(let k=0;k<3;k++){const tk=sp.tk[k],tb=tk-.28;let a;
@@ -2557,8 +2674,10 @@ window.__duskCasino={
  ticks:()=>{const n=CP.nt;CP.nt=0;return n},
  mem:()=>({geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures}),
  draws:()=>({calls:renderer.info.render.calls,tris:renderer.info.render.triangles}),
- stats:()=>{let tris=0;for(const o of CP.g){const g=o.geometry,n=(g.index?g.index.count:g.attributes.position.count)/3;tris+=n*(o.isInstancedMesh?o.count:1)}return{meshes:CP.g.length,tris:Math.round(tris)}},
- parts:()=>CP.g.map(o=>{const g=o.geometry;return o.name.slice(3)+':'+Math.round((g.index?g.index.count:g.attributes.position.count)/3*(o.isInstancedMesh?o.count:1))}).join(' '),
+ stats:()=>{let tris=0,meshes=0;for(const r of CP.g)r.traverse(o=>{if(!o.geometry)return;meshes++;tris+=cpTriN(o.geometry)*(o.isInstancedMesh?o.count:1)});return{meshes,tris:Math.round(tris)}},
+ parts:()=>{const q=[];for(const r of CP.g)r.traverse(o=>{if(o.geometry)q.push(o.name.slice(3)+':'+Math.round(cpTriN(o.geometry)*(o.isInstancedMesh?o.count:1)))});return q.join(' ')},
+ /* per prop: triangles and meshes used (a mesh merged across props counts for each prop that uses it) */
+ budget:()=>{const o={};for(const k in CP.bud)o[k]={tris:Math.round(CP.bud[k].tris),draws:CP.bud[k].keys.size};return o},
  go(f,x,z,yaw,pitch){if(CAS.x==null)return false;const V=[[-5.2,0,-Math.PI/2,-.12],[-1,0,-Math.PI/2,-.1],[-2.5,-3.4,0,-.08]];
   if(f<0){P.pos.set(CAS.x-14,0,CAS.z);P.yaw=Math.PI/2;P.pitch=0}else{const v=V[f];P.pos.set(CAS.x+(x!=null?x:v[0]),CASL[f],CAS.z+(z!=null?z:v[1]));P.yaw=yaw!=null?yaw:v[2];P.pitch=pitch!=null?pitch:v[3]}
   P.vel.set(0,0,0);P.vy=0;return[P.pos.x,P.pos.y,P.pos.z]},
@@ -2572,7 +2691,14 @@ window.__duskCasino={
  gcIdle:()=>!GC.old,
  live:()=>Object.assign({},CP.live),
  busy:i=>!!CP.S[i].sp,
- newRun:()=>{clearWorld();return true}};
+ newRun:()=>{clearWorld();return true},
+ /* roulette: the pocket under the ball, worked out from where the ball is in the world and how the head is turned */
+ roul(){const R=CP.R;if(!R)return null;R.head.updateMatrixWorld(true);const p=R.ball.getWorldPosition(new V3());R.head.worldToLocal(p);
+  const f=((Math.atan2(-p.z,p.x)%6.2832)+6.2832)%6.2832,k=Math.round(f/(2*Math.PI/37))%37;
+  return{rot:+R.head.rotation.y.toFixed(3),ang:+f.toFixed(3),r:+Math.hypot(p.x,p.z).toFixed(3),y:+p.y.toFixed(3),pocket:k,num:ROUL_ORD[k],off:+Math.abs(f-k*2*Math.PI/37-(k===0&&f>3?2*Math.PI:0)).toFixed(3),spin:!!R.sp,dolly:R.dk}},
+ rplay(){const q=CAS.spots.find(s=>s.k==='roul');P.pos.set(q.x,q.y,q.z);P.yaw=0;P.pitch=-.35;P.vel.set(0,0,0);chipsLoad();CHIPS=Math.max(CHIPS,5000);csOpen('roul');CS.rb={red:10};CHIPS-=10;csRSpin();return CS.spin},
+ rnum:()=>CS.rnum,
+ rspin:(pos,dur)=>{cpRoulSpin(dur||2.98,pos);return ROUL_ORD[pos]}};
 function peaceKit(){znReset();/* unarmed: 'pistol' is only a hidden placeholder so the weapon code keeps a valid item; fire/reload/skills/chest/upgrades are blocked while PEACE() */inv=['pistol'];lv={pistol:1};ammoOf={pistol:12};resOf={pistol:36};
 
  if(mapId==='metro'){const sv=LSget('duskMetroCoins',null);coins=sv==null?BALANCE.metro.start:Math.max(0,Math.floor(+sv)||0);setTimeout(()=>state==='play'&&mapId==='metro'&&goalsCheck(),3000);JOB.coinSave=coins;JOB.streak=0}else coins=99999;
@@ -2680,10 +2806,9 @@ function buildMap(id){if(!MAPS[id])id='desert';const M=MAPS[id];disposeWorld();G
  CH.set(M.chest[0],0,M.chest[1]);chest.position.copy(CH);chest.visible=!M.peace;if(!M.peace){solids.push(chestBase);addCol(CH.x,CH.z,1.3,.8,.95)}
  brewPlace(M);buildGrid();spawnProps(id)}
 /* water drops of the roundabout fountain: a centre jet rising from the spire and streams pouring off the upper bowl into the basin */
-/* casino marquee: chasing bulbs in gold, red and white; roulette wheel turns; Wheel of Fortune eases to its result */
+/* casino marquee: chasing bulbs in gold, red and white; Wheel of Fortune eases to its result. The roulette head turns in cpTick (casino-props.js) */
 const CBUL=[new THREE.Color(0xffd24a),new THREE.Color(0xff3a5a),new THREE.Color(0xfff6e0)];
 function casinoTick(f){const dt=Math.min(.1,T-(f.lt||T));f.lt=T;cpTick(dt);
- if(CAS.rw){CAS.rv+=(.35-CAS.rv)*Math.min(1,dt*.45);CAS.rw.rotation.z+=CAS.rv*dt}
  if(CAS.ww&&CAS.w3){const w=CAS.w3,k=Math.min(1,(performance.now()-w.t0)/w.d),e=1-Math.pow(1-k,3);CAS.ww.rotation.z=w.a0+(w.a1-w.a0)*e;const ti=Math.floor((CAS.ww.rotation.z+.1963)/.3927);if(ti!==w.ti){if(w.ti!=null&&k<.985&&CAS.fl===2)tone(1500,1250,.025,.05,'triangle');w.ti=ti}if(k>=1)CAS.w3=null}
  if(Math.hypot(P.pos.x-CAS.x,P.pos.z-CAS.z)>140)return;f.t+=dt;if(f.t<.13)return;f.t=0;f.step++;
  const b=f.bulbs;for(let i=0;i<f.n;i++){const m=(i+f.step)%4;b.setColorAt(i,m===3?f.dim:CBUL[(((i+f.step)/4|0)+(f.step>>4))%3])}b.instanceColor.needsUpdate=true}
@@ -6683,7 +6808,9 @@ function csRSpin(){const tot=csTot(),tok=CS.tok;if(CS.spin||!tot)return;CS.spin=
  for(let i=1;i<=st;i++){t+=30+Math.pow(i/st,3)*260;const num=ROUL_ORD[(s0+i)%37],last=i===st;setTimeout(()=>{const e=$('rball');if(e&&tok===CS.tok&&csView()){e.textContent=num;e.className='rball '+(num===0?'z':REDS.has(num)?'r':'b')}if(csView())tone(1700,1500,.02,.03,'triangle');
   if(!last)return;let win=0;for(const[k,a]of Object.entries(CS.rb)){const d=RDEF(k);if(d&&d.t(n))win+=a*d.m}CHIPS+=win;CS.rb={};CS.spin=false;CS.rnum=n;CS.rhist.unshift(n);CS.rhist.length=Math.min(CS.rhist.length,12);
   const col=n===0?'green':REDS.has(n)?'red':'black';SHP.note=`${n} ${col}! `+(win>0?`You win ${csF(win)} chips`+(win>tot?` (+${csF(win-tot)})`:''):'The house takes the table.');if(win>tot)sfx.coin();if(win>=tot*10)sfx.fanfare(3);
-  if(tok===CS.tok&&csView())shopRender()},t)}}
+  if(tok===CS.tok&&csView())shopRender()},t)}
+ /* the wheel model: the ball lands in pocket pos as the last number shows */
+ cpRoulSpin(t/1000,pos)}
 function csDeal(){if(CS.bj&&CS.bj.ph!=='done'||CHIPS<CS.bet)return;CHIPS-=CS.bet;const b=CS.bj={p:[bjCard(),bjCard()],d:[bjCard(),bjCard()],bet:CS.bet,ph:'play',hide:true};SHP.note='';tone(900,700,.05,.06,'triangle');
  if(bjVal(b.p)===21){b.hide=false;b.ph='done';if(bjVal(b.d)===21){CHIPS+=b.bet;SHP.note='Both have blackjack · push, bet returned'}else{CHIPS+=b.bet*2.5;SHP.note='BLACKJACK! You win '+csF(b.bet*1.5)+' chips';sfx.coin();sfx.fanfare(2)}}}
 function csHit(){const b=CS.bj;if(!b||b.ph!=='play')return;b.p.push(bjCard());tone(900,700,.05,.06,'triangle');const v=bjVal(b.p);if(v>21){b.ph='done';b.hide=false;SHP.note='Bust! You lose '+csF(b.bet)+' chips'}else if(v===21)csStand()}

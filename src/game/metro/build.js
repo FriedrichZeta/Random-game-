@@ -110,7 +110,7 @@ function metroBuild(){cpClear();MAPS.metro.cars=[];const tlLamps=[],tlNodes=[];l
    npc(-6.3,2.6,Math.PI/2,L,'dealer',['Welcome to the Grand Casino!','Good evening!'],['Slots are on this floor, the tables are upstairs.','The VIP lounge with the Wheel of Fortune is on the top floor.','Take the elevator in the corner, or the stairs.','Please play responsibly.','Try a cocktail at the bar.']);
    npc(6.4,.3,-Math.PI/2,L,'bar',['Welcome to the bar!'],['What will it be?'])}
   /* 1st floor: a roulette table and two blackjack tables */
-  {const L=LV[1];cb(.6,3.9,L,L+.8,-2.8,-1.2,0x4a2a1a,{top:0x0e5a2a,solid:1});cb(.8,2.6,L+.801,L+.806,-2.55,-1.45,0x1f7a42);for(let k=0;k<7;k++)cb(.86+k*.25,.88+k*.25,L+.806,L+.809,-2.55,-1.45,0xd8d8c8);
+  {const L=LV[1];cb(.6,3.9,L,L+.8,-2.8,-1.2,0x4a2a1a,{top:0x0e5a2a,solid:1,hide:1});cpRoulette(L,X+2.25,Z-2,0);/* the roulette model, wheel included, comes from the prop kit */
    npc(2.2,-3.5,0,L,'dealer',['Place your bets!'],['No more bets!','Red or black?','The wheel is fair, I promise.','Seventeen is my lucky number.']);CAS.spots.push({k:'roul',x:X+2.2,z:Z-.45,y:L});
    for(const[a,b]of[[2.2,2.6],[-3.4,1.4]]){cb(a-1.3,a+1.3,L,L+.8,b-.6,b+.6,0x4a2a1a,{top:0x0e5a2a,solid:1});cb(a-.4,a+.4,L+.8,L+.86,b-.55,b-.35,0x222226);for(let k=0;k<5;k++)cb(a-1+k*.5-.12,a-1+k*.5+.12,L+.801,L+.806,b+.2,b+.42,0xd8d8c8);
     npc(a,b-1.2,0,L,'dealer',['Take a seat!'],['Dealer stands on 17.','Blackjack pays 3 to 2.','Feeling lucky?','Hit or stand, the choice is yours.']);CAS.spots.push({k:'bj',x:X+a,z:Z+b+1.25,y:L})}
@@ -123,11 +123,7 @@ function metroBuild(){cpClear();MAPS.metro.cars=[];const tlLamps=[],tlNodes=[];l
    npc(-6.8,0,Math.PI/2,L,'bar',['Welcome to the VIP bar.'],['Champagne?']);
    for(const b of[2.2,4.6])cb(.7,2.9,L,L+.45,b-.4,b+.4,0x5a2a8a,{solid:1});cb(1.3,2.3,L,L+.4,3.1,3.7,GOLD,{solid:1})}
   const cm=new THREE.Mesh(inGeo(CA,true),INM||(INM=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})));world.add(cm);solids.push(cm);
-  /* roulette wheel and Wheel of Fortune (canvas textures) spun by casinoTick */
-  {const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');for(let k=0;k<37;k++){const n=ROUL_ORD[k],a0=k/37*6.2832,a1=(k+1)/37*6.2832;g.fillStyle=n===0?'#1a8a3a':REDS.has(n)?'#c02020':'#141414';g.beginPath();g.moveTo(128,128);g.arc(128,128,126,a0,a1);g.closePath();g.fill()}
-   g.fillStyle='#6a4020';g.beginPath();g.arc(128,128,62,0,7);g.fill();g.fillStyle='#d8b048';g.beginPath();g.arc(128,128,16,0,7);g.fill();
-   const base=new THREE.Mesh(new THREE.CylinderGeometry(.62,.66,.12,32),new THREE.MeshBasicMaterial({color:0x4a2a14}));base.position.set(X+3.2,LV[1]+.86,Z-2);world.add(base);
-   const rw=new THREE.Mesh(new THREE.CircleGeometry(.55,37),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));rw.rotation.x=-Math.PI/2;rw.position.set(X+3.2,LV[1]+.925,Z-2);world.add(rw);CAS.rw=rw}
+  /* Wheel of Fortune (canvas texture) spun by casinoTick */
   {const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d'),n=WSEG.length;
    for(let k=0;k<n;k++){const a0=k/n*6.2832-Math.PI/2-Math.PI/n,a1=a0+6.2832/n;g.fillStyle=WCOL[WSEG[k]];g.beginPath();g.moveTo(256,256);g.arc(256,256,250,a0,a1);g.closePath();g.fill();g.strokeStyle='#d8b048';g.lineWidth=3;g.stroke();
     g.save();g.translate(256,256);g.rotate(k/n*6.2832);g.fillStyle='#fff';g.font='bold 34px Arial';g.textAlign='center';g.fillText(WSEG[k]?'×'+WSEG[k]:'0',0,-190);g.restore()}

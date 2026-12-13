@@ -47,7 +47,9 @@ function csRSpin(){const tot=csTot(),tok=CS.tok;if(CS.spin||!tot)return;CS.spin=
  for(let i=1;i<=st;i++){t+=30+Math.pow(i/st,3)*260;const num=ROUL_ORD[(s0+i)%37],last=i===st;setTimeout(()=>{const e=$('rball');if(e&&tok===CS.tok&&csView()){e.textContent=num;e.className='rball '+(num===0?'z':REDS.has(num)?'r':'b')}if(csView())tone(1700,1500,.02,.03,'triangle');
   if(!last)return;let win=0;for(const[k,a]of Object.entries(CS.rb)){const d=RDEF(k);if(d&&d.t(n))win+=a*d.m}CHIPS+=win;CS.rb={};CS.spin=false;CS.rnum=n;CS.rhist.unshift(n);CS.rhist.length=Math.min(CS.rhist.length,12);
   const col=n===0?'green':REDS.has(n)?'red':'black';SHP.note=`${n} ${col}! `+(win>0?`You win ${csF(win)} chips`+(win>tot?` (+${csF(win-tot)})`:''):'The house takes the table.');if(win>tot)sfx.coin();if(win>=tot*10)sfx.fanfare(3);
-  if(tok===CS.tok&&csView())shopRender()},t)}}
+  if(tok===CS.tok&&csView())shopRender()},t)}
+ /* the wheel model: the ball lands in pocket pos as the last number shows */
+ cpRoulSpin(t/1000,pos)}
 function csDeal(){if(CS.bj&&CS.bj.ph!=='done'||CHIPS<CS.bet)return;CHIPS-=CS.bet;const b=CS.bj={p:[bjCard(),bjCard()],d:[bjCard(),bjCard()],bet:CS.bet,ph:'play',hide:true};SHP.note='';tone(900,700,.05,.06,'triangle');
  if(bjVal(b.p)===21){b.hide=false;b.ph='done';if(bjVal(b.d)===21){CHIPS+=b.bet;SHP.note='Both have blackjack · push, bet returned'}else{CHIPS+=b.bet*2.5;SHP.note='BLACKJACK! You win '+csF(b.bet*1.5)+' chips';sfx.coin();sfx.fanfare(2)}}}
 function csHit(){const b=CS.bj;if(!b||b.ph!=='play')return;b.p.push(bjCard());tone(900,700,.05,.06,'triangle');const v=bjVal(b.p);if(v>21){b.ph='done';b.hide=false;SHP.note='Bust! You lose '+csF(b.bet)+' chips'}else if(v===21)csStand()}

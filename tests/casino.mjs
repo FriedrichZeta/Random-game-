@@ -1,9 +1,11 @@
-// Grand Casino props: checks the code-built casino models (slot machines so far) without changing the games.
+// Grand Casino props: checks the code-built casino models (slot machines, roulette so far) without changing the games.
 //  - the prop count, and that every interaction spot, NPC and solid collision box is exactly as on main,
 //  - the casino animation tick runs inside the casino and stops outside,
 //  - renderer memory stays flat when Metro City is rebuilt twice,
 //  - a phone draws fewer calls than a desktop in the casino, and under the cap,
-//  - slot reels turn during a spin and stop on the symbols the game shows.
+//  - each prop stays within its triangle and draw-call budget (look spec 7, plus about 15%), on desktop and phone,
+//  - slot reels turn during a spin and stop on the symbols the game shows,
+//  - the roulette head turns during a spin and the ball lands in the pocket of the number the game shows.
 //
 //   node tests/casino.mjs [folder with index.html]
 //   CASINO_SHOTS=folder   also save review screenshots there
@@ -21,6 +23,10 @@ const errors = [], fails = [];
 const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) fails.push(what); };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const CAP = 400;
+// per-prop budgets from the look spec (section 7) with about 15% headroom: [desktop tris, desktop draws, phone tris, phone draws]
+const BUDGET = { slot: [32000, 20, 7000, 13], roulette: [5750, 11, 1380, 7] };
+const budget = (b, phone) => { for (const [k, [dt, dd, pt, pd]] of Object.entries(BUDGET)) { const v = b[k] || { tris: 0, draws: 0 }, t = phone ? pt : dt, d = phone ? pd : dd;
+  check(v.tris > 0 && v.tris <= t && v.draws <= d, `${phone ? 'phone' : 'desktop'} ${k} within budget (${v.tris} <= ${t} triangles, ${v.draws} <= ${d} meshes)`); } };
 
 // Recorded from main (before the casino props): interaction spots [kind, x, z, y], casino NPCs [kind, x, z, y, yaw]
 // and the solid boxes inside the casino [x0, x1, z0, z1, y0, top]. The props must not move any of them.
@@ -82,7 +88,8 @@ try {
   desk = await cas(page, 'draws'); desk.props = (await cas(page, 'stats')).tris;
   console.log(`     desktop casino view: ${desk.calls} draw calls, ${desk.tris} triangles · props: ${JSON.stringify(await cas(page, 'stats'))}`);
   console.log(`     desktop parts: ${await cas(page, 'parts')}`);
-  check(desk.props <= 32000, `desktop slot props within budget (${desk.props} <= 32000 triangles)`);
+  console.log(`     desktop budget: ${JSON.stringify(await cas(page, 'budget'))}`);
+  budget(await cas(page, 'budget'), false);
   await shot(page, 'desktop-floor0');
 
   // a reel spin turns the reels and stops on the result
@@ -102,6 +109,22 @@ try {
   await wait(1500);
   const gs = await cas(page, 'sym', g.slot), gr = await cas(page, 'reels');
   check(JSON.stringify(gs) === JSON.stringify(gr), `reels stop on the symbols the menu shows (${gs} = ${gr})`);
+  await cas(page, 'close');
+
+  // roulette (1st floor): one table; the game's spin turns the head and the ball lands in the pocket of the number the menu shows
+  await cas(page, 'go', 1); await wait(1500);
+  check((await cas(page, 'props')).roulette === 1, `1 roulette table built`);
+  const r0 = await cas(page, 'roul');
+  check(await cas(page, 'rplay'), `the game's roulette spin starts`);
+  await wait(900);
+  const r1 = await cas(page, 'roul');
+  check(r1.spin && Math.abs(r1.rot - r0.rot) > 0.3 && Math.abs(r1.ang - r0.ang) > 0.3, `the roulette head and ball move during a spin (head ${r0.rot} -> ${r1.rot}, ball ${r0.ang} -> ${r1.ang})`);
+  await page.waitForFunction(() => window.__duskCasino.rnum() != null && !window.__duskCasino.roul().spin, null, { timeout: 15000 }).catch(() => {});
+  const r2 = await cas(page, 'roul'), rn = await cas(page, 'rnum');
+  check(!r2.spin && r2.num === rn && r2.off < 0.03 && Math.abs(r2.r - 0.37) < 0.01 && r2.dolly === rn, `the ball lands in the pocket of the number the game shows (${r2.num} = ${rn}, ${r2.off} rad off centre, r ${r2.r}, dolly on ${r2.dolly})`);
+  await wait(800);
+  const r3 = await cas(page, 'roul');
+  check(r3.rot !== r2.rot && r3.num === rn, `the head idles on with the ball kept in its pocket (${r3.num})`);
   await cas(page, 'close');
 
   // VIP floor
@@ -147,11 +170,16 @@ try {
   const ph = await cas(page, 'draws');
   console.log(`     phone casino view: ${ph.calls} draw calls, ${ph.tris} triangles · props: ${JSON.stringify(await cas(page, 'stats'))}`);
   console.log(`     phone parts: ${await cas(page, 'parts')}`);
-  { const t = (await cas(page, 'stats')).tris; check(t <= 7000, `phone slot props within budget (${t} <= 7000 triangles)`); }
+  console.log(`     phone budget: ${JSON.stringify(await cas(page, 'budget'))}`);
+  budget(await cas(page, 'budget'), true);
   check(desk && ph.calls < desk.calls && ph.calls < CAP, `phone draws fewer calls than desktop and under ${CAP} (${ph.calls} vs ${desk && desk.calls})`);
   const res = await cas(page, 'spin', 1); await wait(1900);
   const sym = await cas(page, 'sym', 1);
   check(JSON.stringify(sym) === JSON.stringify(res), `phone reels stop on the result (${sym} = ${res})`);
+  await cas(page, 'go', 1); await wait(1500);
+  const pn = await cas(page, 'rspin', 11, 1.5); await wait(2600);
+  const pr = await cas(page, 'roul');
+  check(!pr.spin && pr.num === pn && pr.off < 0.03, `phone roulette ball lands in its pocket (${pr.num} = ${pn})`);
   await shot(page, 'phone-floor0');
   await ctx.close();
 } catch (e) { check(false, `phone run: ${e.message.split('\n')[0]}`); }
