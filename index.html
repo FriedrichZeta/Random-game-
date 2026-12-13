@@ -2353,7 +2353,7 @@ MAPS.metro={name:'Metro City',A:100,peace:true,clouds:1,exposure:1.02,sunDir:MSU
    build.js keeps the solid collision boxes and calls the builders; cpFlush makes the meshes once the casino is built.
    cpTick animates only while the player is inside the casino, and only the props on the player's floor.
    cpClear frees everything when Metro City is rebuilt. Phones (TOUCH) get a simpler version of every prop. ---------- */
-const CP={g:[],tick:[],geo:{},mat:{},tex:{},n:{},S:[],B:new Map(),I:new Map(),im:{},nt:0,at:0,tmp:new THREE.Matrix4(),tc:new THREE.Color()};
+const CP={live:{geo:0,tex:0,mat:0},seen:new WeakSet(),g:[],tick:[],geo:{},mat:{},tex:{},n:{},S:[],B:new Map(),I:new Map(),im:{},nt:0,at:0,tmp:new THREE.Matrix4(),tc:new THREE.Color()};
 const cpGeo=(k,make)=>CP.geo[k]||(CP.geo[k]=make()),cpMat=(k,make)=>CP.mat[k]||(CP.mat[k]=make()),cpTex=(k,make)=>CP.tex[k]||(CP.tex[k]=make());
 function cpAdd(o){o.castShadow=o.receiveShadow=false;world.add(o);CP.g.push(o);return o}
 /* lit material with the emissive floor (0.1 of the look spec); vc = per-vertex colour, which the emissive floor follows too */
@@ -2389,7 +2389,11 @@ function cpFlush(){for(const[k,e]of CP.B){const o=cpAdd(new THREE.Mesh(cpMerge(e
   e.list.forEach(([m,c],i)=>{o.setMatrixAt(i,m);o.setColorAt(i,c);bx.expandByPoint(p.setFromMatrixPosition(m))});
   o.instanceMatrix.setUsage(THREE.DynamicDrawUsage);bx.getBoundingSphere(s);if(!e.geo.boundingSphere)e.geo.computeBoundingSphere();s.radius+=e.geo.boundingSphere.radius+.5;
   /* the instanced geometry is used by this mesh only: its bounding sphere covers every instance, so the mesh is culled as a whole */
-  e.geo.boundingSphere=s.clone();CP.im[k]=cpAdd(o)}CP.I.clear()}
+  e.geo.boundingSphere=s.clone();CP.im[k]=cpAdd(o)}CP.I.clear()
+ /* count what the kit owns and is still alive (not disposed): tests check this returns to the same value after each rebuild */
+ const track=(o,k)=>{if(!o||CP.seen.has(o))return;CP.seen.add(o);CP.live[k]++;const f=()=>{o.removeEventListener('dispose',f);CP.live[k]--};o.addEventListener('dispose',f)},
+  tg=g=>{if(!g)return;if(g.isBufferGeometry)track(g,'geo');else for(const k in g)tg(g[k])};
+ for(const o of CP.g)tg(o.geometry);tg(CP.geo);for(const k in CP.tex)track(CP.tex[k],'tex');for(const k in CP.mat)track(CP.mat[k],'mat')}
 function cpClear(){for(const o of CP.g){if(o.parent)o.parent.remove(o);const k=solids.indexOf(o);if(k>=0)solids.splice(k,1);if(o.isInstancedMesh)o.dispatchEvent({type:'dispose'});if(o.geometry)o.geometry.dispose()}
  const dg=g=>{if(!g)return;if(g.isBufferGeometry)g.dispose();else for(const k in g)dg(g[k])};dg(CP.geo);for(const k in CP.tex)CP.tex[k].dispose();
  for(const k in CP.mat){const m=CP.mat[k];m.dispose();const i=RFL.list.findIndex(e=>e[0]===m);if(i>=0)RFL.list.splice(i,1)}
@@ -2397,6 +2401,8 @@ function cpClear(){for(const o of CP.g){if(o.parent)o.parent.remove(o);const k=s
 /* a new run (clearWorld) keeps the map: finish any spin at once so nothing is left mid-motion */
 function cpStop(){for(const s of CP.S)if(s.sp){s.sp.t0=-1e9;s.fx=null}}
 {const o=clearWorld;clearWorld=function(){cpStop();return o.apply(this,arguments)}}
+/* loading any other map frees the kit at once (Metro frees it itself at the start of metroBuild) */
+{const o=buildMap;buildMap=function(id){if(id!=='metro')cpClear();return o.apply(this,arguments)}}
 /* ---------- geometry helpers ---------- */
 const cpRR=(p,x,y,w,h,r)=>{p.moveTo(x+r,y);p.lineTo(x+w-r,y);p.quadraticCurveTo(x+w,y,x+w,y+r);p.lineTo(x+w,y+h-r);p.quadraticCurveTo(x+w,y+h,x+w-r,y+h);p.lineTo(x+r,y+h);p.quadraticCurveTo(x,y+h,x,y+h-r);p.lineTo(x,y+r);p.quadraticCurveTo(x,y,x+r,y);return p};
 /* extrude a side profile given as (z,y) points along x, centred on x = 0, total width w (bevel inside the outline) */
@@ -2454,10 +2460,10 @@ function cpArtTex(){return cpTex('art',()=>{const W=TOUCH?256:512,k=W/512,[c,g]=
  [['CREDIT 8888',100],['BET 10',290],['WIN 0',430]].forEach(([t,x])=>g.fillText(t,x,248));return cpCT(c)})}
 const SL_ART=[[1,1-112/512],[1-112/512,1-224/512],[1-224/512,1-272/512]];
 function cpSlotGeo(){return cpGeo('slot',()=>{const D=!TOUCH,o={},sl=1,b=D?.012:0;
- o.shell=cpProfX(SL_PRO,.76,b,sl);o.cheek=cpProfX(SL_CHK,.04,0,1);
+ o.shell=cpProfX(SL_PRO,.76,b,sl);o.cheek=cpProfX(SL_CHK,.04,0,1);o.notch=[1,-1].map(k=>new THREE.PlaneGeometry(.25,.28).rotateY(k*Math.PI/2).translate(k*.38,1.16,.175));
  {const s=SL_ARCH(0),t=D?.01:0,g=new THREE.ExtrudeGeometry(s,t?{depth:.48-2*t,bevelEnabled:true,bevelThickness:t,bevelSize:t,bevelOffset:-t,bevelSegments:1,curveSegments:10}:{depth:.48,bevelEnabled:false,curveSegments:4});g.translate(0,1.55,-.28+t);o.top=g}
  {const s=new THREE.Shape();cpRR(s,-.34,1.0,.68,.32,.03);s.holes.push(cpRR(new THREE.Path(),-.30,1.04,.60,.24,.02));const t=0;
-  const g=new THREE.ExtrudeGeometry(s,t?{depth:.03-2*t,bevelEnabled:true,bevelThickness:t,bevelSize:t,bevelOffset:-t,bevelSegments:1,curveSegments:3}:{depth:.03,bevelEnabled:false,curveSegments:D?3:2});g.translate(0,0,.30+t);o.bezel=g}
+  const g=new THREE.ExtrudeGeometry(s,t?{depth:.03-2*t,bevelEnabled:true,bevelThickness:t,bevelSize:t,bevelOffset:-t,bevelSegments:1,curveSegments:3}:{depth:.03,bevelEnabled:false,curveSegments:D?3:1});g.translate(0,0,.30+t);o.bezel=g}
  o.cavity=new THREE.PlaneGeometry(.72,.28).translate(0,1.16,.055);o.payline=new THREE.PlaneGeometry(.60,.006).translate(0,1.16,.31);
  o.art=[0,1].map(i=>cpUV(new THREE.PlaneGeometry(.64,.14),0,1,SL_ART[i][1],SL_ART[i][0]).translate(0,1.38,.302));
  o.meter=cpUV(new THREE.PlaneGeometry(.64,.06),0,1,SL_ART[2][1],SL_ART[2][0]).translate(0,.98,.302);
@@ -2470,25 +2476,27 @@ function cpSlotGeo(){return cpGeo('slot',()=>{const D=!TOUCH,o={},sl=1,b=D?.012:
  if(D){const p=[new V3(.40,1.55,.20),new V3(.40,1.68,.20),new V3(.40,1.81,.20)];for(let i=1;i<12;i++){const a=i/12*Math.PI;p.push(new V3(Math.cos(a)*.40,1.81+Math.sin(a)*.14,.20))}p.push(new V3(-.40,1.81,.20),new V3(-.40,1.68,.20),new V3(-.40,1.55,.20));
   o.rim=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p,false,'centripetal'),24,.012,4,false)}
  o.marq=(()=>{const g=new THREE.ShapeGeometry(SL_ARCH(.03),D?10:4);const U=g.attributes.uv;for(let i=0;i<U.count;i++)U.setXY(i,(U.getX(i)+.37)/.74,(U.getY(i)-.03)/.34);g.translate(0,1.55,.205);return g})();
- o.reel=new THREE.CylinderGeometry(.12,.12,.17,D?24:12,1,true).rotateZ(-Math.PI/2);
- o.button=cpCap(D?8:6);
- o.lever=D?cpMerge([[new THREE.CylinderGeometry(.045,.045,.06,10).rotateZ(Math.PI/2),new THREE.Matrix4()],[new THREE.CylinderGeometry(.012,.012,.40,8),mtx(.02,.20,0)]]):new THREE.CylinderGeometry(.012,.012,.40,6).translate(.02,.20,0);
- o.ball=new THREE.SphereGeometry(.045,D?8:6,D?6:4).translate(.02,.40,0);
- o.candle=D?cpMerge([[new THREE.CylinderGeometry(.035,.035,.08,8),mtx(0,.04,0)],[new THREE.CylinderGeometry(.028,.028,.08,8),mtx(0,.12,0)]]):new THREE.CylinderGeometry(.03,.035,.16,6).translate(0,.08,0);
+ o.reel=new THREE.CylinderGeometry(.12,.12,.17,D?24:8,1,true).rotateZ(-Math.PI/2);
+ o.button=D?cpCap(8):new THREE.CircleGeometry(1,6).rotateX(-Math.PI/2).translate(0,.5,0);
+ o.lever=D?cpMerge([[new THREE.CylinderGeometry(.045,.045,.06,10).rotateZ(Math.PI/2),new THREE.Matrix4()],[new THREE.CylinderGeometry(.012,.012,.40,8),mtx(.02,.20,0)]]):new THREE.CylinderGeometry(.012,.012,.40,4,1,true).translate(.02,.20,0);
+ o.ball=(D?new THREE.SphereGeometry(.045,8,6):new THREE.OctahedronGeometry(.05,0)).translate(.02,.40,0);
+ o.candle=D?cpMerge([[new THREE.CylinderGeometry(.035,.035,.08,8),mtx(0,.04,0)],[new THREE.CylinderGeometry(.028,.028,.08,8),mtx(0,.12,0)]]):new THREE.CylinderGeometry(.03,.035,.16,6,1,true).translate(0,.08,0);
  o.bulb=new THREE.OctahedronGeometry(.016,0);return o})}
 /* a unit cylinder (r 1, h 1) with only its top cap: buttons sit in the deck */
 const cpCap=n=>cpMerge([[new THREE.CylinderGeometry(1,1,1,n,1,true),new THREE.Matrix4()],[new THREE.CircleGeometry(1,n).rotateX(-Math.PI/2),mtx(0,.5,0)]]);
 /* one slot machine. x, z: world centre of its collision box; face ±1: which way it faces (+z or -z) */
 function cpSlot(L,x,z,face,cab,top,gold){const G=cpSlotGeo(),D=!TOUCH,M=mtx(x,L,z,0,face>0?0:Math.PI),put=(k,m,g,c,sol)=>cpPart(k,m,g,M,c,sol),cc=new THREE.Color(cab),i=CP.S.length;
  CP.n.slot=(CP.n.slot||0)+1;
- const lacq=cpPal('lacq'),gm=cpPal('gold'),ch=cpPal('chrome'),trim=gold?gm:ch,trimK=gold?'gold':'chrome';
+ const gm=cpPal('gold'),ch=cpPal('chrome'),trim=gold?gm:ch,trimK=gold?'gold':'chrome';
  if(gold){put('gold',gm,G.shell,null,1);put('gold',gm,G.top,null,1)}else{put('body',cpPal('body'),G.shell,cc,1);put('body',cpPal('body'),G.top,cc,1)}
- for(const sx of[-1,1])cpPart('lacq',lacq,G.cheek,M.clone().multiply(mtx(sx*.40,0,0)),null,1);
+ /* cheeks: deep lacquer in the cabinet's own colour (gold on VIP); phones skip them, the shell side has the same profile */
+ if(D){const ck=gold?null:cc.clone().multiplyScalar(.35);for(const sx of[-1,1])cpPart(gold?'gold':'body',gold?gm:cpPal('body'),G.cheek,M.clone().multiply(mtx(sx*.40,0,0)),ck,1)}
+ else for(const q of G.notch)put(gold?'gold':'body',gold?gm:cpPal('body'),q,gold?null:cc,1);
  for(const t of G.trim)put(trimK,trim,t);put(trimK,trim,G.bezel);if(G.rim)put(trimK,trim,G.rim);put(trimK,trim,G.lip);put('gold',gm,G.kick);
  const cav=cpGlow('cav',0xffffff,1.8,{vertexColors:true});put('cav',cav,G.cavity,new THREE.Color(0x050505));put('cav',cav,G.payline,new THREE.Color(0xff2a3a));
  put('art',cpGlow('art',0xffffff,1.6,{map:cpArtTex()}),G.art[gold?1:0]);if(D)put('art',cpMat('art'),G.meter);
- if(D)put('glass',cpMat('glass',()=>{const[c,g]=cpCan(64,32);g.fillStyle='rgba(190,232,255,.08)';g.fillRect(0,0,64,32);g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=6;g.beginPath();g.moveTo(8,34);g.lineTo(26,-2);g.stroke();g.lineWidth=2;g.beginPath();g.moveTo(22,34);g.lineTo(40,-2);g.stroke();
-  return new THREE.MeshBasicMaterial({map:cpCT(c),transparent:true,depthWrite:false})}),G.glass);
+ if(D)put('glass',cpMat('glass',()=>new THREE.MeshBasicMaterial({map:cpTex('glass',()=>{const[c,g]=cpCan(64,32);g.fillStyle='rgba(190,232,255,.08)';g.fillRect(0,0,64,32);g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=6;g.beginPath();g.moveTo(8,34);g.lineTo(26,-2);g.stroke();g.lineWidth=2;g.beginPath();g.moveTo(22,34);g.lineTo(40,-2);g.stroke();
+  return cpCT(c)}),transparent:true,depthWrite:false})),G.glass);
  const s={i,L,x,z,face,gold,M,sx:x,sz:z+face*1.05,tc:new THREE.Color(top),mc:new THREE.Color(gold?0xffd24a:top),a:[0,0,0],sp:null,fx:null,pull:0,ph:Math.random()*6.28,step:-1};
  const reelM=cpMat('reel',()=>new THREE.MeshBasicMaterial({map:cpReelTex(),color:0xfff6e8}));
  s.ri=SL_RX.map((rx,k)=>{s.a[k]=-((Math.random()*6|0)+.5)*SL_SEG;return cpInst('reel',G.reel,reelM,cpSlotM(s,rx,1.16,.17,s.a[k]))});
@@ -2560,7 +2568,11 @@ window.__duskCasino={
  play(i){const s=CP.S[i];P.pos.set(s.sx,s.L,s.sz);P.yaw=s.face>0?0:Math.PI;P.pitch=-.15;P.vel.set(0,0,0);chipsLoad();CHIPS=Math.max(CHIPS,5000);csOpen(s.gold?'vip':'slot');csSlotSpin();return{slot:cpNearSlot().i}},
  reels:()=>CS.reels.slice(),
  close:()=>{if(state==='upg')closeUpg();return state},
- rebuild:()=>{buildMap('metro');return CP.S.length}};
+ rebuild:()=>{buildMap('metro');return CP.S.length},
+ gcIdle:()=>!GC.old,
+ live:()=>Object.assign({},CP.live),
+ busy:i=>!!CP.S[i].sp,
+ newRun:()=>{clearWorld();return true}};
 function peaceKit(){znReset();/* unarmed: 'pistol' is only a hidden placeholder so the weapon code keeps a valid item; fire/reload/skills/chest/upgrades are blocked while PEACE() */inv=['pistol'];lv={pistol:1};ammoOf={pistol:12};resOf={pistol:36};
 
  if(mapId==='metro'){const sv=LSget('duskMetroCoins',null);coins=sv==null?BALANCE.metro.start:Math.max(0,Math.floor(+sv)||0);setTimeout(()=>state==='play'&&mapId==='metro'&&goalsCheck(),3000);JOB.coinSave=coins;JOB.streak=0}else coins=99999;

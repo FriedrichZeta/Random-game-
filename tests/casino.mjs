@@ -79,9 +79,10 @@ try {
   await cas(page, 'ticks'); await wait(1200);
   const tin = await cas(page, 'ticks');
   check(tin > 0, `casino props animate inside the casino (${tin} ticks in 1.2 s)`);
-  desk = await cas(page, 'draws');
+  desk = await cas(page, 'draws'); desk.props = (await cas(page, 'stats')).tris;
   console.log(`     desktop casino view: ${desk.calls} draw calls, ${desk.tris} triangles · props: ${JSON.stringify(await cas(page, 'stats'))}`);
   console.log(`     desktop parts: ${await cas(page, 'parts')}`);
+  check(desk.props <= 32000, `desktop slot props within budget (${desk.props} <= 32000 triangles)`);
   await shot(page, 'desktop-floor0');
 
   // a reel spin turns the reels and stops on the result
@@ -114,11 +115,25 @@ try {
   const tout = await cas(page, 'ticks');
   check(tout === 0, `no casino animation outside (${tout} ticks)`);
 
-  // memory flat across two Metro rebuilds
-  // (each rebuild ends with a look round the casino, so the same textures are in use when memory is read)
-  const rb = async () => { await cas(page, 'rebuild'); await wait(1500); await cas(page, 'go', 0); await wait(1200); await cas(page, 'go', 2); await wait(1200); await cas(page, 'go', -1); await wait(1500); return cas(page, 'mem'); };
-  await rb(); const m1 = await rb(), m2 = await rb();
-  check(m2.geometries <= m1.geometries && m2.textures <= m1.textures, `renderer memory flat across Metro rebuilds (${JSON.stringify(m1)} -> ${JSON.stringify(m2)})`);
+  // a new run (clearWorld, Metro kept) stops a spin at once, on its result
+  const rr = await cas(page, 'go', 0) && await cas(page, 'spin', 2, null, 20); await wait(500);
+  const busy = await cas(page, 'busy', 2); await cas(page, 'newRun'); await wait(800);
+  check(busy && !(await cas(page, 'busy', 2)) && JSON.stringify(await cas(page, 'sym', 2)) === JSON.stringify(rr), `a new run stops a spin on its result (cpStop)`);
+
+  // memory across Metro rebuilds. Each cycle waits until gcSweep has freed the old world, then looks round the
+  // same three views so the same textures are uploaded. What the kit owns and has not disposed must come back to
+  // exactly the same count every cycle (a leak would grow it); the renderer totals also move with zombies and
+  // effects, so they get a small tolerance over four cycles.
+  const rb = async () => {
+    await cas(page, 'rebuild'); await page.waitForFunction(() => window.__duskCasino.gcIdle(), null, { timeout: 60000 });
+    for (const f of [0, 2, -1]) { await cas(page, 'go', f); await wait(1200); }
+    return { mem: await cas(page, 'mem'), live: await cas(page, 'live') };
+  };
+  const live0 = await cas(page, 'live'), cyc = [];
+  for (let i = 0; i < 4; i++) cyc.push(await rb());
+  check(cyc.every(c => JSON.stringify(c.live) === JSON.stringify(live0)), `casino kit geometry/texture/material counts return to the same value after each rebuild (${JSON.stringify(live0)} · ${cyc.map(c => JSON.stringify(c.live)).join(' ')})`);
+  const m1 = cyc[0].mem, m2 = cyc[3].mem;
+  check(m2.geometries <= m1.geometries + 12 && m2.textures <= m1.textures + 4, `renderer memory flat across 4 Metro rebuilds (${cyc.map(c => c.mem.geometries + '/' + c.mem.textures).join(' -> ')} geometries/textures)`);
   await cas(page, 'go', 0); await wait(1200);
   const p2 = await cas(page, 'props');
   check(p2.slot === 20, `slots rebuilt after a Metro rebuild (${p2.slot})`);
@@ -132,6 +147,7 @@ try {
   const ph = await cas(page, 'draws');
   console.log(`     phone casino view: ${ph.calls} draw calls, ${ph.tris} triangles · props: ${JSON.stringify(await cas(page, 'stats'))}`);
   console.log(`     phone parts: ${await cas(page, 'parts')}`);
+  { const t = (await cas(page, 'stats')).tris; check(t <= 7000, `phone slot props within budget (${t} <= 7000 triangles)`); }
   check(desk && ph.calls < desk.calls && ph.calls < CAP, `phone draws fewer calls than desktop and under ${CAP} (${ph.calls} vs ${desk && desk.calls})`);
   const res = await cas(page, 'spin', 1); await wait(1900);
   const sym = await cas(page, 'sym', 1);
