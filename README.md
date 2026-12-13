@@ -471,6 +471,15 @@ An in-match weapon upgrade machine. One glowing forge stands at a random reachab
 - **One special effect per gun from level I:** Pistol explosive rounds · SMG and Assault Rifle extra pierce · Shotgun burning pellets · Sniper freezing rounds (bosses are slowed) · Minigun ricochets to a nearby zombie · Plasma Ray a longer, faster, more piercing beam · Thunder Revolver every shot is a Thunder round · Rocket Launcher cluster bomblets · Dragon Rifle blue fire with more burn · Storm Wyrm chains to 6 · swords fire a void wave on every swing.
 - Upgrades last for the current match only. Phones draw fewer forge parts and particles.
 
+### Forged weapon looks
+
+The gun model changes with each level (built in code on top of the normal model, nothing loaded from files):
+- **Level I:** energy coils around the barrel and glowing trim lines on the body in the level colour.
+- **Level II:** a heavier barrel shroud, side fins and a small floating core that pulses when you fire.
+- **Level III:** armour plates, a larger core, runes orbiting the gun and a brighter muzzle flash in the level colour.
+- Each gun has its own theme: lightning arcs crackle on the Storm Wyrm and Thunder Revolver, the Dragon Rifle gets blue flame vents and scale plates, the sniper gets ice crystals, the rocket launcher fins, the minigun a spinning ring, the pistol and shotgun ember sparks, and swords a longer glowing blade.
+- Taking a weapon back from the forge plays a short reveal: the gun rises and spins with a flash, then drops into your hands. Hands, aiming, scopes, reload and the muzzle keep working; the old parts are freed when the level changes. Phones get fewer parts and no orbiting runes.
+
 ## Brew machines
 
 Four vending machines stand on every map (placed automatically in reachable open spots). Press E next to one to buy a drink for the run:

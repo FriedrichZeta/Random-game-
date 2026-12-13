@@ -60,6 +60,7 @@ player/realism.js
 skills/storm-wyrm.js
 skills/eye-storm.js
 weapons/forge.js
+weapons/forge-look.js
 audio/announcer-art.js
 metro/townsfolk.js
 metro/shops.js
