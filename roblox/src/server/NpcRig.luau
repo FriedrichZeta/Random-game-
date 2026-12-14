@@ -247,6 +247,7 @@ function NpcRig.cop(rng: Random): Model
 	}
 	local model = build(o)
 	model.Name = "Cop"
+	model:SetAttribute("Cop", true)
 
 	local head = model:FindFirstChild("Head") :: BasePart
 	local hs = head.Size

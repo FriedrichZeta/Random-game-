@@ -14,7 +14,8 @@
 --
 -- Produces ServerStorage.Crime (BindableEvent):
 --   Crime:Fire(player: Player, kind: "kill" | "copKill", pos: Vector3)
--- A model with the attribute Cop = true (Task 7) drops a cop pile and fires "copKill".
+-- Produces ServerStorage.RegisterNpc (BindableEvent), see below: Task 7 registers
+-- its cops so they die the same way (cop pile, "copKill").
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -46,6 +47,15 @@ if not crime then
 	crime = ev
 end
 local Crime = crime :: BindableEvent
+
+local registerNpc = ServerStorage:FindFirstChild("RegisterNpc") :: BindableEvent?
+if not registerNpc then
+	local ev = Instance.new("BindableEvent")
+	ev.Name = "RegisterNpc"
+	ev.Parent = ServerStorage
+	registerNpc = ev
+end
+local RegisterNpc = registerNpc :: BindableEvent
 
 local ServerHit = ServerStorage:WaitForChild("ServerHit") :: BindableEvent
 local DropPile = ServerStorage:WaitForChild("DropPile") :: BindableEvent
@@ -80,7 +90,6 @@ end
 local paths = readPaths()
 if #paths == 0 then
 	warn("[Townsfolk] no sidewalk paths in CityData; no townsfolk")
-	return
 end
 
 local folder = Instance.new("Folder")
@@ -105,9 +114,12 @@ type Walker = {
 	lastHitAt: number,
 	lastPos: Vector3,
 	stuck: number,
+	kind: string, -- "walker" or "cop" (loot kind)
+	counted: boolean, -- a crowd walker (counts toward the total, is steered and refilled)
 }
 
-local walkers: { [Model]: Walker } = {}
+local tracked: { [Model]: Walker } = {} -- every NPC whose death is handled here
+local walkers: { [Model]: Walker } = {} -- the crowd walkers among them
 local aliveCount = 0
 
 local function target(w: Walker): Vector3
@@ -194,6 +206,31 @@ end
 
 local die: (w: Walker, attacker: Player?) -> ()
 
+-- Starts handling an NPC's death (and, for crowd walkers, counting it).
+local function watch(w: Walker)
+	tracked[w.model] = w
+	if w.counted then
+		walkers[w.model] = w
+		aliveCount += 1
+	end
+	w.hum.Died:Connect(function()
+		-- deferred, so a ServerHit queued for the killing shot records the killer first
+		task.defer(die, w, nil)
+	end)
+	-- removed without dying (another script, a fall out of the world): forget it so
+	-- the crowd count stays right and the walker is refilled
+	w.model.Destroying:Connect(function()
+		if not w.dead then
+			w.dead = true
+			tracked[w.model] = nil
+			if walkers[w.model] then
+				walkers[w.model] = nil
+				aliveCount -= 1
+			end
+		end
+	end)
+end
+
 local function spawnWalker(path: { Vector3 }, idx: number, pos: Vector3): Walker?
 	local ok, model = pcall(NpcRig.townsfolk, rng)
 	if not ok or not model then
@@ -225,6 +262,8 @@ local function spawnWalker(path: { Vector3 }, idx: number, pos: Vector3): Walker
 		lastHitAt = -math.huge,
 		lastPos = pos,
 		stuck = 0,
+		kind = "walker",
+		counted = true,
 	}
 	if dir < 0 then
 		-- walking the other way: head for the segment's start instead
@@ -244,17 +283,13 @@ local function spawnWalker(path: { Vector3 }, idx: number, pos: Vector3): Walker
 		face = at + Vector3.new(0, 0, -1)
 	end
 	model:PivotTo(CFrame.lookAt(at, face))
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic -- never half a person
 	model.Parent = folder
 	pcall(function()
 		root:SetNetworkOwner(nil)
 	end)
 
-	walkers[model] = w
-	aliveCount += 1
-	hum.Died:Connect(function()
-		-- deferred, so a ServerHit queued for the killing shot records the killer first
-		task.defer(die, w, nil)
-	end)
+	watch(w)
 	hum:MoveTo(target(w))
 	startWalkAnim(hum, speed)
 	return w
@@ -289,8 +324,11 @@ die = function(w: Walker, attacker: Player?)
 		return
 	end
 	w.dead = true
-	walkers[w.model] = nil
-	aliveCount -= 1
+	tracked[w.model] = nil
+	if walkers[w.model] then
+		walkers[w.model] = nil
+		aliveCount -= 1
+	end
 
 	if not attacker and w.lastAttacker and os.clock() - w.lastHitAt <= ATTACKER_S then
 		attacker = w.lastAttacker
@@ -300,7 +338,7 @@ die = function(w: Walker, attacker: Player?)
 	end
 
 	local pos = w.root.Position
-	local isCop = w.model:GetAttribute("Cop") == true
+	local isCop = w.kind == "cop" or w.model:GetAttribute("Cop") == true
 	local kind = if isCop then "cop" else "walker"
 	local amount, rich = Economy.lootRoll(function()
 		return rng:NextNumber()
@@ -312,10 +350,14 @@ die = function(w: Walker, attacker: Player?)
 		Crime:Fire(attacker, if isCop then "copKill" else "kill", pos)
 	end
 
-	-- the body: falls (BreakJointsOnDeath), then stops colliding, then goes
+	-- the body: falls (BreakJointsOnDeath), then stops colliding, then goes. Limbs
+	-- and hair collide while falling so they land on the ground instead of sinking.
 	local model = w.model
 	for _, d in model:GetDescendants() do
 		if d:IsA("BasePart") then
+			if d.Name ~= "HumanoidRootPart" then
+				d.CanCollide = true
+			end
 			pcall(function()
 				d:SetNetworkOwner(nil)
 			end)
@@ -340,7 +382,7 @@ end
 
 ServerHit.Event:Connect(function(attacker: Player, victimModel: Model, _dmg: number, _isHead: boolean, _pos: Vector3)
 	-- the damage is already applied (GunService); only record who did it
-	local w = walkers[victimModel]
+	local w = tracked[victimModel]
 	if not w or w.dead then
 		return
 	end
@@ -350,6 +392,45 @@ ServerHit.Event:Connect(function(attacker: Player, victimModel: Model, _dmg: num
 		die(w, attacker)
 	end
 end)
+
+---------------------------------------------------------------------------
+-- RegisterNpc: other scripts' NPCs (Task 7 cops) get the same death handling
+--   RegisterNpc:Fire(model: Model, opts: { kind: "cop" | "walker" }?)
+-- Last-attacker tracking, loot (kind "cop": a cop pile), Crime ("copKill" for cops),
+-- body fall and cleanup. Not counted toward the crowd and never refilled; the
+-- caller spawns, moves and parents the model (parent it before firing). Fire only
+-- once RegisterNpc:GetAttribute("Ready") is true (wait on its attribute signal).
+
+RegisterNpc.Event:Connect(function(model: any, opts: any)
+	if typeof(model) ~= "Instance" or not model:IsA("Model") or tracked[model] then
+		return
+	end
+	local hum = model:FindFirstChildOfClass("Humanoid")
+	local root = model.PrimaryPart or model:FindFirstChild("HumanoidRootPart")
+	if not hum or not root or not root:IsA("BasePart") then
+		warn("[Townsfolk] RegisterNpc: " .. model:GetFullName() .. " has no Humanoid or root part")
+		return
+	end
+	local kind = if type(opts) == "table" and opts.kind == "cop" then "cop" else "walker"
+	watch({
+		model = model,
+		hum = hum,
+		root = root,
+		path = {},
+		idx = 1,
+		dir = 1,
+		side = Vector3.zero,
+		dead = hum.Health <= 0,
+		lastAttacker = nil,
+		lastHitAt = -math.huge,
+		lastPos = root.Position,
+		stuck = 0,
+		kind = kind,
+		counted = false,
+	})
+end)
+-- A BindableEvent fired before anyone listens is lost: callers wait for this.
+RegisterNpc:SetAttribute("Ready", true)
 
 ---------------------------------------------------------------------------
 -- Steering: walk point to point around the loop
@@ -401,10 +482,7 @@ end)
 local function trimOne(roots: { BasePart })
 	for model, w in walkers do
 		if not w.dead and hidden(w.root.Position, roots) then
-			walkers[model] = nil
-			w.dead = true
-			aliveCount -= 1
-			model:Destroy()
+			model:Destroy() -- Destroying takes it out of the count
 			return
 		end
 	end
@@ -423,6 +501,9 @@ end
 
 -- First crowd: anywhere (players are rarely in yet), a few per frame.
 task.spawn(function()
+	if #paths == 0 then
+		return
+	end
 	for i = 1, wanted() do
 		local path, idx, pos = randomSpot()
 		local roots = playerRoots()

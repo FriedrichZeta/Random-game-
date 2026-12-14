@@ -115,6 +115,7 @@ end
 local function build(pos: Vector3, amount: number, look: string): Model
 	local model = Instance.new("Model")
 	model.Name = "CoinPile"
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 
 	for i, coin in layout(look) do
 		local yaw = rng:NextNumber(0, 2 * math.pi)
@@ -139,10 +140,11 @@ local function build(pos: Vector3, amount: number, look: string): Model
 	column.Transparency = 0.8
 	column.Parent = model
 
+	-- parent first: WorldPosition on an unparented Attachment is taken as local
 	local centre = Instance.new("Attachment")
 	centre.Name = "Centre"
-	centre.WorldPosition = pos + Vector3.new(0, 0.5, 0)
 	centre.Parent = column
+	centre.WorldPosition = pos + Vector3.new(0, 0.5, 0)
 	local light = Instance.new("PointLight")
 	light.Color = GLOW
 	light.Range = 10
