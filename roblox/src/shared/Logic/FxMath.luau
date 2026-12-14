@@ -9,7 +9,8 @@
 --       where a flying tracer streak of length L is, t s after the shot, along a
 --       ray of length d (notes 2.2).
 --   FxMath.newRecoil() / kickRecoil(r, kick, cap, yaw) / stepRecoil(r, dt, rise, tau)
---       camera recoil state in degrees (notes 2.6).
+--       / takeRecoilDelta(r) -> (dPitch, dYaw)
+--       camera recoil state in degrees (notes 2.6); the camera gets only the delta.
 --   FxMath.stepHand(k, dt, T) -> (k, e)  hand kick decay (notes 2.7).
 --   FxMath.impactKind(isBody, material?) -> "puff" | "metal" | "soft" | "hard"
 --   FxMath.IMPACT_EMITS[kind] -> { {emitter, count} } in priority order (notes 2.3).
@@ -43,10 +44,28 @@ function FxMath.streak(d: number, L: number, t: number, speed: number): (number,
 	return headDist, tailDist, tailDist >= d
 end
 
-export type Recoil = { pitch: number, yaw: number, targetPitch: number, targetYaw: number }
+export type Recoil = {
+	pitch: number,
+	yaw: number,
+	targetPitch: number,
+	targetYaw: number,
+	appliedPitch: number,
+	appliedYaw: number,
+}
 
 function FxMath.newRecoil(): Recoil
-	return { pitch = 0, yaw = 0, targetPitch = 0, targetYaw = 0 }
+	return { pitch = 0, yaw = 0, targetPitch = 0, targetYaw = 0, appliedPitch = 0, appliedYaw = 0 }
+end
+
+-- The change in (pitch, yaw) since the last call, in degrees, and records it as
+-- applied. The default camera reads its own CFrame back each frame, so only this
+-- change may be added to it; the deltas sum to the current offset, which decays to 0.
+function FxMath.takeRecoilDelta(r: Recoil): (number, number)
+	local dp = r.pitch - r.appliedPitch
+	local dy = r.yaw - r.appliedYaw
+	r.appliedPitch = r.pitch
+	r.appliedYaw = r.yaw
+	return dp, dy
 end
 
 -- One shot. `yaw` is the random jitter, already drawn from U(-yawJ, yawJ).

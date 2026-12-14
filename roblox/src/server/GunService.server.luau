@@ -7,7 +7,7 @@
 --   fire rate (Combat.canFire per player per gun) and reloads (the gun's reload
 --   time, server-side).
 -- * Remotes.Fire (gunId, origin, aimPoint): checked (alive, on foot, gun equipped,
---   ammo, rate, Combat.validShot), then a raycast from the head toward the aim point
+--   ammo, rate, Combat.shotOrigin and Combat.validShot), then a raycast from the head toward the aim point
 --   ignoring the shooter. Player victims are skipped (friendly fire off: no damage,
 --   no event). Any other Humanoid takes Combat.damage and ServerHit fires.
 -- * ServerStorage.ServerHit (BindableEvent, created here) for Tasks 5 and 7:
@@ -195,7 +195,7 @@ local function reportMuzzle(tool: Tool, gunId: string)
 		reported[gunId] = true
 		print(
 			string.format(
-				"[Guns] %s muzzle: %.2f studs from the hand, %.2f from the head (limit 5)",
+				"[Guns] %s muzzle: %.2f studs from the hand, %.2f from the head (client limit 5.5)",
 				gunId,
 				(muzzle.WorldPosition - hand.Position).Magnitude,
 				(muzzle.WorldPosition - head.Position).Magnitude
@@ -374,7 +374,15 @@ Remotes.Fire.OnServerEvent:Connect(function(player: Player, gunId: any, origin: 
 		return
 	end
 	local headPos = head.Position
-	if not Combat.validShot(origin, aimPoint, headPos, gun.range) then
+	-- a moving shooter's muzzle may be further from our (late) view of the head: allow
+	-- for that, and past it draw the tracer from the head instead of dropping the shot
+	local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local speed = if root then root.AssemblyLinearVelocity.Magnitude else 0
+	local shotFrom, replaced = Combat.shotOrigin(origin, headPos, speed)
+	origin = shotFrom :: Vector3
+	-- the client limits its aim to `range` from the muzzle; from the head that can be
+	-- up to 6 studs more
+	if not Combat.validShot(origin, aimPoint, headPos, gun.range + (if replaced then 6 else 0)) then
 		return
 	end
 	local toAim = aimPoint - headPos

@@ -91,6 +91,36 @@ return function(t)
 		end)
 	end)
 
+	describe("FxMath.takeRecoilDelta", function()
+		it("per-frame deltas over a kick and its recovery sum back to 0", function()
+			local r = FxMath.newRecoil()
+			local sumP, sumY, maxP = 0, 0, 0
+			for frame = 1, 180 do -- 3 s at 60 fps
+				if frame <= 27 and frame % 7 == 1 then -- 4 rifle shots
+					FxMath.kickRecoil(r, 0.75, 3, if frame % 2 == 0 then 0.3 else -0.2)
+				end
+				FxMath.stepRecoil(r, 1 / 60, 0.03, 0.10)
+				local dp, dy = FxMath.takeRecoilDelta(r)
+				sumP += dp
+				sumY += dy
+				maxP = math.max(maxP, sumP)
+			end
+			expect(maxP > 0.5).toBe(true) -- the view did kick up
+			expect(sumP).toBeNear(0, 1e-3)
+			expect(sumY).toBeNear(0, 1e-3)
+		end)
+		it("the summed deltas always equal the current offset", function()
+			local r = FxMath.newRecoil()
+			FxMath.kickRecoil(r, 1.6, 3, 0.4)
+			local sum = 0
+			for _ = 1, 5 do
+				FxMath.stepRecoil(r, 1 / 30, 0.035, 0.09)
+				sum += (FxMath.takeRecoilDelta(r))
+			end
+			expect(sum).toBeNear(r.pitch, 1e-9)
+		end)
+	end)
+
 	describe("FxMath.stepHand", function()
 		it("returns to rest in T seconds with a squared ease", function()
 			local k, e = FxMath.stepHand(1, 0.06, 0.12)

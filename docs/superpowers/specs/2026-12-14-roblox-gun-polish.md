@@ -24,7 +24,7 @@ Units are studs. Colours are `Color3.fromRGB(r, g, b)`, written `r,g,b`. Materia
 - **Why the grip CFrame works.** The R15 `RightGrip` weld is `C0 = RightGripAttachment.CFrame` and `C1 = Tool.Grip`, so `Tool.Grip = CFrame.new(p)` puts Handle-space point `p` in the palm. In the tool-hold pose the attachment's `-Z` points forward and its `+Y` points up, which is why the current `CFrame.new(0, -0.1, 0)` already points the barrel forward. Keep the rotation as identity. If a playtest shows the gun tipped, add only `* CFrame.Angles(rad(a), 0, 0)` with `a` between -10 and 10.
 - **Muzzle.** The part named `Barrel` keeps an Attachment named `Muzzle` (the client already looks for `Barrel.Muzzle`). Because the barrel is a turned cylinder, the Muzzle's `Position` is along the barrel's local `+X`. Each gun's value is in its table.
 - **Ejection port.** Add an Attachment `Eject` to the part named `EjectionPort` at `Position = Vector3.new(0.02, 0, 0)`. It is used for shell casings.
-- **Muzzle distance.** The client falls back to the head when the muzzle is more than 5 studs from it, and the server allows 6. Both guns are sized so the muzzle stays about 3 studs in front of the palm. After building, check it once: print `(muzzle.WorldPosition - head.Position).Magnitude` with the gun held. It must be under 5.
+- **Muzzle distance.** The client falls back to the head when the muzzle is more than 5.5 studs from it. The server (`Combat.shotOrigin`) accepts a muzzle within 6 studs of its view of the head, plus `speed * 0.3 s` (at most 8 more) because that view lags behind a moving shooter; past that it draws the tracer from the head instead of dropping the shot. Both guns are sized so the muzzle stays about 3 studs in front of the palm. After building, check it once: print `(muzzle.WorldPosition - head.Position).Magnitude` with the gun held. It must be under 5.5.
 
 Palette, shared by both guns:
 
@@ -181,7 +181,7 @@ This is a pooled `Beam` between two Attachments parented to `workspace.Terrain`.
 | `Width0` / `Width1` | 0.02 / 0.08 (pistol), 0.02 / 0.09 (rifle) |
 | `FaceCamera` | true |
 | `LightEmission` / `LightInfluence` | 1 / 0 |
-| `Segments` | 1 |
+| `Segments` | 4 (so the 0.35 transparency keypoint shows; 1 may sample only the ends) |
 | `CurveSize0`, `CurveSize1` | 0 |
 
 | | Pistol | Rifle |
@@ -192,8 +192,9 @@ This is a pooled `Beam` between two Attachments parented to `workspace.Terrain`.
 Every `RenderStepped`, with `d = (to - from).Magnitude`, `dir = (to - from).Unit` and `t` = time since the shot:
 
 ```lua
-local headDist = math.min(d, L + t * speed)     -- the head starts L in front of the muzzle, so a full streak shows on frame 1
-local tailDist = math.min(d, math.max(0, headDist - L))
+local front = L + t * speed                     -- the head starts L in front of the muzzle, so a full streak shows on frame 1
+local headDist = math.min(d, front)
+local tailDist = math.min(d, math.max(0, front - L)) -- from the unclamped front, or the tail parks at d - L and never ends
 head.WorldPosition = from + dir * headDist
 tail.WorldPosition = from + dir * tailDist
 -- when tailDist >= d: disable the beam and return it to the pool
@@ -269,13 +270,14 @@ What to emit, by what was hit:
 
 Run this at `RenderStepped` priority `Enum.RenderPriority.Camera.Value + 1`.
 
-The default camera rebuilds its CFrame every frame from its own angles. So apply the whole current offset every frame:
+The default camera (PlayerModule ClassicCamera) reads its look direction back from `workspace.CurrentCamera.CFrame` every frame, so anything written to the CFrame stays. Apply only the change since the last frame:
 
 ```lua
-camera.CFrame = camera.CFrame * CFrame.Angles(rad(pitch), rad(yaw), 0)
+camera.CFrame = camera.CFrame * CFrame.Angles(rad(pitch - lastPitch), rad(yaw - lastYaw), 0)
+lastPitch, lastYaw = pitch, yaw
 ```
 
-Never add a delta. Because the camera rebuilds each frame, recovery happens on its own and the player's aim is never moved for good.
+Never apply the whole offset every frame: that adds it again each frame, and the view climbs for good (about 60 degrees a second with the rifle held). The deltas add up to the current offset, so as `pitch` and `yaw` decay to 0 the aim comes back to where the player pointed it. (Corrected in fix round 1; `Logic/FxMath.takeRecoilDelta`.)
 
 On each shot:
 
@@ -329,7 +331,7 @@ Render 8 files offline with Python (numpy, plus `soundfile` for the `.ogg`). Eac
 sf.write(path, x, 44100, format="OGG", subtype="VORBIS")
 ```
 
-Upload them with the account (or group) that owns the place: Creator Dashboard, then Audio. Uploads count against a monthly audio limit, and 8 files stays well under it. Put the IDs in a new `roblox/src/shared/GunSounds.luau` table, for example `pistolShot = "rbxassetid://123"`. Leave an ID as `""` until it is uploaded. The code must skip a sound with an empty ID, so the game works before the upload.
+Upload them with the account (or group) that owns the place: Creator Dashboard, then Audio. Uploads count against a monthly audio limit, and 8 files stays well under it. Put the IDs in a new `roblox/src/shared/SoundIds.luau` table (written by `roblox/tools/sounds/upload_sounds.py`), for example `pistolShot = "rbxassetid://123"`. Leave an ID as `""` until it is uploaded. The code must skip a sound with an empty ID, so the game works before the upload.
 
 | File | Length (s) | Recipe |
 |---|---|---|

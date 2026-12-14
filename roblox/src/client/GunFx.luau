@@ -195,7 +195,7 @@ for _ = 1, 24 do
 	beam.FaceCamera = true
 	beam.LightEmission = 1
 	beam.LightInfluence = 0
-	beam.Segments = 1
+	beam.Segments = 4 -- enough samples for the 0.35 transparency keypoint to show
 	beam.CurveSize0 = 0
 	beam.CurveSize1 = 0
 	beam.Enabled = false
@@ -279,7 +279,7 @@ local gunsGroup = group :: SoundGroup
 local preload: { Instance } = {}
 
 -- nil when the id is empty (not uploaded yet): callers skip the sound
-local function makeSound(key: string, volume: number, parent: Instance): Sound?
+local function makeSound(key: string, volume: number, parent: Instance, noPreload: boolean?): Sound?
 	local id = SoundIds[key]
 	if not id or id == "" then
 		return nil
@@ -290,7 +290,9 @@ local function makeSound(key: string, volume: number, parent: Instance): Sound?
 	s.Volume = volume
 	s.SoundGroup = gunsGroup
 	s.Parent = parent
-	table.insert(preload, s)
+	if not noPreload then
+		table.insert(preload, s) -- startup sounds only; per-reload ones are short-lived
+	end
 	return s
 end
 
@@ -467,19 +469,48 @@ sparks.Orientation = Enum.ParticleOrientation.VelocityParallel
 sparks.Rotation = range(0, 0)
 sparks.RotSpeed = range(0, 0)
 
-local dust = emitter("Dust", SMOKE_TEX)
-dust.LightEmission = 0
-dust.LightInfluence = 1
-dust.Size = NumberSequence.new(0.3, 1.1)
-dust.Transparency = NumberSequence.new(0.55, 1)
-dust.Lifetime = range(0.35, 0.6)
-dust.Speed = range(2, 5)
-dust.SpreadAngle = Vector2.new(25, 25)
-dust.Acceleration = Vector3.new(0, 1.5, 0)
-dust.Drag = 3
-dust.Orientation = Enum.ParticleOrientation.FacingCamera
-dust.Rotation = range(0, 360)
-dust.RotSpeed = range(-60, 60)
+-- Dust takes the hit surface's colour. Colour is an emitter property, so changing it
+-- recolours particles already in the air: 4 dust emitters, reusing one that already
+-- has the colour, otherwise the one used longest ago.
+local function makeDust(i: number): ParticleEmitter
+	local dust = emitter("Dust" .. i, SMOKE_TEX)
+	dust.LightEmission = 0
+	dust.LightInfluence = 1
+	dust.Size = NumberSequence.new(0.3, 1.1)
+	dust.Transparency = NumberSequence.new(0.55, 1)
+	dust.Lifetime = range(0.35, 0.6)
+	dust.Speed = range(2, 5)
+	dust.SpreadAngle = Vector2.new(25, 25)
+	dust.Acceleration = Vector3.new(0, 1.5, 0)
+	dust.Drag = 3
+	dust.Orientation = Enum.ParticleOrientation.FacingCamera
+	dust.Rotation = range(0, 360)
+	dust.RotSpeed = range(-60, 60)
+	return dust
+end
+type DustSlot = { e: ParticleEmitter, key: string, used: number }
+local dustSlots: { DustSlot } = {}
+for i = 1, 4 do
+	table.insert(dustSlots, { e = makeDust(i), key = "", used = 0 })
+end
+
+local function dustFor(c: Color3): ParticleEmitter
+	local key = string.format("%d,%d,%d", math.floor(c.R * 32), math.floor(c.G * 32), math.floor(c.B * 32)) -- close is close enough
+	local oldest = dustSlots[1]
+	for _, slot in dustSlots do
+		if slot.key == key then
+			slot.used = os.clock()
+			return slot.e
+		end
+		if slot.used < oldest.used then
+			oldest = slot
+		end
+	end
+	oldest.key = key
+	oldest.used = os.clock()
+	oldest.e.Color = ColorSequence.new(c)
+	return oldest.e
+end
 
 local puff = emitter("Puff", SMOKE_TEX)
 puff.Color = ColorSequence.new(Color3.fromRGB(110, 18, 18))
@@ -496,7 +527,7 @@ puff.Orientation = Enum.ParticleOrientation.FacingCamera
 puff.Rotation = range(0, 360)
 puff.RotSpeed = range(0, 0)
 
-local EMITTERS: { [string]: ParticleEmitter } = { Sparks = sparks, Dust = dust, Puff = puff }
+local EMITTERS: { [string]: ParticleEmitter } = { Sparks = sparks, Dust = dustSlots[1].e, Puff = puff }
 local DUST_GREY = Color3.fromRGB(150, 140, 125)
 
 -- The Model with a Humanoid that `inst` is part of, if any.
@@ -559,12 +590,14 @@ local function impact(pos: Vector3, normal: Vector3, hit: Instance?, material: E
 
 	local now = os.clock()
 	impactFx.WorldCFrame = CFrame.lookAt(pos, pos + normal) * CFrame.Angles(-math.pi / 2, 0, 0)
+	local dust = EMITTERS.Dust
 	if kind == "soft" or kind == "hard" then
-		dust.Color = ColorSequence.new((if part then part.Color else DUST_GREY):Lerp(DUST_GREY, 0.6))
+		dust = dustFor((if part then part.Color else DUST_GREY):Lerp(DUST_GREY, 0.6))
 	end
 	for _, e in FxMath.IMPACT_EMITS[kind] do
 		if FxMath.take(caps.emits, now) then
-			EMITTERS[e[1]]:Emit(e[2])
+			local em = if e[1] == "Dust" then dust else EMITTERS[e[1]]
+			em:Emit(e[2])
 		end
 	end
 
@@ -629,12 +662,15 @@ local recoilGun = Guns.pistol.fx
 
 RunService:BindToRenderStep("GunRecoil", Enum.RenderPriority.Camera.Value + 1, function(dt: number)
 	FxMath.stepRecoil(recoil, dt, recoilGun.rise, recoilGun.tau)
-	if math.abs(recoil.pitch) + math.abs(recoil.yaw) < 1e-4 then
+	-- The default camera reads its own CFrame back each frame, so add only the change
+	-- since the last frame: the view returns to where the player aimed as it decays.
+	local dp, dy = FxMath.takeRecoilDelta(recoil)
+	if math.abs(dp) + math.abs(dy) < 1e-6 then
 		return
 	end
 	local cam = workspace.CurrentCamera
 	if cam then
-		cam.CFrame = cam.CFrame * CFrame.Angles(rad(recoil.pitch), rad(recoil.yaw), 0)
+		cam.CFrame = cam.CFrame * CFrame.Angles(rad(dp), rad(dy), 0)
 	end
 end)
 
@@ -751,7 +787,7 @@ local function watchOtherTool(other: Player, tool: Tool)
 		if tool:GetAttribute("Reloading") ~= true or not handle then
 			return
 		end
-		local s = makeSound(gunOf(gunId).fx.reloadSound, 0.6, handle)
+		local s = makeSound(gunOf(gunId).fx.reloadSound, 0.6, handle, true)
 		if s then
 			s.RollOffMode = Enum.RollOffMode.InverseTapered
 			s.RollOffMinDistance = 4

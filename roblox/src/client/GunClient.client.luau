@@ -226,8 +226,9 @@ local function tryFire()
 		return
 	end
 	local origin = if muzzle then muzzle.WorldPosition else head.Position
-	-- the muzzle must be near the head for the server to accept the shot
-	if (origin - head.Position).Magnitude > 5 then
+	-- the muzzle must be near the head for the server to use it (the server allows 6
+	-- studs plus a margin for its late view of a moving head; Combat.shotOrigin)
+	if (origin - head.Position).Magnitude > 5.5 then
 		origin = head.Position
 	end
 
