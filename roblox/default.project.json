@@ -5,45 +5,9 @@
     "Workspace": {
       "$className": "Workspace",
       "$properties": {
-        "StreamingEnabled": true
-      },
-      "Baseplate": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            512,
-            1,
-            512
-          ],
-          "Position": [
-            0,
-            -0.5,
-            0
-          ],
-          "Color": [
-            0.25,
-            0.27,
-            0.3
-          ],
-          "Material": "Asphalt"
-        }
-      },
-      "SpawnLocation": {
-        "$className": "SpawnLocation",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            8,
-            1,
-            8
-          ],
-          "Position": [
-            0,
-            0.5,
-            0
-          ]
-        }
+        "StreamingEnabled": true,
+        "StreamingMinRadius": 128,
+        "StreamingTargetRadius": 512
       }
     },
     "Players": {
@@ -55,8 +19,59 @@
     "Lighting": {
       "$className": "Lighting",
       "$properties": {
-        "ClockTime": 14,
-        "Brightness": 2
+        "Technology": "ShadowMap",
+        "GlobalShadows": true,
+        "GeographicLatitude": 12,
+        "ClockTime": 16.8,
+        "Brightness": 1.6
+      },
+      "Atmosphere": {
+        "$className": "Atmosphere",
+        "$properties": {
+          "Density": 0.34,
+          "Offset": 0.06,
+          "Color": [
+            0.8392156862745098,
+            0.6392156862745098,
+            0.5019607843137255
+          ],
+          "Decay": [
+            0.47058823529411764,
+            0.27450980392156865,
+            0.37254901960784315
+          ],
+          "Glare": 0.6,
+          "Haze": 2
+        }
+      },
+      "Bloom": {
+        "$className": "BloomEffect",
+        "$properties": {
+          "Intensity": 0.8,
+          "Size": 28,
+          "Threshold": 1.2
+        }
+      },
+      "ColorCorrection": {
+        "$className": "ColorCorrectionEffect",
+        "$properties": {
+          "Brightness": 0,
+          "Contrast": 0.08,
+          "Saturation": 0.12,
+          "TintColor": [
+            1,
+            0.9254901960784314,
+            0.8705882352941177
+          ]
+        }
+      },
+      "Sky": {
+        "$className": "Sky",
+        "$properties": {
+          "StarCount": 3000,
+          "SunAngularSize": 11,
+          "MoonAngularSize": 11
+        }
       }
     },
     "ReplicatedStorage": {

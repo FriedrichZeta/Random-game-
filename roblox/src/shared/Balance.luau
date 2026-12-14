@@ -46,6 +46,15 @@ local Balance = {
 	POL_H = { 12, 45, 100, 180, 280 },
 	POL_MAX = 340,
 
+	-- Metro city grid, in studs (look notes 1.1): 6 x 6 blocks, slab 144 with a
+	-- 12-stud sidewalk ring, 40-stud roads, so pitch 184 and the city 1144 square.
+	city = { blocks = 6, slab = 144, sidewalk = 12, road = 40 },
+
+	-- Day-night cycle (plan Task 2): 16 minutes, 8 of day (lights off) and 8 of night
+	-- (lights on). Lights are on when ClockTime >= onAt or < offAt (look notes 4.3).
+	-- A new server starts at startClock (dusk).
+	dayNight = { dayS = 480, nightS = 480, onAt = 18.6, offAt = 5.6, startClock = 16.8 },
+
 	-- crime distances converted to studs
 	studs = {
 		pickR = 1.2 * STUDS_PER_M,
