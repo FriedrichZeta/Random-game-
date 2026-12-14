@@ -83,6 +83,7 @@ function explode(pos,dmg,R,o={}){if(PEACE())npcScare(pos.x,pos.z,R*2+14);glow(po
  const pc=_ex.set(P.pos.x,P.pos.y+.9,P.pos.z),pd=pc.distanceTo(pos);shake=Math.max(shake,Math.min(1,1.1*(1-pd/30)));let any=false;
  for(const z of zombies.slice()){if(z.rise>0)continue;_ex2.set(z.p.x,z.p.y+z.s,z.p.z);const d=_ex2.distanceTo(pos);if(d>=R+z.r)continue;any=true;const k=1-d/(R+z.r),tank=z.type==='tank';_ex2.sub(pos).normalize();
   z.v.x+=_ex2.x*(tank?3:12)*k;z.v.z+=_ex2.z*(tank?3:12)*k;if(!tank){z.vy=Math.max(z.vy,3+6*k);z.on=false}hurtZ(z,dmg*(1-.6*d/R),null,false)}
+ if(PEACE()&&!ZN.on)for(const n of npcs.slice()){if(n.stay||n.dead)continue;const d=Math.hypot(n.x-pos.x,n.y+.9-pos.y,n.z-pos.z);if(d<R+.4)npcDamage(n,dmg*(1-.6*Math.min(1,d/R)),pos,false)}
  for(const c of corpses){if(c.sink>0)continue;const d=Math.hypot(c.p.x-pos.x,c.p.y+.5-pos.y,c.p.z-pos.z);if(d>R*1.3)continue;const k=1-d/(R*1.3),dx=(c.p.x-pos.x)/(d||1),dz=(c.p.z-pos.z)/(d||1);
   c.v.x+=dx*10*k;c.v.z+=dz*10*k;c.vy=Math.max(c.vy,4+6*k);c.w=rand(5,11)*k*(Math.random()<.5?-1:1);c.t=0}
  for(const pr of props){const d=pr.p.distanceTo(pos);if(d>R*1.7)continue;const k=1-d/(R*1.7);_ex2.subVectors(pr.p,pos).normalize();_ex2.y=Math.max(_ex2.y,.25)+.35;_ex2.normalize();

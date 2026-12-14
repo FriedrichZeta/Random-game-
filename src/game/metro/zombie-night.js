@@ -4,7 +4,7 @@ function znPick(){let r=Math.random()*100;for(const[k,w]of ZN_TYPES)if((r-=w)<0)
 function znClear(){for(const z of zombies){scene.remove(z.g);disposeZ(z)}zombies.length=0}
 function znReset(){if(ZN.on)znClear();ZN.on=ZN.arm=ZN.pend=false;ZN.lh=typeof DN!=='undefined'?DN.h:10;ZN.miss=1;ZN.best=Math.max(0,Math.floor(+LSget('duskZNights',0))||0);document.body.classList.remove('znight')}
 function znSiren(v){for(let i=0;i<3;i++){tone(520,980,.6,.09*v,'sawtooth',i*1.2);tone(980,520,.6,.09*v,'sawtooth',i*1.2+.6)}}
-function znStart(){ZN.on=ZN.arm=true;ZN.pend=false;ZN.k0=kills;ZN.spT=1.5;ZN.scT=0;
+function znStart(){crClear();ZN.on=ZN.arm=true;ZN.pend=false;ZN.k0=kills;ZN.spT=1.5;ZN.scT=0;
  if(!inv.includes('pistol'))inv.unshift('pistol');if(!inv.includes('shotgun'))inv.push('shotgun');lv.pistol=lv.pistol||1;lv.shotgun=lv.shotgun||1;ammoOf.pistol=W.pistol.mag;resOf.pistol=W.pistol.mag*6;ammoOf.shotgun=W.shotgun.mag;resOf.shotgun=W.shotgun.mag*5;gunLoad();for(const id of GOWN)znGive(id);
  document.body.classList.remove('unarmed');document.body.classList.add('znight');lastHud='';znSiren(1);shake=Math.max(shake,.3);
  msg('🧟 ZOMBIE NIGHT','The police handed out a pistol and a shotgun'+(GOWN.size?' · your guns are reloaded':'')+' · '+(TOUCH?'tap to switch':'number keys to switch')+' · survive until 05:00',5)}
@@ -25,7 +25,7 @@ function znTick(dt){if(mapId!=='metro'||inVoid||state!=='play')return;const h=DN
  if(cross(5)){znEnd(true);return}
  const e=(h-22+24)%24,cap=(TOUCH?8:16)+Math.floor(Math.min(7,e)*(TOUCH?.6:1.5));
  if((ZN.spT-=dt)<=0){ZN.spT=(TOUCH?2.4:1.5)*DIR.rate();if(zombies.length<cap*DIR.cap()&&!DIR.hold())spawnZombie(znPick())}
- if((ZN.scT-=dt)<=0){ZN.scT=.8;for(const z of zombies){if(z.rise>0)continue;for(const n of npcs){if(n.stay||n.st==='flee')continue;if(Math.hypot(n.x-z.p.x,n.z-z.p.z)<16){n.st='flee';n.t=6+Math.random()*3;n.stuck=0;n.lx=n.x;n.lz=n.z;const sx=n.x-z.p.x,sz=n.z-z.p.z,q=Math.hypot(sx,sz)||1;n.sx=sx/q;n.sz=sz/q;if(n.bt<=0||Math.random()<.3)npcSay(n,pick(['Zombies! Run!','Get inside!','Help!','They are everywhere!']),2.2)}}}}}
+ if((ZN.scT-=dt)<=0){ZN.scT=.8;for(const z of zombies){if(z.rise>0)continue;for(const n of npcs){if(n.stay||n.dead||n.st==='flee')continue;if(Math.hypot(n.x-z.p.x,n.z-z.p.z)<16){n.st='flee';n.t=6+Math.random()*3;n.stuck=0;n.lx=n.x;n.lz=n.z;const sx=n.x-z.p.x,sz=n.z-z.p.z,q=Math.hypot(sx,sz)||1;n.sx=sx/q;n.sz=sz/q;if(n.bt<=0||Math.random()<.3)npcSay(n,pick(['Zombies! Run!','Get inside!','Help!','They are everywhere!']),2.2)}}}}}
 function polTick(dt){if(mapId!=='metro'||inVoid)return;const cops=POL.cops,want=Math.min(POL.stars,TOUCH?3:5);POL.flash+=dt;
  if(POLM){const on=(POL.flash%.34)<.17;POLM.red.color.setHex(on?0xff2a2a:0x4a0c0c);POLM.blue.color.setHex(on?0x0c1a4a:0x2a6aff)}
  let minD=1e9,chase=0;for(const c of cops)if(c.mode==='chase'){chase++;const d=Math.hypot(c.x-P.pos.x,c.z-P.pos.z);if(d<minD)minD=d;if(d<42||(c.los&&d<70))POL.seen=T}
@@ -42,7 +42,7 @@ function polTick(dt){if(mapId!=='metro'||inVoid)return;const cops=POL.cops,want=
   POL.sirT-=dt;if(POL.sirT<=0&&near<1e8){POL.sirT=.42;POL.hi=!POL.hi;const v=.06*Math.max(0,1-near/110);if(v>.006)tone(POL.hi?980:720,POL.hi?720:980,.4,v,'triangle',0,2600)}}
  else POL.bust=0;
  polHud()}
-function clearWorld(){npcClear();trClear();polClear();drnHide();clearClass();if(inVoid||stashZ.length)voidCleanup();for(const s of sinkV){scene.remove(s.z.g);disposeZ(s.z)}sinkV.length=0;killDragon();ultT=0;for(const r of rifts)killRift(r);rifts.length=0;zombies.forEach(disposeZ);corpses.forEach(c=>disposeZ(c.z));for(const l of[zombies,corpses,orbs,pickups,coinFx,rockets,grens,rings,bhs,bhP,voidW,slashFx,slices,riftP]){for(const o of l)scene.remove(o.g||o.m||o);l.length=0}}
+function clearWorld(){crClear();npcClear();trClear();polClear();drnHide();clearClass();if(inVoid||stashZ.length)voidCleanup();for(const s of sinkV){scene.remove(s.z.g);disposeZ(s.z)}sinkV.length=0;killDragon();ultT=0;for(const r of rifts)killRift(r);rifts.length=0;zombies.forEach(disposeZ);corpses.forEach(c=>disposeZ(c.z));for(const l of[zombies,corpses,orbs,pickups,coinFx,rockets,grens,rings,bhs,bhP,voidW,slashFx,slices,riftP]){for(const o of l)scene.remove(o.g||o.m||o);l.length=0}}
 function reset(){BRW.speed=BRW.iron=BRW.fury=BRW.rev=BRW.rb=0;fireReset();disposeWorld();clearWorld();resetRogue();if(mapDamaged)buildMap(mapId);clearHoles();spawnProps(mapId);landD=leanR=swX=swY=lastYaw=lastPitch=0;Object.assign(P,{rec:0,hp:100,vy:0,yaw:0,pitch:0,onGround:true});adsHeld=adsTog=sprintTog=slideQ=false;slideT=slideCD=adsB=spB=slideB=0;eyeH=EYE;{const st=MAPS[mapId].start;P.pos.set(st?st[0]:0,0,st?st[1]:0);P.yaw=MAPS[mapId].yaw||0;if(mapId==='port')portReset()}P.vel.set(0,0,0);
  score=kills=wave=coins=coinTotal=0;toSpawn=[];reloading=0;heat=0;hurtV=0;waveBreak=2.5;lastHud='';lidT=0;
  document.body.classList.remove('unarmed','shopOn');BAG={};READ.clear();mSpd.t=0;mSpd.k=1;$('bUp').textContent='UP-\nGRADE';inv=['pistol'];lv={pistol:1};ammoOf={pistol:12};resOf={pistol:36};noAmmoT=-9;skCD=[0,0,0,0,0,0,0,0,0,0];skKey=['','','','','','','','','',''];ultT=0;bhCharges=0;killDragon();nearBH=0;healT=rageT=0;prevW=null;if(G)gunCam.remove(G.g);G=null;cur='pistol';equip('pistol');

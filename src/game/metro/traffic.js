@@ -70,7 +70,7 @@ function trTick(dt){if(inVoid||!veh.length)return;const n=veh.length,ox=TRO.x,oz
   trPos(c,c.s);c.x=_tp[0];c.z=_tp[1];trPos(c,c.s+2.5);c.yaw+=npcAng(Math.atan2(_tp[0]-c.x,_tp[1]-c.z)-c.yaw)*Math.min(1,dt*9);
   _trP.set(c.x,0,c.z);_trQ.setFromAxisAngle(_trY,c.yaw);_trS.setScalar(c.sc);_trM.compose(_trP,_trQ,_trS);const S=c.S,i=c.idx;
   S.body.setMatrixAt(i,_trM);S.glass.setMatrixAt(i,_trM);S.wheel.setMatrixAt(i,_trM);S.head.setMatrixAt(i,_trM);S.tail.setMatrixAt(i,_trM);S.tail.setColorAt(i,c.brake?TRBR:TRDIM)}
- trSolid(P.pos,.45,true);for(const q of npcs)if(!q.stay)trSolid(q,.4,false);
+ trSolid(P.pos,.45,true);for(const q of npcs)if(!q.stay&&!q.dead)trSolid(q,.4,false);
  for(const S of trSets){if(!S.list.length)continue;for(const k of['body','glass','wheel','head','tail'])S[k].instanceMatrix.needsUpdate=true;S.tail.instanceColor.needsUpdate=true}}
 /* vehicles are solid: anyone overlapping a car or bus body is pushed out along the shallowest side, and the vehicle stops dead */
 function trSolid(o,rad,isP){for(const c of veh){const hl=c.hl*c.sc+rad,hw=(c.bus?1.3:1)*c.sc+rad,dx=o.x-c.x,dz=o.z-c.z;if(dx*dx+dz*dz>(hl+hw)*(hl+hw))continue;

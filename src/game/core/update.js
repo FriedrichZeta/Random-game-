@@ -90,7 +90,7 @@ function update(dt){
  nearChest=!PEACE()&&Math.hypot(P.pos.x-CH.x,P.pos.z-CH.z)<2.6;
  nearGen=-1;if(mapId==='port'&&PT&&!nearChest){for(let i=0;i<PT.gens.length;i++){const g=PT.gens[i];if(!g.on&&Math.hypot(P.pos.x-g.x,P.pos.z-g.z)<3.4){nearGen=i;break}}if(nearGen<0&&PT.craneOn&&Math.hypot(P.pos.x-PT.panel.x,P.pos.z-PT.panel.z)<3)nearGen=10}
  nearBrew=nearChest||nearGen>=0?-1:brewNear();
- if(PEACE()){npcTick(dt);trTick(dt);polTick(dt);znTick(dt);rngTick(dt);tlTick();bldTick();jobTick(dt);decTick(dt);cinTick(dt)}else nearNpc=nearHome=null;
+ if(PEACE()){crTick(dt);npcTick(dt);trTick(dt);polTick(dt);znTick(dt);rngTick(dt);tlTick();bldTick();jobTick(dt);decTick(dt);cinTick(dt)}else nearNpc=nearHome=null;
  hurtV=Math.max(0,hurtV-dt*1.4);hitT-=dt;
 }
 function effects(dt){mapEffects(dt);atmTick(dt);fireFxTick(dt);
@@ -147,7 +147,7 @@ function hud(){
  hudSkills();
  for(const z of zombies)dot(z.p.x,z.p.z,z.elite?'#c06bff':z.type==='spitter'?pl.spit:pl.foe,z.type==='tank'||z.elite?9:6);
  for(const a of allies)if(!a.hid)dot(a.p.x,a.p.z,pl.ally,a.kind==='demon'?9:5);
- for(const n of npcs)dot(n.x,n.z,n.st==='flee'?'#ffd84a':'#8fd0ff',4);
+ for(const n of npcs)if(!n.dead)dot(n.x,n.z,n.st==='flee'?'#ffd84a':'#8fd0ff',4);
  if(mapId==='metro'){rc.font='700 12px "Chakra Petch",sans-serif';rc.textAlign='center';rc.fillStyle='rgba(255,255,255,.85)';rc.fillText(dnClock(),R,2*R-9);rc.textAlign='start'}
  for(const c of veh)dot(c.x,c.z,'#ff9a3a',c.bus?6:4,1);for(const c of POL.cops)dot(c.x,c.z,POL.flash%.34<.17?'#ff3030':'#3a7aff',6,1);
  rc.fillStyle='#fff';rc.beginPath();rc.moveTo(R,R-12);rc.lineTo(R+8,R+8);rc.lineTo(R-8,R+8);rc.fill();

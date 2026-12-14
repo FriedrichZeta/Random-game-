@@ -854,9 +854,9 @@ const BALANCE={
   armory:{pistol:150,shotgun:500,minigun:2200,plasma:2800,rocket:3500},ammo:.1,ammoMin:15,
   job:{base:25,perM:.5,timeBase:18,timePerM:.26,fastBonus:.5,streakStep:.1,streakMax:5},
   night:{base:150,perKill:3,koShare:.2,koFlat:40},police:{perStar:60,flat:40},
-  /* street crime: townsfolk and foot cops have health and drop coin piles; heatKill is wanted heat per kill (45 = 2 stars, 100 = 3 stars);
+  /* street crime: townsfolk and foot cops have health and drop coin piles; a body lies bodyT s (falling for fallT, sinking for the last sinkT); the car kills a walker above carKill m/s; heatKill is wanted heat per kill (45 = 2 stars, 100 = 3 stars);
      foot cops come from one car per star from footStars, perCar officers each, at most footMax; dmg and acc are indexed by stars */
-  crime:{hp:60,hsMul:2,copHp:80,bodyT:30,fallT:.6,loot:[40,145],rich:[200,410],richP:1/6,copLoot:[20,60],pileT:60,pickR:1.2,refill:4,refillMin:40,
+  crime:{hp:60,hsMul:2,copHp:80,bodyT:30,fallT:.6,sinkT:3,carKill:9,loot:[40,145],rich:[200,410],richP:1/6,copLoot:[20,60],pileT:60,pickR:1.2,refill:4,refillMin:40,
    heatKill:60,heatCop:60,copKillMin:180,footStars:3,footMax:6,footMaxPhone:3,perCar:2,perCarPhone:1,stopR:25,shootR:18,burst:[3,5],shotGap:.12,
    burstGap:[.9,1.4],dmg:[0,0,0,8,6,6],acc:[0,0,0,.45,.4,.4],wasted:{share:.2,cap:5000,min:100}},
   casino:{slotW:[30,25,18,13,9,5],slotPay:[10,12,20,30,60,250],vipTop:500,wheelCost:1000,wheel:[0,1,0,2,0,.5,0,0,0,.5,0,.5,0,1,0,10]},
@@ -4397,6 +4397,7 @@ function explode(pos,dmg,R,o={}){if(PEACE())npcScare(pos.x,pos.z,R*2+14);glow(po
  const pc=_ex.set(P.pos.x,P.pos.y+.9,P.pos.z),pd=pc.distanceTo(pos);shake=Math.max(shake,Math.min(1,1.1*(1-pd/30)));let any=false;
  for(const z of zombies.slice()){if(z.rise>0)continue;_ex2.set(z.p.x,z.p.y+z.s,z.p.z);const d=_ex2.distanceTo(pos);if(d>=R+z.r)continue;any=true;const k=1-d/(R+z.r),tank=z.type==='tank';_ex2.sub(pos).normalize();
   z.v.x+=_ex2.x*(tank?3:12)*k;z.v.z+=_ex2.z*(tank?3:12)*k;if(!tank){z.vy=Math.max(z.vy,3+6*k);z.on=false}hurtZ(z,dmg*(1-.6*d/R),null,false)}
+ if(PEACE()&&!ZN.on)for(const n of npcs.slice()){if(n.stay||n.dead)continue;const d=Math.hypot(n.x-pos.x,n.y+.9-pos.y,n.z-pos.z);if(d<R+.4)npcDamage(n,dmg*(1-.6*Math.min(1,d/R)),pos,false)}
  for(const c of corpses){if(c.sink>0)continue;const d=Math.hypot(c.p.x-pos.x,c.p.y+.5-pos.y,c.p.z-pos.z);if(d>R*1.3)continue;const k=1-d/(R*1.3),dx=(c.p.x-pos.x)/(d||1),dz=(c.p.z-pos.z)/(d||1);
   c.v.x+=dx*10*k;c.v.z+=dz*10*k;c.vy=Math.max(c.vy,4+6*k);c.w=rand(5,11)*k*(Math.random()<.5?-1:1);c.t=0}
  for(const pr of props){const d=pr.p.distanceTo(pos);if(d>R*1.7)continue;const k=1-d/(R*1.7);_ex2.subVectors(pr.p,pos).normalize();_ex2.y=Math.max(_ex2.y,.25)+.35;_ex2.normalize();
@@ -4554,7 +4555,7 @@ shotGeo.setAttribute('position',new THREE.BufferAttribute(shotPos,3));shotGeo.se
 const shotLines=new THREE.LineSegments(shotGeo,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));shotLines.frustumCulled=false;scene.add(shotLines);
 const faceN=h=>h.face?_fn.copy(h.face.normal).transformDirection(h.object.matrixWorld):null;
 const _hipV=new V3();function updShots(dt){if(!shots.length){shotGeo.setDrawRange(0,0);return}
- const list=solids.concat(propMeshes);for(const z of zombies)list.push(z.hit);if(PEACE()){for(const q of npcs)list.push(q.hm);for(const S of trSets)if(S.list.length)list.push(S.body);for(const q of RNG.t)list.push(q.hm[0],q.hm[1])}let n=0;
+ const list=solids.concat(propMeshes);for(const z of zombies)list.push(z.hit);if(PEACE()){for(const q of npcs)if(!q.dead)list.push(q.hm);for(const S of trSets)if(S.list.length)list.push(S.body);for(const q of RNG.t)list.push(q.hm[0],q.hm[1])}let n=0;
  for(let i=shots.length-1;i>=0;i--){const b=shots[i];if(b.dead){shots.splice(i,1);continue}
   b.v.y-=b.g*dt;const sp=b.v.length(),step=sp*dt;_sd.copy(b.v).divideScalar(sp);bray.set(b.p,_sd);bray.far=step;let end=null,ric=false;
   for(const h of bray.intersectObjects(list,false)){const ud=h.object.userData,z=ud.z;
@@ -4563,7 +4564,7 @@ const _hipV=new V3();function updShots(dt){if(!shots.length){shotGeo.setDrawRang
     if(--b.pierce<=0){end=h.point;break}}
    else if(ud.vl){const nn=faceN(h)||UPV;trHit(ud.vl[h.instanceId],h.point);sparks(h.point,nn,0xffd080,6,6);s3(h.point,()=>sfx.ric(h.point),{roll:0,dur:.4});end=h.point;break}
    else if(ud.rng){const nn=faceN(h)||UPV;rngHit(ud.rng);sparks(h.point,nn,0xffe0a0,6,6);end=h.point;break}
-   else if(ud.npc){const q=ud.npc;if(b.hs.has(q))continue;b.hs.add(q);npcHit(q,h.point);burst(h.point,0xffe8d0,4,3,.25);end=h.point;break}
+   else if(ud.npc){const q=ud.npc;if(q.dead||b.hs.has(q))continue;b.hs.add(q);const head=h.point.y-q.y>1.45*q.g.scale.y;npcDamage(q,b.dmg*(head?b.hm||2:1),h.point,head);burst(h.point,0xffe8d0,4,3,.25);end=h.point;break}
    else if(ud.prop){const pr=ud.prop;if(!pr.g.parent)continue;pImpulse(pr,h.point,_pv2.copy(_sd).multiplyScalar(b.dmg*.06));const nn=faceN(h)||UPV,mt=pr.k.snd==='metal';propHole(pr,h.point,nn,.1+b.dmg*.002);
     sparks(h.point,nn,mt?0xffd080:pr.k.snd==='wood'?0xc98a58:0x3a3a3a,mt?6:4,mt?6:3);if(mt)pSnd(pr,5);if(pr.ex&&!pr.fuse){pr.hp-=b.dmg;if(pr.hp<=0)pr.fuse=.06}end=h.point;break}
    else{const nn=faceN(h);
@@ -4759,6 +4760,9 @@ function meleeHit(d){if(!d||!d.melee)return;const fx=-Math.sin(P.yaw),fz=-Math.c
  for(const z of zombies.slice()){if(z.rise>0)continue;const dx=z.p.x-P.pos.x,dz=z.p.z-P.pos.z,dd=Math.hypot(dx,dz)||.01;if(dd>R+z.r||Math.abs(z.p.y+z.s-ey)>2.6)continue;if(dd>z.r+.4&&(dx*fx+dz*fz)/dd<(swHeavy?.25:.4))continue;
   const cr=cur==='twin'&&Math.random()<.25;if(cr)burst(_m2.set(z.p.x,z.p.y+z.s*1.2,z.p.z),0xe0b0ff,10,6,.5);const k=hurtZ(z,cr?dmg*2:dmg,_m1.set(dx/dd,0,dz/dd),false);hits++;if(k)kn++;else{z.v.x+=dx/dd*(swHeavy?9:5);z.v.z+=dz/dd*(swHeavy?9:5)}
   _m2.set(z.p.x,z.p.y+z.s*1.1,z.p.z);burst(_m2,d.glow||0xb35bff,8,5,.4);burst(_m2,0x7fb050,5,4,.35)}
+ /* street crime: walkers in the arc take the hit too (not shop staff, not at Zombie Night) */
+ if(PEACE()&&!ZN.on)for(const n of npcs.slice()){if(n.stay||n.dead)continue;const dx=n.x-P.pos.x,dz=n.z-P.pos.z,dd=Math.hypot(dx,dz)||.01;if(dd>R+.35||Math.abs(n.y+1-ey)>2.6)continue;if(dd>.75&&(dx*fx+dz*fz)/dd<(swHeavy?.25:.4))continue;
+  npcDamage(n,dmg,{x:P.pos.x,y:n.y+1.1,z:P.pos.z},false);_m2.set(n.x,n.y+1.1,n.z);burst(_m2,d.glow||0xb35bff,8,5,.4)}
  for(const pr of props){const dx=pr.p.x-P.pos.x,dz=pr.p.z-P.pos.z,dd=Math.hypot(dx,dz)||.01;if(dd>R+.6||(dx*fx+dz*fz)/dd<.3)continue;pImpulse(pr,null,_m1.set(fx,.35,fz).multiplyScalar(pr.m*(swHeavy?9:5)));if(pr.ex&&!pr.fuse){pr.hp-=dmg;if(pr.hp<=0)pr.fuse=.1}}
  const cut=d.cut?swordCut(R,swHeavy?.2:.35,swHeavy):0;
  if(hits||cut){hitStop=swHeavy?.06:.035;shake=Math.max(shake,swHeavy?.35:.18)}
@@ -6002,7 +6006,7 @@ function update(dt){
  nearChest=!PEACE()&&Math.hypot(P.pos.x-CH.x,P.pos.z-CH.z)<2.6;
  nearGen=-1;if(mapId==='port'&&PT&&!nearChest){for(let i=0;i<PT.gens.length;i++){const g=PT.gens[i];if(!g.on&&Math.hypot(P.pos.x-g.x,P.pos.z-g.z)<3.4){nearGen=i;break}}if(nearGen<0&&PT.craneOn&&Math.hypot(P.pos.x-PT.panel.x,P.pos.z-PT.panel.z)<3)nearGen=10}
  nearBrew=nearChest||nearGen>=0?-1:brewNear();
- if(PEACE()){npcTick(dt);trTick(dt);polTick(dt);znTick(dt);rngTick(dt);tlTick();bldTick();jobTick(dt);decTick(dt);cinTick(dt)}else nearNpc=nearHome=null;
+ if(PEACE()){crTick(dt);npcTick(dt);trTick(dt);polTick(dt);znTick(dt);rngTick(dt);tlTick();bldTick();jobTick(dt);decTick(dt);cinTick(dt)}else nearNpc=nearHome=null;
  hurtV=Math.max(0,hurtV-dt*1.4);hitT-=dt;
 }
 function effects(dt){mapEffects(dt);atmTick(dt);fireFxTick(dt);
@@ -6059,7 +6063,7 @@ function hud(){
  hudSkills();
  for(const z of zombies)dot(z.p.x,z.p.z,z.elite?'#c06bff':z.type==='spitter'?pl.spit:pl.foe,z.type==='tank'||z.elite?9:6);
  for(const a of allies)if(!a.hid)dot(a.p.x,a.p.z,pl.ally,a.kind==='demon'?9:5);
- for(const n of npcs)dot(n.x,n.z,n.st==='flee'?'#ffd84a':'#8fd0ff',4);
+ for(const n of npcs)if(!n.dead)dot(n.x,n.z,n.st==='flee'?'#ffd84a':'#8fd0ff',4);
  if(mapId==='metro'){rc.font='700 12px "Chakra Petch",sans-serif';rc.textAlign='center';rc.fillStyle='rgba(255,255,255,.85)';rc.fillText(dnClock(),R,2*R-9);rc.textAlign='start'}
  for(const c of veh)dot(c.x,c.z,'#ff9a3a',c.bus?6:4,1);for(const c of POL.cops)dot(c.x,c.z,POL.flash%.34<.17?'#ff3030':'#3a7aff',6,1);
  rc.fillStyle='#fff';rc.beginPath();rc.moveTo(R,R-12);rc.lineTo(R+8,R+8);rc.lineTo(R-8,R+8);rc.fill();
@@ -6940,10 +6944,11 @@ const npcs=[],npcG=Object.assign(new THREE.Group(),{name:'townsfolk'}),NPC_BC=[-
    head); npcInstFill copies the poses, colours and root transforms into the instance attributes each frame. One draw call for the crowd
    (two with the far level), plus its shadow. */
 const npcWhite=new THREE.MeshLambertMaterial({color:0xffffff});npcWhite.onBeforeCompile=npcObc;npcWhite.customProgramCacheKey=()=>'npcSkin';npcWhite.userData.obc=1;
-const npcIM=[],npcDM=npcDepthMat(),NPC_LOD=24;
+const npcIM=[],npcDM=npcDepthMat(),NPC_LOD=24;let npcN=0;
 function npcInstClear(){for(const im of npcIM){npcG.remove(im);im.geometry.dispose();im.dispatchEvent({type:'dispose'})}npcIM.length=0}
-function npcInstBuild(){npcInstClear();const n=Math.max(1,npcs.length);for(const lo of TOUCH?[1]:[0,2]){const im=npcIMake(lo,n,npcWhite,npcDM);im.userData.lo=lo;npcG.add(im);npcIM.push(im)}npcInstFill()}
-function npcInstFill(){if(!npcIM.length)return;for(const im of npcIM)im.count=0;const near=npcIM[0],far=npcIM[npcIM.length-1];
+/* room for a few more people than are out (refill walkers spawn before the bodies go); npcInstFill rebuilds if the crowd outgrows it */
+function npcInstBuild(){npcInstClear();const n=Math.max(1,npcs.length)+(TOUCH?6:10);for(const lo of TOUCH?[1]:[0,2]){const im=npcIMake(lo,n,npcWhite,npcDM);im.userData.lo=lo;npcG.add(im);npcIM.push(im)}npcInstFill()}
+function npcInstFill(){if(!npcIM.length)return;if(npcs.length>npcIM[0].instanceMatrix.count){npcInstBuild();return}for(const im of npcIM)im.count=0;const near=npcIM[0],far=npcIM[npcIM.length-1];
  for(const n of npcs){if(!n.g.visible||n.g.parent!==npcG)continue;const im=npcIM.length>1&&Math.abs(n.x-P.pos.x)+Math.abs(n.z-P.pos.z)<NPC_LOD?near:far,i=im.count++,A=im.geometry.attributes;
   n.g.updateMatrix();im.setMatrixAt(i,n.g.matrix);
   A.iP0.setXYZW(i,n.legL.rotation.x,n.legR.rotation.x,n.armL.rotation.x,n.armR.rotation.x);A.iP1.setXYZW(i,n.armL.rotation.z,n.armR.rotation.z,n.head.rotation.y,0);
@@ -6952,6 +6957,7 @@ function npcInstFill(){if(!npcIM.length)return;for(const im of npcIM)im.count=0;
 const NPC_SKIN=[0xf1c8a0,0xe0ac80,0xc68b5e,0x9a6a44,0x6b4429,0xfadcbc],NPC_SHIRT=[0xc84a4a,0x3b6fb5,0x3f9a5a,0xe0b030,0x8a5aa8,0xe8e8e8,0x2a2a30,0xd8782a,0x2fa3a3,0xcc6a9a,0x5a7a3a],NPC_PANTS=[0x2a3550,0x3a3a3e,0x5a4a3a,0x1e2a44,0x6a6a70,0x7a6a50],NPC_HAIR=[0x201810,0x4a3020,0x8a6a3a,0xc8a050,0x666666,0xb04a2a,0x111111];
 const NPC_HI=['Hello there!','Nice weather today!','Welcome to Metro City!','Lovely day for a walk.','Good to see a friendly face.','No weapons here, just peace.','Morning!','Stay safe out there!','Have a great day!','Hi! Enjoying the city?'];
 const NPC_TALK=['The fountain park is lovely.','The fountain on the roundabout is lovely.','I love this city. So quiet.','Traffic lights never change here.','Have you seen Metro Arms? Huge gun store.','There are no zombies in town. Thank goodness.','The skyline looks great at dusk.','Best coffee is by the plaza.','Watch out for the parked cars.','I just moved here last week.','Ever been to the docks? Scary place.','Nice outfit. Very tactical.'];
+const NPC_SUIT=[0x23262e,0x2c3446,0x3a3330],NPC_DIE=['Argh!','Ugh...','No...','Aaagh!','Why...','Oof!'];
 const NPC_FEAR=['Aaah!','Run!','Gun!','Help!','Get down!','Not again!','Somebody call the police!','Run for cover!'];
 const npcBubT={},npcHitG=new THREE.BoxGeometry(.6,1.8,.5),npcHitM=new THREE.MeshBasicMaterial({visible:false});
 function npcBub(txt){if(npcBubT[txt])return npcBubT[txt];const c=document.createElement('canvas'),x=c.getContext('2d'),f='bold 28px system-ui,Arial,sans-serif';x.font=f;const w=Math.ceil(x.measureText(txt).width)+36,h=54;c.width=w;c.height=h;x.font=f;
@@ -6961,31 +6967,40 @@ function npcSay(n,txt,dur){const b=npcBub(txt);if(!n.sp){n.sp=new THREE.Sprite(n
  n.sp.material.map=b.t;n.sp.material.needsUpdate=true;n.sp.scale.set(.34*b.a,.34,1);n.sp.visible=true;n.bt=dur;npcVox(n,txt);
  if(ST.sub&&state==='play'&&Math.hypot(n.x-P.pos.x,n.z-P.pos.z)<9)subShow(n.shop&&MSHOPS[n.shop]?MSHOPS[n.shop].n:'Local',txt,Math.min(5,Math.max(2,dur||3)))}
 function npcMake(){const g=new THREE.Group(),sk=pick(NPC_SKIN),sh=pick(NPC_SHIRT),pa=pick(NPC_PANTS),hc=pick(NPC_HAIR),sc=rand(.94,1.06),dress=Math.random()<.22,
-  R=()=>({rotation:new THREE.Euler()}),legL=R(),legR=R(),armL=R(),armR=R(),head=R(),st=Math.random(),cap=st<.28,hair=st>=.28&&st<.88,arms=Math.random(),pack=Math.random()<.25;
+  R=()=>({rotation:new THREE.Euler()}),legL=R(),legR=R(),armL=R(),armR=R(),head=R(),st=Math.random(),cap=st<.28,hair=st>=.28&&st<.88,arms0=Math.random(),rich=Math.random()<BALANCE.metro.crime.richP,pack=rich&&Math.random()<.5,suit=rich&&!pack&&!dress,arms=suit?1:arms0;
  const fl=(dress?1:0)|(cap?2:0)|(hair?4:0)|(hair&&(st>.6||dress)?8:0)|(pack?16:0)|(arms<.35?96:arms<.6?64:0),C=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b]},pk=C(pick(NPC_PANTS));
- const col=new Float32Array([...C(sk),fl,...C(sh),pk[0],...C(pa),pk[1],...C(hc),pk[2],...C(pick(NPC_SHIRT)),0]);
- g.scale.set(sc*rand(.92,1.08),sc,sc);npcG.add(g);
+ const sui=suit?pick(NPC_SUIT):0,col=new Float32Array([...C(sk),fl,...C(suit?sui:sh),pk[0],...C(suit?sui:pa),pk[1],...C(hc),pk[2],...C(pick(NPC_SHIRT)),0]);
+ g.scale.set(sc*rand(.92,1.08),sc,sc);g.rotation.order='YXZ';npcG.add(g);
  const hm=new THREE.Mesh(npcHitG,npcHitM);hm.position.y=.9;g.add(hm);
- const n={g,hm,legL,legR,armL,armR,head,col,x:0,z:0,y:0,yaw:rand(0,6.28),sp:null,bt:0,bi:0,bj:0,ci:0,dir:1,tx:0,tz:0,st:'walk',t:0,ph:rand(0,6.28),amp:.7,spd:rand(1.15,1.6),cool:rand(2,10),stuck:0,lx:0,lz:0,sx:0,sz:0};hm.userData.npc=n;return n}
+ const n={g,hm,legL,legR,armL,armR,head,col,x:0,z:0,y:0,yaw:rand(0,6.28),sp:null,bt:0,bi:0,bj:0,ci:0,dir:1,tx:0,tz:0,st:'walk',t:0,ph:rand(0,6.28),amp:.7,spd:rand(1.15,1.6),cool:rand(2,10),stuck:0,lx:0,lz:0,sx:0,sz:0,hp:BALANCE.metro.crime.hp,rich,dead:false,dt:0};hm.userData.npc=n;return n}
 function npcCorner(n){n.tx=NPC_BC[n.bi]+NPC_CR[n.ci][0]*NPC_O;n.tz=NPC_BC[n.bj]+NPC_CR[n.ci][1]*NPC_O}
 function npcSnap(n){n.bi=clamp(Math.round((n.x+80)/32),0,5);n.bj=clamp(Math.round((n.z+80)/32),0,5);let best=9e9;for(let c=0;c<4;c++){const d=Math.hypot(n.x-NPC_BC[n.bi]-NPC_CR[c][0]*NPC_O,n.z-NPC_BC[n.bj]-NPC_CR[c][1]*NPC_O);if(d<best){best=d;n.ci=c}}npcCorner(n)}
 function npcNext(n){if(Math.random()<.32&&!trBusy(n.x,n.z)){const[sx,sz]=NPC_CR[n.ci],o=[];if(n.bi+sx>=0&&n.bi+sx<=5)o.push(0);if(n.bj+sz>=0&&n.bj+sz<=5)o.push(1);
   if(o.length){const k=pick(o);if(k===0){n.bi+=sx;n.ci=NPC_CR.findIndex(c=>c[0]===-sx&&c[1]===sz)}else{n.bj+=sz;n.ci=NPC_CR.findIndex(c=>c[0]===sx&&c[1]===-sz)}npcCorner(n);return}}
  n.ci=(n.ci+n.dir+4)%4;npcCorner(n)}
 function npcClear(){npcInstClear();for(const n of npcs){npcG.remove(n.g);if(n.sp)n.sp.material.dispose()}npcs.length=0;nearNpc=null;if(npcG.parent)npcG.parent.remove(npcG)}
+/* put a new walker somewhere on the pavement loop, at least minD from the player (and out of sight with hide); false if that spot failed */
+function npcPlace(n,minD,hide){n.bi=Math.random()*6|0;n.bj=Math.random()*6|0;n.ci=Math.random()*4|0;n.dir=Math.random()<.5?-1:1;
+ const c2=(n.ci+n.dir+4)%4,f=Math.random(),ax=NPC_BC[n.bi]+NPC_CR[n.ci][0]*NPC_O,az=NPC_BC[n.bj]+NPC_CR[n.ci][1]*NPC_O,bx=NPC_BC[n.bi]+NPC_CR[c2][0]*NPC_O,bz=NPC_BC[n.bj]+NPC_CR[c2][1]*NPC_O;
+ n.x=ax+(bx-ax)*f;n.z=az+(bz-az)*f;if(Math.hypot(n.x-P.pos.x,n.z-P.pos.z)<minD)return false;if(hide&&onScreen(n.x,1,n.z,1.3)&&polLOS(P.pos.x,P.pos.z,n.x,n.z))return false;
+ n.ci=c2;npcCorner(n);n.yaw=Math.atan2(n.tx-n.x,n.tz-n.z);n.g.position.set(n.x,0,n.z);n.g.rotation.y=n.yaw;n.lx=n.x;n.lz=n.z;return true}
 function npcSpawn(){npcClear();scene.add(npcG);const N=Math.round((TOUCH?22:38)*QCROWD());let guard=0;
- while(npcs.length<N&&guard++<400){const n=npcMake();n.bi=Math.random()*6|0;n.bj=Math.random()*6|0;n.ci=Math.random()*4|0;n.dir=Math.random()<.5?-1:1;
-  const c2=(n.ci+n.dir+4)%4,f=Math.random(),ax=NPC_BC[n.bi]+NPC_CR[n.ci][0]*NPC_O,az=NPC_BC[n.bj]+NPC_CR[n.ci][1]*NPC_O,bx=NPC_BC[n.bi]+NPC_CR[c2][0]*NPC_O,bz=NPC_BC[n.bj]+NPC_CR[c2][1]*NPC_O;
-  n.x=ax+(bx-ax)*f;n.z=az+(bz-az)*f;if(Math.hypot(n.x-P.pos.x,n.z-P.pos.z)<10){npcG.remove(n.g);continue}n.ci=c2;npcCorner(n);n.yaw=Math.atan2(n.tx-n.x,n.tz-n.z);n.g.position.set(n.x,0,n.z);n.g.rotation.y=n.yaw;n.lx=n.x;n.lz=n.z;npcs.push(n)}
+ while(npcs.length<N&&guard++<400){const n=npcMake();if(!npcPlace(n,10,false)){npcG.remove(n.g);continue}npcs.push(n)}
+ npcN=npcs.length;
  for(const o of INT){const n=npcMake();n.stay=true;n.x=n.lx=o.x;n.z=n.lz=o.z;n.y=o.y!=null?o.y:.15;n.yaw=o.yaw;n.st='idle';n.t=1e9;n.lines=o.lines;n.hi=o.hi;n.shop=MSHOPS[o.kind]?o.kind:null;n.g.position.set(o.x,n.y,o.z);n.g.rotation.y=o.yaw;npcs.push(n)}
  npcInstBuild()}
-function npcScare(x,z,R){if(!PEACE())return;for(const n of npcs){const d=Math.hypot(n.x-x,n.z-z);if(d>R)continue;if(n.stay){if(n.bt<=0)npcSay(n,pick(['Eek!','Hey! Not in here!','Please, no shooting!']),2.2);continue}const was=n.st==='flee';n.st='flee';n.t=5+Math.random()*3;n.stuck=0;n.lx=n.x;n.lz=n.z;n.sx=n.x-x;n.sz=n.z-z;const l=Math.hypot(n.sx,n.sz)||1;n.sx/=l;n.sz/=l;if(!was&&(n.bt<=0||Math.random()<.5))npcSay(n,pick(NPC_FEAR),2.2)}}
+function npcScare(x,z,R,see){if(!PEACE())return;for(const n of npcs){if(n.dead)continue;const d=Math.hypot(n.x-x,n.z-z);if(d>R||see&&!see(n))continue;if(n.stay){if(n.bt<=0)npcSay(n,pick(['Eek!','Hey! Not in here!','Please, no shooting!']),2.2);continue}const was=n.st==='flee';n.st='flee';n.t=5+Math.random()*3;n.stuck=0;n.lx=n.x;n.lz=n.z;n.sx=n.x-x;n.sz=n.z-z;const l=Math.hypot(n.sx,n.sz)||1;n.sx/=l;n.sz/=l;if(!was&&(n.bt<=0||Math.random()<.5))npcSay(n,pick(NPC_FEAR),2.2)}}
 function npcHit(n,pt){if(!ZN.on)polHeat(14,'You shot at a person',1);if(n.stay){npcSay(n,pick(['Hey! Watch it!','Ow! Why?!']),2.2);return}npcScare(pt.x,pt.z,14);n.st='flee';n.t=7;npcSay(n,pick(['Ow!','I am hit!','Why?!','Stop shooting!']),2.4)}
+/* street crime: damage a person; true if they died. Shopkeepers and indoor staff (n.stay), the dead, and anyone outside Metro City's
+   peace or during Zombie Night only get the old reaction (npcHit). */
+function npcDamage(n,dmg,pt,head){if(!n||n.dead)return false;if(n.stay||!PEACE()||ZN.on){npcHit(n,pt);return false}
+ n.hp-=dmg;if(n.hp>0){npcHit(n,pt);return false}n.hp=0;npcKill(n,pt);return true}
+function npcKill(n,pt){if(n.dead)return;n.dead=true;n.st='dead';n.dt=0;n.hp=0;npcSay(n,pick(NPC_DIE),1.4);if(n.sp)n.sp.visible=false;if(nearNpc===n)nearNpc=null;crKilled(n,pt||{x:P.pos.x,z:P.pos.z})}
 function npcTalk(){const n=nearNpc;if(!n||n.st==='flee')return;if(n.shop){shopOpen(n.shop,n);return}n.st='talk';n.t=3.4;n.cool=30;npcSay(n,pick(n.lines||NPC_TALK),3.4)}
 const npcAng=a=>{a%=6.2832;return a>3.1416?a-6.2832:a<-3.1416?a+6.2832:a};
 function npcTick(dt0){if(inVoid||!npcs.length)return;let near=null,nd=3.2;
  for(let i=0;i<npcs.length;i++){const n=npcs[i],px=P.pos.x-n.x,pz=P.pos.z-n.z,pd=Math.hypot(px,pz)+(Math.abs(P.pos.y-n.y)>1.6?40:0);
-  if(pd>170){n.g.visible=false;continue}n.g.visible=true;
+  if(pd>170){n.g.visible=false;continue}n.g.visible=true;if(n.dead)continue;
   n.lod=(n.lod||0)+dt0;if(pd>LOD.near&&n.st!=='flee'&&(LOD.f+i)%LOD.k)continue;const dt=Math.min(n.lod,.25);n.lod=0;
   n.cool-=dt;
   if(n.bt>0){n.bt-=dt;if(n.bt<=0&&n.sp)n.sp.visible=false}
@@ -7002,7 +7017,7 @@ function npcTick(dt0){if(inVoid||!npcs.length)return;let near=null,nd=3.2;
   if(mv>0){let dx=n.sx,dz=n.sz;if(n.st==='flee'){const w=Math.sin(T*2.5+i*1.7)*.35,c=Math.cos(w),s2=Math.sin(w);dx=n.sx*c-n.sz*s2;dz=n.sx*s2+n.sz*c;face=Math.atan2(dx,dz)}n.x+=dx*mv*dt;n.z+=dz*mv*dt}
   /* keep apart from the player and other townsfolk */
   if(pd<1){const k=(1-pd)/(pd||1)*.5;n.x-=px*k;n.z-=pz*k}
-  for(let j=i+1;j<npcs.length;j++){const m=npcs[j],dx=n.x-m.x,dz=n.z-m.z,d2=dx*dx+dz*dz;if(d2<.45&&d2>1e-6){const d=Math.sqrt(d2),k=(.67-d)*.5/d;n.x+=dx*k;n.z+=dz*k;m.x-=dx*k;m.z-=dz*k}}
+  for(let j=i+1;j<npcs.length;j++){const m=npcs[j];if(m.dead)continue;const dx=n.x-m.x,dz=n.z-m.z,d2=dx*dx+dz*dz;if(d2<.45&&d2>1e-6){const d=Math.sqrt(d2),k=(.67-d)*.5/d;n.x+=dx*k;n.z+=dz*k;m.x-=dx*k;m.z-=dz*k}}
   npcTmp.x=n.x;npcTmp.z=n.z;collide(npcTmp,.32,n.y,.2);n.x=npcTmp.x;n.z=npcTmp.z;
   n.y+=(groundAt(n.x,n.z,.25,n.stay?n.y:0)-n.y)*Math.min(1,dt*14);
   /* stuck? pick another way */
@@ -7247,7 +7262,7 @@ function carStep(dt){const f=CAR.iz,s=CAR.ix,sp=CAR.v;
  for(const off of[-1.45,0,1.45]){const q={x:nx+fx*off,z:nz+fz*off,y:.15},ox=q.x,oz=q.z;collide(q,.95,.15,.32);{const ax=q.x,az=q.z;trSolid(q,.95,false);if(Math.abs(CAR.v)>3&&Math.hypot(q.x-ax,q.z-az)>.02)polHeat(10,'You crashed into a car',1.4)}polCarPush(q);const dx=q.x-ox,dz=q.z-oz;if(dx*dx+dz*dz>1e-6){nx+=dx;nz+=dz;hit+=Math.hypot(dx,dz)}}
  CAR.x=nx;CAR.z=nz;
  if(hit>.02*Math.max(1,Math.abs(CAR.v)*dt*8)&&Math.abs(CAR.v)>2.5){CAR.hit+=dt;if(T-CAR.hs>.35){CAR.hs=T;tone(110,45,.16,.14,'sawtooth');shake=Math.max(shake,Math.min(.6,Math.abs(CAR.v)*.025))}CAR.v*=Math.max(0,1-dt*5)}
- if(Math.abs(CAR.v)>3)for(const n of npcs){if(n.stay)continue;const dx=n.x-CAR.x,dz=n.z-CAR.z,d=Math.hypot(dx,dz);if(d<1.7+Math.abs(CAR.v)*.04){if(Math.abs(CAR.v)>5&&d<2.1&&T-(n.hitT||0)>2.5){n.hitT=T;npcHit(n,{x:CAR.x,z:CAR.z});polHeat(22,'You hit a pedestrian',.5)}const k=(2.1-d)/(d||1);n.x+=dx*k*.8;n.z+=dz*k*.8;if(T-(n.hornT||0)>4){n.hornT=T;npcSay(n,pick(['Hey! Watch it!','Slow down!','Whoa!']),1.8)}}}
+ if(Math.abs(CAR.v)>3)for(const n of npcs){if(n.stay||n.dead)continue;const dx=n.x-CAR.x,dz=n.z-CAR.z,d=Math.hypot(dx,dz);if(d<1.7+Math.abs(CAR.v)*.04){if(Math.abs(CAR.v)>BALANCE.metro.crime.carKill&&d<2.1&&!ZN.on){npcDamage(n,1e9,{x:CAR.x,z:CAR.z},false);shake=Math.max(shake,.3);continue}if(Math.abs(CAR.v)>5&&d<2.1&&T-(n.hitT||0)>2.5){n.hitT=T;npcHit(n,{x:CAR.x,z:CAR.z});polHeat(22,'You hit a pedestrian',.5)}const k=(2.1-d)/(d||1);n.x+=dx*k*.8;n.z+=dz*k*.8;if(T-(n.hornT||0)>4){n.hornT=T;npcSay(n,pick(['Hey! Watch it!','Slow down!','Whoa!']),1.8)}}}
  if(ZN.on)znCarHit();CAR.g.position.set(CAR.x,.15,CAR.z);CAR.g.rotation.y=CAR.yaw;CAR.g.rotation.z=-turn*Math.min(1,Math.abs(CAR.v)/20)*.12;
  polLight();CAR.light.intensity=DN.nt*1.6;
  P.pos.set(CAR.x,.15,CAR.z);P.yaw=CAR.yaw;P.vel.set(0,0,0);P.vy=0;P.onGround=true}
@@ -7473,7 +7488,7 @@ function trTick(dt){if(inVoid||!veh.length)return;const n=veh.length,ox=TRO.x,oz
   trPos(c,c.s);c.x=_tp[0];c.z=_tp[1];trPos(c,c.s+2.5);c.yaw+=npcAng(Math.atan2(_tp[0]-c.x,_tp[1]-c.z)-c.yaw)*Math.min(1,dt*9);
   _trP.set(c.x,0,c.z);_trQ.setFromAxisAngle(_trY,c.yaw);_trS.setScalar(c.sc);_trM.compose(_trP,_trQ,_trS);const S=c.S,i=c.idx;
   S.body.setMatrixAt(i,_trM);S.glass.setMatrixAt(i,_trM);S.wheel.setMatrixAt(i,_trM);S.head.setMatrixAt(i,_trM);S.tail.setMatrixAt(i,_trM);S.tail.setColorAt(i,c.brake?TRBR:TRDIM)}
- trSolid(P.pos,.45,true);for(const q of npcs)if(!q.stay)trSolid(q,.4,false);
+ trSolid(P.pos,.45,true);for(const q of npcs)if(!q.stay&&!q.dead)trSolid(q,.4,false);
  for(const S of trSets){if(!S.list.length)continue;for(const k of['body','glass','wheel','head','tail'])S[k].instanceMatrix.needsUpdate=true;S.tail.instanceColor.needsUpdate=true}}
 /* vehicles are solid: anyone overlapping a car or bus body is pushed out along the shallowest side, and the vehicle stops dead */
 function trSolid(o,rad,isP){for(const c of veh){const hl=c.hl*c.sc+rad,hw=(c.bus?1.3:1)*c.sc+rad,dx=o.x-c.x,dz=o.z-c.z;if(dx*dx+dz*dz>(hl+hw)*(hl+hw))continue;
@@ -7532,7 +7547,7 @@ function polCop(c,dt){const px=P.pos.x,pz=P.pos.z,d=Math.hypot(px-c.x,pz-c.z),le
  c.x=nx;c.z=nz;
  if(ram>.02&&CAR.on){CAR.v*=Math.max(0,1-dt*2.4);c.v*=Math.max(0,1-dt*1.2);if(T-POL.ramT>.45){POL.ramT=T;tone(120,48,.16,.14,'sawtooth');shake=Math.max(shake,.35)}}
  if(hit>.02&&Math.abs(c.v)>1){c.v*=Math.max(0,1-dt*5);c.hitT+=dt;if(c.hitT>.9){c.sk=3;c.rev=.8;c.hitT=0}}else c.hitT=Math.max(0,c.hitT-dt);
- if(sp>2)for(const n of npcs){if(n.stay)continue;const ex=n.x-c.x,ez=n.z-c.z,e=Math.hypot(ex,ez);if(e<2.1){const k=(2.4-e)/(e||1);n.x+=ex*k;n.z+=ez*k;if(n.st!=='flee')npcScare(c.x,c.z,6)}}
+ if(sp>2)for(const n of npcs){if(n.stay||n.dead)continue;const ex=n.x-c.x,ez=n.z-c.z,e=Math.hypot(ex,ez);if(e<2.1){const k=(2.4-e)/(e||1);n.x+=ex*k;n.z+=ez*k;if(n.st!=='flee')npcScare(c.x,c.z,6)}}
  c.g.position.set(c.x,.15,c.z);c.g.rotation.y=c.yaw;c.g.rotation.z=-err*Math.min(1,sp/20)*.07}
 function polBusted(){const fine=Math.min(coins,POL.stars*BALANCE.metro.police.perStar+BALANCE.metro.police.flat),stars=POL.stars;coins-=fine;LSput('duskMetroCoins',coins);POL.busted++;LSput('duskBusted',POL.busted);
  if(CAR.on)carExit();if(JOB.cur){jobEnd();JOB.streak=0}polReset();const st=MAPS.metro.start||[0,14];P.pos.set(st[0],.15,st[1]);P.vel.set(0,0,0);P.vy=0;P.onGround=true;P.yaw=MAPS.metro.yaw||0;
@@ -7543,6 +7558,68 @@ const polClear=polReset;
 function polHud(){const el=$('wantHud');if(!el)return;const s=POL.stars,b=POL.bust>.15?Math.min(1,POL.bust/2.2):0,k=s+'|'+(b*25|0)+'|'+(POL.cooling?1:0);if(el._k===k)return;el._k=k;el.classList.toggle('on',s>0);if(s<=0){el.innerHTML='';return}
  let h='<div class="ws">';for(let i=0;i<5;i++)h+='<i class="'+(i<s?'f':'')+'">★</i>';h+='</div>';
  h+=b>0?'<div class="wl w2">STOP · YOU ARE BEING ARRESTED</div><div class="wb"><b style="width:'+(b*100)+'%"></b></div>':'<div class="wl">'+(POL.cooling?'LOSING THEM…':'POLICE ARE CHASING YOU')+'</div>';el.innerHTML=h}
+/* ---------- Street crime (Metro City): killing townsfolk, bodies and crowd refill ----------
+   A dead walker stays in the instanced crowd: the fall and the lying pose are a root pitch of n.g (rotation order YXZ, set in
+   npcMake) plus fixed limb offsets, so a body costs no draw call. It falls for fallT s, lies, sinks into the pavement over the last
+   sinkT s of bodyT and is then removed from npcs. Each death queues a refill walker that spawns out of sight, refillMin m or more away. */
+const CR={ref:[]},
+ /* the lying pose (look notes 1.1): legL, legR, armL swing, armR swing, armL spread, armR spread; lift is the chest half-depth */
+ CR_POSE={leg:[.2,-.15],arm:[-.25,.3],spread:[-.55,.75],lift:.13,over:1.04,overK:.85,sink:.6};
+const crB=()=>BALANCE.metro.crime;
+/* the coin pile a dead person drops (Task 4) */
+function crDrop(x,z,amt){}
+function crKilled(n,pt){const C=crB(),sx=pt?pt.x:P.pos.x,sz=pt?pt.z:P.pos.z;
+ /* fall away from the shot: on the back (70%) the body faces the shooter and tips backwards; face down it faces away and tips forward */
+ const down=n.fd!=null?n.fd:Math.random()<.3;n.fd=null;let yaw=Math.atan2(sx-n.x,sz-n.z);if(!isFinite(yaw)||Math.hypot(sx-n.x,sz-n.z)<.05)yaw=n.yaw+rand(-.5,.5);if(down)yaw+=Math.PI;
+ n.yaw=yaw;n.dp={pitch:down?Math.PI/2:-Math.PI/2,roll:rand(-.12,.12),y0:n.y,
+  a:[n.legL.rotation.x,n.legR.rotation.x,n.armL.rotation.x,n.armR.rotation.x,n.armL.rotation.z,n.armR.rotation.z,n.head.rotation.y],
+  b:[CR_POSE.leg[0],CR_POSE.leg[1],CR_POSE.arm[0],CR_POSE.arm[1],CR_POSE.spread[0],CR_POSE.spread[1],rand(-.5,.5)]};
+ crPose(n);
+ polHeat(C.heatKill,'You killed a person',0);
+ /* witnesses: anyone within 25 m who can see it panics */
+ npcScare(n.x,n.z,25,m=>m!==n&&(m.stay||polLOS(m.x,m.z,n.x,n.z)));
+ CR.ref.push(C.refill);
+ const L=n.rich?C.rich:C.loot;crDrop(n.x,n.z,Math.round(rand(L[0],L[1])))}
+/* the body's root and limbs at its time since death n.dt */
+function crPose(n){const C=crB(),d=n.dp,P0=CR_POSE,k=Math.min(1,n.dt/C.fallT),s=u=>u*u*(3-2*u),
+  f=k<P0.overK?P0.over*s(k/P0.overK):P0.over-(P0.over-1)*(k-P0.overK)/(1-P0.overK),l=s(k),sc=n.g.scale.y;
+ let y=d.y0+P0.lift*sc*k;const st=C.bodyT-C.sinkT;if(n.dt>st)y-=P0.sink*Math.min(1,(n.dt-st)/C.sinkT);
+ n.g.rotation.set(d.pitch*f,n.yaw,d.roll*l);n.g.position.set(n.x,y,n.z);
+ const a=d.a,b=d.b,L=[n.legL.rotation,'x',n.legR.rotation,'x',n.armL.rotation,'x',n.armR.rotation,'x',n.armL.rotation,'z',n.armR.rotation,'z',n.head.rotation,'y'];
+ for(let i=0;i<7;i++)L[i*2][L[i*2+1]]=a[i]+(b[i]-a[i])*l}
+/* a refill walker: out of sight and at least refillMin m from the player, only while the crowd is short */
+function crRefill(){if(!npcN||!npcG.parent)return true;let alive=0;for(const n of npcs)if(!n.stay&&!n.dead)alive++;if(alive>=npcN)return true;
+ const n=npcMake();for(let k=0;k<30;k++)if(npcPlace(n,crB().refillMin,true)){npcs.push(n);return true}
+ npcG.remove(n.g);return false}
+function crTick(dt){if(mapId!=='metro')return;const C=crB();
+ for(let i=npcs.length-1;i>=0;i--){const n=npcs[i];if(!n.dead)continue;n.dt+=dt;
+  if(n.dt>=C.bodyT){crFree(n);npcs.splice(i,1);continue}
+  if(n.dt<C.fallT||!n.lay||n.dt>C.bodyT-C.sinkT){crPose(n);n.lay=n.dt>=C.fallT}}
+ for(let i=CR.ref.length-1;i>=0;i--)if((CR.ref[i]-=dt)<=0){if(crRefill())CR.ref.splice(i,1);else CR.ref[i]=.5}}
+function crFree(n){npcG.remove(n.g);if(n.sp){n.sp.material.dispose();n.sp=null}if(nearNpc===n)nearNpc=null}
+/* bodies and pending refills go (clearWorld, Zombie Night) */
+function crClear(){for(let i=npcs.length-1;i>=0;i--)if(npcs[i].dead){crFree(npcs[i]);npcs.splice(i,1)}CR.ref.length=0;if(npcIM.length)npcInstFill()}
+window.__duskCrime={
+ state:()=>{let alive=0,dead=0,crowd=0,old=0,young=1e9;for(const n of npcs){if(n.dead){dead++;old=Math.max(old,n.dt);young=Math.min(young,n.dt)}else{alive++;if(!n.stay)crowd++}}
+  return{alive,dead,crowd,stars:POL.stars,heat:POL.heat,coins,t:+T.toFixed(1),game:state,n:npcs.length,cap:npcIM.length?npcIM[0].instanceMatrix.count:0,refills:CR.ref.length,bodyT:crB().bodyT,old:+old.toFixed(2),young:dead?+young.toFixed(2):0}},
+ npcs:()=>npcs.map((n,i)=>({i,hp:n.hp,dead:!!n.dead,stay:!!n.stay,rich:!!n.rich,st:n.st,x:+n.x.toFixed(2),z:+n.z.toFixed(2)})),
+ /* a bullet hit on person i: head doubles the damage as the bullet path does */
+ hit:(i,dmg,head)=>{const n=npcs[i];if(!n)return null;return npcDamage(n,dmg*(head?crB().hsMul:1),{x:P.pos.x,y:n.y+(head?1.6:1),z:P.pos.z},!!head)},
+ /* kill person i; pose 'back' or 'down' forces the way the body falls */
+ kill:(i,pose)=>{const n=npcs[i];if(!n)return null;if(pose)n.fd=pose==='down';const r=npcDamage(n,1e9,{x:P.pos.x,z:P.pos.z},false);n.fd=null;return r},
+ /* the player stands d m from person i along their pavement, looking at them; they stand still */
+ near:(i,d)=>{const n=npcs[i];if(!n)return null;if(!n.dead){n.st='idle';n.t=1e9;n.cool=1e9}let ux=n.sx,uz=n.sz;const l=Math.hypot(ux,uz);if(l<.1){ux=0;uz=1}else{ux/=l;uz/=l}
+  P.pos.set(n.x+ux*d,P.pos.y,n.z+uz*d);P.yaw=Math.atan2(ux,uz);P.pitch=-.3;P.vel.set(0,0,0);return[+P.pos.x.toFixed(2),+P.pos.z.toFixed(2)]},
+ /* a row of k living walkers d m in front of the player, standing still and facing the player; returns their indices */
+ row:(k,d)=>{const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw),o=[];for(let i=0;i<npcs.length&&o.length<k;i++){const n=npcs[i];if(n.stay||n.dead)continue;const q=(o.length-(k-1)/2)*.9;
+  n.x=n.lx=P.pos.x+fx*d+rx*q;n.z=n.lz=P.pos.z+fz*d+rz*q;n.st='idle';n.t=1e9;n.cool=1e9;n.yaw=Math.atan2(-fx,-fz);o.push(i)}return o},
+ /* which way the front of person i points (y of the unit front: 1 face up, -1 face down) and the lying height */
+ pose:i=>{const n=npcs[i];if(!n)return null;const f=new V3(0,0,1).applyEuler(n.g.rotation);return{up:+f.y.toFixed(3),y:+(n.g.position.y-(n.dp?n.dp.y0:n.y)).toFixed(3),spread:[+n.armL.rotation.z.toFixed(2),+n.armR.rotation.z.toFixed(2)]}},
+ heat:v=>{if(v!=null){POL.heat=v;polStars()}return POL.heat},
+ /* move body and refill clocks s seconds on (the desktop test browser runs at a few frames a second) */
+ skip:s=>{for(const n of npcs)if(n.dead)n.dt+=s;for(let i=0;i<CR.ref.length;i++)CR.ref[i]-=s;return s},
+ refillNow:()=>{let k=0;for(let i=CR.ref.length-1;i>=0;i--)if(crRefill()){CR.ref.splice(i,1);k++}return k},
+ draws:()=>renderer.info.render.calls};
 /* Metro City nights: street lamps light the ground around them (a few real lights follow the lamps nearest to you, every lamp gets a soft pool of light on the road), the roads are wet on most nights and reflect the lamps as long streaks, and building windows go dark one by one as the night goes on. */
 var NL={lights:[],pool:null,strk:null,P:null,tx:null,t:0,wet:0,wetT:1,on:false,first:true},_nlc=null,_nlo=null,_nli=[];
 function nlWet(w){if(!MC||!MC.asph)return;for(const m of[MC.asph,MC.pave]){if(!m)continue;if(m.isMeshPhongMaterial){m.shininess=8+52*w;m.specular.setScalar(.083+.3*w)}m.color.setScalar(1-.25*w)}}
@@ -7627,7 +7704,7 @@ function znPick(){let r=Math.random()*100;for(const[k,w]of ZN_TYPES)if((r-=w)<0)
 function znClear(){for(const z of zombies){scene.remove(z.g);disposeZ(z)}zombies.length=0}
 function znReset(){if(ZN.on)znClear();ZN.on=ZN.arm=ZN.pend=false;ZN.lh=typeof DN!=='undefined'?DN.h:10;ZN.miss=1;ZN.best=Math.max(0,Math.floor(+LSget('duskZNights',0))||0);document.body.classList.remove('znight')}
 function znSiren(v){for(let i=0;i<3;i++){tone(520,980,.6,.09*v,'sawtooth',i*1.2);tone(980,520,.6,.09*v,'sawtooth',i*1.2+.6)}}
-function znStart(){ZN.on=ZN.arm=true;ZN.pend=false;ZN.k0=kills;ZN.spT=1.5;ZN.scT=0;
+function znStart(){crClear();ZN.on=ZN.arm=true;ZN.pend=false;ZN.k0=kills;ZN.spT=1.5;ZN.scT=0;
  if(!inv.includes('pistol'))inv.unshift('pistol');if(!inv.includes('shotgun'))inv.push('shotgun');lv.pistol=lv.pistol||1;lv.shotgun=lv.shotgun||1;ammoOf.pistol=W.pistol.mag;resOf.pistol=W.pistol.mag*6;ammoOf.shotgun=W.shotgun.mag;resOf.shotgun=W.shotgun.mag*5;gunLoad();for(const id of GOWN)znGive(id);
  document.body.classList.remove('unarmed');document.body.classList.add('znight');lastHud='';znSiren(1);shake=Math.max(shake,.3);
  msg('🧟 ZOMBIE NIGHT','The police handed out a pistol and a shotgun'+(GOWN.size?' · your guns are reloaded':'')+' · '+(TOUCH?'tap to switch':'number keys to switch')+' · survive until 05:00',5)}
@@ -7648,7 +7725,7 @@ function znTick(dt){if(mapId!=='metro'||inVoid||state!=='play')return;const h=DN
  if(cross(5)){znEnd(true);return}
  const e=(h-22+24)%24,cap=(TOUCH?8:16)+Math.floor(Math.min(7,e)*(TOUCH?.6:1.5));
  if((ZN.spT-=dt)<=0){ZN.spT=(TOUCH?2.4:1.5)*DIR.rate();if(zombies.length<cap*DIR.cap()&&!DIR.hold())spawnZombie(znPick())}
- if((ZN.scT-=dt)<=0){ZN.scT=.8;for(const z of zombies){if(z.rise>0)continue;for(const n of npcs){if(n.stay||n.st==='flee')continue;if(Math.hypot(n.x-z.p.x,n.z-z.p.z)<16){n.st='flee';n.t=6+Math.random()*3;n.stuck=0;n.lx=n.x;n.lz=n.z;const sx=n.x-z.p.x,sz=n.z-z.p.z,q=Math.hypot(sx,sz)||1;n.sx=sx/q;n.sz=sz/q;if(n.bt<=0||Math.random()<.3)npcSay(n,pick(['Zombies! Run!','Get inside!','Help!','They are everywhere!']),2.2)}}}}}
+ if((ZN.scT-=dt)<=0){ZN.scT=.8;for(const z of zombies){if(z.rise>0)continue;for(const n of npcs){if(n.stay||n.dead||n.st==='flee')continue;if(Math.hypot(n.x-z.p.x,n.z-z.p.z)<16){n.st='flee';n.t=6+Math.random()*3;n.stuck=0;n.lx=n.x;n.lz=n.z;const sx=n.x-z.p.x,sz=n.z-z.p.z,q=Math.hypot(sx,sz)||1;n.sx=sx/q;n.sz=sz/q;if(n.bt<=0||Math.random()<.3)npcSay(n,pick(['Zombies! Run!','Get inside!','Help!','They are everywhere!']),2.2)}}}}}
 function polTick(dt){if(mapId!=='metro'||inVoid)return;const cops=POL.cops,want=Math.min(POL.stars,TOUCH?3:5);POL.flash+=dt;
  if(POLM){const on=(POL.flash%.34)<.17;POLM.red.color.setHex(on?0xff2a2a:0x4a0c0c);POLM.blue.color.setHex(on?0x0c1a4a:0x2a6aff)}
  let minD=1e9,chase=0;for(const c of cops)if(c.mode==='chase'){chase++;const d=Math.hypot(c.x-P.pos.x,c.z-P.pos.z);if(d<minD)minD=d;if(d<42||(c.los&&d<70))POL.seen=T}
@@ -7665,7 +7742,7 @@ function polTick(dt){if(mapId!=='metro'||inVoid)return;const cops=POL.cops,want=
   POL.sirT-=dt;if(POL.sirT<=0&&near<1e8){POL.sirT=.42;POL.hi=!POL.hi;const v=.06*Math.max(0,1-near/110);if(v>.006)tone(POL.hi?980:720,POL.hi?720:980,.4,v,'triangle',0,2600)}}
  else POL.bust=0;
  polHud()}
-function clearWorld(){npcClear();trClear();polClear();drnHide();clearClass();if(inVoid||stashZ.length)voidCleanup();for(const s of sinkV){scene.remove(s.z.g);disposeZ(s.z)}sinkV.length=0;killDragon();ultT=0;for(const r of rifts)killRift(r);rifts.length=0;zombies.forEach(disposeZ);corpses.forEach(c=>disposeZ(c.z));for(const l of[zombies,corpses,orbs,pickups,coinFx,rockets,grens,rings,bhs,bhP,voidW,slashFx,slices,riftP]){for(const o of l)scene.remove(o.g||o.m||o);l.length=0}}
+function clearWorld(){crClear();npcClear();trClear();polClear();drnHide();clearClass();if(inVoid||stashZ.length)voidCleanup();for(const s of sinkV){scene.remove(s.z.g);disposeZ(s.z)}sinkV.length=0;killDragon();ultT=0;for(const r of rifts)killRift(r);rifts.length=0;zombies.forEach(disposeZ);corpses.forEach(c=>disposeZ(c.z));for(const l of[zombies,corpses,orbs,pickups,coinFx,rockets,grens,rings,bhs,bhP,voidW,slashFx,slices,riftP]){for(const o of l)scene.remove(o.g||o.m||o);l.length=0}}
 function reset(){BRW.speed=BRW.iron=BRW.fury=BRW.rev=BRW.rb=0;fireReset();disposeWorld();clearWorld();resetRogue();if(mapDamaged)buildMap(mapId);clearHoles();spawnProps(mapId);landD=leanR=swX=swY=lastYaw=lastPitch=0;Object.assign(P,{rec:0,hp:100,vy:0,yaw:0,pitch:0,onGround:true});adsHeld=adsTog=sprintTog=slideQ=false;slideT=slideCD=adsB=spB=slideB=0;eyeH=EYE;{const st=MAPS[mapId].start;P.pos.set(st?st[0]:0,0,st?st[1]:0);P.yaw=MAPS[mapId].yaw||0;if(mapId==='port')portReset()}P.vel.set(0,0,0);
  score=kills=wave=coins=coinTotal=0;toSpawn=[];reloading=0;heat=0;hurtV=0;waveBreak=2.5;lastHud='';lidT=0;
  document.body.classList.remove('unarmed','shopOn');BAG={};READ.clear();mSpd.t=0;mSpd.k=1;$('bUp').textContent='UP-\nGRADE';inv=['pistol'];lv={pistol:1};ammoOf={pistol:12};resOf={pistol:36};noAmmoT=-9;skCD=[0,0,0,0,0,0,0,0,0,0];skKey=['','','','','','','','','',''];ultT=0;bhCharges=0;killDragon();nearBH=0;healT=rageT=0;prevW=null;if(G)gunCam.remove(G.g);G=null;cur='pistol';equip('pistol');

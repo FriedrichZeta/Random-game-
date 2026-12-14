@@ -4,6 +4,9 @@ function meleeHit(d){if(!d||!d.melee)return;const fx=-Math.sin(P.yaw),fz=-Math.c
  for(const z of zombies.slice()){if(z.rise>0)continue;const dx=z.p.x-P.pos.x,dz=z.p.z-P.pos.z,dd=Math.hypot(dx,dz)||.01;if(dd>R+z.r||Math.abs(z.p.y+z.s-ey)>2.6)continue;if(dd>z.r+.4&&(dx*fx+dz*fz)/dd<(swHeavy?.25:.4))continue;
   const cr=cur==='twin'&&Math.random()<.25;if(cr)burst(_m2.set(z.p.x,z.p.y+z.s*1.2,z.p.z),0xe0b0ff,10,6,.5);const k=hurtZ(z,cr?dmg*2:dmg,_m1.set(dx/dd,0,dz/dd),false);hits++;if(k)kn++;else{z.v.x+=dx/dd*(swHeavy?9:5);z.v.z+=dz/dd*(swHeavy?9:5)}
   _m2.set(z.p.x,z.p.y+z.s*1.1,z.p.z);burst(_m2,d.glow||0xb35bff,8,5,.4);burst(_m2,0x7fb050,5,4,.35)}
+ /* street crime: walkers in the arc take the hit too (not shop staff, not at Zombie Night) */
+ if(PEACE()&&!ZN.on)for(const n of npcs.slice()){if(n.stay||n.dead)continue;const dx=n.x-P.pos.x,dz=n.z-P.pos.z,dd=Math.hypot(dx,dz)||.01;if(dd>R+.35||Math.abs(n.y+1-ey)>2.6)continue;if(dd>.75&&(dx*fx+dz*fz)/dd<(swHeavy?.25:.4))continue;
+  npcDamage(n,dmg,{x:P.pos.x,y:n.y+1.1,z:P.pos.z},false);_m2.set(n.x,n.y+1.1,n.z);burst(_m2,d.glow||0xb35bff,8,5,.4)}
  for(const pr of props){const dx=pr.p.x-P.pos.x,dz=pr.p.z-P.pos.z,dd=Math.hypot(dx,dz)||.01;if(dd>R+.6||(dx*fx+dz*fz)/dd<.3)continue;pImpulse(pr,null,_m1.set(fx,.35,fz).multiplyScalar(pr.m*(swHeavy?9:5)));if(pr.ex&&!pr.fuse){pr.hp-=dmg;if(pr.hp<=0)pr.fuse=.1}}
  const cut=d.cut?swordCut(R,swHeavy?.2:.35,swHeavy):0;
  if(hits||cut){hitStop=swHeavy?.06:.035;shake=Math.max(shake,swHeavy?.35:.18)}

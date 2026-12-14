@@ -75,6 +75,7 @@ metro/house.js
 metro/arcade.js
 metro/traffic.js
 metro/police.js
+metro/street-crime.js
 metro/street-lamps.js
 metro/flashlight-engine.js
 metro/gun-shop.js

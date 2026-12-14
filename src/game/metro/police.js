@@ -51,7 +51,7 @@ function polCop(c,dt){const px=P.pos.x,pz=P.pos.z,d=Math.hypot(px-c.x,pz-c.z),le
  c.x=nx;c.z=nz;
  if(ram>.02&&CAR.on){CAR.v*=Math.max(0,1-dt*2.4);c.v*=Math.max(0,1-dt*1.2);if(T-POL.ramT>.45){POL.ramT=T;tone(120,48,.16,.14,'sawtooth');shake=Math.max(shake,.35)}}
  if(hit>.02&&Math.abs(c.v)>1){c.v*=Math.max(0,1-dt*5);c.hitT+=dt;if(c.hitT>.9){c.sk=3;c.rev=.8;c.hitT=0}}else c.hitT=Math.max(0,c.hitT-dt);
- if(sp>2)for(const n of npcs){if(n.stay)continue;const ex=n.x-c.x,ez=n.z-c.z,e=Math.hypot(ex,ez);if(e<2.1){const k=(2.4-e)/(e||1);n.x+=ex*k;n.z+=ez*k;if(n.st!=='flee')npcScare(c.x,c.z,6)}}
+ if(sp>2)for(const n of npcs){if(n.stay||n.dead)continue;const ex=n.x-c.x,ez=n.z-c.z,e=Math.hypot(ex,ez);if(e<2.1){const k=(2.4-e)/(e||1);n.x+=ex*k;n.z+=ez*k;if(n.st!=='flee')npcScare(c.x,c.z,6)}}
  c.g.position.set(c.x,.15,c.z);c.g.rotation.y=c.yaw;c.g.rotation.z=-err*Math.min(1,sp/20)*.07}
 function polBusted(){const fine=Math.min(coins,POL.stars*BALANCE.metro.police.perStar+BALANCE.metro.police.flat),stars=POL.stars;coins-=fine;LSput('duskMetroCoins',coins);POL.busted++;LSput('duskBusted',POL.busted);
  if(CAR.on)carExit();if(JOB.cur){jobEnd();JOB.streak=0}polReset();const st=MAPS.metro.start||[0,14];P.pos.set(st[0],.15,st[1]);P.vel.set(0,0,0);P.vy=0;P.onGround=true;P.yaw=MAPS.metro.yaw||0;
