@@ -7,7 +7,10 @@
 --   Toast (server -> client): (title: string, body: string, seconds: number)
 --   Fire (client -> server): (gunId: string, origin: Vector3, aimPoint: Vector3)
 --   Reload (client -> server): (gunId: string?) reloads the equipped gun
---   Tracer (server -> other clients): (from: Vector3, to: Vector3) another player's shot
+--   Tracer (server -> other clients): (gunId: string, from: Vector3, to: Vector3,
+--       normal: Vector3?, hit: Instance?) another player's (or a cop's, gunId
+--       "pistol") shot: from the muzzle to where it ended; normal and hit when it hit
+--       something
 --   Hit (server -> shooter): (isHead: boolean) the shot hit someone (crosshair flash)
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")

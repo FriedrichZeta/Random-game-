@@ -50,3 +50,15 @@ by the network proxy; the script sends no key, and no key belongs in this repo.
 Publishing replaces the live test place.
 
 Player test steps for each task are in `TESTING.md`.
+
+## Gun sounds
+
+```sh
+python3 tools/sounds/make_sounds.py    # renders the 8 .ogg files to tools/sounds/out/ (numpy + ffmpeg)
+python3 tools/sounds/upload_sounds.py  # uploads them (Open Cloud Assets API), writes src/shared/SoundIds.luau
+```
+
+Uploads count against a monthly audio quota. `tools/sounds/out/ids.json` (committed) records
+what is already uploaded; a re-run uploads only the files missing from it. To replace a
+sound, delete its entry first. New uploads are silent in game until Roblox moderation
+approves them.

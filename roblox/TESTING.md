@@ -33,13 +33,27 @@
 
 1. Join on your phone. The hotbar at the bottom shows two guns, **Pistol** and **Rifle**. On the right you see a red round **FIRE** button and a smaller **RELOAD** button above it. They don't cover the jump button or the thumbstick, and you can still jump and walk while holding FIRE.
 2. Tap **Pistol** in the hotbar: your character holds a small dark gun, barrel pointing forward (if it points sideways or up, note it). A small white crosshair is in the middle of the screen and **12/12** shows under FIRE.
-3. Aim the crosshair at a wall and tap **FIRE**: a thin red-orange line (tracer) flashes from the gun to the wall, and the ammo counts down (11/12, 10/12 ...). Holding FIRE with the pistol fires only once; tap again to fire again (about 4 shots a second at most).
+3. Aim the crosshair at a wall and tap **FIRE**: a short yellow-white streak flies from the gun to the wall (Task 4b replaced the red line), and the ammo counts down (11/12, 10/12 ...). Holding FIRE with the pistol fires only once; tap again to fire again (about 4 shots a second at most).
 4. Tap **RELOAD**: the ammo shows **...** for about 1.5 s, then **12/12** again. Fire the whole magazine: tapping FIRE at **0/12** starts the reload by itself.
 5. Switch to the **Rifle**: it shows **30/30**. Hold FIRE: it keeps firing fast and counts down; let go and it stops. Reload takes about 2 s.
 6. With no gun in your hand, tapping FIRE takes out the pistol.
 7. With a friend: shoot them, also in the head. Nothing happens to them (no damage), and your crosshair does not flash red. Your friend sees your tracers.
 8. (From Task 5 on, with townsfolk) hitting a person makes the crosshair flash red for a moment; a head shot does double damage.
 9. (PC) Left click shoots toward the mouse, hold for the rifle, **R** reloads; the ammo shows at the bottom right.
+
+## Task 4b: gun polish
+
+Sounds were uploaded to Roblox on 2026-12-14 and were still "Reviewing" (Roblox moderation) at publish time. Until moderation approves them, the game is silent: that is expected, not a bug. Check the sound steps again a day later.
+
+1. Equip the **Pistol**: it looks like a dark handgun (slide, raked grip, trigger guard, small red dot on the front sight), held in the hand with the barrel pointing **forward**, not up, down or sideways. Equip the **Rifle**: a black rifle with tan handguard and stock, a curved magazine and a small red-dot sight on top, also pointing forward with the stock toward your shoulder. Is the stock's slanted underside deep at the shoulder end? (If it is deep at the front, note it.) Does either gun look tipped up or down? Note which way.
+2. (Optional, helps us) `/console`, **Server** tab, after equipping each gun once: a line `[Guns] pistol muzzle: X studs from the hand, Y from the head (limit 5)` and the same for the rifle. Send us both lines. Y must be under 5.
+3. Fire at a wall: a short star-shaped yellow-orange **flash** at the barrel tip for a split second, and a short **yellow-white streak** that flies to the wall. There is **no red line** any more.
+4. Where the bullet hits a wall or road: a few orange **sparks** and a little grey **dust**, and a small dark **bullet hole** that stays about 8 s and then fades. On a car or lamp post: more sparks, no dust, and no hole on a moving car. On grass or wood: dust only. Hitting a person: a small dark red puff, no hole.
+5. Hold FIRE with the rifle: the flash flickers, the streaks fly, the camera kicks up a little and settles back when you let go; it never drifts away for good. Does the recoil feel OK (too much, too little)? The gun also jumps back a little in the hand on each shot.
+6. Small brass casings pop out of the right side of the gun and vanish after about 1.5 s.
+7. **Sound (after moderation):** each shot makes a gunshot with a short street echo; reloading makes magazine and slide clicks that end about when the ammo refills; pressing FIRE on an empty magazine clicks once; hitting someone gives a small tick (a brighter one for a head shot); bullets hitting walls nearby make a short crack.
+8. With a friend: you see their flash, their streak and their sparks/holes, and you hear their shots from where they stand (quieter and duller far away) and their reload near them.
+9. Six players firing at once should not make your phone stutter.
 
 ## Task 5: Townsfolk and street crime
 

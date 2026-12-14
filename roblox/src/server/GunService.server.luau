@@ -14,7 +14,10 @@
 --     ServerHit:Fire(attacker: Player, victimModel: Model, dmg: number,
 --                    isHead: boolean, pos: Vector3)
 --   It fires after the damage is applied.
--- * Tracers: the shooter draws its own at once; everyone else gets Remotes.Tracer.
+-- * Models: a pistol and an assault rifle built from Parts (gun polish notes 1).
+-- * Effects: the shooter draws its own at once; everyone else gets
+--   Remotes.Tracer(gunId, from, to, normal?, hit?) and draws flash, streak, impact
+--   and sound (notes 2.0). The server plays no sounds and makes no effect parts.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -50,16 +53,44 @@ local state: { [Player]: { [string]: GunState } } = {}
 ---------------------------------------------------------------------------
 -- Building the tools
 
-local DARK = Color3.fromRGB(28, 30, 36)
-local STEEL = Color3.fromRGB(70, 74, 82)
-local WOOD = Color3.fromRGB(92, 58, 34)
+local rad = math.rad
 
-local function gunPart(name: string, size: Vector3, color: Color3, material: Enum.Material): Part
-	local p = Instance.new("Part")
+-- Palette (gun polish notes 1.0): colour, material, reflectance
+type Finish = { color: Color3, material: Enum.Material, reflectance: number? }
+local PAL: { [string]: Finish } = {
+	GUNMETAL = { color = Color3.fromRGB(43, 46, 52), material = Enum.Material.Metal },
+	UPPER = { color = Color3.fromRGB(34, 36, 41), material = Enum.Material.Metal },
+	POLY = { color = Color3.fromRGB(37, 39, 44), material = Enum.Material.SmoothPlastic },
+	BLACK = { color = Color3.fromRGB(20, 21, 24), material = Enum.Material.Metal },
+	STEEL = { color = Color3.fromRGB(150, 156, 164), material = Enum.Material.Metal },
+	KNURL = { color = Color3.fromRGB(26, 28, 32), material = Enum.Material.DiamondPlate },
+	GRIPTEX = { color = Color3.fromRGB(34, 35, 38), material = Enum.Material.Concrete },
+	FDE = { color = Color3.fromRGB(118, 100, 76), material = Enum.Material.SmoothPlastic },
+	FDE_TEX = { color = Color3.fromRGB(110, 93, 70), material = Enum.Material.Concrete },
+	MAG = { color = Color3.fromRGB(28, 29, 33), material = Enum.Material.Metal },
+	PAD = { color = Color3.fromRGB(18, 18, 20), material = Enum.Material.Fabric },
+	LENS = { color = Color3.fromRGB(26, 58, 96), material = Enum.Material.SmoothPlastic, reflectance = 0.25 },
+	DOT = { color = Color3.fromRGB(255, 42, 42), material = Enum.Material.Neon },
+	DARKMETAL = { color = Color3.fromRGB(30, 31, 35), material = Enum.Material.Metal },
+}
+
+-- class: nil = Part, "Cyl" = cylinder Part (axis along local X), "Wedge" = WedgePart
+local function gunPart(name: string, size: Vector3, finish: Finish, class: string?): BasePart
+	local p: BasePart
+	if class == "Wedge" then
+		p = Instance.new("WedgePart")
+	else
+		local part = Instance.new("Part")
+		if class == "Cyl" then
+			part.Shape = Enum.PartType.Cylinder
+		end
+		p = part
+	end
 	p.Name = name
 	p.Size = size
-	p.Color = color
-	p.Material = material
+	p.Color = finish.color
+	p.Material = finish.material
+	p.Reflectance = finish.reflectance or 0
 	p.Anchored = false
 	p.CanCollide = false
 	p.CanTouch = false
@@ -73,7 +104,7 @@ end
 
 -- Adds a part at `offset` from the Handle (Handle space; the barrel points along the
 -- Handle's -Z), welded to it.
-local function attach(tool: Tool, handle: Part, part: Part, offset: CFrame)
+local function attach(tool: Tool, handle: BasePart, part: BasePart, offset: CFrame)
 	part.CFrame = handle.CFrame * offset
 	local weld = Instance.new("WeldConstraint")
 	weld.Part0 = handle
@@ -82,8 +113,100 @@ local function attach(tool: Tool, handle: Part, part: Part, offset: CFrame)
 	part.Parent = tool
 end
 
+-- Turns a cylinder's axis (local +X) to point out of the muzzle (Handle -Z).
+local TURN = CFrame.Angles(0, rad(90), 0)
+
+-- { name, class, size, offset, palette key }; row 1 is the Handle (notes 1.1 / 1.2)
+type Row = { any }
+
+local PISTOL: { Row } = {
+	{ "Handle", nil, Vector3.new(0.20, 0.13, 0.84), CFrame.new(), "POLY" },
+	{ "Slide", nil, Vector3.new(0.22, 0.18, 0.98), CFrame.new(0, 0.155, -0.02), "GUNMETAL" },
+	{ "Serrations", nil, Vector3.new(0.226, 0.12, 0.16), CFrame.new(0, 0.15, 0.36), "KNURL" },
+	{ "EjectionPort", nil, Vector3.new(0.012, 0.07, 0.20), CFrame.new(0.108, 0.19, -0.04), "STEEL" },
+	{ "Barrel", "Cyl", Vector3.new(0.10, 0.10, 0.10), CFrame.new(0, 0.17, -0.53) * TURN, "BLACK" },
+	{ "Rail", nil, Vector3.new(0.16, 0.04, 0.22), CFrame.new(0, -0.085, -0.28), "BLACK" },
+	{ "Grip", nil, Vector3.new(0.19, 0.44, 0.26), CFrame.new(0, -0.26, 0.26) * CFrame.Angles(rad(-15), 0, 0), "GRIPTEX" },
+	{ "MagBase", nil, Vector3.new(0.21, 0.05, 0.29), CFrame.new(0, -0.495, 0.32) * CFrame.Angles(rad(-15), 0, 0), "BLACK" },
+	{ "GuardBottom", nil, Vector3.new(0.06, 0.035, 0.32), CFrame.new(0, -0.215, -0.04), "POLY" },
+	{ "GuardFront", nil, Vector3.new(0.06, 0.17, 0.035), CFrame.new(0, -0.14, -0.20), "POLY" },
+	{ "Trigger", nil, Vector3.new(0.04, 0.11, 0.035), CFrame.new(0, -0.12, -0.02) * CFrame.Angles(rad(15), 0, 0), "STEEL" },
+	{ "FrontSight", nil, Vector3.new(0.04, 0.05, 0.05), CFrame.new(0, 0.27, -0.46), "BLACK" },
+	{ "FrontDot", nil, Vector3.new(0.022, 0.022, 0.01), CFrame.new(0, 0.275, -0.432), "DOT" },
+	{ "RearSight", nil, Vector3.new(0.18, 0.05, 0.05), CFrame.new(0, 0.27, 0.42), "BLACK" },
+	{ "SlideStop", nil, Vector3.new(0.02, 0.03, 0.14), CFrame.new(-0.112, 0.05, -0.08), "BLACK" },
+}
+
+local RIFLE: { Row } = {
+	{ "Handle", nil, Vector3.new(0.22, 0.20, 0.90), CFrame.new(), "GUNMETAL" },
+	{ "UpperReceiver", nil, Vector3.new(0.24, 0.22, 1.20), CFrame.new(0, 0.21, -0.05), "UPPER" },
+	{ "TopRail", nil, Vector3.new(0.14, 0.05, 1.00), CFrame.new(0, 0.345, -0.05), "KNURL" },
+	{ "Handguard", nil, Vector3.new(0.26, 0.26, 0.95), CFrame.new(0, 0.21, -1.12), "FDE" },
+	{ "HandguardSlots", nil, Vector3.new(0.27, 0.06, 0.70), CFrame.new(0, 0.21, -1.12), "BLACK" },
+	{ "Barrel", "Cyl", Vector3.new(0.62, 0.09, 0.09), CFrame.new(0, 0.21, -1.90) * TURN, "BLACK" },
+	{ "FrontSight", nil, Vector3.new(0.05, 0.16, 0.05), CFrame.new(0, 0.42, -1.55), "BLACK" },
+	{ "FlashHider", "Cyl", Vector3.new(0.20, 0.13, 0.13), CFrame.new(0, 0.21, -2.30) * TURN, "DARKMETAL" },
+	{ "Mag1", nil, Vector3.new(0.17, 0.32, 0.30), CFrame.new(0, -0.239, -0.274) * CFrame.Angles(rad(5), 0, 0), "MAG" },
+	{ "Mag2", nil, Vector3.new(0.17, 0.30, 0.30), CFrame.new(0, -0.525, -0.322) * CFrame.Angles(rad(15), 0, 0), "MAG" },
+	{ "Mag3", nil, Vector3.new(0.17, 0.26, 0.30), CFrame.new(0, -0.770, -0.408) * CFrame.Angles(rad(25), 0, 0), "MAG" },
+	{ "MagBase", nil, Vector3.new(0.20, 0.05, 0.32), CFrame.new(0, -0.906, -0.471) * CFrame.Angles(rad(25), 0, 0), "BLACK" },
+	{ "Grip", nil, Vector3.new(0.18, 0.46, 0.24), CFrame.new(0, -0.296, 0.359) * CFrame.Angles(rad(-20), 0, 0), "FDE_TEX" },
+	{ "GuardBottom", nil, Vector3.new(0.05, 0.035, 0.43), CFrame.new(0, -0.235, 0.015), "BLACK" },
+	{ "Trigger", nil, Vector3.new(0.035, 0.10, 0.03), CFrame.new(0, -0.15, 0.10) * CFrame.Angles(rad(15), 0, 0), "STEEL" },
+	{ "BufferTube", "Cyl", Vector3.new(0.50, 0.12, 0.12), CFrame.new(0, 0.21, 0.75) * TURN, "DARKMETAL" },
+	{ "Stock", nil, Vector3.new(0.20, 0.30, 0.60), CFrame.new(0, 0.17, 1.20), "FDE" },
+	-- A WedgePart's full-height face is its +Z (back) and the slope faces -Z/top;
+	-- rolled 180 degrees about Z it hangs under the stock, deep at the butt (+Z) and
+	-- thin toward the buffer tube.
+	{ "StockSlope", "Wedge", Vector3.new(0.20, 0.16, 0.60), CFrame.new(0, -0.06, 1.20) * CFrame.Angles(0, 0, rad(180)), "FDE" },
+	{ "ButtPad", nil, Vector3.new(0.22, 0.48, 0.06), CFrame.new(0, 0.09, 1.53), "PAD" },
+	{ "OpticMount", nil, Vector3.new(0.12, 0.06, 0.20), CFrame.new(0, 0.40, -0.10), "BLACK" },
+	{ "OpticBody", "Cyl", Vector3.new(0.34, 0.18, 0.18), CFrame.new(0, 0.52, -0.10) * TURN, "BLACK" },
+	{ "OpticLens", "Cyl", Vector3.new(0.01, 0.14, 0.14), CFrame.new(0, 0.52, -0.275) * TURN, "LENS" },
+	{ "ChargingHandle", nil, Vector3.new(0.18, 0.035, 0.08), CFrame.new(0, 0.335, 0.60), "BLACK" },
+	{ "EjectionPort", nil, Vector3.new(0.015, 0.09, 0.26), CFrame.new(0.122, 0.21, 0.08), "STEEL" },
+}
+
+local MODELS = {
+	pistol = { rows = PISTOL, grip = CFrame.new(0, -0.22, 0.25), muzzle = Vector3.new(0.07, 0, 0) },
+	rifle = { rows = RIFLE, grip = CFrame.new(0, -0.27, 0.35), muzzle = Vector3.new(0.54, 0, 0) },
+}
+
+-- Prints the real muzzle distances once per gun type, the first time anyone holds it
+-- (notes 1.0 "Muzzle distance": must be under 5 from the head).
+local reported: { [string]: boolean } = {}
+local function reportMuzzle(tool: Tool, gunId: string)
+	tool.Equipped:Connect(function()
+		if reported[gunId] then
+			return
+		end
+		task.wait(0.3) -- let the RightGrip weld settle
+		local char = tool.Parent
+		local barrel = tool:FindFirstChild("Barrel")
+		local muzzle = barrel and barrel:FindFirstChild("Muzzle") :: Attachment?
+		if reported[gunId] or not char or not char:IsA("Model") or not muzzle then
+			return
+		end
+		local head = char:FindFirstChild("Head") :: BasePart?
+		local hand = (char:FindFirstChild("RightHand") or char:FindFirstChild("Right Arm")) :: BasePart?
+		if not head or not hand then
+			return
+		end
+		reported[gunId] = true
+		print(
+			string.format(
+				"[Guns] %s muzzle: %.2f studs from the hand, %.2f from the head (limit 5)",
+				gunId,
+				(muzzle.WorldPosition - hand.Position).Magnitude,
+				(muzzle.WorldPosition - head.Position).Magnitude
+			)
+		)
+	end)
+end
+
 local function buildTool(gunId: string): Tool
 	local gun = Guns[gunId]
+	local model = MODELS[gunId] or MODELS.pistol
 	local tool = Instance.new("Tool")
 	tool.Name = gun.name
 	tool.CanBeDropped = false
@@ -94,44 +217,33 @@ local function buildTool(gunId: string): Tool
 	tool:SetAttribute("Mag", gun.mag)
 	tool:SetAttribute("Reloading", false)
 
-	-- Handle = the grip, held in the hand. The body sits above it and runs forward (-Z).
-	local handle = gunPart("Handle", Vector3.new(0.3, 0.8, 0.45), DARK, Enum.Material.SmoothPlastic)
+	-- Handle = the frame / lower receiver, square to the barrel; the hand holds the
+	-- raked Grip part through Tool.Grip.
+	local first = model.rows[1]
+	local handle = gunPart("Handle", first[3], PAL[first[5]], first[2])
 	handle.CFrame = CFrame.new()
 	handle.Parent = tool
-
-	local barrelLen: number
-	if gunId == "rifle" then
-		barrelLen = 1.6
-		attach(tool, handle, gunPart("Body", Vector3.new(0.32, 0.45, 2.2), DARK, Enum.Material.Metal), CFrame.new(0, 0.55, -0.6))
-		attach(tool, handle, gunPart("Stock", Vector3.new(0.28, 0.5, 1.2), WOOD, Enum.Material.Wood), CFrame.new(0, 0.45, 1.1))
-		attach(tool, handle, gunPart("Mag", Vector3.new(0.22, 0.75, 0.35), STEEL, Enum.Material.Metal), CFrame.new(0, 0.05, -0.85))
-		attach(
-			tool,
-			handle,
-			gunPart("Barrel", Vector3.new(0.14, 0.14, barrelLen), STEEL, Enum.Material.Metal),
-			CFrame.new(0, 0.62, -1.7 - barrelLen / 2)
-		)
-		attach(tool, handle, gunPart("Sight", Vector3.new(0.1, 0.15, 0.4), DARK, Enum.Material.Metal), CFrame.new(0, 0.85, -0.6))
-	else
-		barrelLen = 0.5
-		attach(tool, handle, gunPart("Slide", Vector3.new(0.3, 0.35, 1.2), STEEL, Enum.Material.Metal), CFrame.new(0, 0.55, -0.3))
-		attach(
-			tool,
-			handle,
-			gunPart("Barrel", Vector3.new(0.14, 0.14, barrelLen), DARK, Enum.Material.Metal),
-			CFrame.new(0, 0.55, -0.9 - barrelLen / 2)
-		)
+	for i = 2, #model.rows do
+		local row = model.rows[i]
+		attach(tool, handle, gunPart(row[1], row[3], PAL[row[5]], row[2]), row[4])
 	end
 
-	-- where shots and tracers start
-	local barrel = tool:FindFirstChild("Barrel") :: Part
+	-- where shots, flashes and tracers start (along the turned barrel's local +X)
+	local barrel = tool:FindFirstChild("Barrel") :: BasePart
 	local muzzle = Instance.new("Attachment")
 	muzzle.Name = "Muzzle"
-	muzzle.Position = Vector3.new(0, 0, -barrelLen / 2 - 0.05)
+	muzzle.Position = model.muzzle
 	muzzle.Parent = barrel
 
-	-- hold it upright with the barrel forward, at the hand
-	tool.Grip = CFrame.new(0, -0.1, 0)
+	-- where shell casings leave
+	local port = tool:FindFirstChild("EjectionPort") :: BasePart
+	local eject = Instance.new("Attachment")
+	eject.Name = "Eject"
+	eject.Position = Vector3.new(0.02, 0, 0)
+	eject.Parent = port
+
+	tool.Grip = model.grip
+	reportMuzzle(tool, gunId)
 	return tool
 end
 
@@ -296,9 +408,12 @@ Remotes.Fire.OnServerEvent:Connect(function(player: Player, gunId: any, origin: 
 		end
 	end
 
+	-- others draw the flash, streak, impact and sound (gun polish notes 2.0)
+	local normal = if result then result.Normal else nil
+	local hitInst = if result then result.Instance else nil
 	for _, other in Players:GetPlayers() do
 		if other ~= player then
-			Remotes.Tracer:FireClient(other, origin, endPos)
+			Remotes.Tracer:FireClient(other, gunId, origin, endPos, normal, hitInst)
 		end
 	end
 end)

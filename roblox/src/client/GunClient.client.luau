@@ -9,8 +9,8 @@
 -- * PC: left mouse button shoots toward the mouse (hold for the rifle), R reloads.
 -- * Ammo comes from the held Tool's "Ammo" attribute (the server owns it); it shows
 --   under FIRE on phones and bottom right on PC.
--- * Tracers: drawn here at once for our own shots; other players' shots arrive by
---   Remotes.Tracer.
+-- * Effects and sounds (GunFx, gun polish notes 2 and 3.6): drawn here at once for
+--   our own shots; other players' shots arrive by Remotes.Tracer.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -22,60 +22,24 @@ local Guns = require(Shared:WaitForChild("Guns"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local TouchLayout = require(Shared:WaitForChild("Logic"):WaitForChild("TouchLayout"))
 local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
+local GunFx = require(script.Parent:WaitForChild("GunFx"))
 
 local player = Players.LocalPlayer
 
 local CREAM = Color3.fromRGB(255, 240, 200)
-local TRACER_COLOR = Color3.fromRGB(255, 58, 42)
-local FLASH_COLOR = Color3.fromRGB(255, 176, 80)
 local HIT_COLOR = Color3.fromRGB(255, 80, 80)
-local TRACER_LIFE = 0.06
 
 ---------------------------------------------------------------------------
--- Tracers
+-- Other players' shots (gun polish notes 2.0): flash, streak, impact and sound
 
-local function drawTracer(from: Vector3, to: Vector3)
-	local len = (to - from).Magnitude
-	if len < 0.1 then
+Remotes.Tracer.OnClientEvent:Connect(function(gunId: any, from: any, to: any, normal: any, hit: any)
+	if typeof(from) ~= "Vector3" or typeof(to) ~= "Vector3" then
 		return
 	end
-	local p = Instance.new("Part")
-	p.Name = "Tracer"
-	p.Anchored = true
-	p.CanCollide = false
-	p.CanTouch = false
-	p.CanQuery = false
-	p.CastShadow = false
-	p.Material = Enum.Material.Neon
-	p.Color = TRACER_COLOR
-	p.Size = Vector3.new(0.15, 0.15, len)
-	p.CFrame = CFrame.lookAt(from, to) * CFrame.new(0, 0, -len / 2)
-	p.Parent = workspace
-	task.delay(TRACER_LIFE, function()
-		p:Destroy()
-	end)
-end
-
-local function muzzleFlash(tool: Tool)
-	local barrel = tool:FindFirstChild("Barrel")
-	local muzzle = barrel and barrel:FindFirstChild("Muzzle")
-	if not muzzle then
-		return
-	end
-	local light = Instance.new("PointLight")
-	light.Color = FLASH_COLOR
-	light.Range = 8
-	light.Brightness = 4
-	light.Parent = muzzle
-	task.delay(TRACER_LIFE, function()
-		light:Destroy()
-	end)
-end
-
-Remotes.Tracer.OnClientEvent:Connect(function(from: any, to: any)
-	if typeof(from) == "Vector3" and typeof(to) == "Vector3" then
-		drawTracer(from, to)
-	end
+	local id = if type(gunId) == "string" and Guns[gunId] then gunId else "pistol"
+	local n = if typeof(normal) == "Vector3" then normal else nil
+	local h = if typeof(hit) == "Instance" then hit else nil
+	GunFx.otherShot(id, from, to, n, h)
 end)
 
 ---------------------------------------------------------------------------
@@ -112,7 +76,8 @@ tick(8, 2, 10, 0)
 tick(2, 2, 0, 0)
 
 local hitToken = 0
-Remotes.Hit.OnClientEvent:Connect(function()
+Remotes.Hit.OnClientEvent:Connect(function(isHead: any)
+	GunFx.hitTick(isHead == true)
 	hitToken += 1
 	local mine = hitToken
 	for _, f in ticks do
@@ -246,6 +211,9 @@ local function tryFire()
 		return
 	end
 	if (tool:GetAttribute("Ammo") or 0) <= 0 then
+		if not shotThisPress then
+			GunFx.emptyClick() -- once per trigger press
+		end
 		shotThisPress = true
 		requestReload()
 		return
@@ -284,16 +252,16 @@ local function tryFire()
 	shotThisPress = true
 	Remotes.Fire:FireServer(id, origin, aim)
 
-	-- our own tracer, now: from the muzzle to what the server's ray (head toward aim)
+	-- our own effects, now: from the muzzle to what the server's ray (head toward aim)
 	-- will most likely hit
 	local fromHead = aim - head.Position
 	local endPos = aim
+	local hit: RaycastResult? = nil
 	if fromHead.Magnitude > 0.05 then
-		local r = workspace:Raycast(head.Position, fromHead.Unit * gun.range, params)
-		endPos = if r then r.Position else head.Position + fromHead.Unit * gun.range
+		hit = workspace:Raycast(head.Position, fromHead.Unit * gun.range, params)
+		endPos = if hit then hit.Position else head.Position + fromHead.Unit * gun.range
 	end
-	drawTracer(origin, endPos)
-	muzzleFlash(tool)
+	GunFx.ownShot(tool, id, origin, endPos, hit)
 end
 
 local function pressTrigger(fromMouse: boolean)
