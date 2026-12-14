@@ -151,18 +151,19 @@ async function run(page, label, phone) {
     for (const k of row.slice(0, 3)) await killNoCops(k);
     await waitT(0.8);
     const st = await cr(page, 'state'), np = (await cr(page, 'piles')).length;
-    const [dWith, dWithout] = await page.evaluate(() => { const c = window.__duskCrime, a = c.drawsNow(); crClear(); return [a, c.drawsNow()]; });
-    console.log(`     ${P} draws: ${dWith} with ${st.dead} bodies and ${np} piles, ${dWithout} without`);
+    const [dWith, dWithout, m0, m1] = await page.evaluate(() => { const c = window.__duskCrime, a = c.drawsNow(), m0 = c.mem(); crClear(); return [a, c.drawsNow(), m0, c.mem()]; });
+    console.log(`     ${P} draws: ${dWith} with ${st.dead} bodies and ${np} piles, ${dWithout} without; geometries ${m0.g} -> ${m1.g} after crClear`);
     check(st.dead === 3 && np === 3 && dWith >= dWithout && dWith <= dWithout + 2, `${P}: bodies add no draw calls, piles at most 2 (${dWith} <= ${dWithout} + 2)`);
+    check(m1.g <= m0.g - 2 && m1.t <= m0.t, `${P}: crClear frees the two pile geometries (${m0.g} -> ${m1.g})`);
   }
 
   // Zombie Night clears bodies and stops crime
   const j0 = (await cr(page, 'npcs')).findIndex(n => !n.stay && !n.dead);
   await cr(page, 'kill', j0);
-  check((await cr(page, 'state')).dead === 1, `${P}: a body before Zombie Night`);
+  check((await cr(page, 'state')).dead === 1 && (await cr(page, 'piles')).length === 1, `${P}: a body and a pile before Zombie Night`);
   await page.evaluate(() => znStart());
   const j = (await cr(page, 'npcs')).findIndex(n => !n.stay && !n.dead);
-  check((await cr(page, 'state')).dead === 0 && await cr(page, 'hit', j, 999, true) === false, `${P}: Zombie Night: no bodies, nobody dies`);
+  check((await cr(page, 'state')).dead === 0 && (await cr(page, 'piles')).length === 0 && await cr(page, 'hit', j, 999, true) === false, `${P}: Zombie Night: no bodies, no piles, nobody dies`);
 
 }
 

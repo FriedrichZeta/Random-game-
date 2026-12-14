@@ -12,16 +12,19 @@ const crB=()=>BALANCE.metro.crime;
 const crPiles=[],
  CRP={im:null,gl:null,cap:0,on:false,m4:new THREE.Matrix4(),q:new THREE.Quaternion(),e:new THREE.Euler(),v:new V3(),s:new V3(),c:new THREE.Color()},
  CRP_COL={gold:0xf2c94c,rich:0xffe27a,cop:0xdfe4ee},
+ /* glow opacity: mean and pulse. Look notes 3.2 say .30 +/- .12; at 25 m that column was barely there (review round 1), so it is raised,
+    more on phones, which have no bloom */
+ CRP_GLOW=TOUCH?[.6,.16]:[.42,.14],
  /* layouts: [x, y, z, tilt about x, colour] offsets from the pile centre */
  CRP_LAY={small:[[.09,.011,0,0],[-.045,.011,.078,0],[-.045,.011,-.078,0],[0,.033,0,0],[.03,.055,.02,.3]],
   rich:[...[0,1,2,3,4,5].map(k=>[.16*Math.cos(k*Math.PI/3),.011,.16*Math.sin(k*Math.PI/3),0]),[.05,.033,0,0,'rich'],[-.05,.033,.03,0,'rich'],[0,.055,0,.25,'rich']],
   cop:[...[0,1,2,3,4].map(k=>[.13*Math.cos(k*Math.PI*.4),.011,.13*Math.sin(k*Math.PI*.4),0,k===1||k===3?'cop':0]),[.02,.033,0,0],[-.03,.033,.03,0]]},
  crpCoinG=new THREE.CylinderGeometry(.075,.075,.022,TOUCH?6:10),
- crpCoinM=GLOW.reg(new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false}),1.5,false),
+ crpCoinM=GLOW.reg(new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false}),1.15,false),
  crpGlowG=(()=>{const a=new THREE.PlaneGeometry(.7,1.1).translate(0,.55,0),b=a.clone().rotateY(Math.PI/2),g=new THREE.BufferGeometry();
   for(const k of['position','normal','uv'])g.setAttribute(k,new THREE.Float32BufferAttribute([...a.attributes[k].array,...b.attributes[k].array],a.attributes[k].itemSize));
   const ia=[...a.index.array],n=a.attributes.position.count;g.setIndex([...ia,...ia.map(i=>i+n)]);a.dispose();b.dispose();return g})(),
- crpGlowM=GLOW.reg(new THREE.MeshBasicMaterial({map:flashT,color:0xffc040,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:THREE.DoubleSide}),1.8,false);
+ crpGlowM=GLOW.reg(new THREE.MeshBasicMaterial({map:flashT,color:0xffc040,transparent:true,opacity:.42,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:THREE.DoubleSide}),1.8,false);
 const crpMax=()=>TOUCH?crB().pileMaxPhone:crB().pileMax;
 function crpMake(){if(CRP.im)return;const n=crpMax();CRP.cap=n;
  CRP.im=new THREE.InstancedMesh(crpCoinG,crpCoinM,n*9);CRP.gl=new THREE.InstancedMesh(crpGlowG,crpGlowM,n);
@@ -38,7 +41,7 @@ function crDrop(x,z,amt,kind){if(mapId!=='metro'||!(amt>0))return null;const C=c
   p={x,z,y,amount:Math.round(amt),t:0,kind,coins};
  crPiles.push(p);if(!CRP.on){scene.add(CRP.im,CRP.gl);CRP.on=true}crpFill();return p}
 /* the blink in the last 6 s and the shrink in the last 0.4 s */
-function crpScale(p){const left=crB().pileT-p.t;if(left>6)return 1;if(left<.4)return Math.max(0,left/.4)*.4;return .4+.6*(.5+.5*Math.cos(p.t*Math.PI*8))}
+function crpScale(p){const left=crB().pileT-p.t;if(left>6)return 1;const b=.4+.6*(.5+.5*Math.cos(p.t*Math.PI*8));return left<.4?b*Math.max(0,left/.4):b}
 function crpFill(){if(!CRP.im)return;const{m4,q,e,v,s,c}=CRP,far=TOUCH?3600:1e12;let k=0,g=0;
  for(const p of crPiles){const sc=crpScale(p);if((p.x-P.pos.x)**2+(p.z-P.pos.z)**2>far||sc<=0)continue;s.set(sc,sc,sc);
   for(const o of p.coins){e.set(o.rx,o.ry,o.rz);q.setFromEuler(e);v.set(p.x+o.x,p.y+o.y,p.z+o.z);m4.compose(v,q,s);CRP.im.setMatrixAt(k,m4);CRP.im.setColorAt(k++,c.setHex(o.col))}
@@ -48,7 +51,7 @@ function crpFill(){if(!CRP.im)return;const{m4,q,e,v,s,c}=CRP,far=TOUCH?3600:1e12
 function crpTick(dt){if(!crPiles.length)return;const C=crB();
  for(let i=crPiles.length-1;i>=0;i--){const p=crPiles[i];p.t+=dt;if(p.t>=C.pileT){crPiles.splice(i,1);continue}
   if(!CAR.on&&state==='play'&&Math.abs(P.pos.y-p.y)<2.2&&(p.x-P.pos.x)**2+(p.z-P.pos.z)**2<C.pickR*C.pickR){crPiles.splice(i,1);crPick(p)}}
- crpGlowM.opacity=.3+.12*Math.sin(T*3);crpFill()}
+ crpGlowM.opacity=CRP_GLOW[0]+CRP_GLOW[1]*Math.sin(T*3);crpFill()}
 function crPick(p){coins+=p.amount;LSput('duskMetroCoins',coins);glow(new V3(p.x,p.y+.4,p.z),1.2,.25,0xffd24a);sfx.coin();msg('+'+csF(p.amount)+' coins')}
 /* all piles go (crClear, busted); the shared meshes leave the scene and their GPU copies are freed */
 function crPilesClear(){crPiles.length=0;if(!CRP.im)return;scene.remove(CRP.im,CRP.gl);CRP.on=false;
@@ -111,7 +114,7 @@ window.__duskCrime={
  pick:i=>{const p=crPiles[i];if(!p)return null;if(CAR.on)carExit();P.pos.set(p.x,Math.max(P.pos.y,p.y),p.z);P.vel.set(0,0,0);return p.amount},
  drop:(x,z,amt,kind)=>{const p=crDrop(x,z,amt,kind);return p?p.amount:null},
  /* i >= 0: park the car on pile i and get in; -1: get out, move the car 30 m away and put the player back where they stood */
- car:i=>{if(i<0){carExit();CAR.x+=30;carBox();if(CRP.from)P.pos.set(CRP.from[0],P.pos.y,CRP.from[1]);return CAR.on}const p=crPiles[i];if(!p||!CAR.g)return false;CRP.from=[P.pos.x,P.pos.z];CAR.x=p.x;CAR.z=p.z;CAR.v=0;carEnter();P.pos.set(p.x,P.pos.y,p.z);return CAR.on},
+ car:(()=>{let from=null;return i=>{if(i<0){carExit();CAR.x+=30;carBox();if(from)P.pos.set(from[0],P.pos.y,from[1]);return CAR.on}const p=crPiles[i];if(!p||!CAR.g)return false;from=[P.pos.x,P.pos.z];CAR.x=p.x;CAR.z=p.z;CAR.v=0;carEnter();P.pos.set(p.x,P.pos.y,p.z);return CAR.on}})(),
  mem:()=>({g:renderer.info.memory.geometries,t:renderer.info.memory.textures}),
  saved:()=>LSget('duskMetroCoins',null),
  /* speech bubble textures are cached per line (a bounded set), so memory checks count them apart */
