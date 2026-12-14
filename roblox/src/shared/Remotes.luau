@@ -5,11 +5,15 @@
 --
 -- Events:
 --   Toast (server -> client): (title: string, body: string, seconds: number)
+--   Fire (client -> server): (gunId: string, origin: Vector3, aimPoint: Vector3)
+--   Reload (client -> server): (gunId: string?) reloads the equipped gun
+--   Tracer (server -> other clients): (from: Vector3, to: Vector3) another player's shot
+--   Hit (server -> shooter): (isHead: boolean) the shot hit someone (crosshair flash)
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
-local NAMES = { "Toast" }
+local NAMES = { "Toast", "Fire", "Reload", "Tracer", "Hit" }
 
 local Remotes = {} :: { [string]: RemoteEvent }
 

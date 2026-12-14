@@ -28,3 +28,15 @@
 3. If you ever see a message near the top of the screen saying "Couldn't load your coins. Progress won't save this session.", your coins show 0 for this visit and nothing is saved, so your real total is safe. Rejoin later and it should load again.
 4. (Optional) `/console`, **Server** tab: no `[Coins] ... failed` warnings.
 5. (From Task 5 on, once you can earn coins) earn some, leave, rejoin: the new total is kept. Coins also save every 60 s and when the server shuts down.
+
+## Task 4: Guns and phone controls
+
+1. Join on your phone. The hotbar at the bottom shows two guns, **Pistol** and **Rifle**. On the right you see a red round **FIRE** button and a smaller **RELOAD** button above it. They don't cover the jump button or the thumbstick, and you can still jump and walk while holding FIRE.
+2. Tap **Pistol** in the hotbar: your character holds a small dark gun, barrel pointing forward (if it points sideways or up, note it). A small white crosshair is in the middle of the screen and **12/12** shows under FIRE.
+3. Aim the crosshair at a wall and tap **FIRE**: a thin red-orange line (tracer) flashes from the gun to the wall, and the ammo counts down (11/12, 10/12 ...). Holding FIRE with the pistol fires only once; tap again to fire again (about 4 shots a second at most).
+4. Tap **RELOAD**: the ammo shows **...** for about 1.5 s, then **12/12** again. Fire the whole magazine: tapping FIRE at **0/12** starts the reload by itself.
+5. Switch to the **Rifle**: it shows **30/30**. Hold FIRE: it keeps firing fast and counts down; let go and it stops. Reload takes about 2 s.
+6. With no gun in your hand, tapping FIRE takes out the pistol.
+7. With a friend: shoot them, also in the head. Nothing happens to them (no damage), and your crosshair does not flash red. Your friend sees your tracers.
+8. (From Task 5 on, with townsfolk) hitting a person makes the crosshair flash red for a moment; a head shot does double damage.
+9. (PC) Left click shoots toward the mouse, hold for the rifle, **R** reloads; the ammo shows at the bottom right.
