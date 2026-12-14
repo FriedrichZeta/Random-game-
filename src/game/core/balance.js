@@ -37,6 +37,11 @@ const BALANCE={
   armory:{pistol:150,shotgun:500,minigun:2200,plasma:2800,rocket:3500},ammo:.1,ammoMin:15,
   job:{base:25,perM:.5,timeBase:18,timePerM:.26,fastBonus:.5,streakStep:.1,streakMax:5},
   night:{base:150,perKill:3,koShare:.2,koFlat:40},police:{perStar:60,flat:40},
+  /* street crime: townsfolk and foot cops have health and drop coin piles; heatKill is wanted heat per kill (100 = 2 stars);
+     foot cops come from one car per star from footStars, perCar officers each, at most footMax; dmg and acc are indexed by stars */
+  crime:{hp:60,hsMul:2,copHp:80,bodyT:30,fallT:.6,loot:[28,95],rich:[130,270],richP:1/6,copLoot:[20,60],pileT:60,pickR:1.2,refill:4,refillMin:40,
+   heatKill:60,heatCop:60,copKillMin:180,footStars:3,footMax:6,footMaxPhone:3,perCar:2,perCarPhone:1,stopR:25,shootR:18,burst:[3,5],shotGap:.12,
+   burstGap:[.9,1.4],dmg:[0,0,0,7,6,6],acc:[0,0,0,.45,.4,.4],wasted:{share:.2,cap:5000,min:100}},
   casino:{slotW:[30,25,18,13,9,5],slotPay:[10,12,20,30,60,250],vipTop:500,wheelCost:1000,wheel:[0,1,0,2,0,.5,0,0,0,.5,0,.5,0,1,0,10]},
   /* arcade: entry in chips, payouts, and a prize pool shared by all cabinets that refills over real time,
      so skilled play is rewarded but cannot print unlimited money */
