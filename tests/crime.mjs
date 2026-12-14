@@ -3,7 +3,9 @@
 //  - shopkeepers and indoor staff never die,
 //  - a body lies bodyT seconds, then is removed, and the crowd refills to its normal size,
 //  - Zombie Night clears the bodies and nobody dies during it,
-//  - bodies add no draw calls (phone).
+//  - bodies add no draw calls, and coin piles at most the two pile meshes (same camera, with and without them),
+//  - a kill drops one coin pile (amount in the BALANCE range for that walker), walking onto it picks it up, the car does not,
+//  - piles vanish after pileT, and kills and pickups leave no geometry or texture behind.
 //
 //   node tests/crime.mjs [folder with index.html]
 //   CRIME_SHOTS=folder   also save review screenshots there (a body on the pavement, desktop and phone)
@@ -42,16 +44,9 @@ async function open(label, phone) {
   return { ctx, page };
 }
 const cr = (page, f, ...a) => page.evaluate(([f, a]) => { const c = window.__duskCrime; if (!c) throw new Error('window.__duskCrime is undefined'); return c[f](...a); }, [f, a]);
-// the lowest draw-call count over a few frames (speech bubbles and traffic come and go)
-const draws = async page => { let m = 1e9; for (let k = 0; k < 6; k++) { m = Math.min(m, await cr(page, 'draws')); await wait(150); } return m; };
 
 async function run(page, label, phone) {
   const P = phone ? 'phone' : 'desktop';
-  let drawsPhone0 = 0;
-  if (phone) {
-    await page.evaluate(() => window.__duskGfx.look(0, 1.3)); await wait(800);
-    drawsPhone0 = await draws(page);
-  }
   const s0 = await cr(page, 'state');
   console.log(`     ${P} start: ${JSON.stringify(s0)}`);
   check(s0.alive >= 20 && s0.dead === 0, `${P}: the crowd is out`);
@@ -64,6 +59,12 @@ async function run(page, label, phone) {
   { const n = (await cr(page, 'npcs'))[i]; check(n.hp === 30 && !n.dead, `${P}: a hit hurts but does not kill (hp ${n.hp})`); }
   await cr(page, 'hit', i, 30, true);
   check((await cr(page, 'npcs'))[i].dead, `${P}: a headshot finishes them (headshots count double)`);
+  const CB = await page.evaluate(() => { const c = window.__duskBal.B.metro.crime; return { loot: c.loot, rich: c.rich, pileT: c.pileT, pickR: c.pickR, bodyT: c.bodyT }; });
+  {
+    const piles = await cr(page, 'piles'), L = list[i].rich ? CB.rich : CB.loot;
+    console.log(`     ${P} pile: ${JSON.stringify(piles)} (${list[i].rich ? 'rich' : 'walker'} range ${L})`);
+    check(piles.length === 1 && piles[0].amount >= L[0] && piles[0].amount <= L[1] && Number.isInteger(piles[0].amount), `${P}: a kill drops one coin pile`);
+  }
   { const s = await cr(page, 'state'); check(s.stars === 2, `${P}: one kill gives 2 stars (${s.stars} stars, heat ${s.heat})`); }
   const shopIdx = (await cr(page, 'npcs')).findIndex(n => n.stay);
   const shopHit = await cr(page, 'hit', shopIdx, 999, true);
@@ -85,14 +86,6 @@ async function run(page, label, phone) {
   }
   const s1 = await cr(page, 'state');
   check(s1.dead >= 1, `${P}: the body lies there (${s1.dead} dead)`);
-  if (phone) {
-    // bodies in the crowd add no draw calls (police cleared so their cars do not count)
-    await page.evaluate(() => polReset());
-    await page.evaluate(() => window.__duskGfx.look(0, 1.3)); await wait(800);
-    const drawsPhone = await draws(page);
-    console.log(`     phone draws (looking up): ${drawsPhone0} before, ${drawsPhone} with ${(await cr(page, 'state')).dead} bodies`);
-    check(drawsPhone <= drawsPhone0, `phone: no extra draw calls from bodies (${drawsPhone} <= ${drawsPhone0})`);
-  }
 
   // after bodyT (+1 s) the body is gone, and after the refill the crowd is back to its size. Body clocks are moved on with skip(),
   // because the desktop test browser runs the game at a few frames a second; the last second runs in game time.
@@ -107,6 +100,61 @@ async function run(page, label, phone) {
   console.log(`     ${P} after bodyT + 1 s: ${JSON.stringify(s2)}`);
   check(s2.dead === 0 && s2.crowd === s0.crowd, `${P}: bodies go away and the crowd refills (${s2.crowd} of ${s0.crowd})`);
   check(s2.cap >= s2.n, `${P}: the instanced crowd holds everyone (${s2.n} people, room for ${s2.cap})`);
+
+  // coin piles: pickup on foot, not in the car, expiry, no leaks
+  await page.evaluate(() => { crClear(); polReset(); });
+  // a kill and the police reset in one step, so no police car spawns in between (cars are not part of the pile checks)
+  const killNoCops = k => page.evaluate(k => { window.__duskCrime.kill(k); polReset(); }, k);
+  const killOne = async () => { const l = await cr(page, 'npcs'), k = l.findIndex(n => !n.stay && !n.dead); await cr(page, 'near', k, 3.2); await killNoCops(k); return l[k]; };
+  const waitPiles = n => page.waitForFunction(n => window.__duskCrime.piles().length === n, n, { timeout: 120000, polling: 100 });
+  {
+    const who = await killOne(), piles = await cr(page, 'piles'), L = who.rich ? CB.rich : CB.loot;
+    check(piles.length === 1 && piles[0].amount >= L[0] && piles[0].amount <= L[1], `${P}: the next kill drops one pile too (${piles.length ? piles[0].amount : '-'} coins)`);
+    // the car parked on the pile does not pick it up
+    const inCar = await cr(page, 'car', 0);
+    await waitT(1);
+    check(inCar && (await cr(page, 'piles')).length === 1, `${P}: the car does not pick up piles`);
+    await cr(page, 'car', -1);
+    const coins0 = (await cr(page, 'state')).coins;
+    await cr(page, 'pick', 0); await waitPiles(0);
+    const coins1 = (await cr(page, 'state')).coins, saved = await cr(page, 'saved');
+    check(coins1 === coins0 + piles[0].amount && (await cr(page, 'piles')).length === 0 && saved === coins1, `${P}: walking onto the pile picks it up (${coins0} + ${piles[0].amount} = ${coins1}, saved ${saved})`);
+  }
+  {
+    await killOne();
+    const p0 = (await cr(page, 'piles')).length;
+    await cr(page, 'skip', CB.pileT - 2); await waitT(0.3);
+    const before60 = await cr(page, 'piles');
+    await cr(page, 'skip', 2.5); await waitT(0.3);
+    const after60 = await cr(page, 'piles');
+    check(p0 === 1 && before60.length === 1 && after60.length === 0, `${P}: piles vanish after 60 s (${p0} then ${before60.length} at ${before60.length ? before60[0].t.toFixed(1) : '-'} s, then ${after60.length})`);
+  }
+  {
+    // kills in front of the player, who goes back to the same spot after each pickup (moving across the city builds street detail
+    // lazily); the shared pile geometry is counted once a pile has been drawn, so the first kill and pickup come before the count
+    const home = await cr(page, 'pos');
+    const killHere = async () => { const r = await cr(page, 'row', 1, 2.6); await killNoCops(r[0]); await waitT(0.15); await cr(page, 'pick', 0); await waitPiles(0); await cr(page, 'pos', home[0], home[1]); };
+    await killHere(); await waitT(0.3);
+    await cr(page, 'skip', CB.bodyT + 1); await waitT(0.5); await cr(page, 'refillNow'); await waitT(0.3);
+    const memBefore = { ...(await cr(page, 'mem')), b: await cr(page, 'bubbles') };
+    for (let k = 0; k < 10; k++) await killHere();
+    await cr(page, 'skip', CB.bodyT + 1); await waitT(0.5); await cr(page, 'refillNow'); await waitT(0.3);
+    const memAfter = { ...(await cr(page, 'mem')), b: await cr(page, 'bubbles') };
+    console.log(`     ${P} memory: before ${JSON.stringify(memBefore)}, after ${JSON.stringify(memAfter)} (b: cached speech bubble lines)`);
+    check(memAfter.g <= memBefore.g && memAfter.t - memBefore.t <= memAfter.b - memBefore.b, `${P}: ten kills and pickups leave no geometry or texture behind`);
+  }
+  {
+    // the same camera and state with and without bodies and piles: at most the two pile meshes more. Both counts come from one
+    // synchronous step (render, crClear, render), so traffic and bubbles cannot change in between
+    // a fourth walker stays alive beside the bodies, so the near crowd level (computers) is drawn either way
+    const row = await cr(page, 'row', 4, 4);
+    for (const k of row.slice(0, 3)) await killNoCops(k);
+    await waitT(0.8);
+    const st = await cr(page, 'state'), np = (await cr(page, 'piles')).length;
+    const [dWith, dWithout] = await page.evaluate(() => { const c = window.__duskCrime, a = c.drawsNow(); crClear(); return [a, c.drawsNow()]; });
+    console.log(`     ${P} draws: ${dWith} with ${st.dead} bodies and ${np} piles, ${dWithout} without`);
+    check(st.dead === 3 && np === 3 && dWith >= dWithout && dWith <= dWithout + 2, `${P}: bodies add no draw calls, piles at most 2 (${dWith} <= ${dWithout} + 2)`);
+  }
 
   // Zombie Night clears bodies and stops crime
   const j0 = (await cr(page, 'npcs')).findIndex(n => !n.stay && !n.dead);

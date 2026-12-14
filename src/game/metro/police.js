@@ -54,7 +54,7 @@ function polCop(c,dt){const px=P.pos.x,pz=P.pos.z,d=Math.hypot(px-c.x,pz-c.z),le
  if(sp>2)for(const n of npcs){if(n.stay||n.dead)continue;const ex=n.x-c.x,ez=n.z-c.z,e=Math.hypot(ex,ez);if(e<2.1){const k=(2.4-e)/(e||1);n.x+=ex*k;n.z+=ez*k;if(n.st!=='flee')npcScare(c.x,c.z,6)}}
  c.g.position.set(c.x,.15,c.z);c.g.rotation.y=c.yaw;c.g.rotation.z=-err*Math.min(1,sp/20)*.07}
 function polBusted(){const fine=Math.min(coins,POL.stars*BALANCE.metro.police.perStar+BALANCE.metro.police.flat),stars=POL.stars;coins-=fine;LSput('duskMetroCoins',coins);POL.busted++;LSput('duskBusted',POL.busted);
- if(CAR.on)carExit();if(JOB.cur){jobEnd();JOB.streak=0}polReset();const st=MAPS.metro.start||[0,14];P.pos.set(st[0],.15,st[1]);P.vel.set(0,0,0);P.vy=0;P.onGround=true;P.yaw=MAPS.metro.yaw||0;
+ if(CAR.on)carExit();if(JOB.cur){jobEnd();JOB.streak=0}polReset();crPilesClear();const st=MAPS.metro.start||[0,14];P.pos.set(st[0],.15,st[1]);P.vel.set(0,0,0);P.vy=0;P.onGround=true;P.yaw=MAPS.metro.yaw||0;
  const f=$('sleepFade');f.classList.add('on');setTimeout(()=>f.classList.remove('on'),900);tone(180,90,.5,.1,'sawtooth');
  msg('BUSTED!','Fine: '+csF(fine)+' coins · you were released in the city centre'+(stars>=4?' · what a chase!':''),4)}
 function polReset(){for(const c of POL.cops)POL.g.remove(c.g);POL.cops.length=0;if(POL.g.parent)POL.g.parent.remove(POL.g);POL.heat=POL.stars=0;POL.bust=POL.spawnT=0;POL.tl=null;POL.cd={};const el=$('wantHud');if(el){el.classList.remove('on');el.innerHTML='';el._k=''}}
