@@ -12,6 +12,9 @@ local STUDS_PER_M = 3.5
 local Balance = {
 	STUDS_PER_M = STUDS_PER_M,
 
+	-- coins a brand-new player starts with (web game metro.start)
+	startCoins = 500,
+
 	-- deliveries: pay = round(base + perM * metres)
 	job = { base = 25, perM = 0.5 },
 

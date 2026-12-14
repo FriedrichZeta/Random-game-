@@ -20,3 +20,11 @@
 5. Walk or fly far away and come back: the buildings you return to should be lit correctly for the time of day (no dark windows at night on blocks that loaded late).
 6. The game should not stutter on your phone while you walk around.
 7. (Optional) `/console`, **Server** tab: `City parts: N` with N under 4,500.
+
+## Task 3: Coins and saving
+
+1. Join on your phone. Open the player list (tap your name or the list icon at the top right). It shows a **Coins** column with **500** next to your name (a brand-new player starts with 500).
+2. Leave the game, then join again. The player list still shows **Coins 500**.
+3. If you ever see a message near the top of the screen saying "Couldn't load your coins. Progress won't save this session.", your coins show 0 for this visit and nothing is saved, so your real total is safe. Rejoin later and it should load again.
+4. (Optional) `/console`, **Server** tab: no `[Coins] ... failed` warnings.
+5. (From Task 5 on, once you can earn coins) earn some, leave, rejoin: the new total is kept. Coins also save every 60 s and when the server shuts down.
