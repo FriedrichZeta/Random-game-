@@ -28,10 +28,10 @@ The body is a root rotation of `n.g` plus small limb offsets. No new geometry, n
 | Root pitch `n.g.rotation.x` | **-1.5708** (on the back, face up) for 70% of deaths; **+1.5708** (face down) for 30%. With the front at +z, -90 degrees tips the head backwards and the face points up. Verify with screenshot 5.1: if the face is down for the "on the back" case, flip both signs |
 | Yaw `n.g.rotation.y` | keep the yaw the person had at death plus a random `rand(-.5, .5)`. Better: face the shooter (`yaw = atan2(sx - x, sz - z)` for a falling-backward body), so the person falls away from where the shot came from |
 | Roll `n.g.rotation.z` | `rand(-.12, .12)` (a little crooked) |
-| Height `n.y` | ground `+ 0.17 * scale`. The pivot is at the feet, so a body lying flat would sink halfway into the pavement; the lift is about half the chest depth. Check the head and hips do not clip the kerb |
+| Height `n.y` | ground `+ 0.13 * scale`. The pivot is at the feet, so a body lying flat would sink into the pavement; the lift is about the chest half-depth (0.13 m is a start value: tune by eye on screenshot 5.1 so the back just touches the ground). Check the head and hips do not clip the kerb |
 | Left leg `legL.rotation.x` | 0.20 |
 | Right leg `legR.rotation.x` | -0.15 |
-| Left arm swing `armL.rotation.x` | -0.25; spread `armL.rotation.z` = 0.55 |
+| Left arm swing `armL.rotation.x` | -0.25; spread `armL.rotation.z` = 0.55 (reading: positive = outward for the left arm, negative = outward for the right arm, since the wave pose sets `armR.rotation.z = -0.25 + ...`; verify in screenshot 5.1 and flip both signs if the arms cross the chest) |
 | Right arm swing `armR.rotation.x` | 0.30; spread `armR.rotation.z` = -0.75 |
 | Head turn `head.rotation.y` | `rand(-.5, .5)` |
 
@@ -41,8 +41,8 @@ Random per person (not per frame) so a row of bodies does not look cloned. Colou
 
 Run from the moment health hits 0, `t = 0..0.6` s, `k = t / 0.6`:
 
-- `rotation.x = final * (k < 1 ? k * k * (3 - 2 * k) * 1.04 : 1)` for `k < 0.85`, then settle `final * (1.04 - 0.04 * (k - .85) / .15)`. In words: ease in and out, overshoot by 4% and settle back (a small thump).
-- Height: `y = ground + 0.17 * scale * k` (so the feet stay on the ground while the body pitches; the extra lift follows the pitch).
+- One continuous curve, `rotation.x = final * f(k)`, with `f(k) = 1.04 * s(k / 0.85)` for `k < 0.85` where `s(u) = u * u * (3 - 2 * u)` (so `f(0.85) = 1.04` exactly), and `f(k) = 1.04 - 0.04 * (k - 0.85) / 0.15` for `0.85 <= k <= 1` (`f(1) = 1`). Both branches give 1.04 at `k = 0.85`, so there is no snap; the body overshoots by 4% and settles back (a small thump).
+- Height: `y = ground + 0.13 * scale * k` (so the feet stay on the ground while the body pitches; the lift follows the pitch).
 - Limbs lerp from their walking pose to the lying offsets over the same time with the same `k`.
 - While falling, no walking swing and no speech bubble (`n.sp.visible = false`).
 - A hit while dying adds nothing (it cannot die twice).
@@ -50,7 +50,7 @@ Run from the moment health hits 0, `t = 0..0.6` s, `k = t / 0.6`:
 ### 1.3 Lying and leaving (30 s)
 
 - Lies still for **27 s** from the end of the fall.
-- Then sinks into the pavement over **3 s**: `y -= 0.55 * (t / 3)^2` (the body is only ~0.35 m thick, so it is gone at about 1.5 s of the sink; nothing shows through the road because the road is opaque). No fade, no alpha, no extra material.
+- Then sinks into the pavement over **3 s**: `y -= 0.6 * (t / 3)` (linear; the body is about 0.35 m thick plus the 0.13 m lift, so it is fully below the pavement at about 2.4 s of the sink and the last 0.6 s shows nothing; nothing shows through the road because the road is opaque). No fade, no alpha, no extra material.
 - Then the instance is removed (`n.g.visible = false`, `npcs.splice`, as the crowd does now).
 - The shadow stays honest: the body casts a shadow while it lies there (instance `castShadow` is already on).
 - On phones, dead bodies count in the same instance count. Do not add anything per body except the pose and the pile.
@@ -78,7 +78,7 @@ Build with the same helper `C(hex) -> [r, g, b]` as `npcMake`.
 
 The accent: there is no accent slot (the backpack colour slot only draws when the backpack flag is on, which would add a backpack). So the accent is the **blue-black cap against a lighter shirt**, and the gold stays on the coin pile, not on the cop. If the leader later wants a gold badge it needs a shader change; out of scope.
 
-The size: `g.scale.set(sc, sc, sc)` with `sc = rand(1.0, 1.06)`; do not stretch x (cops look broader than civilians, a bit like a vest). That is `x = sc * 1.0`, and `sc` is only a little taller than the average civilian.
+The size: `g.scale.set(sc * 1.04, sc, sc)` with `sc = rand(1.0, 1.06)`: x is 4% wider than y and z (civilians use `x = sc * rand(.92, 1.08)`), so cops look slightly broader and a little taller than the average civilian.
 
 ### 2.2 Poses
 
@@ -97,7 +97,7 @@ One shared set of instanced meshes for all piles: **2 draw calls total, on compu
 
 ### 3.1 Coins (draw call 1)
 
-- One `THREE.InstancedMesh` of **coin discs**: `CylinderGeometry(0.075, 0.075, 0.022, TOUCH ? 6 : 10)`, capacity **9 coins x 24 piles = 216** instances (phone: 9 x 12 = 108). Hard cap on live piles (`BALANCE` value); when full, the oldest pile is removed first.
+- One `THREE.InstancedMesh` of **coin discs**: `CylinderGeometry(0.075, 0.075, 0.022, TOUCH ? 6 : 10)`, capacity **9 coins x 24 piles = 216** instances (phone: 9 x 12 = 108). Set `frustumCulled = false` (as `npcIMake` does): the instanced bounding sphere sits at the origin, so far piles would otherwise pop in and out. Hard cap on live piles (`BALANCE` value); when full, the oldest pile is removed first.
 - Material: `MeshBasicMaterial({color: 0xffffff})` registered `GLOW.reg(mat, 1.5)`. Unlit on purpose, so the coins are gold at dusk and at midnight (like the casino bulbs). Per coin colour through `setColorAt`:
   - normal: `0xf2c94c` (the same gold the ammo box bands use)
   - rich bonus: `0xffe27a` (brighter, for the 3 top coins of a rich pile)
@@ -107,8 +107,8 @@ One shared set of instanced meshes for all piles: **2 draw calls total, on compu
 | Pile | Coins | Layout (x, y, z, tilt about x) |
 |---|---|---|
 | Small (5 to 40 coins) | 5 | base ring, y 0.011: (0.09, 0, 0), (-0.045, 0, 0.078), (-0.045, 0, -0.078); top, y 0.033: (0.0, 0, 0.0); y 0.055: (0.03, 0, 0.02) tilted 0.3 |
-| Rich (60 to 150) | 9 | base ring of 6 at radius 0.14, y 0.011, angles every 60 degrees; middle 2 at y 0.033: (0.05, 0, 0), (-0.05, 0, 0.03); top 1 at y 0.055: (0, 0, 0) tilted 0.25. The 3 upper coins use `0xffe27a` |
-| Cop (20 to 60) | 7 | ring of 5 at radius 0.12, y 0.011; 2 on top at y 0.033: (0.02, 0, 0), (-0.03, 0, 0.03). 2 of the 7 use `0xdfe4ee` |
+| Rich (60 to 150) | 9 | base ring of 6 at radius 0.16, y 0.011, angles every 60 degrees; middle 2 at y 0.033: (0.05, 0, 0), (-0.05, 0, 0.03); top 1 at y 0.055: (0, 0, 0) tilted 0.25. The 3 upper coins use `0xffe27a` |
+| Cop (20 to 60) | 7 | ring of 5 at radius 0.13, y 0.011; 2 on top at y 0.033: (0.02, 0, 0), (-0.03, 0, 0.03). 2 of the 7 use `0xdfe4ee` |
 
   Each coin also gets a random yaw and a small random tilt of +/-0.08 so the pile is not tidy. The footprint of the pile is about 0.4 m across and 0.07 m high, close to the size of a dropped ammo box.
 - Unused instances: scale 0 (or `mesh.count`, as the crowd does).
@@ -116,7 +116,8 @@ One shared set of instanced meshes for all piles: **2 draw calls total, on compu
 ### 3.2 Glow (draw call 2)
 
 - One `InstancedMesh` of a **crossed pair of vertical quads** (two `PlaneGeometry(0.7, 1.1)` at 90 degrees to each other, merged, bottom edge at the ground), capacity as above, one per pile.
-- Material: `MeshBasicMaterial({map: flashT, color: 0xffc040, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, fog: false})`, `GLOW.reg(mat, 1.8)`. `flashT` is the existing soft radial sprite texture (renderer/world.js).
+- Material: `MeshBasicMaterial({map: flashT, color: 0xffc040, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide})`, `GLOW.reg(mat, 1.8)`. `flashT` is the existing soft radial sprite texture (renderer/world.js).
+- Also set `frustumCulled = false` on this mesh. `side: THREE.DoubleSide` is required: with the default front-face culling one of the two crossed quads vanishes from some angles.
 - Pulse the one shared material's `opacity` = `0.30 + 0.12 * sin(T * 3)` (one number for all piles; no per-pile cost). Do not add a point light.
 - Effect: a soft gold column 1.1 m high that you can see from across a street at dusk, and from every side.
 - Only piles within 60 m are drawn (set the instance scale to 0 beyond that on phones; nothing to do on computers).
@@ -141,7 +142,7 @@ Reuse the existing helpers in `renderer/effects.js`; no new meshes, no new textu
 | Part | Call | Value |
 |---|---|---|
 | Muzzle origin | | cop position + 1.25 m up (`n.y + 1.25 * scale`) + 0.5 m along the facing `(sin yaw, cos yaw)` + 0.12 m to the cop's right-hand side. Check with screenshot 5.4 that it leaves the hands, not the chest |
-| Tracer | `tracer(origin, end, 0xff7a3a)` | hot orange (the player's tracer is cream, `0xffe0a0`, so you can tell "theirs" from "mine"). `end` = the hit point on the player, or the miss point (see 4.2) |
+| Tracer | `tracer(origin, end, 0xff3a2a)` | hot red-orange. The player's tracer is cream `0xffe0a0`, or `0xff8a30` while fire ammo is lit (`fireLit()`), which is why the cop colour is redder than plain orange; always pass the colour explicitly. `end` = the hit point on the player, or the miss point (see 4.2) |
 | Muzzle flash | `glow(origin, 0.55, 0.06, 0xffb050)` | on phones `0.45` |
 | Hit on the player | the existing hit effects (hurt vignette, direction arc, `damage()`) | nothing new here |
 | Miss | `burst(end, 0xffc060, TOUCH ? 3 : 6, 3, 0.25)` | sparks where the bullet landed: on a wall or on the ground within 1.5 m of the player |
@@ -151,7 +152,7 @@ Reuse the existing helpers in `renderer/effects.js`; no new meshes, no new textu
 - A burst of 3 shots 0.12 s apart, then a pause of 1.0 to 1.4 s (random), per cop. (Fewer in-flight tracers on phones: at most 3 cops.)
 - Different cops start at different times: random start offset 0 to 0.8 s so they do not fire in a single volley.
 - Miss points: pick a point near the player: `player + (rand(-1.2, 1.2), rand(0.1, 1.6), rand(-1.2, 1.2))`, then clip against the wall hit (use the same line-of-sight raycast). The tracer line goes from the muzzle to this point.
-- Sound: reuse an existing gun and hurt sound. Pick the pistol shot from `sfx.gun` at a lower volume; position-based (`s3` helper as the drones use) so far-away shots are quieter. Cop count is small, so no limiting is needed beyond one shot sound per 0.06 s.
+- Sound: `s3(origin, () => sfx.gun.p(), {ref: 4, roll: 1.2, dur: 0.5})` (`s3(pos, fn, o)` in `audio/mixer.js`). `sfx.gun` is a table of single-letter weapon voices (`p` pistol, `s`, `a`, ... and `droneShot`) that `audio/gun-voice.js` replaces with `gvPlay(k)`; none take a volume. Quietness comes from `s3`, a 3D panner (`ref` = distance at full volume, `roll` = roll-off), so far cops are quieter. `o.dur` must be set because `s3` otherwise holds the panner for 1.4 s. `droneShot` (as the drones use) is a lighter alternative if `p` is too loud with 6 cops. `s3` has its own voice cap (it drops the farthest), so no extra limiter is needed.
 
 ### 4.3 Budget
 
@@ -170,7 +171,7 @@ Use `serve` and `launch` from `tests/lib.mjs`. Desktop is 960x540 and phone is 8
 | 5.3 | Coin piles | Camera 1.6 m high, 2 m from a small, a rich and a cop pile side by side, then again from 25 m down the street | yes | yes | coins are gold, rich is brighter, cop has silver coins; the gold column glow is visible from 25 m at dusk and at midnight; draws are 2 (`renderer.info.render.calls` delta) |
 | 5.4 | Foot cop standing | 5 m from one cop, facing the player, at 90 degrees side view too | yes | yes | dark blue uniform, flat cap, arms straight out holding the pose, reads as police next to a civilian; side view shows the arms extended |
 | 5.5 | Cop next to civilians | 12 m, a row of 4 civilians and 2 cops in the same frame | yes | yes | cops are clearly the dark ones at dusk; not mistaken for civilian blue |
-| 5.6 | Firefight | Behind the player, over the shoulder at 3 stars, cops at 15 m shooting; take the shot while a tracer is visible | yes | yes | orange tracers (not cream), muzzle flash at the hands, miss sparks near the player; the screen is not flooded with glow |
+| 5.6 | Firefight | Behind the player, over the shoulder at 3 stars, cops at 15 m shooting; take the shot while a tracer is visible | yes | yes | red-orange tracers (not cream), muzzle flash at the hands, miss sparks near the player; the screen is not flooded with glow |
 | 5.7 | Cop dead | Cop lying 3 m away with a pile next to it | yes | yes | blue uniform on the ground, silver and gold pile beside it |
 | 5.8 | Crowd budget | Wide shot, 20+ people, 6 cops, 3 bodies, 6 piles (phone: 3 cops) | yes | yes | draw-call count: crowd 1 (2 on computers) plus shadow, plus 2 for the piles, plus the pooled tracers and glows; frame time stays near the casino numbers |
 | 5.9 | Body leaving | A body at t = 28 s and t = 29.5 s | yes | no | sinking, not popping; nothing stays on the ground after 30 s |
