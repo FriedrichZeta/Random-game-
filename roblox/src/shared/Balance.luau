@@ -9,6 +9,35 @@
 
 local STUDS_PER_M = 3.5
 
+-- street crime (web game units: metres, seconds, coins, health)
+local crime = {
+	hp = 60,
+	hsMul = 2,
+	copHp = 80,
+	bodyT = 30,
+	loot = { 40, 145 },
+	rich = { 200, 410 },
+	richP = 1 / 6,
+	copLoot = { 20, 60 },
+	pileT = 60,
+	pickR = 1.2,
+	pileMax = 24, -- coin piles alive at once (oldest goes first)
+	walkers = 24, -- townsfolk out on the street
+	walkersBusy = 12, -- townsfolk when 4 or more players are in (phones)
+	refill = 4, -- seconds between refill walkers
+	refillMin = 40, -- a refill walker spawns at least this far from every player
+	heatKill = 60,
+	heatCop = 60,
+	copKillMin = 180,
+	footStars = 3,
+	footMax = 6,
+	stopR = 25,
+	shootR = 18,
+	dmg = { 0, 0, 0, 8, 6, 6 }, -- indexed by stars (index 1 = 0 stars)
+	acc = { 0, 0, 0, 0.45, 0.4, 0.4 }, -- indexed by stars (index 1 = 0 stars)
+	wasted = { share = 0.2, cap = 5000, min = 100 },
+}
+
 local Balance = {
 	STUDS_PER_M = STUDS_PER_M,
 
@@ -22,28 +51,7 @@ local Balance = {
 	police = { perStar = 60, flat = 40 },
 
 	-- street crime (web game units: metres, seconds, coins, health)
-	crime = {
-		hp = 60,
-		hsMul = 2,
-		copHp = 80,
-		bodyT = 30,
-		loot = { 40, 145 },
-		rich = { 200, 410 },
-		richP = 1 / 6,
-		copLoot = { 20, 60 },
-		pileT = 60,
-		pickR = 1.2,
-		heatKill = 60,
-		heatCop = 60,
-		copKillMin = 180,
-		footStars = 3,
-		footMax = 6,
-		stopR = 25,
-		shootR = 18,
-		dmg = { 0, 0, 0, 8, 6, 6 }, -- indexed by stars (index 1 = 0 stars)
-		acc = { 0, 0, 0, 0.45, 0.4, 0.4 }, -- indexed by stars (index 1 = 0 stars)
-		wasted = { share = 0.2, cap = 5000, min = 100 },
-	},
+	crime = crime,
 
 	-- wanted heat needed for 1..5 stars, and the heat ceiling
 	POL_H = { 12, 45, 100, 180, 280 },
@@ -58,11 +66,12 @@ local Balance = {
 	-- A new server starts at startClock (dusk).
 	dayNight = { dayS = 480, nightS = 480, onAt = 18.6, offAt = 5.6, startClock = 16.8 },
 
-	-- crime distances converted to studs
+	-- crime distances converted to studs (derived from crime, never typed twice)
 	studs = {
-		pickR = 1.2 * STUDS_PER_M,
-		stopR = 25 * STUDS_PER_M,
-		shootR = 18 * STUDS_PER_M,
+		pickR = crime.pickR * STUDS_PER_M,
+		stopR = crime.stopR * STUDS_PER_M,
+		shootR = crime.shootR * STUDS_PER_M,
+		refillMin = crime.refillMin * STUDS_PER_M,
 	},
 }
 

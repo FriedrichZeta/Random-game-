@@ -40,3 +40,15 @@
 7. With a friend: shoot them, also in the head. Nothing happens to them (no damage), and your crosshair does not flash red. Your friend sees your tracers.
 8. (From Task 5 on, with townsfolk) hitting a person makes the crosshair flash red for a moment; a head shot does double damage.
 9. (PC) Left click shoots toward the mouse, hold for the rifle, **R** reloads; the ammo shows at the bottom right.
+
+## Task 5: Townsfolk and street crime
+
+1. Join on your phone. People walk the sidewalks around the blocks: different skin, shirt and trouser colours, some in dark suits, most with hair. They walk at a stroll and turn at the block corners. If you stand in their way for a couple of seconds they turn around.
+2. Shoot one (the pistol takes a few shots; head shots do double). Your crosshair flashes red on each hit. When they die they fall over, and a small pile of glowing gold coins appears where they fell, with a soft gold light column and a gold number above it (usually 40 to 145; about 1 in 6 is a rich pile of 200 to 410 with more coins).
+3. Walk over the pile: it disappears and the Coins number in the player list goes up by that number.
+4. The body stays about 30 s, then vanishes. After 2 s it no longer blocks you (you can walk through it).
+5. Leave a pile alone: in its last 6 s the coins blink, and it vanishes 60 s after it dropped.
+6. Sitting in a car (from Task 6), driving over a pile does not pick it up: get out and walk onto it.
+7. After a while new people walk in from out of sight, never popping up right in front of you; the street stays full (24 people; 12 when 4 or more players are in).
+8. With a friend: both run to one pile at the same time. Only one of you gets the coins (only one Coins number goes up).
+9. (Optional) `/console`, **Server** tab: no `[Townsfolk]`, `[NpcRig]` or `[Piles]` warnings. A `[NpcRig] R15 rig failed` warning means people are drawn as simple block figures instead.
