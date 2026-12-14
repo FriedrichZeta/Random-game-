@@ -112,15 +112,15 @@ check(B.metro.goals.length >= 6 && new Set(B.metro.goals.map(g => g.id)).size ==
 console.log('\n## Street crime');
 {
 const C = B.metro.crime, deliv = deliveries[1][3];   // the 115 m row of the income table above, reused, not recomputed
-if (!C) { check(false, 'BALANCE.metro.crime exists'); console.log('\n1 check(s) failed'); process.exit(1); }
 const perKill = (1 - C.richP) * (C.loot[0] + C.loot[1]) / 2 + C.richP * (C.rich[0] + C.rich[1]) / 2;
-// crimeCycle: seconds per kill. Assumptions: 4 s to find a walker in view, 2 s to shoot (a 60 hp walker, a few shots),
-// 3 s to walk to the pile and take it. A crowd of about 12 walkers is near you; each kill thins it, and once the
-// crowd near you is gone you wait for the refill (one walker back every C.refill s, C.refillMin s at most), shared over the kills.
+// crimeCycle: seconds per kill. Assumptions (need a playtest measurement later): 4 s to find a walker in view, 2 s to shoot
+// (a 60 hp walker, a few shots), 3 s to walk to the pile and take it, 6 s of police pressure (cover, reloading, dodging cops
+// at 3+ stars). A crowd of about 12 walkers is near you; once it is gone you wait for the refill (one walker back every
+// C.refill s), amortised over those 12 kills: crowd * refill / crowd = refill s per kill.
 const crimeCycle = C => {
-  const find = 4, shoot = 2, walk = 3, crowd = 12, wait = Math.min(C.refillMin, crowd * C.refill) / crowd;
-  console.log(`Seconds per kill: find ${find} + shoot ${shoot} + walk to the pile ${walk} + refill wait ${f(wait, 1)} (refill ${C.refill} s each, ${crowd} walkers near you) = ${f(find + shoot + walk + wait, 1)}`);
-  return find + shoot + walk + wait;
+  const find = 4, shoot = 2, walk = 3, pressure = 6, crowd = 12, wait = crowd * C.refill / crowd;
+  console.log(`Seconds per kill: find ${find} + shoot ${shoot} + walk to the pile ${walk} + police pressure ${pressure} + refill wait ${f(wait, 1)} (refill ${C.refill} s each, ${crowd} walkers near you) = ${f(find + shoot + walk + pressure + wait, 1)}`);
+  return find + shoot + walk + pressure + wait;
 };
 const killsH = 3600 / crimeCycle(C), crimeH = perKill * killsH;
 console.log(`Loot per kill ${f(perKill, 1)} coins, ${f(killsH, 0)} kills an hour, crime ${Math.round(crimeH)} coins an hour vs deliveries ${deliv} (${f(crimeH / deliv, 2)}x)`);
@@ -135,7 +135,7 @@ const copsAt = s => s < C.footStars ? 0 : Math.min(C.footMax, (s - 2) * C.perCar
 const ttd = s => 100 / (C.dmg[s] * C.acc[s] * avgShotsPerSec * copsAt(s));   // base player, 100 hp, standing still
 const rows = [3, 4, 5].map(s => [s, copsAt(s), C.dmg[s], C.acc[s], f(ttd(s), 1) + ' s']);
 table(['stars', 'foot cops', 'dmg', 'acc', 'time to die'], rows);
-check(ttd(3) >= 3 && ttd(3) <= 7 && ttd(5) >= 2 && ttd(5) <= 3.5, `time to die at 3 and 5 stars (${f(ttd(3), 1)} s, ${f(ttd(5), 1)} s)`);
+check(ttd(3) >= 4 && ttd(3) <= 6 && ttd(5) >= 2 && ttd(5) <= 3, `time to die at 3 and 5 stars (${f(ttd(3), 1)} s, ${f(ttd(5), 1)} s)`);
 check(C.heatKill >= 45 && C.heatKill < 100 && 2 * C.heatKill >= 100, 'one kill gives 2 stars, two kills give 3');
 }
 
