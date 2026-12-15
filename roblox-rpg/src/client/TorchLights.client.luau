@@ -1,12 +1,13 @@
--- The torch light pool (look notes section 2): at most 6 PointLights, on Attachments under
--- Terrain, follow the torches nearest the camera; 2 of them cast shadows. Torch positions
--- come from the shared layout, so streaming does not matter.
+-- The torch light pool (low-poly style guide 1.3): at most 4 PointLights, on Attachments under
+-- Terrain, follow the torches nearest the camera; none casts shadows. Torch positions come
+-- from the shared layout, so streaming does not matter.
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local ArenaLayout = require(Shared.Logic.ArenaLayout)
 local TorchPool = require(Shared.Logic.TorchPool)
+local Palette = require(Shared.Logic.Palette)
 
 local TownLayout = require(Shared.Logic.TownLayout)
 local WorldLayout = require(Shared.Logic.WorldLayout)
@@ -26,6 +27,9 @@ local tweenInfo = TweenInfo.new(TorchPool.TWEEN, Enum.EasingStyle.Sine, Enum.Eas
 local function seq(a, b)
 	return ColorSequence.new(a, b)
 end
+local function rgb(c: { number }): Color3
+	return Color3.fromRGB(c[1], c[2], c[3])
+end
 
 local slots = {}
 for i = 1, TorchPool.MAX_LIGHTS do
@@ -34,7 +38,7 @@ for i = 1, TorchPool.MAX_LIGHTS do
 	att.Position = Vector3.new(0, -50, 0)
 
 	local light = Instance.new("PointLight")
-	light.Color = Color3.fromRGB(255, 172, 92)
+	light.Color = rgb(Palette.LIGHT.TORCH_LIGHT)
 	light.Brightness = TorchPool.BRIGHTNESS
 	light.Range = TorchPool.LIGHT_RANGE
 	light.Shadows = false
@@ -42,10 +46,10 @@ for i = 1, TorchPool.MAX_LIGHTS do
 	light.Parent = att
 
 	local fire = Instance.new("ParticleEmitter")
-	fire.Rate = 12
+	fire.Rate = 8
 	fire.Lifetime = NumberRange.new(0.5, 0.8)
-	fire.Size = NumberSequence.new(0.9, 0.2)
-	fire.Color = seq(Color3.fromRGB(255, 200, 90), Color3.fromRGB(255, 90, 20))
+	fire.Size = NumberSequence.new(0.8, 0.1)
+	fire.Color = seq(rgb(Palette.C.FIRE), rgb(Palette.C.EMBER))
 	fire.LightEmission = 1
 	fire.Speed = NumberRange.new(2, 4)
 	fire.EmissionDirection = Enum.NormalId.Top

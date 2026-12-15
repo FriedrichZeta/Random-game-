@@ -4,6 +4,7 @@
 
 local RigData = require(script.Parent.Logic.RigData)
 local Weapons = require(script.Parent.Logic.Weapons)
+local Palette = require(script.Parent.Logic.Palette)
 
 local RigBuilder = {}
 
@@ -95,6 +96,14 @@ function RigBuilder.enemy(kind: string, at: CFrame): Model
 			rest[p.name] = rest[frameHand] * frameAngles * local_(p)
 			part.CFrame = at * rest[p.name]
 			parts[p.name] = part
+		end
+	end
+
+	-- the low-poly shadow rule (4.2): the torso and the legs cast shadows, every other part stays off
+	for _, name in { "Torso", "RightLeg", "LeftLeg" } do
+		local p = parts[name]
+		if p then
+			p.CastShadow = true
 		end
 	end
 
@@ -354,9 +363,9 @@ function RigBuilder.npc(id: string, name: string, title: string, parts: { any },
 	nameLabel.Name = "Name"
 	nameLabel.BackgroundTransparency = 1
 	nameLabel.Size = UDim2.new(1, 0, 0, 28)
-	nameLabel.Font = Enum.Font.GothamBold
+	nameLabel.Font = Enum.Font.FredokaOne
 	nameLabel.TextSize = 22
-	nameLabel.TextColor3 = Color3.fromRGB(240, 204, 110)
+	nameLabel.TextColor3 = rgb(Palette.C.GOLD)
 	nameLabel.TextStrokeTransparency = 0.35
 	nameLabel.Text = name
 	nameLabel.Parent = tag
@@ -365,9 +374,9 @@ function RigBuilder.npc(id: string, name: string, title: string, parts: { any },
 	titleLabel.BackgroundTransparency = 1
 	titleLabel.Position = UDim2.fromOffset(0, 27)
 	titleLabel.Size = UDim2.new(1, 0, 0, 20)
-	titleLabel.Font = Enum.Font.Gotham
+	titleLabel.Font = Enum.Font.GothamMedium
 	titleLabel.TextSize = 16
-	titleLabel.TextColor3 = Color3.fromRGB(236, 226, 204)
+	titleLabel.TextColor3 = rgb(Palette.C.CLOTH_CREAM)
 	titleLabel.TextStrokeTransparency = 0.5
 	titleLabel.Text = title
 	titleLabel.Parent = tag

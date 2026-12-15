@@ -13,6 +13,8 @@ local EnemyAi = require(Shared.Logic.EnemyAi)
 local Weapons = require(Shared.Logic.Weapons)
 local SoundConfig = require(Shared.Logic.SoundConfig)
 local RigBuilder = require(Shared.RigBuilder)
+local Palette = require(Shared.Logic.Palette)
+local GOLD = Palette.C.GOLD
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 
@@ -669,11 +671,11 @@ local coins = {}
 for i = 1, 12 do
 	local c = Instance.new("Part")
 	c.Name = "Coin" .. i
-	c.Shape = Enum.PartType.Cylinder
-	c.Size = Vector3.new(0.12, 0.6, 0.6)
-	c.Material = Enum.Material.Metal
-	c.Color = rgb(232, 190, 70)
-	c.Reflectance = 0.2
+	-- a low-poly coin (style guide 2.15): a flat gold block turned 45 degrees (the spin below adds to it)
+	c.Size = Vector3.new(0.6, 0.12, 0.6)
+	c.Material = Enum.Material.SmoothPlastic
+	c.Color = rgb(GOLD[1], GOLD[2], GOLD[3])
+	c.Reflectance = 0
 	c.Anchored = true
 	c.CanCollide = false
 	c.CanQuery = false
@@ -730,7 +732,8 @@ local function stepCoins()
 				c.part.Transparency = 1
 				continue
 			end
-			c.part.CFrame = CFrame.new(p) * CFrame.Angles(0, e * 12, math.rad(90))
+			-- on its edge, spinning, turned 45 about its thin axis (a gold diamond)
+			c.part.CFrame = CFrame.new(p) * CFrame.Angles(0, e * 12, math.rad(90)) * CFrame.Angles(0, math.rad(45), 0)
 		end
 	end
 end

@@ -1,14 +1,16 @@
 --!strict
 -- The Training Yard layout (look notes 1.1 to 1.10).
 local ArenaLayout = require("../src/shared/Logic/ArenaLayout")
+local Shapes = require("../src/shared/Logic/Shapes")
 
 local function hypot(a: number, b: number): number
 	return math.sqrt(a * a + b * b)
 end
 
+-- The low-poly part counts (docs/superpowers/specs/2026-12-15-rpg-lowpoly-style.md, 2.17): exact.
 local CAPS = {
-	Floor = 800, Walls = 420, Towers = 48, Gates = 80, Pits = 160, Pillars = 64, Torches = 80, Banners = 48,
-	Barrels = 56, Crates = 60, Dummy = 15, Racks = 20, Sign = 6, Kerb = 8, Pads = 4, Rubble = 40, Tufts = 80,
+	Floor = 48, Walls = 70, Towers = 32, Gates = 22, Pits = 56, Pillars = 32, Torches = 48, Banners = 24,
+	Barrels = 42, Crates = 36, Dummy = 7, Racks = 12, Sign = 5, Kerb = 4, Pads = 4, Rubble = 18,
 }
 
 local function inRect(x: number, z: number, r, pad: number): boolean
@@ -93,7 +95,7 @@ return function(t)
 	end)
 
 	describe("ArenaLayout parts (1.10)", function()
-		it("stays under every category cap and the 1,989 total", function()
+		it("has exactly the low-poly count in every category, 460 in all", function()
 			local counts = {}
 			for _, p in layout.parts do
 				counts[p.cat] = (counts[p.cat] or 0) + 1
@@ -104,27 +106,38 @@ return function(t)
 				if cap == nil then
 					error("unknown category " .. cat)
 				end
-				if n > cap then
-					error(string.format("%s has %d parts, cap %d", cat, n, cap))
+				if n ~= cap then
+					error(string.format("%s has %d parts, expected %d", cat, n, cap))
 				end
 				total += n
 			end
+			for cat in CAPS do
+				expect(counts[cat] ~= nil).toBe(true)
+			end
 			expect(total).toBe(#layout.parts)
-			expect(total).toBeBetween(1500, 1989)
+			expect(total).toBe(460)
 		end)
 
-		it("lays 361 floor tiles: 37 road places (3 hold road-end pits), 12 flagstone, 7 pit", function()
-			local kinds = {}
+		it("lays the floor: 1 slab, 3 road strips, 1 flagstone slab, 40 stones, 3 medallion parts", function()
+			local kinds, slabs = {}, 0
 			for _, p in layout.parts do
-				if p.cat == "Floor" and p.kind then
-					kinds[p.kind] = (kinds[p.kind] or 0) + 1
+				if p.cat == "Floor" then
+					if p.name == "Slab" then
+						slabs += 1
+						expect(p.collide).toBe(true)
+						expect(p.pos.y + p.size.y / 2).toBeNear(0, 1e-9) -- its top is the floor
+					elseif p.kind then
+						kinds[p.kind] = (kinds[p.kind] or 0) + 1
+						expect(p.collide).toBe(false)
+					end
 				end
 			end
-			expect((kinds.Tile or 0) + (kinds.Road or 0) + (kinds.Flag or 0) + (kinds.PitTile or 0)).toBe(361)
-			expect(kinds.Road).toBe(34) -- pits (0,-64), (64,0), (-64,0) sit at the road ends
-			expect(kinds.Flag).toBe(12)
-			expect(kinds.PitTile).toBe(7)
-			expect(kinds.Stone).toBe(240)
+			expect(slabs).toBe(1)
+			expect(kinds.Road).toBe(3)
+			expect(kinds.Flag).toBe(1)
+			expect(kinds.Stone).toBe(40)
+			expect(kinds.Medallion).toBe(3)
+			expect(kinds.Tile).toBe(nil)
 		end)
 
 		it("is the same every time for one seed", function()
@@ -152,7 +165,7 @@ return function(t)
 		it("makes all wall decoration non-collidable and the walls unclimbable", function()
 			local caps = 0
 			for _, p in layout.parts do
-				if p.cat == "Torches" or p.cat == "Banners" or p.cat == "Tufts" then
+				if p.cat == "Torches" or p.cat == "Banners" then
 					expect(p.collide).toBe(false)
 				end
 				if p.cat == "Gates" and p.name ~= "DoorBacking" then
@@ -175,19 +188,26 @@ return function(t)
 			expect(caps).toBe(4)
 		end)
 
-		it("turns shadows off on every part under 1 stud", function()
+		it("follows the shadow rule (low-poly 4.2): small, flat, glowing and see-through parts cast none", function()
+			local casters = 0
 			for _, p in layout.parts do
-				if math.min(p.size.x, p.size.y, p.size.z) < 1 then
+				local m = Shapes.matrix(p.rot.x, p.rot.y, p.rot.z)
+				local big = math.max(p.size.x, p.size.y, p.size.z)
+				if big < 2 or (p.size.y <= 0.6 and Shapes.upright(m)) or p.material == "Neon" or (p.transparency or 0) > 0 then
 					expect(p.shadow).toBe(false)
 				end
+				if p.cat == "Floor" then
+					expect(p.shadow).toBe(false)
+				end
+				if p.shadow then
+					casters += 1
+				end
 			end
+			expect(casters <= 320).toBe(true)
 		end)
 
-		it("uses only real materials and valid colours", function()
-			local ok = {
-				Slate = true, Cobblestone = true, Pavement = true, Basalt = true, Granite = true, Grass = true,
-				Glass = true, Metal = true, WoodPlanks = true, Wood = true, Fabric = true, Neon = true,
-			}
+		it("uses only SmoothPlastic and Neon, and valid colours", function()
+			local ok = { SmoothPlastic = true, Neon = true }
 			for _, p in layout.parts do
 				expect(ok[p.material] == true).toBe(true)
 				for _, ch in { p.color.r, p.color.g, p.color.b } do

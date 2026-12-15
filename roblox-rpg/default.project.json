@@ -19,90 +19,83 @@
     "Lighting": {
       "$className": "Lighting",
       "$properties": {
-        "Technology": "Future",
-        "ClockTime": 17.2,
-        "GeographicLatitude": 38,
-        "Brightness": 2.6,
+        "Technology": "ShadowMap",
+        "ClockTime": 15.6,
+        "GeographicLatitude": 25,
+        "Brightness": 2.4,
         "Ambient": [
-          0.3765,
-          0.3608,
-          0.4078
+          0.4078,
+          0.3922,
+          0.4549
         ],
         "OutdoorAmbient": [
-          0.549,
-          0.5098,
-          0.5412
+          0.5882,
+          0.5647,
+          0.6118
         ],
         "ColorShift_Top": [
           1.0,
-          0.7765,
-          0.549
+          0.9098,
+          0.7843
         ],
         "ColorShift_Bottom": [
-          0.2353,
-          0.2588,
-          0.3608
+          0.3765,
+          0.4078,
+          0.5176
         ],
-        "EnvironmentDiffuseScale": 0.6,
-        "EnvironmentSpecularScale": 0.5,
-        "ExposureCompensation": 0.3,
+        "EnvironmentDiffuseScale": 0.4,
+        "EnvironmentSpecularScale": 0,
+        "ExposureCompensation": 0,
         "GlobalShadows": true,
-        "ShadowSoftness": 0.25,
+        "ShadowSoftness": 0.4,
         "FogStart": 0,
         "FogEnd": 100000
       },
       "Atmosphere": {
         "$className": "Atmosphere",
         "$properties": {
-          "Density": 0.28,
-          "Offset": 0.15,
+          "Density": 0.32,
+          "Offset": 0.1,
           "Color": [
             0.8392,
-            0.698,
-            0.5882
+            0.8784,
+            0.9255
           ],
           "Decay": [
-            0.4392,
-            0.3922,
-            0.4706
+            0.6588,
+            0.7059,
+            0.8314
           ],
-          "Glare": 0.2,
-          "Haze": 1.6
+          "Glare": 0,
+          "Haze": 1.0
         }
       },
       "ColorCorrection": {
         "$className": "ColorCorrectionEffect",
         "$properties": {
-          "Brightness": 0.02,
-          "Contrast": 0.1,
-          "Saturation": 0.08,
+          "Brightness": 0,
+          "Contrast": 0.06,
+          "Saturation": 0.1,
           "TintColor": [
             1.0,
-            0.9412,
-            0.8706
+            0.9804,
+            0.949
           ]
         }
       },
       "Bloom": {
         "$className": "BloomEffect",
         "$properties": {
-          "Intensity": 0.3,
-          "Size": 20,
-          "Threshold": 1.0
-        }
-      },
-      "SunRays": {
-        "$className": "SunRaysEffect",
-        "$properties": {
-          "Intensity": 0.06,
-          "Spread": 0.6
+          "Intensity": 0.2,
+          "Size": 10,
+          "Threshold": 1.2
         }
       },
       "Sky": {
         "$className": "Sky",
         "$properties": {
-          "SunAngularSize": 16,
-          "MoonAngularSize": 9,
+          "SunAngularSize": 20,
+          "MoonAngularSize": 11,
           "StarCount": 0,
           "CelestialBodiesShown": true
         }

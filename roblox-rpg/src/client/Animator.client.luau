@@ -11,6 +11,7 @@ local AnimData = require(Shared.Logic.AnimData)
 local RigMath = require(Shared.Logic.RigMath)
 local RigData = require(Shared.Logic.RigData)
 local Weapons = require(Shared.Logic.Weapons)
+local Palette = require(Shared.Logic.Palette)
 local Actions = require(script.Parent:WaitForChild("Actions"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 
@@ -175,8 +176,9 @@ end
 
 ---------------------------------------------------------------------------- enemy extras
 
-local GRUNT_RED = Color3.fromRGB(255, 90, 50)
-local HOT = Color3.fromRGB(255, 96, 50)
+local EMBER = Palette.C.EMBER -- the telegraph glow (low-poly style guide 3.11)
+local GRUNT_RED = Color3.fromRGB(EMBER[1], EMBER[2], EMBER[3])
+local HOT = GRUNT_RED
 
 local function telegraph(rig: Rig, action: string, t: number)
 	if rig.kind == "Grunt" then
@@ -193,7 +195,7 @@ local function telegraph(rig: Rig, action: string, t: number)
 		if nock then
 			local u = if action == "Draw" and t < 1.0 then math.clamp((t - 0.5) / 0.5, 0, 1) else 0
 			nock.Color = rig.colors.NockHead:Lerp(HOT, u)
-			nock.Material = if u > 0 then Enum.Material.Neon else Enum.Material.Metal
+			nock.Material = if u > 0 then Enum.Material.Neon else Enum.Material.SmoothPlastic
 		end
 	end
 end

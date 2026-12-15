@@ -33,14 +33,14 @@ return function(t)
 
 	describe("TownLayout", function()
 		it("stays inside the part budget, including the townsfolk", function()
-			expect(#layout.parts <= 400).toBe(true)
+			expect(#layout.parts <= 300).toBe(true)
 			local npcParts = 0
 			for _, n in TownLayout.NPCS do
 				local c = #NpcRig.build(n.look) + 1 -- plus the HumanoidRootPart
 				expect(c <= NpcRig.MAX_PARTS).toBe(true)
 				npcParts += c
 			end
-			expect(#layout.parts + npcParts <= 640).toBe(true)
+			expect(#layout.parts + npcParts <= 440).toBe(true)
 		end)
 
 		it("keeps every part inside the town walls and the gate", function()
@@ -111,7 +111,7 @@ return function(t)
 			end
 		end)
 
-		it("puts four spawn pads on the plaza, clear of the fountain", function()
+		it("puts four spawn pads on the plaza, clear of the well", function()
 			local n = 0
 			for _, p in layout.parts do
 				if p.shape == "Spawn" then

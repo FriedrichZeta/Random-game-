@@ -19,13 +19,16 @@ local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui") :: PlayerGui
 
-local function rgb(r: number, g: number, b: number): Color3
-	return Color3.fromRGB(r, g, b)
+-- Palette colours (low-poly style guide 2.16): INK panels, CLOTH_CREAM text, GOLD headings and coins
+local Palette = require(Shared.Logic.Palette)
+local function pc(name: string): Color3
+	local c = Palette.C[name]
+	return Color3.fromRGB(c[1], c[2], c[3])
 end
 
-local INK = rgb(244, 232, 206)
-local GOLD = rgb(232, 190, 90)
-local PANEL = rgb(30, 24, 20)
+local INK = pc("CLOTH_CREAM") -- the text colour
+local GOLD = pc("GOLD")
+local PANEL = pc("INK")
 
 ---------------------------------------------------------------------------- gui helpers
 
@@ -57,7 +60,7 @@ local function text(parent: Instance, name: string, s: string, size: number, col
 	l.Text = s
 	l.TextSize = size
 	l.TextColor3 = color
-	l.Font = if bold then Enum.Font.GothamBold else Enum.Font.Gotham
+	l.Font = if bold then Enum.Font.FredokaOne else Enum.Font.GothamMedium
 	l.TextWrapped = true
 	l.TextXAlignment = Enum.TextXAlignment.Left
 	l.TextYAlignment = Enum.TextYAlignment.Top
@@ -74,10 +77,10 @@ local function button(parent: Instance, name: string, s: string, w: number, colo
 	b.AutoButtonColor = true
 	b.Text = s
 	b.TextSize = 18
-	b.Font = Enum.Font.GothamBold
+	b.Font = Enum.Font.FredokaOne
 	b.TextColor3 = INK
 	corner(b, 10)
-	stroke(b, rgb(250, 220, 200), 2)
+	stroke(b, INK, 2)
 	b.Activated:Connect(function()
 		Audio.play("ui_click")
 	end)
@@ -106,7 +109,7 @@ local toastUntil = 0
 
 local function showToast(s: string, good: boolean, seconds: number?)
 	toast.Text = s
-	toast.TextColor3 = if good then rgb(170, 230, 150) else rgb(255, 170, 150)
+	toast.TextColor3 = if good then pc("GRASS_MID") else pc("EMBER")
 	toast.Visible = true
 	toastUntil = os.clock() + (seconds or 2.5)
 end
@@ -129,11 +132,11 @@ dName.Size = UDim2.new(1, -36, 0, 24)
 local dText = text(dialog, "Line", "", 18, INK, false)
 dText.Position = UDim2.fromOffset(18, 42)
 dText.Size = UDim2.new(1, -36, 1, -128)
-local dNext = button(dialog, "Next", "Next", 120, rgb(90, 66, 40))
+local dNext = button(dialog, "Next", "Next", 120, pc("SLATE_BLUE"))
 dNext.AnchorPoint = Vector2.new(1, 1)
 dNext.Position = UDim2.new(1, -14, 1, -14)
 -- the quest button (world note, "Quests"): Accept or Hand in, left of Next
-local dQuest = button(dialog, "Quest", "Accept", 170, rgb(60, 104, 52))
+local dQuest = button(dialog, "Quest", "Accept", 170, pc("SLATE_BLUE"))
 dQuest.AnchorPoint = Vector2.new(1, 1)
 dQuest.Position = UDim2.new(1, -148, 1, -14)
 dQuest.Visible = false
@@ -247,7 +250,7 @@ local function panel(name: string, title: string)
 	local coins = text(frame, "Coins", "", 18, INK, true)
 	coins.Position = UDim2.fromOffset(18, 44)
 	coins.Size = UDim2.new(1, -110, 0, 22)
-	local close = button(frame, "Close", "X", 64, rgb(110, 44, 40))
+	local close = button(frame, "Close", "X", 64, pc("CLOTH_RED"))
 	close.AnchorPoint = Vector2.new(1, 0)
 	close.Position = UDim2.new(1, -10, 0, 10)
 	local list = Instance.new("ScrollingFrame")
@@ -273,23 +276,23 @@ local function row(list: Instance, id: string, order: number, name: string, info
 	r.Name = id
 	r.LayoutOrder = order
 	r.Size = UDim2.new(1, -8, 0, 80)
-	r.BackgroundColor3 = rgb(52, 42, 34)
+	r.BackgroundColor3 = pc("WOOD_DARK")
 	r.BackgroundTransparency = 0.1
 	corner(r, 10)
 	r.Parent = list
 	local n = text(r, "Name", name, 18, INK, true)
 	n.Position = UDim2.fromOffset(12, 8)
 	n.Size = UDim2.new(1, -250, 0, 22)
-	local i = text(r, "Info", info, 14, rgb(206, 194, 170), false)
+	local i = text(r, "Info", info, 14, pc("STONE_LIGHT"), false)
 	i.Position = UDim2.fromOffset(12, 32)
 	i.Size = UDim2.new(1, -250, 0, 20)
 	local status = text(r, "Owned", "", 14, GOLD, false)
 	status.Position = UDim2.fromOffset(12, 54)
 	status.Size = UDim2.new(1, -250, 0, 18)
-	local a = button(r, "Buy", aText, 110, rgb(60, 110, 60))
+	local a = button(r, "Buy", aText, 110, pc("SLATE_BLUE"))
 	a.AnchorPoint = Vector2.new(1, 0.5)
 	a.Position = UDim2.new(1, -126, 0.5, 0)
-	local b = button(r, "Sell", bText, 110, rgb(110, 84, 40))
+	local b = button(r, "Sell", bText, 110, pc("CLOTH_RED"))
 	b.AnchorPoint = Vector2.new(1, 0.5)
 	b.Position = UDim2.new(1, -8, 0.5, 0)
 	return { owned = status, buy = a, sell = b }
@@ -369,17 +372,17 @@ local function refreshForge()
 		local has = owned[id] == true
 		if not has then
 			r.buy.Text = "Buy " .. w.price
-			r.buy.BackgroundColor3 = rgb(60, 110, 60)
+			r.buy.BackgroundColor3 = pc("SLATE_BLUE")
 			r.buy.BackgroundTransparency = if coins < w.price then 0.55 else 0
 			r.owned.Text = stats(w)
 		elseif equipped == id then
 			r.buy.Text = "Equipped"
-			r.buy.BackgroundColor3 = rgb(80, 72, 60)
+			r.buy.BackgroundColor3 = pc("WOOD_DARK")
 			r.buy.BackgroundTransparency = 0.3
 			r.owned.Text = "In hand, " .. stats(w)
 		else
 			r.buy.Text = "Equip"
-			r.buy.BackgroundColor3 = rgb(54, 84, 130)
+			r.buy.BackgroundColor3 = pc("SLATE_BLUE")
 			r.buy.BackgroundTransparency = 0
 			r.owned.Text = "Owned, " .. stats(w)
 		end
@@ -468,7 +471,7 @@ local function refreshMarks()
 	for id, label in marks do
 		local m = Quests.marker(log, id)
 		label.Text = m or ""
-		label.TextColor3 = if m == "?" then rgb(150, 230, 120) else GOLD
+		label.TextColor3 = if m == "?" then pc("GRASS_MID") else GOLD
 	end
 end
 player:GetAttributeChangedSignal("Quests"):Connect(refreshMarks)
@@ -485,7 +488,7 @@ local function addMark(id: string, head: BasePart, model: Model)
 	local l = Instance.new("TextLabel")
 	l.BackgroundTransparency = 1
 	l.Size = UDim2.fromScale(1, 1)
-	l.Font = Enum.Font.GothamBlack
+	l.Font = Enum.Font.FredokaOne
 	l.TextSize = 46
 	l.TextStrokeTransparency = 0.2
 	l.Text = ""

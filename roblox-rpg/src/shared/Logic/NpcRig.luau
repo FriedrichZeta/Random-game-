@@ -27,14 +27,19 @@ export type Part = {
 	transparency: number?,
 }
 
-NpcRig.MAX_PARTS = 40
+NpcRig.MAX_PARTS = 28
 NpcRig.HIP_HEIGHT = 2 -- the HRP's bottom above the feet, at build 1
 
-local WOOD = { 112, 76, 46 }
-local IRON = { 70, 72, 78 }
-local LEATHER = { 70, 50, 34 }
-local DARK = { 28, 24, 22 }
-local WHITE = { 236, 232, 224 }
+-- Palette colours, all SmoothPlastic, no round parts (docs/superpowers/specs/2026-12-15-rpg-lowpoly-style.md, 2.14).
+local Palette = if script then require(script.Parent.Palette) else (require :: any)("./Palette")
+local C = Palette.C
+local WOOD = C.WOOD
+local IRON = C.IRON
+local LEATHER = C.WOOD_DARK
+local DARK = C.INK
+local WHITE = C.CLOTH_CREAM
+local SP = "SmoothPlastic"
+local GEM = { 54.74, 45, 0 } -- a cube on its corner (Shapes.GEM)
 
 -- The body, at build 1: { name, size, centre, joint name, parent, pivot }. Arms hang straight; the hands sit
 -- a little forward.
@@ -57,16 +62,16 @@ local BODY = {
 }
 NpcRig.HRP = { size = { 2, 2, 1 }, centre = { 0, 3.0, 0 } }
 
--- which colour each body part wears
+-- which colour each body part wears (every one SmoothPlastic)
 local function bodyColor(name: string, look: any): ({ number }, string)
 	if name == "Head" or string.find(name, "Hand") then
-		return look.skin, "SmoothPlastic"
+		return look.skin, SP
 	elseif string.find(name, "Foot") then
-		return look.shoes or LEATHER, "Leather"
+		return look.shoes or LEATHER, SP
 	elseif name == "UpperTorso" or string.find(name, "Arm") then
-		return look.shirt, "Fabric"
+		return look.shirt, SP
 	end
-	return look.pants, "Fabric"
+	return look.pants, SP
 end
 
 -- The joint names in posing order (a client may look these up once).
@@ -74,8 +79,6 @@ NpcRig.JOINTS = {}
 for _, b in BODY do
 	table.insert(NpcRig.JOINTS, b[4])
 end
-
-local Y = { 0, 0, 90 } -- a Cylinder standing up
 
 function NpcRig.build(look: any): { Part }
 	local s = look.build or 1
@@ -110,104 +113,89 @@ function NpcRig.build(look: any): { Part }
 		})
 	end
 
-	-- face: eyes with a glint of white, brows, a mouth
+	-- face: two dark eyes
 	local hairColor = (look.hair and look.hair.color) or DARK
-	add("LeftEye", "Box", { 0.2, 0.24, 0.06 }, { -0.27, 5.58, -0.58 }, "Head", DARK, "SmoothPlastic")
-	add("RightEye", "Box", { 0.2, 0.24, 0.06 }, { 0.27, 5.58, -0.58 }, "Head", DARK, "SmoothPlastic")
-	add("LeftBrow", "Box", { 0.32, 0.08, 0.06 }, { -0.27, 5.8, -0.58 }, "Head", hairColor, "SmoothPlastic", { 0, 0, -6 })
-	add("RightBrow", "Box", { 0.32, 0.08, 0.06 }, { 0.27, 5.8, -0.58 }, "Head", hairColor, "SmoothPlastic", { 0, 0, 6 })
-	add("Mouth", "Box", { 0.4, 0.07, 0.06 }, { 0, 5.22, -0.58 }, "Head", { 120, 60, 54 }, "SmoothPlastic")
+	add("LeftEye", "Box", { 0.2, 0.24, 0.06 }, { -0.27, 5.58, -0.58 }, "Head", DARK, SP)
+	add("RightEye", "Box", { 0.2, 0.24, 0.06 }, { 0.27, 5.58, -0.58 }, "Head", DARK, SP)
 
 	-- hair
 	local hair = look.hair or { style = "short" }
 	if hair.style == "short" then
-		add("Hair", "Box", { 1.3, 0.35, 1.25 }, { 0, 6.17, 0.02 }, "Head", hairColor, "Fabric")
-		add("HairBack", "Box", { 1.3, 0.75, 0.25 }, { 0, 5.85, 0.55 }, "Head", hairColor, "Fabric")
+		add("Hair", "Box", { 1.3, 0.35, 1.25 }, { 0, 6.17, 0.02 }, "Head", hairColor, SP)
+		add("HairBack", "Box", { 1.3, 0.75, 0.25 }, { 0, 5.85, 0.55 }, "Head", hairColor, SP)
 	elseif hair.style == "long" then
-		add("Hair", "Box", { 1.3, 0.35, 1.25 }, { 0, 6.17, 0.02 }, "Head", hairColor, "Fabric")
-		add("HairBack", "Box", { 1.32, 1.6, 0.3 }, { 0, 5.4, 0.6 }, "Head", hairColor, "Fabric")
-		add("HairSideL", "Box", { 0.18, 1.0, 1.0 }, { -0.66, 5.6, 0.1 }, "Head", hairColor, "Fabric")
-		add("HairSideR", "Box", { 0.18, 1.0, 1.0 }, { 0.66, 5.6, 0.1 }, "Head", hairColor, "Fabric")
+		add("Hair", "Box", { 1.3, 0.35, 1.25 }, { 0, 6.17, 0.02 }, "Head", hairColor, SP)
+		add("HairBack", "Box", { 1.32, 1.6, 0.3 }, { 0, 5.4, 0.6 }, "Head", hairColor, SP)
 	elseif hair.style == "bun" then
-		add("Hair", "Box", { 1.3, 0.35, 1.25 }, { 0, 6.17, 0.02 }, "Head", hairColor, "Fabric")
-		add("HairBack", "Box", { 1.3, 0.9, 0.25 }, { 0, 5.8, 0.55 }, "Head", hairColor, "Fabric")
-		add("Bun", "Ball", { 0.6, 0.6, 0.6 }, { 0, 6.2, 0.7 }, "Head", hairColor, "Fabric")
+		add("Hair", "Box", { 1.3, 0.35, 1.25 }, { 0, 6.17, 0.02 }, "Head", hairColor, SP)
+		add("HairBack", "Box", { 1.3, 0.9, 0.25 }, { 0, 5.8, 0.55 }, "Head", hairColor, SP)
+		add("Bun", "Box", { 0.6, 0.6, 0.6 }, { 0, 6.2, 0.7 }, "Head", hairColor, SP, GEM)
 	elseif hair.style == "spiky" then
-		add("Hair", "Box", { 1.3, 0.3, 1.25 }, { 0, 6.15, 0.02 }, "Head", hairColor, "Fabric")
-		add("Spike1", "Wedge", { 0.4, 0.4, 0.6 }, { -0.35, 6.45, 0 }, "Head", hairColor, "Fabric")
-		add("Spike2", "Wedge", { 0.4, 0.5, 0.6 }, { 0.05, 6.5, 0.1 }, "Head", hairColor, "Fabric")
-		add("Spike3", "Wedge", { 0.4, 0.4, 0.6 }, { 0.4, 6.45, 0 }, "Head", hairColor, "Fabric")
+		add("Hair", "Box", { 1.3, 0.3, 1.25 }, { 0, 6.15, 0.02 }, "Head", hairColor, SP)
+		add("Spike1", "Wedge", { 0.4, 0.4, 0.6 }, { -0.35, 6.45, 0 }, "Head", hairColor, SP)
+		add("Spike2", "Wedge", { 0.4, 0.5, 0.6 }, { 0.05, 6.5, 0.1 }, "Head", hairColor, SP)
+		add("Spike3", "Wedge", { 0.4, 0.4, 0.6 }, { 0.4, 6.45, 0 }, "Head", hairColor, SP)
 	end
 
-	local accent = look.accent or { 156, 48, 44 }
+	local accent = look.accent or C.CLOTH_RED
 	local metal = look.metal or IRON
 	for _, e in look.extras or {} do
 		if e == "apron" then
-			add("Apron", "Box", { 1.7, 2.1, 0.1 }, { 0, 3.35, -0.56 }, "UpperTorso", look.apron or { 226, 214, 186 }, "Fabric")
-			add("ApronTie", "Box", { 2.05, 0.18, 1.05 }, { 0, 3.3, 0 }, "LowerTorso", look.apron or { 226, 214, 186 }, "Fabric")
+			add("Apron", "Box", { 1.7, 2.1, 0.1 }, { 0, 3.35, -0.56 }, "UpperTorso", look.apron or C.CLOTH_CREAM, SP)
+			add("ApronTie", "Box", { 2.05, 0.18, 1.05 }, { 0, 3.3, 0 }, "LowerTorso", look.apron or C.CLOTH_CREAM, SP)
 		elseif e == "belt" then
-			add("Belt", "Box", { 2.08, 0.28, 1.08 }, { 0, 3.15, 0 }, "LowerTorso", LEATHER, "Leather")
-			add("Buckle", "Box", { 0.34, 0.24, 0.06 }, { 0, 3.15, -0.56 }, "LowerTorso", { 196, 156, 60 }, "Metal")
+			add("Belt", "Box", { 2.08, 0.28, 1.08 }, { 0, 3.15, 0 }, "LowerTorso", LEATHER, SP)
 		elseif e == "beard" then
-			add("Beard", "Box", { 1.0, 0.8, 0.3 }, { 0, 5.05, -0.55 }, "Head", hairColor, "Fabric")
-			add("Moustache", "Box", { 0.8, 0.16, 0.1 }, { 0, 5.32, -0.63 }, "Head", hairColor, "Fabric")
+			add("Beard", "Box", { 1.0, 0.8, 0.3 }, { 0, 5.05, -0.55 }, "Head", hairColor, SP)
 		elseif e == "longbeard" then
-			add("Beard", "Wedge", { 1.0, 1.4, 0.35 }, { 0, 4.75, -0.6 }, "Head", hairColor, "Fabric", { 180, 0, 0 })
-			add("Moustache", "Box", { 0.85, 0.16, 0.1 }, { 0, 5.32, -0.63 }, "Head", hairColor, "Fabric")
+			add("Beard", "Wedge", { 1.0, 1.4, 0.35 }, { 0, 4.75, -0.6 }, "Head", hairColor, SP, { 180, 0, 0 })
 		elseif e == "moustache" then
-			add("Moustache", "Box", { 0.85, 0.16, 0.1 }, { 0, 5.32, -0.63 }, "Head", hairColor, "Fabric")
+			add("Moustache", "Box", { 0.85, 0.16, 0.1 }, { 0, 5.32, -0.63 }, "Head", hairColor, SP)
 		elseif e == "scarf" then
-			add("Headscarf", "Box", { 1.32, 0.42, 1.3 }, { 0, 6.2, 0.02 }, "Head", accent, "Fabric")
-			add("ScarfTail", "Box", { 0.5, 0.8, 0.12 }, { 0.3, 5.8, 0.66 }, "Head", accent, "Fabric", { 0, 0, 12 })
+			add("Headscarf", "Box", { 1.32, 0.42, 1.3 }, { 0, 6.2, 0.02 }, "Head", accent, SP)
 		elseif e == "bandana" then
-			add("Bandana", "Box", { 1.3, 0.3, 1.28 }, { 0, 6.05, 0.02 }, "Head", accent, "Fabric")
+			add("Bandana", "Box", { 1.3, 0.3, 1.28 }, { 0, 6.05, 0.02 }, "Head", accent, SP)
 		elseif e == "helmet" then
-			add("Helmet", "Box", { 1.38, 0.6, 1.33 }, { 0, 6.2, 0 }, "Head", metal, "Metal")
-			add("HelmetRim", "Box", { 1.5, 0.12, 1.45 }, { 0, 5.92, 0 }, "Head", metal, "Metal")
-			add("NoseGuard", "Box", { 0.14, 0.5, 0.08 }, { 0, 5.6, -0.62 }, "Head", metal, "Metal")
+			add("Helmet", "Box", { 1.38, 0.6, 1.33 }, { 0, 6.2, 0 }, "Head", metal, SP)
 		elseif e == "strawhat" then
-			add("HatBrim", "Cyl", { 0.1, 2.2, 2.2 }, { 0, 6.15, 0 }, "Head", { 214, 186, 110 }, "Fabric", Y)
-			add("HatTop", "Cyl", { 0.5, 1.25, 1.25 }, { 0, 6.42, 0 }, "Head", { 214, 186, 110 }, "Fabric", Y)
+			add("HatBrim", "Box", { 2.2, 0.1, 2.2 }, { 0, 6.15, 0 }, "Head", C.SAND, SP, { 0, 45, 0 })
+			add("HatTop", "Box", { 1.2, 0.5, 1.2 }, { 0, 6.42, 0 }, "Head", C.SAND, SP)
 		elseif e == "hood" then
-			add("Hood", "Box", { 1.42, 1.0, 1.4 }, { 0, 5.95, 0.08 }, "Head", accent, "Fabric")
-			add("HoodBack", "Box", { 1.42, 0.9, 0.3 }, { 0, 5.2, 0.68 }, "Head", accent, "Fabric")
+			add("Hood", "Box", { 1.42, 1.0, 1.4 }, { 0, 5.95, 0.08 }, "Head", accent, SP)
+			add("HoodBack", "Box", { 1.42, 0.9, 0.3 }, { 0, 5.2, 0.68 }, "Head", accent, SP)
 		elseif e == "cape" then
-			add("Cape", "Box", { 1.9, 2.8, 0.1 }, { 0, 3.4, 0.6 }, "UpperTorso", accent, "Fabric", { -6, 0, 0 })
-			add("CapeClasp", "Box", { 2.1, 0.25, 1.1 }, { 0, 4.75, 0 }, "UpperTorso", { 196, 156, 60 }, "Metal")
+			add("Cape", "Box", { 1.9, 2.8, 0.1 }, { 0, 3.4, 0.6 }, "UpperTorso", accent, SP, { -6, 0, 0 })
 		elseif e == "pauldrons" then
-			add("LeftPauldron", "Box", { 1.05, 0.38, 1.1 }, { -1.5, 4.88, 0 }, "LeftUpperArm", metal, "Metal")
-			add("RightPauldron", "Box", { 1.05, 0.38, 1.1 }, { 1.5, 4.88, 0 }, "RightUpperArm", metal, "Metal")
+			add("LeftPauldron", "Box", { 1.05, 0.38, 1.1 }, { -1.5, 4.88, 0 }, "LeftUpperArm", metal, SP)
+			add("RightPauldron", "Box", { 1.05, 0.38, 1.1 }, { 1.5, 4.88, 0 }, "RightUpperArm", metal, SP)
 		elseif e == "tabard" then
-			add("Tabard", "Box", { 1.3, 2.3, 0.08 }, { 0, 3.5, -0.55 }, "UpperTorso", accent, "Fabric")
-			add("TabardMark", "Box", { 0.5, 0.5, 0.04 }, { 0, 4.1, -0.6 }, "UpperTorso", { 226, 196, 110 }, "Fabric", { 0, 0, 45 })
+			add("Tabard", "Box", { 1.3, 2.3, 0.08 }, { 0, 3.5, -0.55 }, "UpperTorso", accent, SP)
 		elseif e == "robe" then
-			add("Robe", "Box", { 2.15, 2.4, 1.2 }, { 0, 1.45, 0 }, "LowerTorso", look.pants, "Fabric")
-			add("Sash", "Box", { 2.1, 0.3, 1.1 }, { 0, 3.15, 0 }, "LowerTorso", accent, "Fabric")
+			add("Robe", "Box", { 2.15, 2.4, 1.2 }, { 0, 1.45, 0 }, "LowerTorso", look.pants, SP)
+			add("Sash", "Box", { 2.1, 0.3, 1.1 }, { 0, 3.15, 0 }, "LowerTorso", accent, SP)
 		elseif e == "glove" then
-			add("Glove", "Box", { 0.9, 0.55, 0.9 }, { -1.45, 2.85, 0 }, "LeftLowerArm", LEATHER, "Leather")
+			add("Glove", "Box", { 0.9, 0.55, 0.9 }, { -1.45, 2.85, 0 }, "LeftLowerArm", LEATHER, SP)
 		elseif e == "quiver" then
-			add("Quiver", "Cyl", { 2.0, 0.55, 0.55 }, { 0.5, 4.3, 0.62 }, "UpperTorso", LEATHER, "Leather", { 0, 0, 70 })
-			add("Fletch", "Box", { 0.4, 0.3, 0.4 }, { -0.35, 5.0, 0.62 }, "UpperTorso", WHITE, "Fabric", { 0, 0, -20 })
+			add("Quiver", "Box", { 0.55, 2.0, 0.55 }, { 0.5, 4.3, 0.62 }, "UpperTorso", LEATHER, SP, { 0, 0, -20 })
 		-- held props, in the right hand unless named
 		elseif e == "staff" then
-			add("Staff", "Cyl", { 6.2, 0.25, 0.25 }, { 1.45, 3.1, -0.45 }, "RightHand", WOOD, "Wood", Y)
-			add("StaffTop", "Ball", { 0.55, 0.55, 0.55 }, { 1.45, 6.3, -0.45 }, "RightHand", { 255, 190, 90 }, "Neon")
+			add("Staff", "Box", { 0.25, 6.2, 0.25 }, { 1.45, 3.1, -0.45 }, "RightHand", WOOD, SP)
+			add("StaffTop", "Box", { 0.55, 0.55, 0.55 }, { 1.45, 6.3, -0.45 }, "RightHand", C.FIRE, "Neon", GEM)
 		elseif e == "hammer" then
-			add("Hammer", "Cyl", { 1.7, 0.2, 0.2 }, { 1.45, 2.0, -0.35 }, "RightHand", WOOD, "Wood", Y)
-			add("HammerHead", "Box", { 0.5, 0.45, 0.85 }, { 1.45, 1.2, -0.35 }, "RightHand", IRON, "Metal")
+			add("Hammer", "Box", { 0.2, 1.7, 0.2 }, { 1.45, 2.0, -0.35 }, "RightHand", WOOD, SP)
+			add("HammerHead", "Box", { 0.5, 0.45, 0.85 }, { 1.45, 1.2, -0.35 }, "RightHand", IRON, SP)
 		elseif e == "mug" then
-			add("Mug", "Cyl", { 0.6, 0.5, 0.5 }, { 1.45, 2.35, -0.55 }, "RightHand", { 150, 120, 84 }, "Wood", Y)
-			add("Rag", "Box", { 0.5, 0.1, 0.6 }, { -1.45, 2.25, -0.1 }, "LeftHand", WHITE, "Fabric")
+			add("Mug", "Box", { 0.5, 0.6, 0.5 }, { 1.45, 2.35, -0.55 }, "RightHand", WOOD, SP)
 		elseif e == "spear" then
-			add("SpearShaft", "Cyl", { 7.5, 0.22, 0.22 }, { -1.45, 3.8, -0.35 }, "LeftHand", WOOD, "Wood", Y)
-			add("SpearHead", "Wedge", { 0.12, 0.9, 0.35 }, { -1.45, 7.95, -0.35 }, "LeftHand", { 190, 194, 200 }, "Metal")
+			add("SpearShaft", "Box", { 0.22, 7.5, 0.22 }, { -1.45, 3.8, -0.35 }, "LeftHand", WOOD, SP)
+			add("SpearHead", "Wedge", { 0.12, 0.9, 0.35 }, { -1.45, 7.95, -0.35 }, "LeftHand", C.STEEL, SP)
 		elseif e == "bow" then
-			add("Bow", "Box", { 0.14, 3.4, 0.14 }, { -1.45, 2.9, -0.4 }, "LeftHand", WOOD, "Wood")
+			add("Bow", "Box", { 0.14, 3.4, 0.14 }, { -1.45, 2.9, -0.4 }, "LeftHand", WOOD, SP)
 		elseif e == "scroll" then
-			add("Scroll", "Cyl", { 0.8, 0.3, 0.3 }, { -1.45, 2.4, -0.45 }, "LeftHand", { 230, 214, 170 }, "Fabric", { 0, 90, 0 })
+			add("Scroll", "Box", { 0.3, 0.3, 0.8 }, { -1.45, 2.4, -0.45 }, "LeftHand", WHITE, SP)
 		elseif e == "basket" then
-			add("Basket", "Box", { 0.9, 0.6, 0.7 }, { -1.45, 2.0, -0.3 }, "LeftHand", { 170, 130, 70 }, "WoodPlanks")
-			add("Apples", "Ball", { 0.6, 0.35, 0.5 }, { -1.45, 2.35, -0.3 }, "LeftHand", { 190, 50, 44 }, "SmoothPlastic")
+			add("Basket", "Box", { 0.9, 0.6, 0.7 }, { -1.45, 2.0, -0.3 }, "LeftHand", C.WOOD_LIGHT, SP)
+			add("Apples", "Box", { 0.6, 0.35, 0.5 }, { -1.45, 2.35, -0.3 }, "LeftHand", C.CLOTH_RED, SP)
 		end
 	end
 	return out

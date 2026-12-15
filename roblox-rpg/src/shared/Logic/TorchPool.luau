@@ -1,16 +1,17 @@
 --!strict
--- Torch light pool (look notes section 2): 6 PointLights follow the torches nearest the
--- camera within 80 studs; the 2 nearest cast shadows. Pure: no Roblox APIs.
+-- Torch light pool (low-poly style guide 1.3): 4 PointLights follow the torches nearest the
+-- camera within 70 studs; none casts shadows (ShadowMap can't shadow local lights). Pure: no
+-- Roblox APIs.
 
 local TorchPool = {}
 
-TorchPool.MAX_LIGHTS = 6
-TorchPool.SHADOWED = 2
-TorchPool.RANGE = 80
+TorchPool.MAX_LIGHTS = 4
+TorchPool.SHADOWED = 0
+TorchPool.RANGE = 70
 TorchPool.REASSIGN = 0.5 -- seconds between picks
 TorchPool.TWEEN = 0.3
-TorchPool.BRIGHTNESS = 1.9
-TorchPool.LIGHT_RANGE = 32
+TorchPool.BRIGHTNESS = 1.5
+TorchPool.LIGHT_RANGE = 18
 
 type P = { x: number, y: number, z: number }
 

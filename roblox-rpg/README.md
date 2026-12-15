@@ -15,13 +15,15 @@ the arena, models, animation, combat, HUD and FX):
 `docs/superpowers/specs/2026-12-15-rpg-skills.md`. Weapons note:
 `docs/superpowers/specs/2026-12-15-rpg-weapons.md`. Save note:
 `docs/superpowers/specs/2026-12-15-rpg-save-system.md`. World, people, quests and loot:
-`docs/superpowers/specs/2026-12-15-rpg-world-and-content.md` (all at the repo root).
+`docs/superpowers/specs/2026-12-15-rpg-world-and-content.md`. Low-poly style guide (palette, lighting,
+every asset's shape and colour, part budget):
+`docs/superpowers/specs/2026-12-15-rpg-lowpoly-style.md` (all at the repo root).
 
 ## Layout
 
 | Path | What it is |
 | --- | --- |
-| `src/shared/Logic/` | Pure modules with no Roblox APIs, tested by Lune: CombatLogic (combo, stamina, dodge), Progression (EXP curve, damage), ArenaLayout, TorchPool, EnemyAi, RigData, RigMath, AnimClip, AnimData, HudLayout, FxBudget, RateLimit, ArrowMath, TownLayout, Shop, Skills, Weapons, SaveData, SoundConfig (every sound and its asset id), NpcRig, WorldLayout (Thornwood's land and props), Quests, Loot. |
+| `src/shared/Logic/` | Pure modules with no Roblox APIs, tested by Lune: CombatLogic (combo, stamina, dodge), Progression (EXP curve, damage), ArenaLayout, TorchPool, EnemyAi, RigData, RigMath, AnimClip, AnimData, HudLayout, FxBudget, RateLimit, ArrowMath, TownLayout, Shop, Skills, Weapons, SaveData, SoundConfig (every sound and its asset id), NpcRig, WorldLayout (Thornwood's land and props), Quests, Loot, Palette (the 30 colours every part uses), Shapes (the low-poly cone, tent, hex and gem shapes, the wedge direction and the shadow rule). |
 | `src/shared/RigBuilder.luau` | Builds enemy rigs, the FX arrow and the player kit (sword, shield, armour) from RigData. |
 | `src/shared/PartKit.luau` | Turns a layout's part list into Instances (used for the arena and the town). |
 | `src/server/BuildArena.server.luau` | Builds `workspace.Arena`, the town's Terrain and `workspace.Town`, then sets `ArenaReady`. |
@@ -99,3 +101,10 @@ built XML is missing it.
   checks the class, cooldown, mana and timing, and runs the hits; a skill can't be interrupted by a hit.
 - **Keys:** left mouse attacks, Q dodges, hold Shift to sprint (shift lock is off), E, R, F cast the skills, G
   drinks a potion, T swaps to the next owned weapon. On a phone, RUN toggles the sprint. In the town skills are off, so E there only talks to the townsfolk.
+- **Look:** low-poly (style guide above). Every part is SmoothPlastic in one of the 30 `Palette` colours, with
+  Neon only on things that give light; no Balls or Cylinders in the map, no textured materials, no grass blades.
+  Cones, roofs and pines are Wedges built by `Shapes`; their direction is the one constant `Shapes.WEDGE_YAW`
+  (set it to 180 if roofs show a valley instead of a ridge). Parts under 2 studs, flat ground overlays and glows
+  cast no shadow. The map is 1,893 parts (Arena 460, Emberford 280, Thornwood about 1,150; it was 3,405), and
+  `tests/Palette.spec.luau` checks the colours, materials and counts. The playtest checklist for the look is in
+  `TESTING.md`.

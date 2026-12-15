@@ -8,6 +8,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Loot = require(Shared.Logic.Loot)
 local Shop = require(Shared.Logic.Shop)
 local Weapons = require(Shared.Logic.Weapons)
+local Palette = require(Shared.Logic.Palette)
 local Net = require(script.Parent.Net)
 local Progress = require(script.Parent.Progress)
 
@@ -20,20 +21,29 @@ folder.Parent = workspace
 type Drop = { item: string, coins: number?, model: Model, pos: Vector3, owners: { [Player]: boolean }, ends: number }
 local drops: { Drop } = {}
 
-local LOOKS = {
-	potion = { color = Color3.fromRGB(220, 60, 70), glow = Color3.fromRGB(255, 120, 120), label = "Potion" },
-	pouch = { color = Color3.fromRGB(120, 86, 52), glow = Color3.fromRGB(255, 210, 90), label = "Coins" },
-	weapon = { color = Color3.fromRGB(200, 160, 70), glow = Color3.fromRGB(255, 220, 120), label = "Warden's Hoard" },
-}
+local function rgb(name: string): Color3
+	local c = Palette.C[name]
+	return Color3.fromRGB(c[1], c[2], c[3])
+end
 
-local function part(model: Model, name: string, shape: Enum.PartType, size: Vector3, cf: CFrame, color: Color3, mat: Enum.Material): Part
+-- low-poly pickups (style guide 2.15): palette colours, SmoothPlastic and Neon, no PointLight (the sparkle
+-- and the Neon part carry the glow)
+local LOOKS = {
+	potion = { glow = rgb("CLOTH_RED"), label = "Potion" },
+	pouch = { glow = rgb("GOLD"), label = "Coins" },
+	weapon = { glow = rgb("GOLD"), label = "Warden's Hoard" },
+}
+local GEM = CFrame.Angles(math.rad(54.74), math.rad(45), 0) -- a cube on its corner (Shapes.GEM)
+
+local function part(model: Model, name: string, size: Vector3, cf: CFrame, color: string, neon: boolean?): Part
 	local p = Instance.new("Part")
 	p.Name = name
-	p.Shape = shape
 	p.Size = size
 	p.CFrame = cf
-	p.Color = color
-	p.Material = mat
+	p.Color = rgb(color)
+	p.Material = if neon then Enum.Material.Neon else Enum.Material.SmoothPlastic
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
 	p.Anchored = true
 	p.CanCollide = false
 	p.CanQuery = false
@@ -50,24 +60,16 @@ local function makeModel(item: string, at: Vector3): Model
 	local base = CFrame.new(at + Vector3.new(0, 0.9, 0))
 	local body
 	if item == "potion" then
-		body = part(m, "Flask", Enum.PartType.Ball, Vector3.new(1.1, 1.1, 1.1), base, look.color, Enum.Material.Glass)
-		body.Transparency = 0.15
-		part(m, "Neck", Enum.PartType.Cylinder, Vector3.new(0.5, 0.4, 0.4), base * CFrame.new(0, 0.7, 0) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(200, 200, 210), Enum.Material.Glass)
-		part(m, "Cork", Enum.PartType.Block, Vector3.new(0.3, 0.25, 0.3), base * CFrame.new(0, 1.0, 0), Color3.fromRGB(140, 100, 60), Enum.Material.Wood)
+		body = part(m, "Flask", Vector3.new(1, 1, 1), base * GEM, "CLOTH_RED")
+		part(m, "Neck", Vector3.new(0.4, 0.4, 0.4), base * CFrame.new(0, 0.85, 0), "CLOTH_CREAM")
 	elseif item == "pouch" then
-		body = part(m, "Pouch", Enum.PartType.Ball, Vector3.new(1.3, 1.1, 1.3), base, look.color, Enum.Material.Fabric)
-		part(m, "Tie", Enum.PartType.Cylinder, Vector3.new(0.2, 0.7, 0.7), base * CFrame.new(0, 0.5, 0) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(220, 180, 70), Enum.Material.Metal)
+		body = part(m, "Pouch", Vector3.new(1.3, 1.1, 1.3), base * CFrame.Angles(math.rad(10), math.rad(30), math.rad(8)), "WOOD")
+		part(m, "Tie", Vector3.new(1.0, 0.2, 1.0), base * CFrame.new(0, 0.5, 0), "GOLD", true)
 	else
-		body = part(m, "Chest", Enum.PartType.Block, Vector3.new(2.2, 1.4, 1.5), base, Color3.fromRGB(110, 76, 46), Enum.Material.WoodPlanks)
-		part(m, "Band", Enum.PartType.Block, Vector3.new(2.3, 0.25, 1.6), base * CFrame.new(0, 0.2, 0), look.color, Enum.Material.Metal)
-		part(m, "Lock", Enum.PartType.Block, Vector3.new(0.35, 0.45, 0.15), base * CFrame.new(0, 0.1, -0.8), look.color, Enum.Material.Metal)
+		body = part(m, "Chest", Vector3.new(2.2, 1.4, 1.5), base, "WOOD_LIGHT")
+		part(m, "Band", Vector3.new(2.3, 0.25, 1.6), base * CFrame.new(0, 0.2, 0), "GOLD", true)
 	end
 	m.PrimaryPart = body
-	local light = Instance.new("PointLight")
-	light.Color = look.glow
-	light.Range = 8
-	light.Brightness = 1.2
-	light.Parent = body
 	local sparkle = Instance.new("ParticleEmitter")
 	sparkle.Rate = 6
 	sparkle.Lifetime = NumberRange.new(0.6, 1)
@@ -85,7 +87,7 @@ local function makeModel(item: string, at: Vector3): Model
 	local l = Instance.new("TextLabel")
 	l.BackgroundTransparency = 1
 	l.Size = UDim2.fromScale(1, 1)
-	l.Font = Enum.Font.GothamBold
+	l.Font = Enum.Font.FredokaOne
 	l.TextSize = 16
 	l.TextColor3 = look.glow
 	l.TextStrokeTransparency = 0.4

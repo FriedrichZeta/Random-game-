@@ -6,6 +6,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ArenaLayout = require(Shared.Logic.ArenaLayout)
 local TownLayout = require(Shared.Logic.TownLayout)
 local WorldLayout = require(Shared.Logic.WorldLayout)
+local Palette = require(Shared.Logic.Palette)
 local PartKit = require(Shared.PartKit)
 
 local t0 = os.clock()
@@ -77,23 +78,30 @@ local function writeLand(): number
 	return columns
 end
 
+local function rgb(c: { number }): Color3
+	return Color3.fromRGB(c[1], c[2], c[3])
+end
+
 local world = WorldLayout.generate(WorldLayout.SEED)
 local columns = writeLand()
-for _, r in world.rocks do
-	terrain:FillBall(Vector3.new(r.x, r.y, r.z), r.r, (Enum.Material :: any)[r.material])
-end
--- softer, warmer ground colours, a clear lake and grass blades where the engine allows them
+-- the land in palette colours (low-poly 1.4): Terrain keeps its faint built-in texture, recoloured; the rocks
+-- are parts now (no FillBall boulders)
+local P = Palette.C
 for name, c in {
-	Grass = Color3.fromRGB(108, 132, 66), LeafyGrass = Color3.fromRGB(86, 116, 56), Mud = Color3.fromRGB(104, 84, 62),
-	Ground = Color3.fromRGB(118, 100, 76), Rock = Color3.fromRGB(116, 112, 106), Sand = Color3.fromRGB(196, 180, 140),
+	Grass = P.GRASS_LOW, LeafyGrass = P.GRASS_MID, Ground = P.GRASS_HIGH, Mud = P.PATH, Sand = P.SAND,
+	Rock = P.STONE, Snow = P.SNOW, Pavement = P.STONE_LIGHT, Cobblestone = P.STONE_LIGHT, Slate = P.STONE_DARK,
 } do
-	terrain:SetMaterialColor((Enum.Material :: any)[name], c)
+	terrain:SetMaterialColor((Enum.Material :: any)[name], rgb(c))
 end
-terrain.WaterColor = Color3.fromRGB(52, 98, 104)
-terrain.WaterTransparency = 0.6
-terrain.WaterWaveSize = 0.08
+-- a flat, bright, slightly milky lake (1.5)
+terrain.WaterColor = rgb(P.WATER)
+terrain.WaterTransparency = 0.3
+terrain.WaterReflectance = 0.05
+terrain.WaterWaveSize = 0.05
+terrain.WaterWaveSpeed = 6
+-- no grass blades: not low-poly, and costly on phones
 pcall(function()
-	(terrain :: any).Decoration = true
+	(terrain :: any).Decoration = false
 end)
 local worldFolder, worldCount = PartKit.build(world, "World")
 worldFolder.Parent = workspace
@@ -112,6 +120,13 @@ local townFolder, townCount = PartKit.build(town, "Town")
 local r = TownLayout.RECT
 townFolder:SetAttribute("Rect", Rect.new(r.x1, r.z1, r.x2, r.z2))
 townFolder.Parent = workspace
+
+-- soft stylised clouds that need no texture (1.3); Roblox turns them off at low quality
+local clouds = terrain:FindFirstChildOfClass("Clouds") or Instance.new("Clouds")
+clouds.Cover = 0.5
+clouds.Density = 0.45
+clouds.Color = rgb(Palette.LIGHT.CLOUD)
+clouds.Parent = terrain
 
 workspace:SetAttribute("ArenaReady", true)
 print(string.format(

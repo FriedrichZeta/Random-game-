@@ -11,7 +11,7 @@ return function(t)
 
 	local MATERIALS = {
 		Grass = true, LeafyGrass = true, Ground = true, Mud = true, Rock = true, Snow = true, Sand = true,
-		Cobblestone = true,
+		Cobblestone = true, Pavement = true,
 	}
 
 	local function dist(x: number, z: number, c): number
@@ -76,14 +76,14 @@ return function(t)
 			end
 		end)
 
-		it("names a known Terrain material everywhere, with mud on the road and stone in the fort", function()
+		it("names a known Terrain material everywhere, with mud on the road and paving in the fort", function()
 			for x = W.BOUNDS.x1, W.BOUNDS.x2, 40 do
 				for z = W.BOUNDS.z1, W.BOUNDS.z2, 40 do
 					expect(MATERIALS[W.surface(x, z)]).toBe(true)
 				end
 			end
 			expect(W.surface(0, -125)).toBe("Mud")
-			expect(W.surface(W.FORT.x, W.FORT.z)).toBe("Cobblestone")
+			expect(W.surface(W.FORT.x, W.FORT.z)).toBe("Pavement")
 			expect(W.surface(W.LAKE.x + W.LAKE.r - 6, W.LAKE.z)).toBe("Sand")
 		end)
 	end)
@@ -98,11 +98,12 @@ return function(t)
 			end
 		end)
 
-		it("stays inside the phone budget, with the yard and town under 4,000 parts", function()
+		it("stays inside the phone budget, with the yard and town under 2,000 parts", function()
+			expect(W.MAX_PARTS).toBe(1250)
 			expect(#world.parts <= W.MAX_PARTS).toBe(true)
 			local arena = #ArenaLayout.generate(ArenaLayout.SEED).parts
 			local town = #TownLayout.generate(TownLayout.SEED).parts
-			expect(arena + town + #world.parts < 4000).toBe(true)
+			expect(arena + town + #world.parts < 2000).toBe(true)
 		end)
 
 		it("has a real forest: plenty of trees, bushes and rocks", function()

@@ -2,20 +2,21 @@
 -- Weapons sold at Garrick's Forge (docs/superpowers/specs/2026-12-15-rpg-weapons.md). Config plus pure rules:
 -- no Roblox APIs. To add a weapon: one entry in LIST, its id in ORDER and three clips in AnimData
 -- (<clip>1..3). The sword's hits are a copy of CombatLogic.HITS (Weapons.spec keeps them equal), because
--- logic modules don't require each other.
+-- logic modules don't require each other (the pure-data Palette is the one exception).
 
 local Weapons = {}
 
 Weapons.DEFAULT = "Sword"
 Weapons.ORDER = { "Sword", "Dagger", "Axe" }
-Weapons.MAX_PARTS = 40
+Weapons.MAX_PARTS = 10
 
 local Y90 = { 0, 90, 0 } -- a Cylinder's length along Z
 local NONE = { 0, 0, 0 }
-local STEEL = { 196, 200, 206 }
-local DARK_STEEL = { 150, 154, 160 }
-local GOLD = { 196, 156, 60 }
-local LEATHER = { 30, 22, 16 }
+-- Palette colours, SmoothPlastic, simple bold shapes (docs/superpowers/specs/2026-12-15-rpg-lowpoly-style.md,
+-- 2.12). The Palette is pure data, the one module the logic modules share.
+local Palette = if script then require(script.Parent.Palette) else (require :: any)("./Palette")
+local C = Palette.C
+local SP = "SmoothPlastic"
 
 local function P(name: string, shape: string, size: { number }, offset: { number }, rot: { number }?, color: { number }, material: string)
 	return { name = name, shape = shape, size = size, offset = offset, rot = rot or NONE, color = color, material = material }
@@ -83,15 +84,11 @@ Weapons.LIST = {
 		},
 		grip = { 0, 0, 0.1 },
 		parts = {
-			P("Handle", "Cyl", { 0.50, 0.26, 0.26 }, { 0, 0, 0 }, Y90, { 58, 38, 26 }, "Fabric"),
-			P("WrapA", "Cyl", { 0.10, 0.30, 0.30 }, { 0, 0, -0.12 }, Y90, LEATHER, "Fabric"),
-			P("WrapB", "Cyl", { 0.10, 0.30, 0.30 }, { 0, 0, 0.12 }, Y90, LEATHER, "Fabric"),
-			P("Pommel", "Ball", { 0.34, 0.34, 0.34 }, { 0, 0, 0.36 }, nil, DARK_STEEL, "Metal"),
-			P("Guard", "Box", { 0.62, 0.14, 0.16 }, { 0, 0, -0.32 }, nil, GOLD, "Metal"),
-			P("Blade", "Box", { 0.30, 0.07, 1.20 }, { 0, 0, -0.98 }, nil, STEEL, "Metal"),
-			P("Fuller", "Box", { 0.06, 0.08, 0.90 }, { 0, 0, -0.92 }, nil, DARK_STEEL, "Metal"),
-			P("Tip", "Box", { 0.21, 0.07, 0.21 }, { 0, 0, -1.58 }, { 0, 45, 0 }, STEEL, "Metal"),
-			P("Gem", "Ball", { 0.14, 0.14, 0.14 }, { 0, 0.08, -0.32 }, nil, { 160, 40, 46 }, "Glass"),
+			P("Handle", "Cyl", { 0.50, 0.26, 0.26 }, { 0, 0, 0 }, Y90, C.WOOD_DARK, SP),
+			P("Pommel", "Box", { 0.3, 0.3, 0.3 }, { 0, 0, 0.36 }, { 45, 45, 0 }, C.CLOTH_RED, SP),
+			P("Guard", "Box", { 0.7, 0.18, 0.22 }, { 0, 0, -0.32 }, nil, C.IRON, SP),
+			P("Blade", "Box", { 0.32, 0.08, 1.2 }, { 0, 0, -0.98 }, nil, C.STEEL, SP),
+			P("Tip", "Box", { 0.226, 0.08, 0.226 }, { 0, 0, -1.58 }, { 0, 45, 0 }, C.STEEL, SP),
 		},
 		trailBase = { 0, 0, -0.45 },
 		trailTip = { 0, 0, -1.7 },
@@ -111,19 +108,14 @@ Weapons.LIST = {
 		-- a double-bit head, so it reads the same whichever way the swing turns it
 		grip = { 0, 0, 1.2 },
 		parts = {
-			P("Handle", "Cyl", { 3.60, 0.26, 0.26 }, { 0, 0, 0 }, Y90, { 112, 76, 46 }, "Wood"),
-			P("WrapA", "Cyl", { 0.14, 0.31, 0.31 }, { 0, 0, 1.0 }, Y90, LEATHER, "Fabric"),
-			P("WrapB", "Cyl", { 0.14, 0.31, 0.31 }, { 0, 0, 1.4 }, Y90, LEATHER, "Fabric"),
-			P("ButtCap", "Cyl", { 0.16, 0.33, 0.33 }, { 0, 0, 1.82 }, Y90, DARK_STEEL, "Metal"),
-			P("Socket", "Box", { 0.36, 0.36, 0.70 }, { 0, 0, -1.45 }, nil, DARK_STEEL, "Metal"),
-			P("TopCap", "Ball", { 0.30, 0.30, 0.30 }, { 0, 0, -1.84 }, nil, DARK_STEEL, "Metal"),
-			P("CheekR", "Box", { 0.70, 0.14, 0.55 }, { 0.50, 0, -1.45 }, nil, DARK_STEEL, "Metal"),
-			P("CheekL", "Box", { 0.70, 0.14, 0.55 }, { -0.50, 0, -1.45 }, nil, DARK_STEEL, "Metal"),
-			P("EdgeR", "Box", { 0.16, 0.12, 1.30 }, { 0.90, 0, -1.45 }, nil, STEEL, "Metal"),
-			P("EdgeL", "Box", { 0.16, 0.12, 1.30 }, { -0.90, 0, -1.45 }, nil, STEEL, "Metal"),
-			P("Band", "Box", { 0.40, 0.40, 0.12 }, { 0, 0, -1.02 }, nil, GOLD, "Metal"),
-			P("RivetR", "Ball", { 0.12, 0.12, 0.12 }, { 0.45, 0.09, -1.45 }, nil, GOLD, "Metal"),
-			P("RivetL", "Ball", { 0.12, 0.12, 0.12 }, { -0.45, 0.09, -1.45 }, nil, GOLD, "Metal"),
+			P("Handle", "Cyl", { 3.60, 0.26, 0.26 }, { 0, 0, 0 }, Y90, C.WOOD, SP),
+			P("Wrap", "Cyl", { 0.5, 0.32, 0.32 }, { 0, 0, 1.2 }, Y90, C.WOOD_DARK, SP),
+			P("ButtCap", "Box", { 0.36, 0.36, 0.36 }, { 0, 0, 1.85 }, { 45, 45, 0 }, C.IRON, SP),
+			P("Socket", "Box", { 0.4, 0.4, 0.8 }, { 0, 0, -1.45 }, nil, C.IRON, SP),
+			-- two diamond blades reaching x +-1.17
+			P("BitR", "Box", { 0.8, 0.14, 0.8 }, { 0.6, 0, -1.45 }, { 0, 45, 0 }, C.STEEL, SP),
+			P("BitL", "Box", { 0.8, 0.14, 0.8 }, { -0.6, 0, -1.45 }, { 0, 45, 0 }, C.STEEL, SP),
+			P("Band", "Box", { 0.44, 0.44, 0.14 }, { 0, 0, -1.0 }, nil, C.GOLD, SP),
 		},
 		trailBase = { 0, 0, -0.9 },
 		trailTip = { 0.95, 0, -1.6 },

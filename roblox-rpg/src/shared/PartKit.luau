@@ -37,13 +37,12 @@ function PartKit.makePart(p): BasePart
 	part.CanCollide = p.collide
 	part.CanQuery = p.query
 	part.CanTouch = p.shape == "Spawn"
-	part.CastShadow = p.shadow
+	-- the layouts' shadow rule (low-poly 4.2), with a guard: nothing that glows or is see-through casts one
+	part.CastShadow = p.shadow and p.material ~= "Neon" and (p.transparency or 0) <= 0
 	if p.transparency then
 		part.Transparency = p.transparency
 	end
-	if p.reflectance then
-		part.Reflectance = p.reflectance
-	end
+	part.Reflectance = 0
 	part.Name = p.name
 	if p.gui then
 		local gui = Instance.new("SurfaceGui")
@@ -54,7 +53,7 @@ function PartKit.makePart(p): BasePart
 		local label = Instance.new("TextLabel")
 		label.BackgroundTransparency = 1
 		label.Size = UDim2.fromScale(1, 1)
-		label.Font = Enum.Font.GothamBold
+		label.Font = Enum.Font.FredokaOne
 		label.TextScaled = true
 		local c = p.gui.color
 		label.TextColor3 = Color3.fromRGB(c[1], c[2], c[3])

@@ -137,3 +137,33 @@ silent and Studio's Output says how many sounds have no id yet.
 - [ ] Drops appear where enemies die and go to you when you walk over them; the Warden gives a weapon.
 - [ ] After leaving and rejoining, quest progress is still there.
 - [ ] On a phone, the frame rate in Thornwood stays playable.
+
+## Low-poly look (on the phone)
+
+From the style guide's acceptance checklist (`docs/superpowers/specs/2026-12-15-rpg-lowpoly-style.md`, 5).
+
+- [ ] **Colours:** flat, clean colour on every surface: no stone, brick, wood-grain, shingle or grass texture on
+      any part. The ground still has Roblox's faint Terrain texture, recoloured.
+- [ ] **Light:** a warm afternoon with soft, clearly shaped sun shadows under trees, walls and people; a pale blue
+      haze in the distance; a soft-clouded sky with a big sun. Nothing too dark to read, nothing glaring white.
+- [ ] **Glow:** torches, lanterns, windows and campfires glow orange with a small halo; nothing else blooms.
+- [ ] **Land:** meadows go from deeper green low down to lighter yellow-green on the hills, then grey rock and white
+      peaks; the road is a clean tan path with flat stones; no grass blades.
+- [ ] **Trees:** three kinds you can tell apart at a glance: dark pointed pines, round faceted oaks (some orange),
+      pale-trunked birches.
+- [ ] **Rocks and bushes:** chunky, angular rocks (big ones darker at the bottom, lighter on top) and blocky bushes;
+      no round blobs anywhere.
+- [ ] **Roofs:** every roof, tower cone and pine has a **ridge or point on top**, not a valley. If they are
+      inverted, set `Shapes.WEDGE_YAW` to 180 (`src/shared/Logic/Shapes.luau`), the one-constant fix.
+- [ ] **Training Yard:** a sandy courtyard with pale paved roads and a star in the middle; grey walls with a
+      darker base and lighter top; red-roofed corner towers; square pits glowing orange; no clutter on the floor.
+- [ ] **Emberford:** cream houses with red or blue-grey roofs, glowing windows, a stone well in the plaza, a
+      red-and-cream striped awning at Mira's stall, fenced gardens and flowers; signs readable in dark text.
+- [ ] **People:** townsfolk with clear shirt, trouser and hair colours and two dark eyes; enemies read at a
+      distance: grunts red, bandits blue-grey, archers green, brutes with horns, the Warden dark with a gold crown
+      and glowing visor.
+- [ ] **Weapons:** the sword, dagger and axe are simple bold shapes (steel blade, gold guard); the shield on the
+      back is a red hexagon with a gold boss.
+- [ ] **HUD:** dark panels, cream text, bars in red, gold, blue and green; rounded bold labels.
+- [ ] **Speed:** the game holds a steady frame rate walking through Thornwood on the phone, and feels at least as
+      smooth as before the restyle (the map has about 43% fewer parts and no round ones).

@@ -24,9 +24,13 @@ local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui") :: PlayerGui
 
-local function rgb(r: number, g: number, b: number): Color3
-	return Color3.fromRGB(r, g, b)
+-- HUD colours are palette colours (low-poly style guide 2.16): dark INK panels, CLOTH_CREAM text
+local Palette = require(Shared.Logic.Palette)
+local function pc(name: string): Color3
+	local c = Palette.C[name]
+	return Color3.fromRGB(c[1], c[2], c[3])
 end
+local CREAM = pc("CLOTH_CREAM")
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "CombatHud"
@@ -65,7 +69,7 @@ local function label(parent: Instance, text: string, size: number, color: Color3
 	l.Text = text
 	l.TextSize = size
 	l.TextColor3 = color
-	l.Font = if bold then Enum.Font.GothamBold else Enum.Font.GothamMedium
+	l.Font = if bold then Enum.Font.FredokaOne else Enum.Font.GothamMedium
 	l.TextStrokeTransparency = 0.6
 	l.Parent = parent
 	return l
@@ -92,10 +96,10 @@ end
 
 ---------------------------------------------------------------------------- bars (6.1)
 
-local GOLD = rgb(252, 222, 120)
-local BACK = rgb(30, 24, 22)
+local GOLD = pc("GOLD")
+local BACK = pc("INK")
 
-local badge = frame("Level", gui, rgb(36, 30, 28), 0)
+local badge = frame("Level", gui, pc("INK"), 0)
 corner(badge, UDim.new(0, 22))
 stroke(badge, GOLD, 2)
 local badgeText = label(badge, "L1", 20, GOLD, true)
@@ -103,25 +107,25 @@ local badgeText = label(badge, "L1", 20, GOLD, true)
 local function bar(name: string, fill: Color3, textSize: number?)
 	local back = frame(name, gui, BACK, 0.35)
 	corner(back, UDim.new(0, 4))
-	local ghost = frame("Ghost", back, rgb(255, 214, 190), 0)
+	local ghost = frame("Ghost", back, CREAM, 0)
 	ghost.Size = UDim2.fromScale(1, 1)
 	ghost.Visible = false
 	corner(ghost, UDim.new(0, 4))
 	local f = frame("Fill", back, fill, 0)
 	f.Size = UDim2.fromScale(1, 1)
 	corner(f, UDim.new(0, 4))
-	local text = if textSize then label(back, "", textSize, Color3.new(1, 1, 1), true) else nil
+	local text = if textSize then label(back, "", textSize, CREAM, true) else nil
 	if text then
 		text.ZIndex = 3
 	end
 	return { back = back, ghost = ghost, fill = f, text = text }
 end
 
-local health = bar("Health", rgb(196, 48, 44), 14)
+local health = bar("Health", pc("CLOTH_RED"), 14)
 health.ghost.Visible = true
-local stamina = bar("Stamina", rgb(224, 178, 60), nil)
-local manaBar = bar("Mana", rgb(70, 120, 235), nil)
-local expBar = bar("Exp", rgb(96, 150, 230), 11)
+local stamina = bar("Stamina", pc("GOLD"), nil)
+local manaBar = bar("Mana", pc("WATER"), nil)
+local expBar = bar("Exp", pc("GRASS_MID"), 11)
 
 ---------------------------------------------------------------------------- buttons (6.2)
 
@@ -136,11 +140,11 @@ local function button(name: string, text: string, size: number, color: Color3): 
 	b.BackgroundTransparency = 0.2
 	b.Text = text
 	b.TextSize = size
-	b.Font = Enum.Font.GothamBold
-	b.TextColor3 = Color3.new(1, 1, 1)
+	b.Font = Enum.Font.FredokaOne
+	b.TextColor3 = CREAM
 	b.Visible = touch
 	corner(b, UDim.new(0.5, 0))
-	stroke(b, rgb(250, 220, 200), 3)
+	stroke(b, CREAM, 3)
 	-- the invisible hit area is the button grown by 8 px on every side
 	local pad = Instance.new("TextButton")
 	pad.Name = "HitArea"
@@ -153,13 +157,13 @@ local function button(name: string, text: string, size: number, color: Color3): 
 	return b
 end
 
-attackBtn = button("Attack", "ATTACK", 20, rgb(176, 40, 36))
-dodgeBtn = button("Dodge", "DODGE", 18, rgb(46, 92, 150))
-dodgeRing = frame("Regen", dodgeBtn, Color3.new(1, 1, 1), 1)
+attackBtn = button("Attack", "ATTACK", 20, pc("CLOTH_RED"))
+dodgeBtn = button("Dodge", "DODGE", 18, pc("SLATE_BLUE"))
+dodgeRing = frame("Regen", dodgeBtn, CREAM, 1)
 dodgeRing.Size = UDim2.fromScale(1, 1)
 corner(dodgeRing, UDim.new(0.5, 0))
 local ringStroke = Instance.new("UIStroke")
-ringStroke.Color = rgb(224, 178, 60)
+ringStroke.Color = pc("GOLD")
 ringStroke.Thickness = 2
 ringStroke.Transparency = 1
 ringStroke.Parent = dodgeRing
@@ -181,7 +185,7 @@ press(attackBtn, Actions.attack)
 press(dodgeBtn, Actions.dodge)
 
 -- the POTION button (town hub note); G on a keyboard, and the hotbar's fourth slot on PC
-local potionBtn = button("Potion", "POTION", 13, rgb(150, 40, 60))
+local potionBtn = button("Potion", "POTION", 13, pc("ROOF_RED"))
 potionBtn.Visible = true
 if not touch then
 	(potionBtn:FindFirstChildOfClass("UICorner") :: UICorner).CornerRadius = UDim.new(0, 12) -- a hotbar slot
@@ -199,7 +203,7 @@ player:GetAttributeChangedSignal("Potions"):Connect(showPotions)
 showPotions()
 
 -- the WEAPON button (weapons note): equips the next owned weapon; T on a keyboard. Hidden with one weapon.
-local weaponBtn = button("Weapon", "", 15, rgb(84, 70, 56));
+local weaponBtn = button("Weapon", "", 15, pc("WOOD_DARK"));
 (weaponBtn:FindFirstChildOfClass("UICorner") :: UICorner).CornerRadius = UDim.new(0, 12)
 local function swapWeapon()
 	if Actions.equip(Actions.nextWeapon()) then
@@ -229,12 +233,12 @@ for i, id in Actions.loadout() do
 	local b = Instance.new("TextButton")
 	b.Name = "Skill" .. i
 	b.AutoButtonColor = false
-	b.BackgroundColor3 = rgb(40, 34, 52)
+	b.BackgroundColor3 = pc("INK")
 	b.BackgroundTransparency = 0.15
 	b.Text = ""
 	corner(b, UDim.new(0, 12))
-	stroke(b, rgb(160, 190, 255), 2)
-	local name = label(b, s.name, 11, Color3.new(1, 1, 1), true)
+	stroke(b, pc("WATER"), 2)
+	local name = label(b, s.name, 11, CREAM, true)
 	name.TextWrapped = true
 	name.Size = UDim2.new(1, -6, 0, 28)
 	name.Position = UDim2.fromOffset(3, 16)
@@ -245,18 +249,18 @@ for i, id in Actions.loadout() do
 	key.TextXAlignment = Enum.TextXAlignment.Left
 	key.Visible = not touch
 	key.ZIndex = 2
-	local cost = label(b, tostring(s.mana), 11, rgb(150, 190, 255), true)
+	local cost = label(b, tostring(s.mana), 11, pc("WATER"), true)
 	cost.Size = UDim2.new(1, -6, 0, 14)
 	cost.Position = UDim2.new(0, 3, 1, -16)
 	cost.TextXAlignment = Enum.TextXAlignment.Right
 	cost.ZIndex = 2
-	local shade = frame("Cooldown", b, Color3.new(0, 0, 0), 0.35)
+	local shade = frame("Cooldown", b, pc("INK"), 0.35)
 	shade.AnchorPoint = Vector2.new(0, 1)
 	shade.Position = UDim2.fromScale(0, 1)
 	shade.Size = UDim2.fromScale(1, 0)
 	shade.ZIndex = 3
 	corner(shade, UDim.new(0, 12))
-	local count = label(b, "", 22, Color3.new(1, 1, 1), true)
+	local count = label(b, "", 22, CREAM, true)
 	count.ZIndex = 4
 	-- the invisible hit area is the button grown by 8 px on every side (touch)
 	local pad = Instance.new("TextButton")
@@ -275,7 +279,7 @@ for i, id in Actions.loadout() do
 end
 
 -- RUN (phone only): a toggle for sprinting
-local runBtn = button("Run", "RUN", 16, rgb(60, 110, 70))
+local runBtn = button("Run", "RUN", 16, pc("LEAF_DARK"))
 runBtn.Size = UDim2.fromOffset(64, 64)
 press(runBtn, Actions.toggleSprint)
 
@@ -385,21 +389,21 @@ end)
 
 ---------------------------------------------------------------------------- overlays (6.3)
 
-local death = frame("Death", gui, rgb(20, 10, 10), 1)
+local death = frame("Death", gui, pc("INK"), 1)
 death.Size = UDim2.fromScale(1, 1)
 death.Visible = false
 death.ZIndex = 20
-local diedText = label(death, "YOU DIED", 56, rgb(200, 40, 36), true)
+local diedText = label(death, "YOU DIED", 56, pc("CLOTH_RED"), true)
 diedText.Size = UDim2.new(1, 0, 0, 70)
 diedText.Position = UDim2.fromScale(0, 0.38)
 diedText.AnchorPoint = Vector2.new(0, 0.5)
 diedText.ZIndex = 21
-local countText = label(death, "", 28, rgb(240, 228, 200), false)
+local countText = label(death, "", 28, CREAM, false)
 countText.Size = UDim2.new(1, 0, 0, 40)
 countText.Position = UDim2.new(0, 0, 0.38, 50)
 countText.ZIndex = 21
 
-local banner = frame("LevelUp", gui, rgb(36, 30, 28), 0.15)
+local banner = frame("LevelUp", gui, pc("INK"), 0.15)
 banner.Size = UDim2.fromOffset(320, 56)
 banner.Visible = false
 banner.ZIndex = 15
@@ -408,16 +412,16 @@ stroke(banner, GOLD, 2)
 local bannerTitle = label(banner, "", 26, GOLD, true)
 bannerTitle.Size = UDim2.new(1, 0, 0, 32)
 bannerTitle.ZIndex = 16
-local bannerSub = label(banner, "", 16, rgb(240, 228, 200), false)
+local bannerSub = label(banner, "", 16, CREAM, false)
 bannerSub.Size = UDim2.new(1, 0, 0, 20)
 bannerSub.Position = UDim2.fromOffset(0, 32)
 bannerSub.ZIndex = 16
 
-local vignette = frame("Vignette", gui, rgb(200, 20, 20), 1)
+local vignette = frame("Vignette", gui, pc("CLOTH_RED"), 1)
 vignette.Size = UDim2.fromScale(1, 1)
 vignette.ZIndex = 10
 local vStroke = Instance.new("UIStroke")
-vStroke.Color = rgb(200, 20, 20)
+vStroke.Color = pc("CLOTH_RED")
 vStroke.Thickness = 60
 vStroke.Transparency = 1
 vStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
@@ -511,17 +515,17 @@ RunService.RenderStepped:Connect(function(dt)
 	local t = workspace:GetServerTimeNow()
 	local delaying = spend ~= nil and spend > 0 and t - spend < CombatLogic.DODGE.regenDelay
 	if t - Actions.dodgeRejectedAt < 0.25 then
-		stamina.fill.BackgroundColor3 = rgb(255, 90, 60)
+		stamina.fill.BackgroundColor3 = pc("EMBER")
 	elseif delaying then
-		stamina.fill.BackgroundColor3 = rgb(150, 120, 40)
+		stamina.fill.BackgroundColor3 = pc("WOOD")
 	else
-		stamina.fill.BackgroundColor3 = rgb(224, 178, 60)
+		stamina.fill.BackgroundColor3 = pc("GOLD")
 	end
 	if touch then
 		local low = st < CombatLogic.DODGE.cost
 		dodgeBtn.BackgroundTransparency = if low then 0.6 else 0.2
 		ringStroke.Transparency = if low then 0.2 else 1
-		ringStroke.Color = rgb(224, 178, 60):Lerp(Color3.new(1, 1, 1), st / CombatLogic.DODGE.cost)
+		ringStroke.Color = pc("GOLD"):Lerp(CREAM, st / CombatLogic.DODGE.cost)
 	end
 
 	if touch then
@@ -542,9 +546,9 @@ RunService.RenderStepped:Connect(function(dt)
 		local s = slot.btn:FindFirstChildOfClass("UIStroke")
 		if s then
 			s.Color = if rejected and Actions.skillRejectedId == slot.id
-				then rgb(255, 90, 60)
-				elseif short then rgb(90, 100, 140)
-				else rgb(160, 190, 255)
+				then pc("EMBER")
+				elseif short then pc("SLATE_BLUE")
+				else pc("WATER")
 		end
 	end
 

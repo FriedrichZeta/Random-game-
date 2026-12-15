@@ -14,12 +14,15 @@ local Quests = require(Shared.Logic.Quests)
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui") :: PlayerGui
 
-local function rgb(r: number, g: number, b: number): Color3
-	return Color3.fromRGB(r, g, b)
+-- Palette colours (low-poly style guide 2.16): INK panels, CLOTH_CREAM text, GOLD headings and coins
+local Palette = require(Shared.Logic.Palette)
+local function pc(name: string): Color3
+	local c = Palette.C[name]
+	return Color3.fromRGB(c[1], c[2], c[3])
 end
-local INK = rgb(244, 232, 206)
-local GOLD = rgb(232, 190, 90)
-local PANEL = rgb(30, 24, 20)
+local INK = pc("CLOTH_CREAM") -- the text colour
+local GOLD = pc("GOLD")
+local PANEL = pc("INK")
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "WorldGui"
@@ -33,7 +36,7 @@ local function label(parent: Instance, size: number, color: Color3, bold: boolea
 	l.BackgroundTransparency = 1
 	l.TextSize = size
 	l.TextColor3 = color
-	l.Font = if bold then Enum.Font.GothamBold else Enum.Font.Gotham
+	l.Font = if bold then Enum.Font.FredokaOne else Enum.Font.GothamMedium
 	l.TextStrokeTransparency = 0.5
 	l.Parent = parent
 	return l
@@ -47,7 +50,7 @@ end
 ---------------------------------------------------------------------------- the place name
 
 local placeName = label(gui, 40, GOLD, true)
-placeName.Font = Enum.Font.Fantasy
+placeName.Font = Enum.Font.FredokaOne
 placeName.AnchorPoint = Vector2.new(0.5, 0.5)
 placeName.Position = UDim2.fromScale(0.5, 0.24)
 placeName.Size = UDim2.fromOffset(600, 50)
@@ -154,14 +157,14 @@ boss.Parent = gui
 local bossName = label(boss, 18, GOLD, true)
 bossName.Size = UDim2.new(1, 0, 0, 20)
 local bossBack = Instance.new("Frame")
-bossBack.BackgroundColor3 = rgb(24, 18, 16)
+bossBack.BackgroundColor3 = PANEL
 bossBack.BorderSizePixel = 0
 bossBack.Position = UDim2.fromOffset(0, 22)
 bossBack.Size = UDim2.new(1, 0, 0, 16)
 corner(bossBack, 6)
 bossBack.Parent = boss
 local bossFill = Instance.new("Frame")
-bossFill.BackgroundColor3 = rgb(200, 52, 40)
+bossFill.BackgroundColor3 = pc("CLOTH_RED")
 bossFill.BorderSizePixel = 0
 bossFill.Size = UDim2.fromScale(1, 1)
 corner(bossFill, 6)
@@ -200,7 +203,7 @@ local function updateBoss(me: Vector3)
 	local enraged = m:GetAttribute("Enraged") == true
 	bossName.Text = tostring(m:GetAttribute("Boss")) .. (if enraged then "  (enraged)" else "")
 	bossFill.Size = UDim2.fromScale(math.clamp(hp / max, 0, 1), 1)
-	bossFill.BackgroundColor3 = if enraged then rgb(255, 110, 40) else rgb(200, 52, 40)
+	bossFill.BackgroundColor3 = if enraged then pc("EMBER") else pc("CLOTH_RED")
 end
 
 ---------------------------------------------------------------------------- the boss's eyes burn brighter when enraged
@@ -210,7 +213,7 @@ local function watchBoss(m: Instance)
 		m:GetAttributeChangedSignal("Enraged"):Connect(function()
 			local visor = m:FindFirstChild("Visor", true) :: BasePart?
 			if visor then
-				visor.Color = if m:GetAttribute("Enraged") then rgb(255, 40, 20) else rgb(255, 96, 40)
+				visor.Color = if m:GetAttribute("Enraged") then pc("FIRE") else pc("EMBER")
 			end
 		end)
 	end
