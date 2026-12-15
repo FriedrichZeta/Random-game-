@@ -154,3 +154,4 @@ reviewing them; check `tools/sounds/out/ids.json`, and re-run play once they are
       (light for Pistol/Revolver/SMG, heavy for the others, electric for the Plasma Gun).
 - [ ] Hit tick on a body hit, higher ring on a headshot; bullet impact on walls; rocket explosion; plasma zap.
 - [ ] Missing or unapproved sound: the game stays silent for it with no error in the output.
+- [ ] A small Sounds: line shows at the top for 45 s after joining; send a screenshot of it.
