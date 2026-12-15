@@ -7,6 +7,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Progression = require(Shared.Logic.Progression)
 local Shop = require(Shared.Logic.Shop)
 local Skills = require(Shared.Logic.Skills)
+local Weapons = require(Shared.Logic.Weapons)
 local Net = require(script.Parent.Net)
 
 local Progress = {}
@@ -27,6 +28,8 @@ local function publish(player: Player)
 	player:SetAttribute("Potions", prof.potions)
 	player:SetAttribute("Weapon", prof.gear.weapon or "")
 	player:SetAttribute("Armour", prof.gear.armour or "")
+	player:SetAttribute("EquippedWeapon", Weapons.equipped(prof))
+	player:SetAttribute("OwnedWeapons", Weapons.encode(prof))
 	local stats = player:FindFirstChild("leaderstats")
 	if stats then
 		(stats:FindFirstChild("Level") :: IntValue).Value = level;
@@ -43,14 +46,20 @@ function Progress.publish(player: Player)
 	publish(player)
 end
 
--- Damage of combo hit `hit` for this player: level and the Honed Blade.
+-- Damage of combo hit `hit` for this player: the equipped weapon's hit, the level and the Honed Blade.
 function Progress.damage(player: Player, hit: number): number
 	local prof = profiles[player]
-	local base = Progression.damage(Progress.level(player), hit)
+	local mul = Progression.damageMultiplier(Progress.level(player))
 	if not prof then
-		return base
+		return Weapons.damage(Weapons.DEFAULT, hit, mul)
 	end
-	return math.round(base * Shop.damageBonus(prof))
+	return Weapons.damage(Weapons.equipped(prof), hit, mul, Shop.damageBonus(prof))
+end
+
+-- The equipped weapon's id (the sword before the profile exists).
+function Progress.weapon(player: Player): string
+	local prof = profiles[player]
+	return if prof then Weapons.equipped(prof) else Weapons.DEFAULT
 end
 
 -- Damage of a skill for this player: the level's base hit, the skill's multiplier and the Honed Blade.

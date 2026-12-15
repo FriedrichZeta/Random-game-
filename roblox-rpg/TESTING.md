@@ -7,7 +7,7 @@ and tick each item. Note anything odd and attach screenshots.
 Before you start: in Game Settings > Avatar, the avatar type must be **R15**.
 
 Controls: click to attack, **Q** to dodge, hold **Shift** to sprint, **E**, **R**, **F** for skills, **G** for a
-potion. On a phone, the ATTACK, DODGE, POTION, RUN and three skill buttons sit around the jump button.
+potion, **T** to swap weapons. On a phone, the ATTACK, DODGE, POTION, RUN and three skill buttons sit around the jump button.
 
 ## Combat feel
 
@@ -75,6 +75,24 @@ potion. On a phone, the ATTACK, DODGE, POTION, RUN and three skill buttons sit a
 - [ ] Holding Shift while moving runs faster and drains stamina; it stops at empty and the bar refills
       after you let go. Shift does not toggle shift lock.
 - [ ] On a phone, RUN starts running while you move and turns off when you stop.
+
+## Weapons (Garrick's Forge)
+
+- [ ] The north-east house is Garrick's Forge, with a sign, a glowing forge, an anvil and a weapon rack. Garrick
+      stands in the yard, and E opens his panel.
+- [ ] His panel lists the Iron Sword (equipped), the Dagger (45) and the War Axe (110). Buying with too few coins
+      shows a message; buying turns the button into Equip.
+- [ ] Equip puts the weapon in your hand. Look at the model in hand: the Dagger is a short blade, the War Axe a
+      long haft with a two-sided head. Note it if a head points the wrong way or sits off the hand.
+- [ ] The Dagger chains three quick, short slashes and a stab; it has to be close to hit and deals small numbers.
+- [ ] The War Axe winds up slowly, sweeps wide, hits for big numbers and knocks enemies further; the third hit is
+      an overhead slam.
+- [ ] The swing trail follows each weapon and turns on only during the hit.
+- [ ] E, R and F still work with each weapon.
+- [ ] Once you own two weapons, a WEAPON button shows under the bars; tapping it or T swaps to the next one, but
+      not in the middle of a swing, dodge or skill.
+- [ ] Selling gives half the price back. Selling the weapon in hand puts the sword back. The sword can't be sold.
+- [ ] After dying, you respawn holding the same weapon.
 
 ## Several players
 

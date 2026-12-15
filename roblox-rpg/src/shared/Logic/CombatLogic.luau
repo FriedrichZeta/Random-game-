@@ -70,10 +70,18 @@ CombatLogic.SPRINT = {
 local EPS = 1e-9
 local NEVER = -math.huge
 
-export type Combo = { hit: number, start: number, lockUntil: number, dodgeLockUntil: number }
+-- `hits` is the equipped weapon's three-hit table (Weapons.luau); the sword's is HITS.
+export type Combo = { hit: number, start: number, lockUntil: number, dodgeLockUntil: number, hits: { Hit } }
 
-function CombatLogic.newCombo(): Combo
-	return { hit = 0, start = NEVER, lockUntil = NEVER, dodgeLockUntil = NEVER }
+function CombatLogic.newCombo(hits: { Hit }?): Combo
+	return { hit = 0, start = NEVER, lockUntil = NEVER, dodgeLockUntil = NEVER, hits = hits or CombatLogic.HITS }
+end
+
+-- Swaps the weapon's hit table and resets the chain (an equip happens only when idle).
+function CombatLogic.setHits(s: Combo, hits: { Hit })
+	s.hits = hits
+	s.hit = 0
+	s.start = NEVER
 end
 
 -- Earliest time the swing after `s.hit` may start (with `slack` taken off).
@@ -81,7 +89,7 @@ local function readyAt(s: Combo, slack: number): number
 	if s.hit == 0 then
 		return s.lockUntil
 	end
-	local h = CombatLogic.HITS[s.hit]
+	local h = s.hits[s.hit]
 	local at = if h.cancel then s.start + h.cancel else s.start + h.duration + CombatLogic.FINISH_COOLDOWN
 	return math.max(at - slack, s.lockUntil)
 end
@@ -95,7 +103,7 @@ function CombatLogic.nextSwing(s: Combo, now: number, slack: number?): (number?,
 	if s.hit == 0 or s.hit >= 3 then
 		return 1, nil
 	end
-	local h = CombatLogic.HITS[s.hit]
+	local h = s.hits[s.hit]
 	if now <= s.start + h.duration + h.window + EPS then
 		return s.hit + 1, nil
 	end
@@ -119,9 +127,17 @@ function CombatLogic.tap(s: Combo, now: number): (string, number?)
 	return "drop", nil
 end
 
-function CombatLogic.isActive(hit: number, elapsed: number): boolean
-	local h = CombatLogic.HITS[hit]
+function CombatLogic.isActive(hit: number, elapsed: number, hits: { Hit }?): boolean
+	local h = (hits or CombatLogic.HITS)[hit]
 	return h ~= nil and elapsed >= h.activeStart - EPS and elapsed <= h.activeEnd + EPS
+end
+
+-- True when no swing is playing (a weapon can be swapped).
+function CombatLogic.idle(s: Combo, now: number): boolean
+	if s.hit == 0 then
+		return true
+	end
+	return now - s.start >= s.hits[s.hit].duration - EPS
 end
 
 -- Taking a hit resets the combo and locks attack and dodge for a moment.
@@ -140,7 +156,7 @@ function CombatLogic.canDodge(s: Combo, now: number): boolean
 	if s.hit == 0 then
 		return true
 	end
-	local h = CombatLogic.HITS[s.hit]
+	local h = s.hits[s.hit]
 	return now - s.start >= h.activeEnd - EPS or now - s.start >= h.duration
 end
 

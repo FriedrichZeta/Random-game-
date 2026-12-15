@@ -4,24 +4,25 @@ Melee combat slice for the fantasy RPG: a three-hit combo, a dodge with i-frames
 cooldowns (E, R, F), sprint, two
 enemy types (Grunt and Archer), EXP, levels and coins, and a phone-friendly HUD, in a
 walled training yard, plus Emberford, a safe town hub south of the yard where players
-spawn, talk to townsfolk and trade at Mira's shop. This folder is a [Rojo](https://rojo.space) project. The zombie
+spawn, talk to townsfolk, trade at Mira's shop and buy weapons (Dagger, War Axe) at Garrick's Forge. This folder is a [Rojo](https://rojo.space) project. The zombie
 game in `roblox/` is separate and untouched.
 
 Spec: `docs/superpowers/specs/2026-12-15-rpg-combat-design.md`. Look notes (numbers for
 the arena, models, animation, combat, HUD and FX):
 `docs/superpowers/specs/2026-12-15-rpg-combat-look.md`. Town note:
 `docs/superpowers/specs/2026-12-15-rpg-town-hub.md`. Skills note:
-`docs/superpowers/specs/2026-12-15-rpg-skills.md` (all at the repo root).
+`docs/superpowers/specs/2026-12-15-rpg-skills.md`. Weapons note:
+`docs/superpowers/specs/2026-12-15-rpg-weapons.md` (all at the repo root).
 
 ## Layout
 
 | Path | What it is |
 | --- | --- |
-| `src/shared/Logic/` | Pure modules with no Roblox APIs, tested by Lune: CombatLogic (combo, stamina, dodge), Progression (EXP curve, damage), ArenaLayout, TorchPool, EnemyAi, RigData, RigMath, AnimClip, AnimData, HudLayout, FxBudget, RateLimit, ArrowMath, TownLayout, Shop, Skills. |
+| `src/shared/Logic/` | Pure modules with no Roblox APIs, tested by Lune: CombatLogic (combo, stamina, dodge), Progression (EXP curve, damage), ArenaLayout, TorchPool, EnemyAi, RigData, RigMath, AnimClip, AnimData, HudLayout, FxBudget, RateLimit, ArrowMath, TownLayout, Shop, Skills, Weapons. |
 | `src/shared/RigBuilder.luau` | Builds enemy rigs, the FX arrow and the player kit (sword, shield, armour) from RigData. |
 | `src/shared/PartKit.luau` | Turns a layout's part list into Instances (used for the arena and the town). |
 | `src/server/BuildArena.server.luau` | Builds `workspace.Arena`, the town's Terrain and `workspace.Town`, then sets `ArenaReady`. |
-| `src/server/Town.luau` | The townsfolk, their prompts, and the server side of the shop and potions. |
+| `src/server/Town.luau` | The townsfolk, their prompts, and the server side of both shops (Mira's goods, Garrick's weapons) and potions. |
 | `src/server/Main.server.luau` | Starts Progress, Fighters and Enemies once the arena is ready. |
 | `src/server/Fighters.luau` | Player combat: validated attack, dodge and skills, mana and cooldowns, hit tests, movement check, damage to players. |
 | `src/server/Enemies.luau` | Pooled Grunts and Archers, their AI at 10 Hz, server-simulated arrows, the training dummy. |
@@ -72,9 +73,15 @@ built XML is missing it.
 - **Mira's shop** sells Potions (15 coins, sell 7, carry 5, heal 50, 8 s cooldown, G or the
   POTION button), a Honed Blade (60, +15% damage) and Padded Armour (80, +25 max health).
   The server checks the coins, the distance to Mira and that you are alive and in town.
+- **Weapons** are config in `Weapons.luau`: each entry has a price, its three hits (the same fields as
+  `CombatLogic.HITS`), a clip prefix and its part model. The sword is the start weapon; Garrick sells the
+  Dagger (45, fast, short) and the War Axe (110, slow, wide, heavy) and buys them back at half price. Owning,
+  equipping (from his panel, the WEAPON button or T) and damage are all decided on the server. Profiles are
+  in memory only, so weapons last for the session until save data exists. A new weapon is one `LIST` entry,
+  its id in `ORDER` and three clips in `AnimData`.
 - Townsfolk dialog is in English and lives in TownLayout.
 - **Skills** are data in `Skills.luau`: `LIST` defines each skill, `LOADOUTS` gives each class its three
   (only `Sword` today: Whirlwind, Lunge, Ground Slam). Mana is 100 and regenerates 6 per second. The server
   checks the class, cooldown, mana and timing, and runs the hits; a skill can't be interrupted by a hit.
 - **Keys:** left mouse attacks, Q dodges, hold Shift to sprint (shift lock is off), E, R, F cast the skills, G
-  drinks a potion. On a phone, RUN toggles the sprint. In the town skills are off, so E there only talks to the townsfolk.
+  drinks a potion, T swaps to the next owned weapon. On a phone, RUN toggles the sprint. In the town skills are off, so E there only talks to the townsfolk.

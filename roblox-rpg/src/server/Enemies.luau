@@ -193,7 +193,7 @@ function Enemies.rayIgnore(): { Instance }
 	return list
 end
 
--- `knock` (a skill) overrides the combo hit's knockback; hit 3 means a heavy hit (stagger, big effects).
+-- `knock` (a skill, or the weapon's hit) overrides the sword hit's knockback; hit 3 means a heavy hit (stagger, big effects).
 function Enemies.damage(target: any, amount: number, player: Player, hit: number, from: Vector3, knock: any?)
 	local t = now()
 	local h: any = knock or CombatLogic.HITS[hit]

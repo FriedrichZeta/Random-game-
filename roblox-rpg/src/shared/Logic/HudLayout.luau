@@ -167,6 +167,11 @@ function HudLayout.bars(W: number, safe: Safe, T: number)
 	}
 end
 
+-- The weapon button (weapons note): 128 x 64 under the bars, left-aligned with the level badge.
+function HudLayout.weapon(bars: any): Rect
+	return { x = bars.badge.x, y = bars.bottom + 10, w = 128, h = 64 }
+end
+
 -- Level-up banner (6.3): centred, 320 x 56.
 function HudLayout.banner(W: number, H: number, barsBottom: number): Rect
 	return { x = round((W - 320) / 2), y = math.max(barsBottom + 12, round(H * 0.30)), w = 320, h = 56 }

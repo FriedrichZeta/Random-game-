@@ -1,6 +1,7 @@
 --!strict
 -- The remotes (look notes 5.7, 5.8). Client to server: Attack(clientTime), Dodge(clientTime, dir),
--- Skill(id, clientTime), Sprint(on, clientTime).
+-- Skill(id, clientTime), Sprint(on, clientTime), the shop's ShopBuy, ShopSell, Drink, WeaponBuy, WeaponSell and
+-- WeaponEquip.
 -- Server to client: everything else.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -21,6 +22,9 @@ local NAMES = {
 	"ShopSell", -- client -> server: (itemId)
 	"Drink", -- client -> server: drink a potion
 	"ShopResult", -- to one player: (ok, message)
+	"WeaponBuy", -- client -> server: (weaponId), near Garrick
+	"WeaponSell", -- client -> server: (weaponId), near Garrick
+	"WeaponEquip", -- client -> server: (weaponId), anywhere when idle
 }
 
 local folder = Instance.new("Folder")

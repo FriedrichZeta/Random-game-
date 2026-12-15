@@ -162,5 +162,42 @@ return function(t)
 			expect(list[4].x + 64 - (1920 - list[1].x)).toBe(0)
 			expect(list[1].y).toBe(1080 - 20 - 64)
 		end)
+
+		it("puts the 64 px weapon button under the bars, clear of every other button", function()
+			local screens = { { 568, 320 }, { 667, 375 }, { 844, 390 }, { 1024, 768 }, { 1920, 1080 }, { 2778, 1284 } }
+			local bad = 0
+			for _, s in screens do
+				local W, H = s[1], s[2]
+				local small = math.min(W, H) <= 500
+				local jw = if small then 70 else 120
+				for _, T in { 0, 36, 58 } do
+					for _, left in { 0, 44 } do
+						local safe = { left = left, right = left, top = 0, bottom = 0 }
+						local J = { x = W - left - jw - 24, y = H - jw - 20, w = jw, h = jw }
+						local a, d = HudLayout.place(W, H, safe, J)
+						local p = HudLayout.potion(a, d)
+						local bars = HudLayout.bars(W, safe, T)
+						local barsRect = { x = 0, y = 0, w = bars.health.x + bars.health.w, h = bars.bottom }
+						local w = HudLayout.weapon(bars)
+						if w.h < 64 or w.w < 64 or w.x < left or w.y < bars.bottom or w.y + w.h > H then
+							bad += 1
+						end
+						local others = { a, d, p, J, barsRect }
+						for _, r in HudLayout.skills(W, H, safe, T, J, a, d, p, barsRect, 4) do
+							table.insert(others, r)
+						end
+						for _, r in HudLayout.hotbar(W, H, safe, 4) do
+							table.insert(others, r)
+						end
+						for _, o in others do
+							if HudLayout.overlap(HudLayout.grow(w, 8), o) then
+								bad += 1
+							end
+						end
+					end
+				end
+			end
+			expect(bad).toBe(0)
+		end)
 	end)
 end

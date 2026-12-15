@@ -10,6 +10,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CombatLogic = require(Shared.Logic.CombatLogic)
 local TownLayout = require(Shared.Logic.TownLayout)
 local Skills = require(Shared.Logic.Skills)
+local Weapons = require(Shared.Logic.Weapons)
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 
 local player = Players.LocalPlayer
@@ -23,7 +24,17 @@ Actions.dodgeRejectedAt = -math.huge
 Actions.skillRejectedAt = -math.huge
 Actions.skillRejectedId = ""
 
-local combo = CombatLogic.newCombo()
+-- The equipped weapon, as the server published it.
+function Actions.weapon(): string
+	local id = player:GetAttribute("EquippedWeapon")
+	return if Weapons.get(id) then id :: string else Weapons.DEFAULT
+end
+
+local function newCombo(): CombatLogic.Combo
+	return CombatLogic.newCombo(Weapons.hits(Actions.weapon()))
+end
+
+local combo = newCombo()
 local dodgeStart = -math.huge
 local castStart, castId = -math.huge, ""
 local freezeUntil = 0 -- os.clock(): walk speed 0 until then (dodge, dash)
@@ -113,7 +124,7 @@ local function fire()
 		return
 	end
 	CombatLogic.startSwing(combo, hit, t)
-	Actions.predicted = { action = "Attack" .. hit, tick = t }
+	Actions.predicted = { action = Weapons.clip(Actions.weapon(), hit), tick = t }
 	Remotes.Attack:FireServer(t)
 end
 
@@ -206,7 +217,7 @@ function Actions.dodge()
 		task.cancel(queued)
 		queued = nil
 	end
-	combo = CombatLogic.newCombo()
+	combo = newCombo()
 	Actions.predicted = { action = "Dodge", tick = t }
 	Remotes.Dodge:FireServer(t, a)
 	local pos = root.Position
@@ -243,7 +254,7 @@ function Actions.skill(id: string): boolean
 		queued = nil
 	end
 	castStart, castId = t, id
-	combo = CombatLogic.newCombo()
+	combo = newCombo()
 	combo.lockUntil = t + s.duration
 	combo.dodgeLockUntil = t + s.activeEnd
 	Actions.predicted = { action = s.clip, tick = t }
@@ -334,12 +345,37 @@ Remotes.Rejected.OnClientEvent:Connect(function(what: string)
 		castStart, castId = -math.huge, ""
 	end
 	Actions.predicted = nil
-	combo = CombatLogic.newCombo()
+	combo = newCombo()
+end)
+
+-- Asks the server for weapon `id` (refused there unless owned and idle). Returns true when it was sent.
+function Actions.equip(id: string): boolean
+	local t = now()
+	if Actions.inDodge() or inCast() or not CombatLogic.idle(combo, t) or id == Actions.weapon() then
+		return false
+	end
+	Remotes.WeaponEquip:FireServer(id)
+	return true
+end
+
+-- The owned weapon after the equipped one (the HUD weapon button and T).
+function Actions.nextWeapon(): string
+	local owned = Weapons.decode(player:GetAttribute("OwnedWeapons"))
+	return Weapons.nextOwned({ weapons = owned, equipped = Actions.weapon(), coins = 0 })
+end
+
+-- A new weapon starts a fresh combo with its own timing.
+player:GetAttributeChangedSignal("EquippedWeapon"):Connect(function()
+	if queued then
+		task.cancel(queued)
+		queued = nil
+	end
+	combo = newCombo()
 end)
 
 -- Taking a hit resets the local combo the way the server does.
 player.CharacterAdded:Connect(function(char)
-	combo = CombatLogic.newCombo()
+	combo = newCombo()
 	dodgeStart = -math.huge
 	castStart, castId = -math.huge, ""
 	freezeUntil = 0

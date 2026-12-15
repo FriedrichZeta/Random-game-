@@ -3,6 +3,7 @@
 -- Used by the server (enemies, the player kit) and the client (the FX arrow pool).
 
 local RigData = require(script.Parent.Logic.RigData)
+local Weapons = require(script.Parent.Logic.Weapons)
 
 local RigBuilder = {}
 
@@ -165,7 +166,7 @@ function RigBuilder.arrow(): Model
 end
 
 -- The player's kit (3.1 to 3.4), welded to an R15 character. Missing body parts are skipped (R6 avatars).
-function RigBuilder.kit(character: Model)
+function RigBuilder.kit(character: Model, weaponId: string?)
 	local kit = RigData.Kit
 	local folder = Instance.new("Folder")
 	folder.Name = "Kit"
@@ -182,37 +183,7 @@ function RigBuilder.kit(character: Model)
 		made.Parent = folder
 	end
 
-	-- sword: the blade (handle -Z) follows the hand's -Y, the way a held Tool points
-	local hand = part("RightHand")
-	if hand then
-		local handle = hand.CFrame * CFrame.Angles(math.rad(-90), 0, 0) * CFrame.new(v3(kit.grip)):Inverse()
-		local handlePart
-		for _, p in kit.sword do
-			local made = RigBuilder.makePart(p)
-			made.CFrame = handle * local_(p)
-			made.Parent = folder
-			if p.name == "Handle" then
-				handlePart = made
-				weld(hand, made)
-			end
-		end
-		for _, made in folder:GetChildren() do
-			if made ~= handlePart and made:IsA("BasePart") then
-				weld(handlePart, made)
-			end
-		end
-		-- trail attachments in the handle's frame; Handle is a Cylinder turned 90 about Y, so undo that
-		local undo = angles({ 0, 90, 0 }):Inverse()
-		local base = Instance.new("Attachment")
-		base.Name = "TrailBase"
-		base.CFrame = undo * CFrame.new(v3(kit.trailBase))
-		base.Parent = handlePart
-		local tip = Instance.new("Attachment")
-		tip.Name = "TrailTip"
-		tip.CFrame = undo * CFrame.new(v3(kit.trailTip))
-		tip.Parent = handlePart
-		handlePart.Name = "SwordHandle"
-	end
+	RigBuilder.weapon(character, weaponId or Weapons.DEFAULT, folder)
 
 	local lower = part("LowerTorso")
 	if lower then
@@ -239,6 +210,56 @@ function RigBuilder.kit(character: Model)
 	end
 
 	folder.Parent = character
+	return folder
+end
+
+-- The held weapon (weapons note), in a Folder "Weapon" inside the Kit, replacing the one there. The blade
+-- (handle -Z) follows the hand's -Y, the way a held Tool points. The held part is named SwordHandle and
+-- carries the TrailBase and TrailTip attachments for every weapon.
+function RigBuilder.weapon(character: Model, id: string, kitFolder: Instance?): Folder?
+	local kit = kitFolder or character:FindFirstChild("Kit")
+	local hand = character:FindFirstChild("RightHand")
+	if not kit or not hand or not hand:IsA("BasePart") then
+		return nil
+	end
+	local old = kit:FindFirstChild("Weapon")
+	if old then
+		old:Destroy()
+	end
+	local w = Weapons.get(id) or Weapons.LIST[Weapons.DEFAULT]
+	local parts = w.parts or RigData.Kit.sword
+	local grip = w.grip or RigData.Kit.grip
+	local folder = Instance.new("Folder")
+	folder.Name = "Weapon"
+	folder:SetAttribute("WeaponId", w.id)
+	local handle = hand.CFrame * CFrame.Angles(math.rad(-90), 0, 0) * CFrame.new(v3(grip)):Inverse()
+	local handlePart
+	for _, p in parts do
+		local made = RigBuilder.makePart(p)
+		made.CFrame = handle * local_(p)
+		made.Parent = folder
+		if p.name == "Handle" then
+			handlePart = made
+			weld(hand, made)
+		end
+	end
+	for _, made in folder:GetChildren() do
+		if made ~= handlePart and made:IsA("BasePart") then
+			weld(handlePart, made)
+		end
+	end
+	-- trail attachments in the handle's frame; Handle is a Cylinder turned 90 about Y, so undo that
+	local undo = angles({ 0, 90, 0 }):Inverse()
+	local base = Instance.new("Attachment")
+	base.Name = "TrailBase"
+	base.CFrame = undo * CFrame.new(v3(w.trailBase or RigData.Kit.trailBase))
+	base.Parent = handlePart
+	local tip = Instance.new("Attachment")
+	tip.Name = "TrailTip"
+	tip.CFrame = undo * CFrame.new(v3(w.trailTip or RigData.Kit.trailTip))
+	tip.Parent = handlePart
+	handlePart.Name = "SwordHandle"
+	folder.Parent = kit
 	return folder
 end
 

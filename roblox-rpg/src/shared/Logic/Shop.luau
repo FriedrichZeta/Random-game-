@@ -12,7 +12,7 @@ export type Item = { name: string, price: number, sell: number, slot: string, te
 
 Shop.ITEMS = {
 	Potion = { name = "Health Potion", price = 15, sell = 7, slot = "potions", text = "Heals 50. Carry up to 5." },
-	HonedBlade = { name = "Honed Blade", price = 60, sell = 30, slot = "weapon", text = "+15% sword damage." },
+	HonedBlade = { name = "Honed Blade", price = 60, sell = 30, slot = "weapon", text = "+15% damage with any weapon." },
 	PaddedArmour = { name = "Padded Armour", price = 80, sell = 40, slot = "armour", text = "+25 max health." },
 } :: { [string]: Item }
 

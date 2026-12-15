@@ -92,6 +92,8 @@ function Progression.newProfile()
 		potions = 0,
 		lastPotion = -math.huge,
 		class = "Sword", -- picks the skill loadout (Skills.LOADOUTS)
+		weapons = { Sword = true } :: { [string]: boolean }, -- owned weapons (Weapons.LIST)
+		equipped = "Sword",
 	}
 end
 

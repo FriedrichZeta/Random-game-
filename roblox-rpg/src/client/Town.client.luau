@@ -1,6 +1,6 @@
 --!strict
 -- The town on the client (town hub note): townsfolk look at you and breathe, their prompts open a dialog
--- or Mira's shop, and the server's answers show as a short message. The client only asks; the server
+-- or a shop panel (Mira's goods, Garrick's weapons), and the server's answers show as a short message. The client only asks; the server
 -- decides every trade and every potion.
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local TownLayout = require(Shared.Logic.TownLayout)
 local Shop = require(Shared.Logic.Shop)
+local Weapons = require(Shared.Logic.Weapons)
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 
 local player = Players.LocalPlayer
@@ -162,81 +163,92 @@ dNext.Activated:Connect(function()
 	end
 end)
 
----------------------------------------------------------------------------- shop
+---------------------------------------------------------------------------- shop panels
 
-local shop = Instance.new("Frame")
-shop.Name = "Shop"
-shop.AnchorPoint = Vector2.new(0.5, 0.5)
-shop.Position = UDim2.fromScale(0.5, 0.5)
-shop.BackgroundColor3 = PANEL
-shop.BackgroundTransparency = 0.05
-shop.Visible = false
-corner(shop, 14)
-stroke(shop, GOLD, 2)
-shop.Parent = gui
-local sTitle = text(shop, "Title", "MIRA'S GOODS", 22, GOLD, true)
-sTitle.Position = UDim2.fromOffset(18, 14)
-sTitle.Size = UDim2.new(1, -110, 0, 26)
-local sCoins = text(shop, "Coins", "", 18, INK, true)
-sCoins.Position = UDim2.fromOffset(18, 44)
-sCoins.Size = UDim2.new(1, -110, 0, 22)
-local sClose = button(shop, "Close", "X", 64, rgb(110, 44, 40))
-sClose.AnchorPoint = Vector2.new(1, 0)
-sClose.Position = UDim2.new(1, -10, 0, 10)
+-- A shop panel: a title, the coins, a close button and a scrolling list of rows.
+local function panel(name: string, title: string)
+	local frame = Instance.new("Frame")
+	frame.Name = name
+	frame.AnchorPoint = Vector2.new(0.5, 0.5)
+	frame.Position = UDim2.fromScale(0.5, 0.5)
+	frame.BackgroundColor3 = PANEL
+	frame.BackgroundTransparency = 0.05
+	frame.Visible = false
+	corner(frame, 14)
+	stroke(frame, GOLD, 2)
+	frame.Parent = gui
+	local t = text(frame, "Title", title, 22, GOLD, true)
+	t.Position = UDim2.fromOffset(18, 14)
+	t.Size = UDim2.new(1, -110, 0, 26)
+	local coins = text(frame, "Coins", "", 18, INK, true)
+	coins.Position = UDim2.fromOffset(18, 44)
+	coins.Size = UDim2.new(1, -110, 0, 22)
+	local close = button(frame, "Close", "X", 64, rgb(110, 44, 40))
+	close.AnchorPoint = Vector2.new(1, 0)
+	close.Position = UDim2.new(1, -10, 0, 10)
+	local list = Instance.new("ScrollingFrame")
+	list.Name = "Items"
+	list.Position = UDim2.fromOffset(10, 84)
+	list.Size = UDim2.new(1, -20, 1, -94)
+	list.BackgroundTransparency = 1
+	list.BorderSizePixel = 0
+	list.ScrollBarThickness = 6
+	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	list.CanvasSize = UDim2.new()
+	list.Parent = frame
+	local layout = Instance.new("UIListLayout")
+	layout.Padding = UDim.new(0, 8)
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Parent = list
+	return { frame = frame, coins = coins, close = close, list = list }
+end
 
-local list = Instance.new("ScrollingFrame")
-list.Name = "Items"
-list.Position = UDim2.fromOffset(10, 84)
-list.Size = UDim2.new(1, -20, 1, -94)
-list.BackgroundTransparency = 1
-list.BorderSizePixel = 0
-list.ScrollBarThickness = 6
-list.AutomaticCanvasSize = Enum.AutomaticSize.Y
-list.CanvasSize = UDim2.new()
-list.Parent = shop
-local listLayout = Instance.new("UIListLayout")
-listLayout.Padding = UDim.new(0, 8)
-listLayout.SortOrder = Enum.SortOrder.LayoutOrder
-listLayout.Parent = list
+-- One row: name, a line of text, a status line and two 64 px buttons on the right.
+local function row(list: Instance, id: string, order: number, name: string, info: string, aText: string, bText: string)
+	local r = Instance.new("Frame")
+	r.Name = id
+	r.LayoutOrder = order
+	r.Size = UDim2.new(1, -8, 0, 80)
+	r.BackgroundColor3 = rgb(52, 42, 34)
+	r.BackgroundTransparency = 0.1
+	corner(r, 10)
+	r.Parent = list
+	local n = text(r, "Name", name, 18, INK, true)
+	n.Position = UDim2.fromOffset(12, 8)
+	n.Size = UDim2.new(1, -250, 0, 22)
+	local i = text(r, "Info", info, 14, rgb(206, 194, 170), false)
+	i.Position = UDim2.fromOffset(12, 32)
+	i.Size = UDim2.new(1, -250, 0, 20)
+	local status = text(r, "Owned", "", 14, GOLD, false)
+	status.Position = UDim2.fromOffset(12, 54)
+	status.Size = UDim2.new(1, -250, 0, 18)
+	local a = button(r, "Buy", aText, 110, rgb(60, 110, 60))
+	a.AnchorPoint = Vector2.new(1, 0.5)
+	a.Position = UDim2.new(1, -126, 0.5, 0)
+	local b = button(r, "Sell", bText, 110, rgb(110, 84, 40))
+	b.AnchorPoint = Vector2.new(1, 0.5)
+	b.Position = UDim2.new(1, -8, 0.5, 0)
+	return { owned = status, buy = a, sell = b }
+end
 
+-- Mira's goods
+local goods = panel("Shop", "MIRA'S GOODS")
 local rows: { [string]: any } = {}
 for i, id in Shop.ORDER do
 	local item = Shop.ITEMS[id]
-	local row = Instance.new("Frame")
-	row.Name = id
-	row.LayoutOrder = i
-	row.Size = UDim2.new(1, -8, 0, 80)
-	row.BackgroundColor3 = rgb(52, 42, 34)
-	row.BackgroundTransparency = 0.1
-	corner(row, 10)
-	row.Parent = list
-	local name = text(row, "Name", item.name, 18, INK, true)
-	name.Position = UDim2.fromOffset(12, 8)
-	name.Size = UDim2.new(1, -250, 0, 22)
-	local info = text(row, "Info", item.text, 14, rgb(206, 194, 170), false)
-	info.Position = UDim2.fromOffset(12, 32)
-	info.Size = UDim2.new(1, -250, 0, 20)
-	local owned = text(row, "Owned", "", 14, GOLD, false)
-	owned.Position = UDim2.fromOffset(12, 54)
-	owned.Size = UDim2.new(1, -250, 0, 18)
-	local buy = button(row, "Buy", "Buy " .. item.price, 110, rgb(60, 110, 60))
-	buy.AnchorPoint = Vector2.new(1, 0.5)
-	buy.Position = UDim2.new(1, -126, 0.5, 0)
-	local sell = button(row, "Sell", "Sell +" .. item.sell, 110, rgb(110, 84, 40))
-	sell.AnchorPoint = Vector2.new(1, 0.5)
-	sell.Position = UDim2.new(1, -8, 0.5, 0)
-	buy.Activated:Connect(function()
+	local r = row(goods.list, id, i, item.name, item.text, "Buy " .. item.price, "Sell +" .. item.sell)
+	r.buy.Activated:Connect(function()
 		Remotes:WaitForChild("ShopBuy"):FireServer(id)
 	end)
-	sell.Activated:Connect(function()
+	r.sell.Activated:Connect(function()
 		Remotes:WaitForChild("ShopSell"):FireServer(id)
 	end)
-	rows[id] = { owned = owned, buy = buy, sell = sell }
+	rows[id] = r
 end
 
 local function refreshShop()
 	local coins = (player:GetAttribute("Coins") :: number?) or 0
-	sCoins.Text = "Coins: " .. tostring(coins)
+	goods.coins.Text = "Coins: " .. tostring(coins)
 	local prof = {
 		potions = (player:GetAttribute("Potions") :: number?) or 0,
 		gear = {
@@ -257,19 +269,89 @@ for _, a in { "Coins", "Potions", "Weapon", "Armour" } do
 	player:GetAttributeChangedSignal(a):Connect(refreshShop)
 end
 
-local function closeShop()
-	shop.Visible = false
+-- Garrick's Forge (weapons note): Buy, then Equip; Sell for anything but the starting sword.
+local forge = panel("Forge", "GARRICK'S FORGE")
+local wrows: { [string]: any } = {}
+-- the numbers behind the feel, for the status line: "hit x0.65, 0.26 s, reach 5.5"
+local function stats(w: Weapons.Weapon): string
+	local h = w.hits[1]
+	return string.format("hit x%.2g, %.2f s, reach %g", h.mult, h.duration, h.range)
+end
+for i, id in Weapons.ORDER do
+	local w = Weapons.LIST[id]
+	local r = row(forge.list, id, i, w.name, w.text, "Buy " .. w.price, "Sell +" .. w.sell)
+	r.buy.Activated:Connect(function()
+		local owned = Weapons.decode(player:GetAttribute("OwnedWeapons"))
+		if not owned[id] then
+			Remotes:WaitForChild("WeaponBuy"):FireServer(id)
+		elseif player:GetAttribute("EquippedWeapon") ~= id then
+			Remotes:WaitForChild("WeaponEquip"):FireServer(id)
+		end
+	end)
+	r.sell.Activated:Connect(function()
+		Remotes:WaitForChild("WeaponSell"):FireServer(id)
+	end)
+	r.sell.Visible = id ~= Weapons.DEFAULT
+	wrows[id] = r
 end
 
-local function openShop()
-	closeDialog()
-	local W, H = screen()
-	shop.Size = UDim2.fromOffset(math.min(W - 24, 600), math.min(H - 24, 380))
-	refreshShop()
-	shop.Visible = true
-	showToast((TownLayout.npc("Mira") :: any).lines[1], true)
+local function refreshForge()
+	local coins = (player:GetAttribute("Coins") :: number?) or 0
+	forge.coins.Text = "Coins: " .. tostring(coins)
+	local owned = Weapons.decode(player:GetAttribute("OwnedWeapons"))
+	local equipped = player:GetAttribute("EquippedWeapon") or Weapons.DEFAULT
+	for id, r in wrows do
+		local w = Weapons.LIST[id]
+		local has = owned[id] == true
+		if not has then
+			r.buy.Text = "Buy " .. w.price
+			r.buy.BackgroundColor3 = rgb(60, 110, 60)
+			r.buy.BackgroundTransparency = if coins < w.price then 0.55 else 0
+			r.owned.Text = stats(w)
+		elseif equipped == id then
+			r.buy.Text = "Equipped"
+			r.buy.BackgroundColor3 = rgb(80, 72, 60)
+			r.buy.BackgroundTransparency = 0.3
+			r.owned.Text = "In hand, " .. stats(w)
+		else
+			r.buy.Text = "Equip"
+			r.buy.BackgroundColor3 = rgb(54, 84, 130)
+			r.buy.BackgroundTransparency = 0
+			r.owned.Text = "Owned, " .. stats(w)
+		end
+		r.sell.BackgroundTransparency = if has then 0 else 0.55
+	end
 end
-sClose.Activated:Connect(closeShop)
+for _, a in { "Coins", "OwnedWeapons", "EquippedWeapon" } do
+	player:GetAttributeChangedSignal(a):Connect(refreshForge)
+end
+
+local openKind: string? = nil -- "goods" or "weapons" while a panel is open
+local PANELS = { goods = goods, weapons = forge }
+local REFRESH = { goods = refreshShop, weapons = refreshForge }
+
+local function closeShop()
+	goods.frame.Visible = false
+	forge.frame.Visible = false
+	openKind = nil
+end
+
+local function openShop(n: any)
+	closeDialog()
+	closeShop()
+	local p = PANELS[n.shop]
+	if not p then
+		return
+	end
+	local W, H = screen()
+	p.frame.Size = UDim2.fromOffset(math.min(W - 24, 600), math.min(H - 24, 380))
+	REFRESH[n.shop]()
+	p.frame.Visible = true
+	openKind = n.shop
+	showToast(n.lines[1], true)
+end
+goods.close.Activated:Connect(closeShop)
+forge.close.Activated:Connect(closeShop)
 
 Remotes:WaitForChild("ShopResult").OnClientEvent:Connect(function(ok: boolean, message: string)
 	showToast(message, ok)
@@ -288,7 +370,7 @@ ProximityPromptService.PromptTriggered:Connect(function(prompt: ProximityPrompt,
 		return
 	end
 	if n.shop then
-		openShop()
+		openShop(n)
 	else
 		openDialog(n)
 	end
@@ -344,9 +426,14 @@ RunService.RenderStepped:Connect(function(dt)
 	-- close the panels when you walk away
 	if me then
 		local p = (me :: BasePart).Position
-		if shop.Visible then
-			local m = TownLayout.npc("Mira") :: any
-			if (Vector3.new(p.X - m.x, 0, p.Z - m.z)).Magnitude > TownLayout.SHOP_RANGE + 2 then
+		if openKind then
+			local m: any = nil
+			for _, n in TownLayout.NPCS do
+				if n.shop == openKind then
+					m = n
+				end
+			end
+			if not m or (Vector3.new(p.X - m.x, 0, p.Z - m.z)).Magnitude > TownLayout.SHOP_RANGE + 2 then
 				closeShop()
 			end
 		end

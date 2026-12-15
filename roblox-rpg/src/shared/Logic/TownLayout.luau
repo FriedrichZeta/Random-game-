@@ -10,7 +10,7 @@ TownLayout.RECT = { x1 = -48, x2 = 48, z1 = 80, z2 = 176 } -- walkable inside th
 TownLayout.WALL_HEIGHT = 32
 TownLayout.EAVE = 12
 TownLayout.PROP_TOP = 4.6 -- the highest standable prop; 4.6 + a 7.2 jump stays under the eaves
-TownLayout.SHOP_RANGE = 14 -- how near Mira a player must stand to trade
+TownLayout.SHOP_RANGE = 14 -- how near a shopkeeper (Mira, Garrick) a player must stand to trade
 TownLayout.PLAZA = { x = 0, z = 124 }
 
 local floor, sqrt = math.floor, math.sqrt
@@ -56,6 +56,7 @@ local C = {
 	PAD = { 196, 164, 88 },
 	GOLD = { 196, 156, 60 },
 	POTION = { 200, 40, 52 },
+	EMBER = { 255, 120, 40 },
 	SIGN_TEXT = { 240, 228, 200 },
 }
 TownLayout.PALETTE = C
@@ -68,7 +69,7 @@ TownLayout.BUILDINGS = {
 	{ id = "Inn", x = 33, z = 124, w = 16, d = 18, door = "W", sign = { "THE EMBER TANKARD" } },
 	{ id = "Hall", x = 0, z = 160, w = 18, d = 14, door = "N", sign = { "ELDER'S HALL" } },
 	{ id = "HouseNW", x = -32, z = 96, w = 14, d = 12, door = "E" },
-	{ id = "HouseNE", x = 32, z = 96, w = 14, d = 12, door = "W" },
+	{ id = "Smithy", x = 32, z = 96, w = 14, d = 12, door = "W", sign = { "GARRICK'S FORGE" } },
 	{ id = "HouseSW", x = -32, z = 156, w = 14, d = 14, door = "E" },
 	{ id = "HouseSE", x = 32, z = 156, w = 14, d = 14, door = "W" },
 }
@@ -111,11 +112,26 @@ TownLayout.NPCS = {
 		z = 124,
 		face = { 1, 0 },
 		prompt = "Shop",
-		shop = true,
+		shop = "goods", -- Mira's goods (Shop.luau)
 		look = { shirt = { 120, 70, 96 }, pants = { 74, 60, 52 }, skin = { 224, 176, 140 } },
 		extras = "Mira",
 		lines = {
 			"Welcome to Mira's Goods! Coins only, no credit.",
+		},
+	},
+	{
+		id = "Garrick",
+		name = "Garrick",
+		title = "Blacksmith",
+		x = 18.5,
+		z = 100.5,
+		face = { -1, 0 },
+		prompt = "Shop",
+		shop = "weapons", -- Garrick's Forge (Weapons.luau)
+		look = { shirt = { 96, 74, 60 }, pants = { 58, 50, 44 }, skin = { 190, 132, 98 } },
+		extras = "Garrick",
+		lines = {
+			"Garrick's Forge. Every blade here I hammered myself.",
 		},
 	},
 	{
@@ -150,7 +166,7 @@ TownLayout.NPCS = {
 			"Emberford stands because the old Training Yard holds.",
 			"Bandits have dug into its pits, just through the north gate.",
 			"Grow strong there. Every bandit you beat makes you stronger.",
-			"Spend your coins with Mira. A honed blade goes a long way.",
+			"Spend your coins with Mira, or see Garrick at the forge for a new weapon.",
 		},
 	},
 	{
@@ -435,6 +451,29 @@ local function buildMarket()
 	model(nil)
 end
 
+-- Garrick's yard on the forge's west side (the door faces the road at x = 25)
+local function buildForge()
+	model("ForgeYard")
+	-- the forge: a brick hearth with glowing coals and a hood
+	add("Forge", 21.5, 1.4, 90.5, 3.2, 2.8, 2.6, jitter(C.STONE_D, 5), "Brick", { collide = true, name = "Hearth" })
+	add("Forge", 21.5, 2.85, 90.5, 2.4, 0.15, 1.8, C.EMBER, "Neon", { name = "Coals", transparency = 0.1 })
+	add("Forge", 21.5, 4.4, 90.5, 2.8, 0.4, 2.2, C.IRON, "Metal", { name = "Hood" })
+	add("Forge", 22.6, 3.6, 90.5, 0.3, 1.6, 0.3, C.IRON, "Metal", { name = "HoodPost" })
+	-- the anvil on a stump
+	add("Forge", 20.5, 0.6, 96, 1.2, 1.2, 1.2, jitter(C.WOOD, 5), "Wood", { shape = "Cylinder", collide = true, name = "Stump", rot = V })
+	add("Forge", 20.5, 1.45, 96, 0.9, 0.5, 1.8, C.IRON, "Metal", { collide = true, name = "Anvil" })
+	add("Forge", 20.5, 1.85, 96, 0.8, 0.3, 2.4, C.IRON, "Metal", { collide = true, name = "AnvilFace" })
+	add("Forge", 20.5, 2.05, 95.4, 0.2, 0.2, 0.9, { 112, 76, 46 }, "Wood", { name = "Hammer" })
+	-- a weapon rack with a dagger and an axe on show
+	add("Forge", 23.4, 1.6, 104.5, 0.3, 3.2, 0.3, C.TIMBER, "WoodPlanks", { collide = true, name = "RackPost" })
+	add("Forge", 23.4, 1.6, 100.5 + 6.5, 0.3, 3.2, 0.3, C.TIMBER, "WoodPlanks", { collide = true, name = "RackPost" })
+	add("Forge", 23.4, 2.9, 105.75, 0.3, 0.25, 2.8, C.TIMBER, "WoodPlanks", { name = "RackBar" })
+	add("Forge", 23.2, 2.1, 105.2, 0.12, 1.6, 0.3, { 180, 184, 190 }, "Metal", { name = "DaggerDisplay" })
+	add("Forge", 23.2, 1.7, 106.3, 0.12, 2.6, 0.18, { 112, 76, 46 }, "Wood", { name = "AxeHaft" })
+	add("Forge", 23.2, 2.7, 106.3, 0.14, 0.7, 1.1, { 180, 184, 190 }, "Metal", { name = "AxeHead" })
+	model(nil)
+end
+
 local function buildLamps()
 	for i, l in TownLayout.LAMPS do
 		model("Lamp" .. i)
@@ -505,6 +544,13 @@ function TownLayout.npcParts(n: any): { any }
 		p("Hair", "Box", 1.45, 0.45, 1.4, 0, 6.95, 0, { 230, 226, 216 }, "Fabric", "head")
 		p("Staff", "Cyl", 6.5, 0.25, 0.25, 1.95, 3.25, -0.4, C.WOOD, "Wood", "root")
 		p("StaffTop", "Ball", 0.55, 0.55, 0.55, 1.95, 6.6, -0.4, { 255, 190, 90 }, "Neon", "root")
+	elseif n.extras == "Garrick" then
+		p("Apron", "Box", 1.95, 2.6, 0.14, 0, 3.4, -0.64, { 70, 48, 32 }, "Leather", "torso")
+		p("Beard", "Box", 1.1, 0.7, 0.3, 0, 5.75, -0.6, { 60, 36, 24 }, "Fabric", "head")
+		p("Bandana", "Box", 1.45, 0.35, 1.4, 0, 6.85, 0.02, { 60, 60, 66 }, "Fabric", "head")
+		p("Glove", "Box", 0.85, 0.6, 0.9, -1.55, 2.95, 0, { 52, 40, 32 }, "Leather", "torso")
+		p("Hammer", "Cyl", 1.8, 0.2, 0.2, 1.55, 2.0, -0.4, C.WOOD, "Wood", "torso")
+		p("HammerHead", "Box", 0.5, 0.45, 0.8, 1.55, 1.15, -0.4, C.IRON, "Metal", "torso")
 	elseif n.extras == "Hale" then
 		p("Helmet", "Box", 1.5, 0.7, 1.45, 0, 7.0, 0, C.IRON, "Metal", "head")
 		p("Tabard", "Box", 1.6, 2.4, 0.1, 0, 3.9, -0.62, C.CLOTH_RED, "Fabric", "torso")
@@ -526,6 +572,7 @@ function TownLayout.generate(seed: number?)
 	end
 	buildPlaza()
 	buildMarket()
+	buildForge()
 	buildLamps()
 	buildTrees()
 	local out = { parts = G.parts, models = G.models, terrain = TownLayout.TERRAIN }

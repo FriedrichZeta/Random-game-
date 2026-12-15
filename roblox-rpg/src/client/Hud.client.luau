@@ -2,7 +2,8 @@
 -- HUD and controls (look notes 6; skills note): bars (health, stamina, mana, EXP), touch ATTACK and DODGE
 -- placed from the real jump button, the POTION button, the skill buttons (a hotbar on PC), the death screen,
 -- the level-up banner and the hit vignette. PC: left mouse attacks, Q dodges, hold Shift to sprint, E, R and F
--- cast the skills (E talks to townsfolk in the town, where skills are off), G drinks a potion. Phone: a RUN toggle.
+-- cast the skills (E talks to townsfolk in the town, where skills are off), G drinks a potion, T swaps to the next
+-- owned weapon (also a WEAPON button under the bars). Phone: a RUN toggle.
 local Players = game:GetService("Players")
 local GuiService = game:GetService("GuiService")
 local RunService = game:GetService("RunService")
@@ -15,6 +16,7 @@ local HudLayout = require(Shared.Logic.HudLayout)
 local CombatLogic = require(Shared.Logic.CombatLogic)
 local Progression = require(Shared.Logic.Progression)
 local Skills = require(Shared.Logic.Skills)
+local Weapons = require(Shared.Logic.Weapons)
 local Actions = require(script.Parent:WaitForChild("Actions"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 
@@ -195,6 +197,26 @@ end
 player:GetAttributeChangedSignal("Potions"):Connect(showPotions)
 showPotions()
 
+-- the WEAPON button (weapons note): equips the next owned weapon; T on a keyboard. Hidden with one weapon.
+local weaponBtn = button("Weapon", "", 15, rgb(84, 70, 56));
+(weaponBtn:FindFirstChildOfClass("UICorner") :: UICorner).CornerRadius = UDim.new(0, 12)
+local function swapWeapon()
+	Actions.equip(Actions.nextWeapon())
+end
+press(weaponBtn, swapWeapon)
+local function showWeapon()
+	local w = Weapons.LIST[Actions.weapon()]
+	local owned = 0
+	for _ in Weapons.decode(player:GetAttribute("OwnedWeapons")) do
+		owned += 1
+	end
+	weaponBtn.Visible = owned > 1
+	weaponBtn.Text = (if touch then "" else "[T] ") .. w.name .. "\nswap"
+end
+player:GetAttributeChangedSignal("OwnedWeapons"):Connect(showWeapon)
+player:GetAttributeChangedSignal("EquippedWeapon"):Connect(showWeapon)
+showWeapon()
+
 ---------------------------------------------------------------------------- skills (skills note)
 
 type Slot = { id: string, skill: Skills.Skill, btn: TextButton, shade: Frame, count: TextLabel }
@@ -286,6 +308,7 @@ local function layout()
 	place(manaBar.back, b.mana)
 	place(expBar.back, b.exp)
 	barsBottom = b.bottom
+	place(weaponBtn, HudLayout.weapon(b))
 	if touch then
 		local a, d = HudLayout.place(W, H, safe, jumpRect(W, H))
 		place(attackBtn, a)
@@ -339,6 +362,8 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		Actions.setSprint(true)
 	elseif k == Enum.KeyCode.G then
 		drink()
+	elseif k == Enum.KeyCode.T then
+		swapWeapon()
 	else
 		for i, key in Skills.KEYS do
 			local slot = slots[i]

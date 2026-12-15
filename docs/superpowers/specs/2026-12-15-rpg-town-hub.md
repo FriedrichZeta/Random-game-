@@ -61,3 +61,8 @@ About 400 parts for the town (yard 1,892 and live enemies about 710, so about 3,
 - Profiles are still not saved, so coins and items reset when a player rejoins.
 - Dialog text is English, like the rest of the game's UI.
 - Roof gables use WedgeParts. Their orientation needs a look in Studio.
+
+## Later: Garrick's Forge
+
+The north-east house became Garrick's Forge, a weapon shop with its own smith. See
+`2026-12-15-rpg-weapons.md`.

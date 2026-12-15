@@ -9,6 +9,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local FxBudget = require(Shared.Logic.FxBudget)
 local ArrowMath = require(Shared.Logic.ArrowMath)
 local Skills = require(Shared.Logic.Skills)
+local Weapons = require(Shared.Logic.Weapons)
 local RigBuilder = require(Shared.RigBuilder)
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 
@@ -676,22 +677,44 @@ end
 
 local function watchRig(model: Model, isPlayer: boolean)
 	local trail: Trail? = nil
+	-- the trail rides on the held weapon, which is rebuilt on every equip (Kit/Weapon/SwordHandle)
+	local attached: Instance? = nil
+	local function attach(weapon: Instance)
+		if attached == weapon then
+			return
+		end
+		attached = weapon
+		local handle = weapon:WaitForChild("SwordHandle", 10) :: BasePart?
+		if not handle or weapon.Parent == nil then
+			return
+		end
+		local tr = Instance.new("Trail")
+		tr.Attachment0 = handle:FindFirstChild("TrailBase") :: Attachment
+		tr.Attachment1 = handle:FindFirstChild("TrailTip") :: Attachment
+		tr.Lifetime = 0.18
+		tr.MinLength = 0.1
+		tr.LightEmission = 0.4
+		tr.Color = ColorSequence.new(rgb(230, 236, 246), rgb(200, 210, 230))
+		tr.Transparency = NumberSequence.new(0.15, 1)
+		tr.WidthScale = NumberSequence.new(1, 0.3)
+		tr.Enabled = false
+		tr.Parent = handle
+		trail = tr
+	end
 	if isPlayer then
 		task.spawn(function()
-			local handle = model:WaitForChild("Kit", 10) and model.Kit:WaitForChild("SwordHandle", 10) :: BasePart?
-			if handle then
-				local tr = Instance.new("Trail")
-				tr.Attachment0 = handle:FindFirstChild("TrailBase") :: Attachment
-				tr.Attachment1 = handle:FindFirstChild("TrailTip") :: Attachment
-				tr.Lifetime = 0.18
-				tr.MinLength = 0.1
-				tr.LightEmission = 0.4
-				tr.Color = ColorSequence.new(rgb(230, 236, 246), rgb(200, 210, 230))
-				tr.Transparency = NumberSequence.new(0.15, 1)
-				tr.WidthScale = NumberSequence.new(1, 0.3)
-				tr.Enabled = false
-				tr.Parent = handle
-				trail = tr
+			local kit = model:WaitForChild("Kit", 10)
+			if not kit then
+				return
+			end
+			kit.ChildAdded:Connect(function(c)
+				if c.Name == "Weapon" then
+					attach(c)
+				end
+			end)
+			local weapon = kit:FindFirstChild("Weapon")
+			if weapon then
+				attach(weapon)
 			end
 		end)
 	end
@@ -713,12 +736,12 @@ local function watchRig(model: Model, isPlayer: boolean)
 			task.delay(1.0, function()
 				emit(nextDust(), root.Position - Vector3.new(0, 2.5, 0), 6, 0.5)
 			end)
-		elseif trail and type(action) == "string" and action:sub(1, 6) == "Attack" then
+		elseif trail and Weapons.fromAction(action) then
 			local tr = trail :: Trail
-			local on, off = 0.10, 0.28
-			if action == "Attack3" then
-				on, off = 0.20, 0.40
-			end
+			-- on for the hit's active window, a little longer so the ribbon trails off
+			local id, hit = Weapons.fromAction(action)
+			local h = Weapons.hits(id)[hit :: number]
+			local on, off = h.activeStart, h.activeEnd + 0.08
 			local tick = model:GetAttribute("ActionTick") :: number
 			task.delay(math.max(0, on - (now() - tick)), function()
 				if model:GetAttribute("ActionTick") == tick then

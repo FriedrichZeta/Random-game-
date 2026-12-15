@@ -123,25 +123,52 @@ return function(t)
 			expect(n).toBe(4)
 		end)
 
-		it("places the townsfolk in the open, with one shopkeeper next to the counter", function()
-			local shops = 0
+		it("places the townsfolk in the open, with one shopkeeper of each kind by their wares", function()
+			local kinds = {}
 			for _, n in TownLayout.NPCS do
 				expect(TownLayout.contains(n.x, n.z)).toBe(true)
 				expect(#n.lines >= 1).toBe(true)
 				expect(n.prompt == "Talk" or n.prompt == "Shop").toBe(true)
+				expect((n.prompt == "Shop") == (n.shop ~= nil)).toBe(true)
 				for _, f in TownLayout.footprints() do
 					expect(n.x > f.x1 - 1 and n.x < f.x2 + 1 and n.z > f.z1 - 1 and n.z < f.z2 + 1).toBe(false)
 				end
 				if n.shop then
-					shops += 1
-					-- a player at the counter's front edge is well inside the trading range
-					local d = math.sqrt((n.x + 21) ^ 2 + (n.z - 124) ^ 2)
-					expect(d <= TownLayout.SHOP_RANGE - 8).toBe(true)
+					expect(kinds[n.shop]).toBe(nil)
+					kinds[n.shop] = n
 				end
 			end
-			expect(shops).toBe(1)
-			expect(TownLayout.npc("Mira").shop).toBe(true)
+			-- a player at Mira's counter front edge is well inside the trading range
+			local mira = kinds.goods
+			expect(mira.id).toBe("Mira")
+			expect(math.sqrt((mira.x + 21) ^ 2 + (mira.z - 124) ^ 2) <= TownLayout.SHOP_RANGE - 8).toBe(true)
+			-- Garrick stands in the forge yard, the anvil and the forge door within trading range
+			local smith = kinds.weapons
+			expect(smith.id).toBe("Garrick")
+			expect(math.sqrt((smith.x - 20.5) ^ 2 + (smith.z - 96) ^ 2) <= TownLayout.SHOP_RANGE - 8).toBe(true)
+			expect(math.sqrt((smith.x - 24.4) ^ 2 + (smith.z - 96) ^ 2) <= TownLayout.SHOP_RANGE - 6).toBe(true)
 			expect(TownLayout.npc("Nobody")).toBe(nil)
+		end)
+
+		it("turns the north-east house into Garrick's Forge, with its yard outside the plaza and the road", function()
+			local smithy = nil
+			for _, b in TownLayout.BUILDINGS do
+				if b.id == "Smithy" then
+					smithy = b
+				end
+			end
+			expect(smithy ~= nil).toBe(true)
+			expect(smithy.sign[1]).toBe("GARRICK'S FORGE")
+			local n = 0
+			for _, p in layout.parts do
+				if p.cat == "Forge" then
+					n += 1
+					expect(p.model).toBe("ForgeYard")
+					expect(p.pos.x >= 18 and p.pos.x <= 24.4).toBe(true)
+					expect(p.pos.z >= 86 and p.pos.z <= 108).toBe(true)
+				end
+			end
+			expect(n >= 10 and n <= 20).toBe(true)
 		end)
 
 		it("knows where the town is", function()

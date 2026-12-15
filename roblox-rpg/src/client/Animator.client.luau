@@ -10,7 +10,7 @@ local AnimClip = require(Shared.Logic.AnimClip)
 local AnimData = require(Shared.Logic.AnimData)
 local RigMath = require(Shared.Logic.RigMath)
 local RigData = require(Shared.Logic.RigData)
-local CombatLogic = require(Shared.Logic.CombatLogic)
+local Weapons = require(Shared.Logic.Weapons)
 local Actions = require(script.Parent:WaitForChild("Actions"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 
@@ -429,7 +429,8 @@ Remotes.HitFx.OnClientEvent:Connect(function(_pos, _amount, hit: number, attacke
 		end
 		rig.paused += rig.pauseLen
 		rig.pauseStart = t
-		rig.pauseLen = CombatLogic.HITS[hit].hitStop
+		local h = Weapons.hits(Actions.weapon())[hit]
+		rig.pauseLen = if h then h.hitStop else 0.06
 	end
 end)
 

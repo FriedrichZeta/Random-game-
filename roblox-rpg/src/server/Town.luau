@@ -6,15 +6,17 @@ local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local TownLayout = require(Shared.Logic.TownLayout)
 local Shop = require(Shared.Logic.Shop)
+local Weapons = require(Shared.Logic.Weapons)
 local RateLimit = require(Shared.Logic.RateLimit)
 local RigBuilder = require(Shared.RigBuilder)
 local Net = require(script.Parent.Net)
 local Progress = require(script.Parent.Progress)
+local Fighters = require(script.Parent.Fighters)
 
 local Town = {}
 
 local limits: { [Player]: any } = {}
-local shopkeeper: Vector3? = nil
+local keepers: { [string]: Vector3 } = {} -- shop kind ("goods", "weapons") -> where its keeper stands
 
 local MESSAGES = {
 	unknown = "Mira doesn't sell that.",
@@ -22,6 +24,10 @@ local MESSAGES = {
 	coins = "Not enough coins.",
 	none = "You don't have one to sell.",
 	far = "Walk up to Mira's stall to trade.",
+	farForge = "Walk up to Garrick at the forge to trade.",
+	owned = "You already own that weapon.",
+	starter = "Garrick won't take your starting sword.",
+	busy = "Finish your move first.",
 	dead = "You can't do that right now.",
 	cooldown = "Wait a moment before the next potion.",
 }
@@ -49,16 +55,16 @@ local function allowed(player: Player): boolean
 	return RateLimit.allow(l, now())
 end
 
--- Common checks for a trade: rate, alive, in the town and near Mira.
-local function canTrade(player: Player): (boolean, string?)
+-- Common checks for a trade: alive, in the town and near the shopkeeper of `kind`.
+local function canTrade(player: Player, kind: string): (boolean, string?)
 	local root = rootOf(player)
 	if not root then
 		return false, "dead"
 	end
 	local p = (root :: BasePart).Position
-	local s = shopkeeper
+	local s = keepers[kind]
 	if not s or not TownLayout.contains(p.X, p.Z) or (Vector3.new(p.X, 0, p.Z) - Vector3.new(s.X, 0, s.Z)).Magnitude > TownLayout.SHOP_RANGE then
-		return false, "far"
+		return false, if kind == "weapons" then "farForge" else "far"
 	end
 	return true, nil
 end
@@ -71,7 +77,7 @@ local function trade(player: Player, id: any, buying: boolean)
 	if not prof then
 		return
 	end
-	local ok, why = canTrade(player)
+	local ok, why = canTrade(player, "goods")
 	if ok then
 		if buying then
 			ok, why = Shop.buy(prof, id)
@@ -86,6 +92,38 @@ local function trade(player: Player, id: any, buying: boolean)
 		Net.ShopResult:FireClient(player, true, (if buying then "Bought " else "Sold ") .. item.name .. ".")
 	else
 		Net.ShopResult:FireClient(player, false, MESSAGES[why or "unknown"] or "That didn't work.")
+	end
+end
+
+-- Garrick's Forge: buy or sell a weapon (weapons note). Equipping goes through Fighters.equip.
+local function tradeWeapon(player: Player, id: any, buying: boolean)
+	if not allowed(player) then
+		return
+	end
+	local prof = Progress.profile(player)
+	if not prof then
+		return
+	end
+	local ok, why = canTrade(player, "weapons")
+	if ok and not buying and Weapons.equipped(prof) == id then
+		-- selling the weapon in hand swaps back to the sword, which needs the player idle
+		ok, why = Fighters.equip(player, Weapons.DEFAULT)
+	end
+	if ok then
+		if buying then
+			ok, why = Weapons.buy(prof, id)
+		else
+			ok, why = Weapons.sell(prof, id)
+		end
+	end
+	if ok then
+		Progress.publish(player)
+		Fighters.applyWeapon(player)
+		local w = Weapons.LIST[id]
+		Net.ShopResult:FireClient(player, true, if buying then "Bought the " .. w.name .. "." else "Sold the " .. w.name .. " for " .. w.sell .. " coins.")
+	else
+		local msg = if why == "unknown" then "Garrick doesn't sell that." else MESSAGES[why or "unknown"]
+		Net.ShopResult:FireClient(player, false, msg or "That didn't work.")
 	end
 end
 
@@ -133,7 +171,7 @@ function Town.init()
 		prompt.Parent = model.PrimaryPart
 		model.Parent = npcFolder
 		if n.shop then
-			shopkeeper = feet
+			keepers[n.shop] = feet
 		end
 	end
 	npcFolder.Parent = townFolder
@@ -144,6 +182,12 @@ function Town.init()
 		trade(player, id, false)
 	end)
 	Net.Drink.OnServerEvent:Connect(drink)
+	Net.WeaponBuy.OnServerEvent:Connect(function(player, id)
+		tradeWeapon(player, id, true)
+	end)
+	Net.WeaponSell.OnServerEvent:Connect(function(player, id)
+		tradeWeapon(player, id, false)
+	end)
 	Players.PlayerRemoving:Connect(function(p)
 		limits[p] = nil
 	end)

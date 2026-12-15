@@ -11,6 +11,7 @@ local RateLimit = require(Shared.Logic.RateLimit)
 local EnemyAi = require(Shared.Logic.EnemyAi)
 local TownLayout = require(Shared.Logic.TownLayout)
 local Skills = require(Shared.Logic.Skills)
+local Weapons = require(Shared.Logic.Weapons)
 local RigBuilder = require(Shared.RigBuilder)
 local Net = require(script.Parent.Net)
 local Progress = require(script.Parent.Progress)
@@ -20,7 +21,7 @@ local Fighters = {}
 local DODGE = CombatLogic.DODGE
 local NEVER = -math.huge
 
-type Swing = { hit: number, start: number, struck: { [any]: boolean } }
+type Swing = { hit: number, start: number, struck: { [any]: boolean }, h: CombatLogic.Hit }
 type Cast = { skill: Skills.Skill, start: number, struck: { [any]: boolean }, from: Vector3 }
 type State = {
 	combo: CombatLogic.Combo,
@@ -34,6 +35,8 @@ type State = {
 	dodgeRL: any,
 	skillRL: any,
 	sprintRL: any,
+	equipRL: any,
+	weapon: string,
 	lastPos: Vector3?,
 	dead: boolean,
 	character: Model?,
@@ -90,6 +93,8 @@ local function newState(): State
 		dodgeRL = RateLimit.new(3),
 		skillRL = RateLimit.new(4),
 		sprintRL = RateLimit.new(8),
+		equipRL = RateLimit.new(4),
+		weapon = Weapons.DEFAULT,
 		lastPos = nil,
 		dead = false,
 		character = nil,
@@ -210,8 +215,8 @@ local function onAttack(player: Player, clientTime: any)
 		return
 	end
 	CombatLogic.startSwing(st.combo, hit, t)
-	st.swing = { hit = hit, start = t, struck = {} }
-	setAction(st, "Attack" .. hit)
+	st.swing = { hit = hit, start = t, struck = {}, h = st.combo.hits[hit] }
+	setAction(st, Weapons.clip(st.weapon, hit))
 end
 
 local function onDodge(player: Player, clientTime: any, dir: any)
@@ -294,6 +299,66 @@ local function onSprint(player: Player, on: any, clientTime: any)
 	publishStamina(st)
 end
 
+-- Puts weapon `id` in hand: refused unless the player owns it, is alive and is not swinging, dodging or
+-- casting. Returns ok and why ("busy", "dead", or Weapons.equip's reason). The shop calls it too.
+function Fighters.equip(player: Player, id: any): (boolean, string?)
+	local prof = Progress.profile(player)
+	local st = states[player]
+	if not prof then
+		return false, "dead"
+	end
+	if not Weapons.owns(prof, id) then
+		return Weapons.equip(prof, id)
+	end
+	if st and alive(st) then
+		local t = now()
+		if st.swing or not CombatLogic.idle(st.combo, t) or t - st.dodgeStart < DODGE.duration or Skills.busy(st.caster, t) then
+			return false, "busy"
+		end
+	end
+	Weapons.equip(prof, id)
+	Progress.publish(player)
+	Fighters.applyWeapon(player)
+	return true, nil
+end
+
+-- Makes the held model and the combo match the profile's equipped weapon (after an equip, or a sale of the
+-- weapon in hand).
+function Fighters.applyWeapon(player: Player)
+	local st = states[player]
+	local id = Progress.weapon(player)
+	if not st or st.weapon == id then
+		return
+	end
+	st.weapon = id
+	CombatLogic.setHits(st.combo, Weapons.hits(id))
+	st.swing = nil
+	local char = st.character
+	if char then
+		char:SetAttribute("WeaponId", id)
+		if not st.dead then
+			RigBuilder.weapon(char, id)
+		end
+	end
+end
+
+local function onEquip(player: Player, id: any)
+	local st = states[player]
+	if not st or not RateLimit.allow(st.equipRL, now()) then
+		return
+	end
+	local ok, why = Fighters.equip(player, id)
+	if not ok then
+		local messages = {
+			busy = "Finish your move first.",
+			none = "You don't own that weapon.",
+			unknown = "That isn't a weapon.",
+			dead = "You can't do that right now.",
+		}
+		Net.ShopResult:FireClient(player, false, messages[why or "unknown"] or "That didn't work.")
+	end
+end
+
 ---------------------------------------------------------------------------- heartbeat
 
 local function flat(v: Vector3): Vector3
@@ -336,12 +401,12 @@ local function stepSwing(player: Player, st: State, t: number)
 		return
 	end
 	local e = t - swing.start
-	local h = CombatLogic.HITS[swing.hit]
+	local h = swing.h
 	if e > h.activeEnd + 0.05 then
 		st.swing = nil
 		return
 	end
-	if not CombatLogic.isActive(swing.hit, e) then
+	if not CombatLogic.isActive(swing.hit, e, { [swing.hit] = h }) then
 		return
 	end
 	local root = st.root :: BasePart
@@ -357,7 +422,7 @@ local function stepSwing(player: Player, st: State, t: number)
 			then
 				swing.struck[target.id] = true
 				local dmg = Progress.damage(player, swing.hit)
-				enemies.damage(target, dmg, player, swing.hit, pos)
+				enemies.damage(target, dmg, player, swing.hit, pos, h) -- the weapon's knockback
 			end
 		end
 	end
@@ -416,6 +481,9 @@ local function onCharacter(player: Player, char: Model)
 	local st = newState()
 	states[player] = st
 	st.character = char
+	st.weapon = Progress.weapon(player)
+	st.combo = CombatLogic.newCombo(Weapons.hits(st.weapon))
+	char:SetAttribute("WeaponId", st.weapon)
 	local hum = char:WaitForChild("Humanoid", 10) :: Humanoid?
 	local root = char:WaitForChild("HumanoidRootPart", 10) :: BasePart?
 	if not hum or not root or char.Parent == nil then
@@ -433,7 +501,7 @@ local function onCharacter(player: Player, char: Model)
 	for _, id in Skills.loadout(Progress.class(player)) do
 		char:SetAttribute("SkillReady_" .. id, 0)
 	end
-	RigBuilder.kit(char)
+	RigBuilder.kit(char, st.weapon)
 	refreshFilter()
 	hum.Died:Connect(function()
 		if states[player] == st then
@@ -453,6 +521,7 @@ function Fighters.init(enemyService: any)
 	Net.Dodge.OnServerEvent:Connect(onDodge)
 	Net.Skill.OnServerEvent:Connect(onSkill)
 	Net.Sprint.OnServerEvent:Connect(onSprint)
+	Net.WeaponEquip.OnServerEvent:Connect(onEquip)
 	local function added(player: Player)
 		player.CharacterAdded:Connect(function(char)
 			onCharacter(player, char)
