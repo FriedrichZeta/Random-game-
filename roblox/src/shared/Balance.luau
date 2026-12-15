@@ -70,8 +70,19 @@ local Balance = {
 	-- busted fine = stars * perStar + flat. Wanted heat decays `decay` a second once
 	-- no cop has seen a player for `coolS` s; `seenR` (studs) is how far a cop sees.
 	-- Busted: a cop within `bustR` studs of a player on foot for `bustS` s, at 1 to
-	-- 2 stars. At most `maxCars` police cars on the server (phones).
-	police = { perStar = 60, flat = 40, decay = 6, coolS = 10, seenR = 150, bustR = 6, bustS = 2, maxCars = 3 },
+	-- 2 stars. At most `maxCars` manned police cars on the server (phones), and
+	-- `hardCars` in all counting crewless wrecks.
+	police = {
+		perStar = 60,
+		flat = 40,
+		decay = 6,
+		coolS = 10,
+		seenR = 150,
+		bustR = 6,
+		bustS = 2,
+		maxCars = 3, -- manned police cars
+		hardCars = 5, -- all police cars, crewless wrecks included
+	},
 
 	-- street crime (web game units: metres, seconds, coins, health)
 	crime = crime,

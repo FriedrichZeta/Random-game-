@@ -11,6 +11,16 @@ local function c3(c): Color3
 	return Color3.new(c.r / 255, c.g / 255, c.b / 255)
 end
 
+-- The effect the project file puts in Lighting under this name (default.project.json),
+-- if it is there and of the right class.
+local function named(name: string, class: string): Instance?
+	local e = Lighting:FindFirstChild(name)
+	if e and e:IsA(class) then
+		return e
+	end
+	return nil
+end
+
 function LightingApply.apply(v, asphalt: BasePart?)
 	Lighting.Brightness = v.Brightness
 	Lighting.Ambient = c3(v.Ambient)
@@ -24,7 +34,7 @@ function LightingApply.apply(v, asphalt: BasePart?)
 	Lighting.FogStart = v.FogStart
 	Lighting.FogEnd = v.FogEnd
 
-	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
+	local atmosphere = named("Atmosphere", "Atmosphere") :: Atmosphere?
 	if atmosphere then
 		atmosphere.Density = v.AtmosphereDensity
 		atmosphere.Offset = v.AtmosphereOffset
@@ -33,13 +43,15 @@ function LightingApply.apply(v, asphalt: BasePart?)
 		atmosphere.Glare = v.AtmosphereGlare
 		atmosphere.Haze = v.AtmosphereHaze
 	end
-	local bloom = Lighting:FindFirstChildOfClass("BloomEffect")
+	local bloom = named("Bloom", "BloomEffect") :: BloomEffect?
 	if bloom then
 		bloom.Intensity = v.BloomIntensity
 		bloom.Size = v.BloomSize
 		bloom.Threshold = v.BloomThreshold
 	end
-	local cc = Lighting:FindFirstChildOfClass("ColorCorrectionEffect")
+	-- by name: Hud.client adds its own "CardColor" effect for WASTED / BUSTED, which
+	-- must never be touched here
+	local cc = named("ColorCorrection", "ColorCorrectionEffect") :: ColorCorrectionEffect?
 	if cc then
 		cc.Brightness = v.CCBrightness
 		cc.Contrast = v.CCContrast

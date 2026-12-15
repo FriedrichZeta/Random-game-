@@ -74,6 +74,26 @@ function Delivery.rideEarned(seatedS: number, tripS: number, bal: any): boolean
 	return seatedS >= tripS * bal.job.rideShare
 end
 
+-- Which car the CAR button seats you in. cands[i] = { d = studs away, own = it is
+-- your car, free = it has a free seat }. Your own car wins when it is within `reach`
+-- with a free seat; otherwise the nearest car within reach with a free seat. nil
+-- when none.
+function Delivery.pickCar(cands: { { d: number, own: boolean, free: boolean } }, reach: number): number?
+	local best, bestD = nil, math.huge
+	local own, ownD = nil, math.huge
+	for i, c in cands do
+		if c.free and c.d < reach then
+			if c.d < bestD then
+				best, bestD = i, c.d
+			end
+			if c.own and c.d < ownD then
+				own, ownD = i, c.d
+			end
+		end
+	end
+	return own or best
+end
+
 -- True when a car moving at `speed` studs/s kills a walker it hits.
 function Delivery.carKill(speed: number, bal: any): boolean
 	return speed > bal.crime.carKill * bal.STUDS_PER_M

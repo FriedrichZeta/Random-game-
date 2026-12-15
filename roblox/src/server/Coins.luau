@@ -24,7 +24,6 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Balance = require(Shared:WaitForChild("Balance"))
 local SaveGuard = require(Shared:WaitForChild("Logic"):WaitForChild("SaveGuard"))
 local Economy = require(Shared:WaitForChild("Logic"):WaitForChild("Economy"))
-local Remotes = require(Shared:WaitForChild("Remotes"))
 
 local STORE_NAME = "DuskCoins_v1"
 local RETRIES = 3 -- after the first try
@@ -152,9 +151,8 @@ local function load(player: Player, s: State)
 	else
 		s.loaded = false
 		s.coins = math.max(0, s.pending)
-		if not s.left then
-			Remotes.Toast:FireClient(player, "Coins", "Couldn't load your coins. Progress won't save this session.", 8)
-		end
+		-- the HUD tells the player when it sees CoinsLoaded = false (a toast sent from
+		-- here was usually lost: it went out before the client was listening)
 	end
 	s.pending = 0
 	s.loadDone = true

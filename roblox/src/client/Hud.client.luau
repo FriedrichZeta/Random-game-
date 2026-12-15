@@ -422,6 +422,17 @@ local function showCard(kind: string, line: string)
 	end)
 end
 
+-- A failed coin load: say so once, whenever the HUD learns of it (at start or later)
+local toldLoadFailed = false
+local function checkLoadFailed()
+	if not toldLoadFailed and player:GetAttribute("CoinsLoaded") == false then
+		toldLoadFailed = true
+		showMessage("Coins", "Couldn't load your coins. Progress won't save this session.", 8)
+	end
+end
+player:GetAttributeChangedSignal("CoinsLoaded"):Connect(checkLoadFailed)
+checkLoadFailed()
+
 Remotes.Toast.OnClientEvent:Connect(function(t: any, b: any, seconds: any)
 	if type(t) == "string" and CARDS[t] then
 		showCard(t, tostring(b))

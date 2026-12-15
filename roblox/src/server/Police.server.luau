@@ -11,7 +11,9 @@
 --   police.seenR (150) studs of a player with a clear line. Unseen for 10 s, the
 --   level decays. No players: reset.
 -- * Cars (CopAI): 1 to 2 stars, one car; from 3 stars, stars - 1 cars (at most
---   police.maxCars, 3) of two officers each, at most footMax (6) on foot. A new car
+--   police.maxCars, 3, manned; crewless wrecks don't count, but there are never
+--   more than police.hardCars, 5, in all) of two officers each, at most footMax (6)
+--   on foot. A new car
 --   comes from a road out of the players' sight, 200 to 450 studs away. Extra cars
 --   pick their officers up and drive off when the level falls.
 -- * Busted: at 1 to 2 stars, a cop within police.bustR (6) studs of a wanted
@@ -282,7 +284,16 @@ local function manageCars(now: number)
 		end
 		return
 	end
-	if #active < want and #CopAI.cars < P.maxCars and now - lastSpawn >= SPAWN_GAP then
+	local manned, total = 0, 0
+	for _, car in CopAI.cars do
+		if not car.dead then
+			total += 1
+			if CopAI.manned(car) then
+				manned += 1
+			end
+		end
+	end
+	if Wanted.canSpawnCar(#active, want, manned, total, Balance) and now - lastSpawn >= SPAWN_GAP then
 		local _, _, root = target(Vector3.zero)
 		if root then
 			local cf = spawnSpot(root.Position)

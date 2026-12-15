@@ -145,4 +145,26 @@ return function(t)
 			expect(Delivery.rideEarned(0, 0, Balance)).toBe(false)
 		end)
 	end)
+	describe("Delivery.pickCar (the CAR / enter action)", function()
+		it("prefers your own car in reach over a nearer friend's car", function()
+			local cands = {
+				{ d = 4, own = false, free = true },
+				{ d = 11, own = true, free = true },
+			}
+			expect(Delivery.pickCar(cands, 14)).toBe(2)
+		end)
+		it("otherwise the nearest car with a free seat", function()
+			local cands = {
+				{ d = 9, own = false, free = true },
+				{ d = 4, own = false, free = false },
+				{ d = 6, own = false, free = true },
+			}
+			expect(Delivery.pickCar(cands, 14)).toBe(3)
+		end)
+		it("ignores your own car when it is full or out of reach", function()
+			expect(Delivery.pickCar({ { d = 3, own = true, free = false }, { d = 8, own = false, free = true } }, 14)).toBe(2)
+			expect(Delivery.pickCar({ { d = 20, own = true, free = true }, { d = 8, own = false, free = true } }, 14)).toBe(2)
+			expect(Delivery.pickCar({ { d = 20, own = true, free = true } }, 14)).toBe(nil)
+		end)
+	end)
 end

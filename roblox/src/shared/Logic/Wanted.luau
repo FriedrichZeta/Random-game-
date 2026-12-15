@@ -82,6 +82,13 @@ function Wanted.force(stars: number, bal: any): (number, number)
 	return cars, out
 end
 
+-- Whether one more police car may come: fewer active cars than `want`, fewer than
+-- police.maxCars manned cars (crewless wrecks don't hold back reinforcements), and
+-- fewer than police.hardCars cars in all (wrecks included, so they can't pile up).
+function Wanted.canSpawnCar(active: number, want: number, manned: number, total: number, bal: any): boolean
+	return active < want and manned < bal.police.maxCars and total < bal.police.hardCars
+end
+
 function Wanted.shoots(stars: number, bal: any): boolean
 	return stars >= bal.crime.footStars
 end

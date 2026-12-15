@@ -372,6 +372,9 @@ die = function(w: Walker, attacker: Player?)
 				d.Anchored = true
 				d.CanCollide = false
 				d.CanTouch = false
+				-- landed: shots and the aim ray pass through, so a body on the pavement
+				-- doesn't soak up bullets meant for the people beside it
+				d.CanQuery = false
 			end
 		end
 	end)

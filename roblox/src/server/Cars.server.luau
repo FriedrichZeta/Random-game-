@@ -430,14 +430,20 @@ Remotes.EnterCar.OnServerEvent:Connect(function(player: Player)
 	if not hum or not root or hum.SeatPart ~= nil then
 		return
 	end
-	local best: Car? = nil
-	local bestD = ENTER_REACH
+	-- your own car (even one abandoned when you died) wins when it is in reach, as the
+	-- client's CAR button promises; otherwise the nearest car with a free seat
+	local list: { Car } = {}
+	local cands = {}
 	for _, car in cars do
-		local d = (car.base.Position - root.Position).Magnitude
-		if d < bestD and (car.driver.Occupant == nil or car.passenger.Occupant == nil) then
-			best, bestD = car, d
-		end
+		table.insert(list, car)
+		table.insert(cands, {
+			d = (car.base.Position - root.Position).Magnitude,
+			own = car.ownerId == player.UserId,
+			free = car.driver.Occupant == nil or car.passenger.Occupant == nil,
+		})
 	end
+	local idx = Delivery.pickCar(cands, ENTER_REACH)
+	local best = if idx then list[idx] else nil
 	if best then
 		trySit(player, if best.driver.Occupant == nil then best.driver else best.passenger)
 	end
