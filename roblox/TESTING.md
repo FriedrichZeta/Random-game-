@@ -83,3 +83,59 @@ out correctly.
       cell. Rocket Launcher: fat olive tube, wooden heat shield, yellow bands.
 - [ ] No gun is longer than you are tall, and none clips through your face or camera.
 - [ ] Only the Plasma Gun glows.
+
+## Gun feel (Task 3: shooting)
+
+Four target dummies stand on the open ground just north and north-east of the base plaza
+(past the sandbags, nowhere near the spawn, the chest or the avenues). Use them with
+every gun you get from the chest. Sounds are not in yet (Task 4): silence is expected, and
+there must be no errors in the output.
+
+**Buttons (phone)**
+- [ ] With a gun in hand, **FIRE**, **RELOAD** and **SWAP** appear at the bottom right,
+      left of the round RUN button, and the small ammo panel sits just above RUN. None of
+      them covers the jump button or RUN (try portrait and landscape, and a notched phone).
+- [ ] FIRE is the biggest; all three are easy to hit with a thumb. The default hotbar is
+      hidden on the phone.
+- [ ] Hold FIRE on an automatic gun (SMG, Assault Rifle, Plasma): it keeps firing. Lift the
+      finger, swap, die, or tap RELOAD: it stops. It must never stay stuck on.
+- [ ] Slide the same finger while holding FIRE: the view turns with it, so you can aim and
+      fire with one thumb.
+- [ ] SWAP cycles through the guns you carry. RELOAD ignores a full magazine.
+- [ ] **PC:** left mouse fires (hold for auto guns), R reloads, 1 to 9 pick a gun, the
+      scroll wheel swaps when you carry two or more.
+
+**Recoil and look**
+- [ ] Every shot kicks the view up a little and then it settles back to where you aimed
+      (no drift over a long burst). The SMG climbs only about one degree held down.
+- [ ] Shotgun, Sniper and Rocket Launcher kick hard (several degrees) and recover in about
+      a second. The gun in your hand flicks back and up on each shot.
+- [ ] The tracer is a short **warm yellow-white** streak, **never red**. The Plasma Gun's
+      bolt is cyan-green with a glowing end and a small burst.
+- [ ] A muzzle flash lights the gun for a blink; sparks and dust at the impact; bullet
+      holes appear on walls and fade after a few seconds. Brass casings pop out of the
+      Pistol, SMG and Assault Rifle (red shell on the Shotgun pump).
+- [ ] The frame rate stays smooth while holding the SMG down at the dummies.
+
+**Dummies and hits**
+- [ ] Shooting a dummy shows a **hit marker** (white X; gold on a headshot, orange on a
+      kill) and yellow damage numbers float up from its head. A headshot does clearly more.
+- [ ] A dummy has 150 HP (Pistol about 7 body shots, Sniper 2 body shots or 1 headshot),
+      falls over, and **stands up again after 5 seconds**.
+- [ ] Shotgun: one shot is 8 pellets (several numbers add up into one); close is deadly,
+      beyond about 40 studs it is weak.
+- [ ] Rocket Launcher: the rocket flies visibly, the explosion hurts dummies in a wide
+      circle and shakes the camera. Standing right next to the blast costs you a little
+      health, never your life from full health. Rockets never hurt other players.
+- [ ] Shooting at a wall, a car or rubble never damages a dummy behind it.
+- [ ] Standing with the gun barrel pushed into a wall, you cannot hit anything through it.
+
+**Ammo, reload, swap**
+- [ ] The panel shows the gun name, magazine, "/ reserve". At low ammo the magazine turns
+      amber and pulses (never red); at 0 it says EMPTY and the RELOAD button pulses amber.
+- [ ] RELOAD fills the magazine after the gun's reload time (Pistol 1.3 s, Shotgun 3.2 s,
+      Rocket 2.8 s) while a thin bar fills; you cannot fire during it.
+- [ ] Swapping to another gun, or dying, in the middle of a reload cancels it and the
+      magazine keeps what it had. Swap back: each gun still has its own ammo.
+- [ ] Firing on an empty gun does nothing (no error). With no reserve it says NO AMMO.
+- [ ] Two players: each sees the other's tracers, flashes and rocket explosions.
