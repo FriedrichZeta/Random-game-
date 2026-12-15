@@ -10,7 +10,7 @@
 --   pulling back while moving brakes, then reverses (30 studs/s). Off the stick the
 --   car rolls to a stop. Steering turns less at speed (34 degrees parked, 10 at top
 --   speed), so it stays stable.
--- * Car button (slot 3): EXIT while in a car; otherwise CAR near your own car (get
+-- * Car button (Layout "Car"): EXIT while in a car; otherwise CAR near your own car (get
 --   in), at a car point (Remotes.SpawnCar) or near a car with a free seat
 --   (Remotes.EnterCar). Hidden when none applies. PC: the same with F.
 -- * Getting out puts you beside your door, not on the roof.
@@ -24,7 +24,6 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Balance = require(Shared:WaitForChild("Balance"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
-local TouchLayout = require(Shared:WaitForChild("Logic"):WaitForChild("TouchLayout"))
 local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
 
 local player = Players.LocalPlayer
@@ -38,15 +37,68 @@ local ENTER_REACH = 13 -- a little under the server's 14
 local WHEELS = { "FL", "FR", "RL", "RR" }
 
 -- Rolling forward (-Z) spins a wheel about -X: the axle axis is +X, so a forward
--- speed needs a negative motor velocity. If a car ever does the opposite (the
--- wheels push the wrong way), the sign is flipped once and a warning printed.
+-- speed needs a negative motor velocity (checked by reading the rig, Task 6 review).
+-- A last-resort safety net flips it at most once per session, and only on clear
+-- evidence (see `signCheck`). The steering sign is not auto-corrected: crashes and
+-- spins made that check misfire on a correct rig.
 local wheelSign = -1
 local steerSign = -1 -- SteerFloat +1 is right; a positive servo angle turns left
+
+-- signCheck: the stick held fully forward for SIGN_HOLD s on level ground, with the
+-- car rolling slowly backward the whole time, nothing touching it (no other car,
+-- walker or player within reach) and no bump (sudden speed change) in that time.
+-- On a correct rig, forward throttle never does that for 1.5 s: it brakes out of a
+-- reverse in about 0.2 s. A shove from another car is excluded by the "nothing
+-- near" and "no bump" rules.
+local SIGN_HOLD = 1.5
+local SIGN_BUMP = 60 -- studs/s^2: a speed change faster than this is a knock (brakes give 37)
 
 ---------------------------------------------------------------------------
 -- Driving
 
-local wrongDrive, wrongSteer = 0, 0
+local wrongDrive = 0
+local signFlipped = false
+local lastSpeed: number? = nil
+
+-- Any unanchored part of something else (a car, a walker, a player) near the car.
+local function touched(car: Model, base: BasePart): boolean
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local ignore: { Instance } = { car }
+	if player.Character then
+		table.insert(ignore, player.Character)
+	end
+	params.FilterDescendantsInstances = ignore
+	for _, part in workspace:GetPartBoundsInBox(base.CFrame, Vector3.new(12, 8, 22), params) do
+		if not part.Anchored then
+			return true
+		end
+	end
+	return false
+end
+
+local function signCheck(car: Model, base: BasePart, throttle: number, speed: number, dt: number)
+	local accel = if lastSpeed and dt > 0 then math.abs(speed - (lastSpeed :: number)) / dt else 0
+	lastSpeed = speed
+	if signFlipped then
+		return
+	end
+	local level = base.CFrame.UpVector.Y > 0.97
+	local spinning = math.abs(base.AssemblyAngularVelocity.Y) > 0.4
+	if throttle > 0.9 and speed < -1 and speed > -12 and level and not spinning and accel < SIGN_BUMP then
+		wrongDrive += dt
+		if wrongDrive >= SIGN_HOLD then
+			wrongDrive = 0
+			if not touched(car, base) then
+				wheelSign = -wheelSign
+				signFlipped = true
+				warn("[Cars] wheel motor direction flipped (the car rolled back with the stick forward)")
+			end
+		end
+	else
+		wrongDrive = 0
+	end
+end
 
 local function carOfSeat(seat: Instance?): Model?
 	if not seat or not (seat:IsA("Seat") or seat:IsA("VehicleSeat")) then
@@ -90,19 +142,7 @@ local function drive(seat: VehicleSeat, car: Model, dt: number)
 		target, torque, accel = 0, COAST_TORQUE, COAST_ACCEL
 	end
 
-	-- safety net for the motor direction: with the stick forward the car never
-	-- creeps backward for long (braking out of a reverse passes -8..-1 in about
-	-- 0.2 s); with a wrong sign it hovers there, driving back and braking
-	if throttle > 0.5 and speed < -1 and speed > -8 then
-		wrongDrive += dt
-		if wrongDrive > 1 then
-			wheelSign = -wheelSign
-			wrongDrive = 0
-			warn("[Cars] wheel motor direction flipped")
-		end
-	elseif throttle > 0.5 and speed > 1 then
-		wrongDrive = 0
-	end
+	signCheck(car, base, throttle, speed, dt)
 
 	for _, key in WHEELS do
 		local motor = rig:FindFirstChild("Motor_" .. key) :: CylindricalConstraint?
@@ -122,20 +162,6 @@ local function drive(seat: VehicleSeat, car: Model, dt: number)
 		if servo then
 			servo.TargetAngle = angle
 		end
-	end
-
-	-- the same safety net for steering: steering right (+1) at speed must turn
-	-- clockwise seen from above (negative yaw rate)
-	local yaw = base.AssemblyAngularVelocity.Y
-	if math.abs(steer) > 0.5 and speed > 15 and yaw * steer > 0.25 then
-		wrongSteer += dt
-		if wrongSteer > 0.5 then
-			steerSign = -steerSign
-			wrongSteer = 0
-			warn("[Cars] steering direction flipped")
-		end
-	else
-		wrongSteer = math.max(0, wrongSteer - dt)
 	end
 end
 
@@ -275,7 +301,7 @@ local function act()
 	end
 end
 
-local button = TouchButtons.add("Car", "CAR", TouchLayout.CAR, act)
+local button = TouchButtons.add("Car", "CAR", act)
 button.Visible = false
 local label = button:FindFirstChild("Label") :: TextLabel?
 

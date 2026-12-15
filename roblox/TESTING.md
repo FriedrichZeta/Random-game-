@@ -98,3 +98,41 @@ Short version: kill a walker: 2 stars, and a police car comes. Kill more: at 3 s
 9. With a friend, at 2 stars, the wanted player leaves the game. The friend who stays sees the police car switch off its lights and drive away (any officer walks back and gets in first), nobody chases or arrests them, and the stars go down on their own until "You lost the police".
 10. Leave the game while wanted and rejoin a new server: no stars.
 11. (Optional) `/console`, **Server** tab: no `[Police]` warnings.
+
+## Task 8: HUD, button layout and the full playthrough with friends
+
+Play this on your phone with one to five friends on the same server. Hold the phone sideways. Where a step says "note it", write down what you saw and on which phone.
+
+**The screen**
+
+1. Join. Top right: a dark rounded panel with a gold coin and your coins in big cream numbers with commas (`1,250`). While your coins load it shows `...` for a moment. Under it, five stars in a row, all faint (no police). Nothing of the game covers Roblox's menu and chat icons in the top-left corner or the top bar.
+2. Bottom right, all round and at least as big as a fingertip: **FIRE** (red, the biggest, with the ammo count `12/12` under the word), **RELOAD** above it, **RIFLE** (the gun switch) left of RELOAD. **CAR** appears to the right of RELOAD near a car or car point; gold-ringed **TAKE** appears left of FIRE at the depot. None of them touches Roblox's jump button or the thumbstick area on the left, and none overlaps another. Roblox's hotbar (the tool slots at the bottom centre) is gone on the phone. If any button sits under your thumb on the jump button or the stick, note it with the phone model.
+3. Tap **RIFLE**: the rifle comes out and the button says **PISTOL**; tap it again for the pistol. Tap **FIRE** with no gun out: the pistol comes out.
+4. Rotate the phone, or try a second phone with a different shape (a tablet, a small phone): the buttons and HUD move and resize with the screen and still don't overlap.
+
+**Coins**
+
+5. Shoot a walker and pick up the pile: a gold `+145` floats up beside the coin panel and fades, and the number goes up. Get Busted or Wasted later: a red `-160` floats up the same way.
+6. Messages (a new job, "Delivered", "The police are after you!") show top left in a dark panel with a gold title and a gold stripe on the left, for a few seconds. They never cover the job arrow, the crosshair, the coins or a button.
+
+**Deliveries**
+
+7. The orange ▲ arrow at the top centre points to the depot, with the distance (`320 m`) under it in readable numbers. Take a parcel (TAKE): the arrow turns cyan and points to the drop, with the time left beside the distance. Drive there: "Delivered" and a gold `+` beside the coins.
+8. With a friend in your passenger seat from the depot to the drop: they get a "Ride-along bonus" (half your pay). A friend who only hops in for the last few seconds gets nothing (they must ride most of the trip).
+9. Car point: stand in the painted bay and tap **CAR**: the car appears a little along the road beside you, never on top of you; nobody is pushed or flung. Get in and drive.
+10. Drive with a friend pushing your car head-on, crash into walls, spin out and counter-steer: the car always keeps driving forward with the stick forward and steers the right way. `/console` shows no `[Cars] ... flipped` warning.
+
+**Police**
+
+11. Shoot a walker: the stars light up gold (two of them) and blink red for 3 s as the level rises; a police car comes. Kill more: more stars, blinking again each time it rises. Hide: the stars go out one by one as the level falls.
+12. Lead a police car into a dead end or behind a parked car until it is stuck. After about 10 s of backing up and trying again it gives up: lights off, it drives away (or disappears if it is still stuck), and a new car comes another way while you are still wanted.
+13. Die while wanted: the big red **WASTED** card fills the screen, the picture goes grey, every button and the coins hide, and the coin line under it shows the loss. After about 3.5 s it fades and the HUD is back. Busted: the same with the blue **BUSTED** card and "Fine: 160 coins".
+
+**Guns**
+
+14. Swap pistol and rifle as fast as you can between shots: you never fire faster than the rifle alone (no burst of extra shots).
+
+**The whole evening (with friends)**
+
+15. Everyone joins, gets a car each (one colour each), does a delivery with a friend riding along, robs some walkers, gets 3 stars, fights the cops together, gets Wasted or Busted, and then loses the police. Nobody gets stuck in a seat, under the map or behind the HUD. Leave and rejoin: your coins are what they were when you left (they save on leave, every minute and when the server closes).
+16. (Optional) `/console`, **Server** and **Client** tabs: no errors from our scripts (`Hud`, `GunClient`, `CarClient`, `Waypoint`, `[Cars]`, `[Police]`, `[Deliveries]`). A `[Deliveries] ... arrived too fast` warning means a delivery was refused as a teleport; note it if you didn't cheat.

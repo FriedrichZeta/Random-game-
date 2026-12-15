@@ -4,7 +4,8 @@
 -- * Every character spawns with a Pistol and a Rifle Tool, built from Parts here
 --   (no assets), in its Backpack.
 -- * The server owns ammo (the Tool's "Ammo" attribute mirrors it for the client),
---   fire rate (Combat.canFire per player per gun) and reloads (the gun's reload
+--   fire rate (Combat.canFire per player per gun, plus one floor across guns,
+--   Combat.canFireAfter, so swapping guns never fires faster) and reloads (the gun's reload
 --   time, server-side).
 -- * Remotes.Fire (gunId, origin, aimPoint): checked (alive, on foot, gun equipped,
 --   ammo, rate, Combat.shotOrigin and Combat.validShot), then a raycast from the head toward the aim point
@@ -49,6 +50,9 @@ type GunState = {
 
 -- state[player][gunId]; replaced on every spawn (a fresh life gets full mags)
 local state: { [Player]: { [string]: GunState } } = {}
+-- each player's last shot from any gun (Combat.canFireAfter): swapping guns between
+-- shots must not raise the fire rate
+local lastAny: { [Player]: { at: number, rate: number } } = {}
 
 ---------------------------------------------------------------------------
 -- Building the tools
@@ -370,7 +374,7 @@ Remotes.Fire.OnServerEvent:Connect(function(player: Player, gunId: any, origin: 
 		return
 	end
 	local now = os.clock()
-	if not Combat.canFire(gs.lastShot, now, gun.rate) then
+	if not Combat.canFire(gs.lastShot, now, gun.rate) or not Combat.canFireAfter(lastAny[player], now) then
 		return
 	end
 	local headPos = head.Position
@@ -392,6 +396,7 @@ Remotes.Fire.OnServerEvent:Connect(function(player: Player, gunId: any, origin: 
 	end
 
 	gs.lastShot = now
+	lastAny[player] = { at = now, rate = gun.rate }
 	gs.ammo -= 1
 	gs.tool:SetAttribute("Ammo", gs.ammo)
 
@@ -445,4 +450,5 @@ for _, player in Players:GetPlayers() do
 end
 Players.PlayerRemoving:Connect(function(player)
 	state[player] = nil
+	lastAny[player] = nil
 end)

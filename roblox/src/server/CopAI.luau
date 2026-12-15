@@ -16,6 +16,8 @@
 -- ground plane (speed along the car's heading) and an AlignOrientation (heading).
 -- The wheels roll freely and the front wheels steer for the look. Routes follow
 -- the road grid in the right-hand lane (Logic/RoadRoute). Stuck for 1.2 s: back up.
+-- Wedged (WEDGE_TRIES back-ups within WEDGE_R studs of one spot): a chasing car
+-- gives up and leaves; a leaving car that is still wedged is removed.
 --
 -- Officers (NpcRig.cop, in workspace.Cops, registered with Townsfolk through
 -- RegisterNpc so their death, loot and "copKill" are handled there) get out of the
@@ -53,6 +55,8 @@ local ARREST_R = 3
 local RECALL_FAR = 2.2 -- officers go back once the target is this many stopR away
 local BOARD_TIMEOUT = 25
 local LEAVE_TIMEOUT = 45
+local WEDGE_TRIES = 4 -- back-ups near one spot before a car gives up
+local WEDGE_R = 25 -- studs: moving further than this from that spot clears the count
 local RUN_ANIM = "rbxassetid://913376220" -- Roblox's default R15 run
 local IDLE_ANIM = "rbxassetid://507766388" -- Roblox's default R15 idle
 
@@ -81,6 +85,8 @@ export type Car = {
 	stuckT: number,
 	revT: number,
 	seatedT: number, -- parked while the target sits in a stopped car
+	wedgeAt: Vector3?, -- where the current series of back-ups started
+	wedgeN: number, -- back-ups in that series
 	since: number, -- when the state began
 	dead: boolean,
 }
@@ -684,6 +690,8 @@ function CopAI.spawnCar(cf: CFrame): Car?
 		stuckT = 0,
 		revT = 0,
 		seatedT = 0,
+		wedgeAt = nil,
+		wedgeN = 0,
 		since = os.clock(),
 		dead = false,
 	}
@@ -957,6 +965,26 @@ local function driveStep(car: Car, dt: number, now: number)
 		if car.stuckT > 1.2 then
 			car.stuckT = 0
 			car.revT = 1
+			-- the same spot again and again: wedged behind something
+			local at = car.wedgeAt
+			if at and (flat(pos - at)).Magnitude <= WEDGE_R then
+				car.wedgeN += 1
+			else
+				car.wedgeAt = pos
+				car.wedgeN = 1
+			end
+			if car.wedgeN >= WEDGE_TRIES then
+				car.wedgeAt = nil
+				car.wedgeN = 0
+				if car.state == "leave" then
+					for _, cop in table.clone(car.out) do
+						board(cop)
+					end
+					destroyCar(car)
+					return
+				end
+				CopAI.leave(car) -- give up the chase; the next car comes another way
+			end
 		end
 	else
 		car.stuckT = 0

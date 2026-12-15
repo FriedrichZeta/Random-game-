@@ -348,11 +348,26 @@ local function register(model: Model, owner: Player): Car
 	return car
 end
 
+-- True when a car parked at `cf` would land on another car, a player (the one asking
+-- usually stands in the bay) or a walker or officer. The box is the car plus 1 stud
+-- all round, so nobody is pushed out by the physics solver (or flung).
 local function spawnBlocked(cf: CFrame, ignore: Model?): boolean
 	local params = OverlapParams.new()
 	params.FilterType = Enum.RaycastFilterType.Include
-	params.FilterDescendantsInstances = { carsFolder }
-	for _, part in workspace:GetPartBoundsInBox(cf * CFrame.new(0, 3.5, 0), Vector3.new(8, 6, 17), params) do
+	local include: { Instance } = { carsFolder }
+	for _, name in { "PoliceCars", "Townsfolk", "Cops" } do
+		local f = workspace:FindFirstChild(name)
+		if f then
+			table.insert(include, f)
+		end
+	end
+	for _, p in Players:GetPlayers() do
+		if p.Character then
+			table.insert(include, p.Character)
+		end
+	end
+	params.FilterDescendantsInstances = include
+	for _, part in workspace:GetPartBoundsInBox(cf * CFrame.new(0, 3.5, 0), Vector3.new(10, 6, 19), params) do
 		local m = part:FindFirstAncestorOfClass("Model")
 		if m and m ~= ignore then
 			return true
@@ -386,9 +401,10 @@ Remotes.SpawnCar.OnServerEvent:Connect(function(player: Player)
 		end
 	end
 
-	-- the bay, or a little along the road if another car is parked in it
+	-- the bay, or a little along the road if a car or someone (often the player
+	-- asking) is in it
 	local frame: CFrame? = nil
-	for _, shift in { 0, -20, 20, -40, 40 } do
+	for _, shift in { 0, -15, 15, -30, 30, -40, 40 } do
 		local cf = pt.frame * CFrame.new(0, 0, shift)
 		if not spawnBlocked(cf, nil) then
 			frame = cf

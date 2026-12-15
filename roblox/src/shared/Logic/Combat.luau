@@ -38,6 +38,18 @@ function Combat.canFire(lastShot: number, now: number, rate: number): boolean
 	return now - lastShot >= (1 / rate) * (1 - RATE_SLACK)
 end
 
+-- One shot floor across all of a player's guns: after a shot from a gun firing
+-- `prev.rate` shots a second, no gun fires again before that gun's own gap (with the
+-- same slack). Swapping guns between shots therefore never fires faster, or does
+-- more damage per second, than the better gun alone. prev is nil before the first
+-- shot.
+function Combat.canFireAfter(prev: { at: number, rate: number }?, now: number): boolean
+	if prev == nil then
+		return true
+	end
+	return Combat.canFire(prev.at, now, prev.rate)
+end
+
 -- How far (studs) the client's muzzle may be from the server's view of the head: 6,
 -- plus speed * 0.3 s (at most 8 more) because that view lags behind a running or
 -- falling shooter.

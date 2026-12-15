@@ -52,7 +52,16 @@ local Balance = {
 	-- deliveries: pay = round(base + perM * metres). A drop is at least minM away,
 	-- the job lasts limitS seconds, arriving means within reachStuds of the drop, and
 	-- a friend in the passenger seat gets passengerShare of the pay on top (co-op).
-	job = { base = 25, perM = 0.5, minM = 120, limitS = 240, reachStuds = 15, passengerShare = 0.5 },
+	job = {
+		base = 25,
+		perM = 0.5,
+		minM = 120,
+		limitS = 240,
+		reachStuds = 15,
+		passengerShare = 0.5,
+		minTripK = 0.6, -- a delivery faster than 0.6 x (straight line at top speed) is refused
+		rideShare = 0.6, -- a friend earns the bonus seated for 60% of the trip
+	},
 
 	-- cars (plan Task 6): top speed in studs/s, a car point's reach for the Car
 	-- button, and how long an empty car whose owner left or died stays

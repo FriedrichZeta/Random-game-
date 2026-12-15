@@ -4,8 +4,12 @@
 -- * Remotes.TakeParcel at the depot (within DEPOT_REACH studs, alive, no parcel yet)
 --   starts a job to a drop at least job.minM (120) m away (Delivery.pickDrop).
 -- * Arriving within job.reachStuds (15) of the drop, in a car or on foot, pays
---   Economy.deliveryPay(metres). Every friend riding in the same car gets
+--   Economy.deliveryPay(metres). Every friend who rode in the job holder's car for
+--   most of the trip (Delivery.rideEarned, job.rideShare 60%) gets
 --   job.passengerShare (50%) of it on top (co-op bonus, not taken from the pay).
+-- * Arriving sooner than Delivery.minTripS (the straight line at the car's top
+--   speed, x0.6) is refused and the job cancelled: positions come from the client,
+--   so this stops a teleport loop.
 -- * A job lasts job.limitS (4 min); then it is cancelled with a toast.
 -- * The job survives death; it ends when the player leaves.
 --
@@ -65,7 +69,13 @@ local function plain(v: Vector3)
 	return { x = v.X, y = v.Y, z = v.Z }
 end
 
-type Job = { drop: Vector3, meters: number, startedAt: number, endsAt: number }
+type Job = {
+	drop: Vector3,
+	meters: number,
+	startedAt: number,
+	endsAt: number,
+	ride: { [Player]: number }, -- seconds each friend sat in the job holder's car
+}
 
 local jobs: { [Player]: Job } = {}
 local lastTake: { [Player]: number } = {}
@@ -127,6 +137,7 @@ Remotes.TakeParcel.OnServerEvent:Connect(function(player: Player)
 		meters = meters,
 		startedAt = now,
 		endsAt = workspace:GetServerTimeNow() + Balance.job.limitS,
+		ride = {},
 	}
 	jobs[player] = job
 	send(player, "dropoff", job.drop, job.endsAt)
@@ -163,13 +174,17 @@ local function ridersWith(player: Player, hum: Humanoid): { Player }
 	return out
 end
 
-local function deliver(player: Player, hum: Humanoid, job: Job)
+local function deliver(player: Player, job: Job, now: number)
 	local pay = Economy.deliveryPay(job.meters, Balance)
 	Coins.add(player, pay, "delivery")
 	Remotes.Toast:FireClient(player, "Delivered", string.format("+%d coins. Back to the depot for another.", pay), 3)
 	local bonus = Delivery.passengerBonus(pay, Balance)
+	local trip = now - job.startedAt
 	if bonus > 0 then
-		for _, friend in ridersWith(player, hum) do
+		for friend, seated in job.ride do
+			if friend.Parent ~= Players or not Delivery.rideEarned(seated, trip, Balance) then
+				continue
+			end
 			Coins.add(friend, bonus, "delivery bonus")
 			Remotes.Toast:FireClient(
 				friend,
@@ -183,9 +198,12 @@ local function deliver(player: Player, hum: Humanoid, job: Job)
 end
 
 task.spawn(function()
+	local last = os.clock()
 	while true do
 		task.wait(CHECK_S)
 		local now = os.clock()
+		local dt = math.min(now - last, 1)
+		last = now
 		for player, job in jobs do
 			if player.Parent ~= Players then
 				jobs[player] = nil
@@ -197,8 +215,19 @@ task.spawn(function()
 				continue
 			end
 			local hum, root = rootOf(player)
+			if hum then
+				for _, friend in ridersWith(player, hum) do
+					job.ride[friend] = (job.ride[friend] or 0) + dt
+				end
+			end
 			if hum and root and Delivery.arrived(plain(root.Position), plain(job.drop), Balance) then
-				deliver(player, hum, job)
+				if Delivery.tooQuick(job.startedAt, now, job.meters, Balance) then
+					warn(string.format("[Deliveries] %s arrived too fast; job refused", player.Name))
+					Remotes.Toast:FireClient(player, "Delivery refused", "That was too fast. Get a new parcel at the depot.", 4)
+					toPickup(player)
+				else
+					deliver(player, job, now)
+				end
 			end
 		end
 	end

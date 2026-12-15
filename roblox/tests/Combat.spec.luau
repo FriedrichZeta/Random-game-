@@ -108,4 +108,36 @@ return function(t)
 			expect(Guns.rifle.rate > Guns.pistol.rate and Guns.rifle.mag > Guns.pistol.mag).toBe(true)
 		end)
 	end)
+	describe("Combat.canFireAfter (one shot floor across guns)", function()
+		it("allows the first shot", function()
+			expect(Combat.canFireAfter(nil, 5)).toBe(true)
+		end)
+		it("after a pistol shot, no gun fires before the pistol's own gap", function()
+			local prev = { at = 10, rate = Guns.pistol.rate }
+			-- swapping to the rifle right after a pistol shot doesn't fire at rifle pace
+			expect(Combat.canFireAfter(prev, 10 + 1 / Guns.rifle.rate)).toBe(false)
+			expect(Combat.canFireAfter(prev, 10 + 1 / Guns.pistol.rate)).toBe(true)
+		end)
+		it("after a rifle shot, the rifle's gap (with the 10% slack)", function()
+			local prev = { at = 0, rate = Guns.rifle.rate }
+			expect(Combat.canFireAfter(prev, 0.08)).toBe(false)
+			expect(Combat.canFireAfter(prev, 0.101)).toBe(true)
+		end)
+		it("alternating guns never beats the better gun's damage per second", function()
+			local function dps(seq: { string }): number
+				local t, prev, dmg = 0, nil :: any, 0
+				for i = 1, 200 do
+					local id = seq[(i - 1) % #seq + 1]
+					while not Combat.canFireAfter(prev, t) do
+						t += 0.001
+					end
+					dmg += Guns[id].dmg
+					prev = { at = t, rate = Guns[id].rate }
+				end
+				return dmg / t
+			end
+			local best = math.max(Guns.pistol.dmg * Guns.pistol.rate, Guns.rifle.dmg * Guns.rifle.rate)
+			expect(dps({ "pistol", "rifle" }) <= best / 0.9 + 0.01).toBe(true)
+		end)
+	end)
 end

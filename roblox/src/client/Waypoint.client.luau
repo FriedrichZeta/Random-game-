@@ -7,10 +7,10 @@
 --   (a flat 74,240,255 disc) and a tall see-over-roofs beam on the drop point. Both
 --   are local parts only this player sees.
 -- * The arrow at the top of the screen ("▲", 0.09H, top centre at
---   (0.5W, max(72, 0.11H))) turns toward the target relative to the camera; the
---   distance ("320 m") is under it, with the time left while carrying a parcel.
+--   (0.5W, max(72, 0.11H)); boxes from Logic/Layout.hud) turns toward the target
+--   relative to the camera; the distance ("320 m") is under it, with the time left while carrying a parcel.
 --   Orange 255,170,40 to the depot, cyan 74,240,255 to the drop.
--- * Interact button (slot 4, gold stroke) "TAKE" shows within 15 studs of the depot
+-- * Interact button (Layout "Interact", gold stroke) "TAKE" shows within 15 studs of the depot
 --   when you have no parcel. PC: the button is clickable, or press T.
 
 local Players = game:GetService("Players")
@@ -21,7 +21,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Balance = require(Shared:WaitForChild("Balance"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
-local TouchLayout = require(Shared:WaitForChild("Logic"):WaitForChild("TouchLayout"))
+local Layout = require(Shared:WaitForChild("Logic"):WaitForChild("Layout"))
 local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
 
 local player = Players.LocalPlayer
@@ -126,15 +126,18 @@ distStroke.Parent = dist
 
 local function layout()
 	local size = hud.AbsoluteSize
-	local H = size.Y
-	local a = math.floor(0.09 * H + 0.5)
-	local d = math.floor(0.035 * H + 0.5)
-	arrowFrame.Position = UDim2.fromOffset(math.floor(0.5 * size.X + 0.5), math.max(72, math.floor(0.11 * H + 0.5)))
-	arrowFrame.Size = UDim2.fromOffset(6 * d, a + d + 4)
+	if size.X < 1 or size.Y < 1 then
+		return
+	end
+	-- Logic/Layout.hud: the arrow's box and the distance box under it
+	local L = Layout.hud(size.X, size.Y)
+	local a, d = L.arrow, L.distance
+	arrowFrame.Position = UDim2.fromOffset(math.floor(a.x + a.w / 2 + 0.5), math.floor(a.y + 0.5))
+	arrowFrame.Size = UDim2.fromOffset(math.floor(d.w + 0.5), math.floor(d.y + d.h - a.y + 0.5))
 	arrow.Position = UDim2.fromScale(0.5, 0)
-	arrow.Size = UDim2.fromOffset(a, a)
-	dist.Position = UDim2.new(0.5, 0, 0, a + 4)
-	dist.Size = UDim2.fromOffset(6 * d, d)
+	arrow.Size = UDim2.fromOffset(math.floor(a.w + 0.5), math.floor(a.h + 0.5))
+	dist.Position = UDim2.new(0.5, 0, 0, math.floor(d.y - a.y + 0.5))
+	dist.Size = UDim2.fromOffset(math.floor(d.w + 0.5), math.floor(d.h + 0.5))
 end
 hud:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 layout()
@@ -148,7 +151,7 @@ local function take()
 	end
 end
 
-local takeButton = TouchButtons.add("Interact", "TAKE", TouchLayout.INTERACT, take)
+local takeButton = TouchButtons.add("Interact", "TAKE", take)
 takeButton.Visible = false
 local takeStroke = takeButton:FindFirstChildOfClass("UIStroke")
 if takeStroke then

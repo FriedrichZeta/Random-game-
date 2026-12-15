@@ -22,6 +22,7 @@ A 3D zombie-survival FPS that runs in the browser. The whole game ships as one f
 - [Interface](#interface)
 - [Graphics, sound and performance](#graphics-sound-and-performance)
 - [Saves and stability](#saves-and-stability)
+- [Roblox version](#roblox-version)
 - [For developers](#for-developers)
 - [Contributing](#contributing)
 - [License](#license)
@@ -690,6 +691,14 @@ Also fixes a rare bug where steering in mid-air while your speed was zero broke 
 - **Errors no longer freeze the game silently:** if something goes wrong, a screen says *Something went wrong. Tap to reload* with the error text. Tap it to reload.
 - **Less memory when you switch maps:** the old map's textures, models and materials are now freed when you switch maps or start a new run, so going back and forth no longer slowly fills your phone's memory.
 - **Metro City on desktop:** fixed a shader error that made some shiny surfaces fail to draw.
+
+## Roblox version
+
+A co-op version of Metro City for Roblox, made for up to 6 friends on phones, lives in [`roblox/`](roblox/). It is a separate game built from Luau code (no Roblox Studio) and does not change the browser game.
+
+- **What you do:** walk a code-built Metro City with day and night, rob townsfolk with a pistol or rifle and pick up their coins, get a car each from a car point, deliver parcels from the depot for coins (a friend riding along gets a bonus), and run from the police. The wanted level (up to 5 stars) is shared by the server; at 3 stars officers get out and shoot. Dying while wanted is WASTED (20% of your coins), getting caught at 1-2 stars is BUSTED (a fine). Coins save between sessions.
+- **On the phone:** Roblox's thumbstick and jump button, plus round FIRE, RELOAD, gun switch, CAR and TAKE buttons placed so they never cover them. Coins and stars top right, the job arrow top centre, messages top left.
+- **Build, test, publish:** see [roblox/README.md](roblox/README.md) (`tools/check.sh` runs the Lune tests, Selene and a Rojo build; `tools/publish.sh` publishes the place). The phone test checklist is [roblox/TESTING.md](roblox/TESTING.md).
 
 ## For developers
 

@@ -40,4 +40,10 @@ function Economy.lootRoll(rand: () -> number, kind: string, bal: any): (number, 
 	return pick(rand, c.loot), false
 end
 
+-- True for a coin amount that may be added: a finite number (not NaN or +-inf, which
+-- would make the total unsaveable).
+function Economy.validAmount(n: any): boolean
+	return type(n) == "number" and n == n and n ~= math.huge and n ~= -math.huge
+end
+
 return Economy

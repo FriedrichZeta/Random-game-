@@ -53,6 +53,27 @@ function Delivery.passengerBonus(pay: number, bal: any): number
 	return math.floor(pay * bal.job.passengerShare + 0.5)
 end
 
+-- The shortest believable trip (seconds) to a drop `meters` away: the straight line
+-- at the car's top speed, times job.minTripK. Real roads are longer, so an honest
+-- driver never arrives this fast; a teleport does.
+function Delivery.minTripS(meters: number, bal: any): number
+	return meters * bal.STUDS_PER_M / bal.car.topSpeed * bal.job.minTripK
+end
+
+-- True when a job taken at `startedAt` reaches its drop at `now` too soon to be real.
+function Delivery.tooQuick(startedAt: number, now: number, meters: number, bal: any): boolean
+	return now - startedAt < Delivery.minTripS(meters, bal)
+end
+
+-- True when a friend seated `seatedS` seconds of a `tripS`-second trip rode along
+-- for most of it (job.rideShare), and so earns the passenger bonus.
+function Delivery.rideEarned(seatedS: number, tripS: number, bal: any): boolean
+	if tripS <= 0 then
+		return false
+	end
+	return seatedS >= tripS * bal.job.rideShare
+end
+
 -- True when a car moving at `speed` studs/s kills a walker it hits.
 function Delivery.carKill(speed: number, bal: any): boolean
 	return speed > bal.crime.carKill * bal.STUDS_PER_M

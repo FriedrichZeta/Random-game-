@@ -2,6 +2,19 @@
 
 What changed in Dusk Arena FPS, newest first. Numbers in brackets are pull requests. Details of each feature are in the [README](README.md).
 
+## Roblox co-op version 1 (2026-12-14)
+
+A co-op Roblox version of Metro City for up to 6 friends, played on phones, in `roblox/` (see [Roblox version](README.md#roblox-version)). The browser game is unchanged.
+
+- **City:** a code-built Metro City (under 6,000 parts) with four building styles, lit windows, neon shop signs, street lights and a 16-minute day-night cycle.
+- **Coins:** saved per player (load on join; save on leave, every minute and at shutdown). If loading fails, the HUD says "loading failed" and the real total is never overwritten.
+- **Guns:** pistol and rifle with muzzle flash, tracers, impacts, casings, recoil and synthesised sounds. The server checks every shot (range, rate, ammo, alive, on foot); swapping guns can't raise the fire rate. No friendly fire.
+- **Street crime:** townsfolk walk the sidewalks; shooting or running one over drops a coin pile (rich piles sometimes). Only one player gets a pile.
+- **Cars and deliveries:** one car each from the car points (it parks beside you, never on top of you), a friend can ride along. Parcel jobs from the depot pay by distance with a 4-minute limit; a friend who rode most of the trip gets half the pay on top. Deliveries faster than possible are refused.
+- **Police:** a shared wanted level of up to 5 stars. Police cars drive the roads; at 1-2 stars an officer arrests you on foot (BUSTED, a fine), from 3 stars officers shoot. Dying while wanted is WASTED (20% of your coins, 100 to 5,000). Only the player who committed the crime is chased; a police car stuck behind something gives up and leaves.
+- **HUD and phone buttons:** coins with a floating +/- change and five wanted stars (blinking as the level rises) top right, the job arrow top centre, messages top left, big WASTED and BUSTED cards. FIRE, RELOAD, the gun switch, CAR and TAKE are placed from the screen size so they never cover Roblox's thumbstick, jump button or top bar, checked on five screen sizes.
+- **Known limitation:** no DataStore session locking yet (hopping servers within a minute can lose recent coins).
+
 ## Casino props (2026-12-13)
 
 - The Grand Casino's box props are replaced by code-built models: slot machines with spinning reels, a lever and chasing bulbs; a roulette wheel and table; half-moon blackjack tables; lit bars with bottles, taps and stools; the VIP Wheel of Fortune and tufted sofas; and a cashier with a marble counter, glass teller window and brass grille.

@@ -3,9 +3,13 @@
 --
 -- * Crosshair at screen centre; it flashes red for 0.12 s when the server says a shot
 --   hit (Remotes.Hit).
--- * Phone: FIRE and RELOAD buttons (TouchButtons slots 1 and 2). FIRE shoots toward
+-- * Phone: FIRE and RELOAD buttons (Layout "Shoot" and "Reload"). FIRE shoots toward
 --   what the crosshair (camera ray through the screen centre) is on; holding it keeps
 --   firing the rifle. With no gun in hand, FIRE takes the pistol out.
+-- * Phone: the GUN button (Layout "Gun") switches pistol / rifle and shows the gun it
+--   switches to; Roblox's hotbar is hidden on phones. PC keeps the hotbar (1 / 2).
+-- * Shots keep the server's floor across guns (Combat.canFireAfter): after a swap,
+--   the gun that fired last sets the gap.
 -- * PC: left mouse button shoots toward the mouse (hold for the rifle), R reloads.
 -- * Ammo comes from the held Tool's "Ammo" attribute (the server owns it); it shows
 --   under FIRE on phones and bottom right on PC.
@@ -15,12 +19,12 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
 local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Guns = require(Shared:WaitForChild("Guns"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
-local TouchLayout = require(Shared:WaitForChild("Logic"):WaitForChild("TouchLayout"))
 local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
 local GunFx = require(script.Parent:WaitForChild("GunFx"))
 
@@ -156,26 +160,37 @@ local function requestReload()
 	Remotes.Reload:FireServer(id)
 end
 
--- Equip the first gun in the backpack (FIRE with empty hands on a phone).
-local function equipPistol()
+-- Equip a gun from the backpack (FIRE with empty hands, or the GUN button).
+local function equip(gunId: string)
 	local char = player.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	local backpack = player:FindFirstChildOfClass("Backpack")
-	if not hum or not backpack then
+	if not hum or not backpack or hum.Health <= 0 then
 		return
 	end
 	for _, tool in backpack:GetChildren() do
-		if tool:IsA("Tool") and tool:GetAttribute("Gun") == "pistol" then
+		if tool:IsA("Tool") and tool:GetAttribute("Gun") == gunId then
 			hum:EquipTool(tool)
 			return
 		end
 	end
 end
 
+local function equipPistol()
+	equip("pistol")
+end
+
+-- The gun the GUN button switches to: the rifle unless the rifle is in hand.
+local function otherGun(): string
+	local _, id = heldGun()
+	return if id == "rifle" then "pistol" else "rifle"
+end
+
 ---------------------------------------------------------------------------
 -- Shooting
 
 local lastShot = -math.huge
+local lastRate = math.huge -- the rate of the gun that fired last (the server's floor)
 local triggerDown = false
 local shotThisPress = false
 local aimAtMouse = false
@@ -206,8 +221,9 @@ local function tryFire()
 		return
 	end
 	local now = os.clock()
-	-- the server allows 10% slack (Combat.canFire); we fire at the true rate
-	if now - lastShot < 1 / gun.rate then
+	-- the server allows 10% slack (Combat.canFire); we fire at the true rate. After a
+	-- swap, the gun that fired last sets the gap too (Combat.canFireAfter).
+	if now - lastShot < math.max(1 / gun.rate, 1 / lastRate) then
 		return
 	end
 	if (tool:GetAttribute("Ammo") or 0) <= 0 then
@@ -250,6 +266,7 @@ local function tryFire()
 	end
 
 	lastShot = now
+	lastRate = gun.rate
 	shotThisPress = true
 	Remotes.Fire:FireServer(id, origin, aim)
 
@@ -292,7 +309,7 @@ end)
 ---------------------------------------------------------------------------
 -- Buttons and keys
 
-local fireButton = TouchButtons.add("Shoot", "FIRE", TouchLayout.SHOOT, function()
+local fireButton = TouchButtons.add("Shoot", "FIRE", function()
 	pressTrigger(false)
 end, releaseTrigger)
 fireButton.BackgroundColor3 = Color3.fromRGB(200, 48, 40)
@@ -315,7 +332,30 @@ touchAmmo.Text = ""
 touchAmmo.ZIndex = 6
 touchAmmo.Parent = fireButton
 
-TouchButtons.add("Reload", "RELOAD", TouchLayout.RELOAD, requestReload)
+TouchButtons.add("Reload", "RELOAD", requestReload)
+
+-- Phones: the GUN button switches pistol / rifle and replaces Roblox's hotbar, which
+-- sat at the bottom centre between our buttons. PC keeps the hotbar (keys 1 and 2).
+local gunButton = TouchButtons.add("Gun", "RIFLE", function()
+	equip(otherGun())
+end)
+gunButton.Visible = false
+local gunLabel = gunButton:FindFirstChild("Label") :: TextLabel
+gunLabel.Size = UDim2.fromScale(0.86, 0.34)
+if TouchButtons.isTouch then
+	task.spawn(function()
+		-- SetCoreGuiEnabled can fail while the core scripts are still starting
+		for _ = 1, 10 do
+			local ok = pcall(function()
+				StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
+			end)
+			if ok then
+				return
+			end
+			task.wait(1)
+		end
+	end)
+end
 
 UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
 	if processed then
@@ -338,6 +378,8 @@ end)
 
 RunService.RenderStepped:Connect(function()
 	local tool, id = heldGun()
+	gunButton.Visible = TouchButtons.isTouch and alive()
+	gunLabel.Text = string.upper(Guns[otherGun()].name)
 	if tool and id then
 		local text: string
 		if tool:GetAttribute("Reloading") == true then

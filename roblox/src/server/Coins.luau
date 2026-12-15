@@ -2,7 +2,8 @@
 -- Server-owned coins, saved in the DataStore "DuskCoins_v1" under "u_" .. userId.
 --
 --   Coins.get(player) -> number
---   Coins.add(player, n, why)   n may be negative; the total never drops below 0
+--   Coins.add(player, n, why)   n may be negative; the total never drops below 0;
+--                               a non-number, NaN or infinite n is ignored
 --   Coins.loaded(player) -> boolean   true once the saved total loaded
 --
 -- Safe to call before the player's data has loaded: changes made meanwhile are kept
@@ -22,6 +23,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Balance = require(Shared:WaitForChild("Balance"))
 local SaveGuard = require(Shared:WaitForChild("Logic"):WaitForChild("SaveGuard"))
+local Economy = require(Shared:WaitForChild("Logic"):WaitForChild("Economy"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 
 local STORE_NAME = "DuskCoins_v1"
@@ -206,7 +208,8 @@ end
 
 function Coins.add(player: Player, n: number, why: string)
 	local s = stateOf(player)
-	if not s or type(n) ~= "number" or n ~= n then
+	-- NaN and +-inf are refused: an infinite total can't be stored or saved
+	if not s or not Economy.validAmount(n) then
 		return
 	end
 	n = math.round(n)
