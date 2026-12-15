@@ -6,7 +6,7 @@ sound primitives and FX pipeline it keeps where they worked, and fixes what the 
 ("ugly, no sound, red tracer, not realistic"): more detailed, recognisable models, layered sound with
 concrete recipes, warm yellow-white tracers only, and measured recoil.
 
-Units are studs (about 4.7 studs per metre, so a real 0.85 m rifle is 4.0 studs). Colours are
+Units are studs. The R15 avatar is about 5.4 studs tall (about 3 studs per metre for a 1.8 m person), so the guns are deliberately about 1.4 to 1.5 times life size (a real 0.85 m rifle is 4.0 studs here, not 2.6) so that they read on a phone; the two long guns are kept shorter than the avatar (Sniper 4.3, Rocket 4.65) for the muzzle limit in 1.0. Colours are
 `Color3.fromRGB`, written `r,g,b`. Materials are `Enum.Material.<Name>`. Angles in degrees. No meshes, no
 SpecialMesh, no uploaded images or decals; sounds are the only uploads. The scene is a ruined city at dusk
 (cold blue-grey ambient, orange fire pools), so guns are mostly dark with one clear accent colour each.
@@ -32,13 +32,28 @@ Plasma Gun, Rocket Launcher. Ids used in code and file names: `pistol revolver s
 - **Names.** The barrel-type part is named `Barrel` and holds an Attachment `Muzzle` (Position along the barrel's
   local +X, which points out of the muzzle after `Y90`). The part `EjectionPort` holds Attachment `Eject`
   at `Position = (0.02, 0, 0)`. Both are on every gun, except where a gun says otherwise.
-- **Muzzle reach.** Every muzzle is at most 4.5 studs from the palm point (`Tool.Grip`), so it is inside the
-  client's 5.5 and the server's 6 limit from the head.
+- **Muzzle reach (assumption stated).** The client fires from the muzzle only if it is within 5.5 studs of the head, else it
+  falls back to the head; the server accepts a muzzle within 6 of its view of the head (plus a moving allowance, section 2.1).
+  The head-to-palm distance of an R15 avatar holding a tool is assumed to be **2.3 studs at most** (arm held forward; an
+  estimate, to be measured in the first playtest by printing `(RightHand.Position - Head.Position).Magnitude`). Worst case
+  the arm points straight at the target, so `head-to-muzzle <= 2.3 + palm-to-muzzle`, with the palm-to-muzzle length in 3D
+  from `Tool.Grip` to the `Muzzle` (offset Y included). The long barrels and the grip points are set so every gun stays under 5.5:
+
+  | Gun | Pistol | Revolver | SMG | Shotgun | Assault Rifle | Sniper | Plasma | Rocket |
+  |---|---|---|---|---|---|---|---|---|
+  | Palm to muzzle (3D) | 0.94 | 1.63 | 1.99 | 2.90 | 2.79 | 3.06 | 1.87 | 3.03 |
+  | Plus 2.3 (worst head to muzzle) | 3.24 | 3.93 | 4.29 | 5.20 | 5.09 | 5.36 | 4.17 | 5.33 |
+
+  The tightest margin is 0.14 (Sniper). If the playtest measures a head-to-palm distance over 2.3 (for example 2.5 would
+  put the Sniper at 5.56), that gun just fires from the head: **the client falls back to the head as the origin for any gun whose
+  measured muzzle is over 5.5 studs away**, with no loss of function (the tracer then starts at the head). The numbers in this
+  table are checked by a Lune test from the model tables (`Tool.Grip` and `Muzzle` positions).
 - **Part cap.** At most 40 parts per gun; the biggest is 26. Six held guns at the worst case (all Sniper) are 156 parts.
 - **Part budget.** Guns in a Backpack cost nothing. Add at most 160 to the runtime line of the map's part budget.
-- **Scale.** The Pistol is 1.1 long, the Revolver 1.7, the SMG 2.8, the Plasma Gun 2.2, the Shotgun 4.1,
-  the Assault Rifle 4.0, the Sniper Rifle 5.5 and the Rocket Launcher 5.0, so the order of silhouettes at phone size is
-  already distinct before colour.
+- **Scale.** The Pistol is 1.1 long, the Revolver 1.7, the Plasma Gun 2.2, the SMG 2.8, the Shotgun 4.0, the Assault
+  Rifle 4.0, the Sniper Rifle 4.3 and the Rocket Launcher 4.65. Size alone separates the small guns from the long ones;
+  the Shotgun and the Assault Rifle (and the Sniper) are told apart by colour and shape (wood and a tube magazine vs tan with a curved
+  magazine and an optic vs olive with a big scope), not by length.
 
 ### 1.1 Palette
 
@@ -96,14 +111,14 @@ chunk with a glowing cyan-green barrel; Rocket Launcher fat olive tube with a wo
 | 14 | `FrontSight` | Part | 0.04, 0.05, 0.05 | 0, 0.27, -0.46 | | BLACK |
 | 15 | `FrontDot` | Part | 0.022, 0.022, 0.01 | 0, 0.275, -0.432 | | DOT |
 | 16 | `RearSight` | Part | 0.18, 0.05, 0.05 | 0, 0.27, 0.42 | | BLACK |
-| 17 | `RearDotL` | Part | 0.022, 0.022, 0.01 | -0.05, 0.275, 0.393 | | DOT |
-| 18 | `RearDotR` | Part | 0.022, 0.022, 0.01 | 0.05, 0.275, 0.393 | | DOT |
+| 17 | `RearDotL` | Part | 0.022, 0.022, 0.01 | -0.05, 0.275, 0.447 | | DOT |
+| 18 | `RearDotR` | Part | 0.022, 0.022, 0.01 | 0.05, 0.275, 0.447 | | DOT |
 | 19 | `SlideStop` | Part | 0.02, 0.03, 0.14 | -0.112, 0.05, -0.08 | | BLACK |
 | 20 | `Hammer` | Part | 0.04, 0.07, 0.05 | 0, 0.19, 0.50 | rx(25) | BLACK |
 | 21 | `BeaverTail` | Part | 0.16, 0.05, 0.12 | 0, 0.10, 0.45 | rx(-10) | POLY |
 
 The grip is raked 15 degrees, bottom back; it overlaps the frame by 0.015 so no gap shows. The front dot sits on
-the sight's back face and the two rear dots on its front face, so a three-dot sight picture shows from behind the
+the sight's back (muzzle-opposite) face and the two rear dots on the rear sight's back face (z 0.447), so a three-dot sight picture shows from behind the
 character (white, never red).
 
 ### 1.3 Revolver (18 parts, 1.7 long)
@@ -121,7 +136,7 @@ character (white, never red).
 | 7 | `Shroud` | Part | 0.13, 0.11, 0.45 | 0, 0.0, -0.555 | | NICKEL |
 | 8 | `FrontSight` | Part | 0.04, 0.07, 0.05 | 0, 0.265, -1.08 | | BLACK |
 | 9 | `RearSight` | Part | 0.10, 0.05, 0.08 | 0, 0.245, 0.22 | | BLACK |
-| 10 | `Hammer` | Part | 0.05, 0.12, 0.09 | 0, 0.20, 0.33 | rx(-30) | BLACK |
+| 10 | `Hammer` | Part | 0.05, 0.12, 0.09 | 0, 0.20, 0.33 | rx(30) | BLACK |
 | 11 | `Trigger` | Part | 0.03, 0.10, 0.03 | 0, -0.20, 0.04 | rx(15) | STEEL |
 | 12 | `GuardBottom` | Part | 0.05, 0.035, 0.34 | 0, -0.285, 0.08 | | NICKEL |
 | 13 | `GuardFront` | Part | 0.05, 0.15, 0.035 | 0, -0.215, -0.09 | | NICKEL |
@@ -165,19 +180,19 @@ drum); the `Eject` attachment is used on reload start only (section 5.6).
 Silhouette: short, boxy, a long straight amber stick magazine hanging forward of the grip, a vertical amber
 foregrip and a thin wire stock. Nothing else on the map is amber, so it reads at a glance.
 
-### 1.5 Shotgun (21 parts, 4.1 long, pump action)
+### 1.5 Shotgun (21 parts, 4.0 long, pump action)
 
-`Tool.Grip = CFrame.new(0, -0.25, 0.48)`. `Barrel.Muzzle.Position = (1.05, 0, 0)` (muzzle at z -2.55).
+`Tool.Grip = CFrame.new(0, -0.25, 0.48)`. `Barrel.Muzzle.Position = (0.975, 0, 0)` (muzzle at z -2.40).
 
 | # | Name | Class | Size X, Y, Z | Offset | Pose | Colour |
 |---|---|---|---|---|---|---|
 | 1 | `Handle` (receiver) | Part | 0.24, 0.30, 0.90 | 0, 0, 0 | | BLUED |
 | 2 | `RecTop` | Part | 0.20, 0.05, 0.80 | 0, 0.175, 0.0 | | BLACK |
-| 3 | `Barrel` | Cyl | 2.10, 0.15, 0.15 | 0, 0.08, -1.50 | Y90 | BLUED |
+| 3 | `Barrel` | Cyl | 1.95, 0.15, 0.15 | 0, 0.08, -1.425 | Y90 | BLUED |
 | 4 | `MagTube` | Cyl | 1.70, 0.13, 0.13 | 0, -0.10, -1.30 | Y90 | BLUED |
 | 5 | `MagCap` | Cyl | 0.08, 0.15, 0.15 | 0, -0.10, -2.17 | Y90 | STEEL |
-| 6 | `Rib` | Part | 0.05, 0.04, 2.00 | 0, 0.175, -1.50 | | BLACK |
-| 7 | `Bead` | Part | 0.04, 0.05, 0.04 | 0, 0.20, -2.50 | | STEEL |
+| 6 | `Rib` | Part | 0.05, 0.04, 1.90 | 0, 0.175, -1.40 | | BLACK |
+| 7 | `Bead` | Part | 0.04, 0.05, 0.04 | 0, 0.20, -2.38 | | STEEL |
 | 8 | `Forend` | Part | 0.28, 0.24, 0.90 | 0, -0.10, -1.25 | | WALNUT |
 | 9 | `ForendRingF` | Part | 0.30, 0.26, 0.04 | 0, -0.10, -1.70 | | BLACK |
 | 10 | `ForendRingB` | Part | 0.30, 0.26, 0.04 | 0, -0.10, -0.82 | | BLACK |
@@ -194,13 +209,13 @@ foregrip and a thin wire stock. Nothing else on the map is amber, so it reads at
 | 21 | `Shell3` | Cyl | 0.30, 0.09, 0.09 | 0.16, -0.10, 0.80 | Y90 | SHELL_RED |
 
 Silhouette: long thin barrel over a tube magazine, a fat wooden pump forend and a straight wooden stock. The
-pump forend slides 0.45 back and forward on the shot (client only, `Forend` and both rings, 0.18 s each way,
-which is the same moment as the pump sound in section 4).
+pump forend (`Forend` and both rings) slides 0.35 back and forward on the shot (client only): back over 0.12 s starting 0.46 s after
+the shot, forward over 0.16 s starting 0.62 s, ending 0.78 s (the pump sounds in section 4.2); at full travel the rear ring is still 0.05 in front of the receiver.
 
 ### 1.6 Assault Rifle (24 parts, 4.0 long)
 
 Same as v1 (it already reads well); copied here so the build is complete.
-`Tool.Grip = CFrame.new(0, -0.27, 0.35)`. `Barrel.Muzzle.Position = (0.54, 0, 0)` (muzzle at z -2.44).
+`Tool.Grip = CFrame.new(0, -0.27, 0.35)`. `Barrel.Muzzle.Position = (0.50, 0, 0)` (muzzle at z -2.40, the flash hider's end).
 
 | # | Name | Class | Size X, Y, Z | Offset | Pose | Colour |
 |---|---|---|---|---|---|---|
@@ -232,16 +247,16 @@ Same as v1 (it already reads well); copied here so the build is complete.
 The curved magazine is three blocks along an arc (5, 15, 25 degrees, bottoms forward); do not round the centres.
 The red dot of v1 is dropped: the optic has only the blue lens.
 
-### 1.7 Sniper Rifle (26 parts, 5.5 long)
+### 1.7 Sniper Rifle (26 parts, 4.3 long)
 
-`Tool.Grip = CFrame.new(0, -0.28, 0.45)`. `Barrel.Muzzle.Position = (1.89, 0, 0)` (muzzle at z -3.94, the brake's end).
+`Tool.Grip = CFrame.new(0, -0.28, 0.30)` (the palm sits on the grip's upper part, 0.15 ahead of its centre). `Barrel.Muzzle.Position = (1.29, 0, 0)` (muzzle at z -2.74, the brake's end).
 
 | # | Name | Class | Size X, Y, Z | Offset | Pose | Colour |
 |---|---|---|---|---|---|---|
 | 1 | `Handle` (action) | Part | 0.24, 0.26, 1.00 | 0, 0, 0 | | GUNMETAL |
-| 2 | `Barrel` | Cyl | 3.10, 0.12, 0.12 | 0, 0.05, -2.05 | Y90 | BLACK |
+| 2 | `Barrel` | Cyl | 1.90, 0.12, 0.12 | 0, 0.05, -1.45 | Y90 | BLACK |
 | 3 | `Handguard` | Part | 0.22, 0.22, 1.30 | 0, 0.02, -1.15 | | OLIVE |
-| 4 | `Brake` | Cyl | 0.34, 0.17, 0.17 | 0, 0.05, -3.77 | Y90 | BLACK |
+| 4 | `Brake` | Cyl | 0.34, 0.17, 0.17 | 0, 0.05, -2.57 | Y90 | BLACK |
 | 5 | `Stock` | Part | 0.22, 0.30, 1.00 | 0, -0.02, 1.00 | | OLIVE |
 | 6 | `Cheek` | Part | 0.20, 0.10, 0.55 | 0, 0.19, 1.05 | | 56,64,44 SmoothPlastic |
 | 7 | `ButtPlate` | Part | 0.22, 0.42, 0.08 | 0, -0.06, 1.54 | | PAD |
@@ -262,16 +277,17 @@ The red dot of v1 is dropped: the optic has only the blue lens.
 | 22 | `EyeLens` | Cyl | 0.01, 0.20, 0.20 | 0, 0.31, 0.825 | Y90 | LENS |
 | 23 | `Turret` | Cyl | 0.12, 0.12, 0.12 | 0, 0.45, -0.10 | V | BLACK |
 | 24 | `BipodMount` | Part | 0.12, 0.08, 0.10 | 0, -0.12, -1.05 | | BLACK |
-| 25 | `BipodL` | Part | 0.04, 0.05, 0.80 | -0.08, -0.14, -1.60 | | BLACK |
-| 26 | `BipodR` | Part | 0.04, 0.05, 0.80 | 0.08, -0.14, -1.60 | | BLACK |
+| 25 | `BipodL` | Part | 0.04, 0.05, 0.80 | -0.08, -0.11, -1.35 | | BLACK |
+| 26 | `BipodR` | Part | 0.04, 0.05, 0.80 | 0.08, -0.11, -1.35 | | BLACK |
 
-Silhouette: the longest gun, a thin barrel with a brake, two-bell scope and an olive stock. The bolt knob on the
-right side (+X) moves back 0.35 and forward again on the shot cycle (client only, 0.30 s back, 0.30 s forward,
-starting 0.35 s after the shot, which matches the bolt sounds in section 4).
+Silhouette: the longest gun, a thin barrel with a brake, two-bell scope and an olive stock. `BoltHandle` and
+`BoltKnob` together (right side, +X) slide back 0.35 and forward again on the shot cycle (client, own gun only): back over 0.15 s
+starting at 0.55 s after the shot, forward over 0.15 s starting at 0.80 s, which matches the bolt sounds in section 4.2 (back at 0.55,
+forward at 0.80, cycle ends 0.90). The handguard still overlaps the barrel; the barrel is shortened to 1.90 so the muzzle stays near the hand.
 
 ### 1.8 Plasma Gun (21 parts, 2.2 long)
 
-`Tool.Grip = CFrame.new(0, -0.34, 0.28)`. `Barrel.Muzzle.Position = (0.60, 0, 0)` (muzzle at z -1.55, the nozzle's front).
+`Tool.Grip = CFrame.new(0, -0.34, 0.28)`. `Barrel.Muzzle.Position = (0.60, 0, 0)` (muzzle at z -1.55, the nozzle's front; 1.87 from the palm).
 `Barrel` is the glowing tube. It is the only gun with Neon parts, so it is the only one that blooms.
 
 | # | Name | Class | Size X, Y, Z | Offset | Pose | Colour |
@@ -292,41 +308,41 @@ starting 0.35 s after the shot, which matches the bolt sounds in section 4).
 | 14 | `GuardBottom` | Part | 0.05, 0.035, 0.40 | 0, -0.21, 0.08 | | GRAPHITE |
 | 15 | `Trigger` | Part | 0.035, 0.10, 0.03 | 0, -0.14, 0.04 | rx(15) | STEEL |
 | 16 | `RearVent` | Part | 0.30, 0.30, 0.20 | 0, 0.0, 0.55 | | GRAPHITE |
-| 17 | `StripL` | Part | 0.02, 0.05, 0.60 | -0.18, 0.0, -0.05 | | GLOW |
-| 18 | `StripR` | Part | 0.02, 0.05, 0.60 | 0.18, 0.0, -0.05 | | GLOW |
-| 19 | `FinL` | Part | 0.04, 0.28, 0.40 | -0.19, 0.12, 0.15 | | PEARL |
-| 20 | `FinR` | Part | 0.04, 0.28, 0.40 | 0.19, 0.12, 0.15 | | PEARL |
-| 21 | `EjectionPort` | Part | 0.014, 0.12, 0.24 | 0.177, 0.08, 0.20 | | STEEL |
+| 17 | `StripL` | Part | 0.02, 0.05, 0.40 | -0.18, 0.0, -0.05 | | GLOW |
+| 18 | `StripR` | Part | 0.02, 0.05, 0.40 | 0.18, 0.0, -0.05 | | GLOW |
+| 19 | `FinL` | Part | 0.04, 0.28, 0.30 | -0.19, 0.14, 0.30 | | PEARL |
+| 20 | `FinR` | Part | 0.04, 0.28, 0.30 | 0.19, 0.14, 0.30 | | PEARL |
+| 21 | `EjectionPort` | Part | 0.014, 0.12, 0.24 | 0.177, -0.08, 0.20 | | STEEL |
 
 The plasma gun ejects no casings. `Eject` (on `EjectionPort`) is where a pooled cyan vent puff is emitted on reload
 start and on the last cell. `CellTube` shows the charge: client sets `Transparency = 0.85 - 0.5 * mag / magSize`
 on each ammo change only (not per frame), so a full cell is bright and an empty one is dim.
 
-### 1.9 Rocket Launcher (17 parts, 5.0 long)
+### 1.9 Rocket Launcher (17 parts, 4.65 long)
 
-`Tool.Grip = CFrame.new(0, -0.28, 0.18)`. `Barrel` is the tube; `Barrel.Muzzle.Position = (2.70, 0, 0)` (z -3.10, the
-warhead's tip, which is where the rocket spawns). `Backblast` attachment on `RearFlare` at `Position = (-0.20, 0, 0)`,
+`Tool.Grip = CFrame.new(0, -0.28, 0.18)`. `Barrel` is the tube; `Barrel.Muzzle.Position = (2.525, 0, 0)` (z -2.75, the
+warhead's tip, which is where the rocket spawns, subject to the wall rule in 2.1). `Backblast` attachment on `RearFlare` at `Position = (-0.20, 0, 0)`,
 the rear face, for the backblast puff. There is no `EjectionPort`.
 
 | # | Name | Class | Size X, Y, Z | Offset | Pose | Colour |
 |---|---|---|---|---|---|---|
 | 1 | `Handle` (trigger housing) | Part | 0.26, 0.30, 0.80 | 0, 0, 0 | | BLACK |
-| 2 | `Barrel` (tube) | Cyl | 3.80, 0.74, 0.74 | 0, 0.50, -0.40 | Y90 | OLIVE (Metal) |
-| 3 | `FrontFlare` | Cyl | 0.30, 0.88, 0.88 | 0, 0.50, -2.45 | Y90 | 56,64,44 Metal |
+| 2 | `Barrel` (tube) | Cyl | 3.45, 0.74, 0.74 | 0, 0.50, -0.225 | Y90 | OLIVE (Metal) |
+| 3 | `FrontFlare` | Cyl | 0.30, 0.88, 0.88 | 0, 0.50, -2.10 | Y90 | 56,64,44 Metal |
 | 4 | `RearFlare` | Cyl | 0.40, 1.00, 1.00 | 0, 0.50, 1.70 | Y90 | GRAPHITE |
 | 5 | `HeatShield` | Cyl | 0.90, 0.82, 0.82 | 0, 0.50, -0.90 | Y90 | 112,76,48 WoodPlanks |
-| 6 | `Band1` | Cyl | 0.12, 0.76, 0.76 | 0, 0.50, -1.75 | Y90 | WARN |
-| 7 | `Band2` | Cyl | 0.12, 0.76, 0.76 | 0, 0.50, -1.95 | Y90 | WARN |
-| 8 | `WarheadBody` | Cyl | 0.50, 0.56, 0.56 | 0, 0.50, -2.55 | Y90 | WARHEAD |
-| 9 | `WarheadTip` | Cyl | 0.30, 0.34, 0.34 | 0, 0.50, -2.95 | Y90 | 90,90,94 Metal |
+| 6 | `Band1` | Cyl | 0.12, 0.76, 0.76 | 0, 0.50, -1.50 | Y90 | WARN |
+| 7 | `Band2` | Cyl | 0.12, 0.76, 0.76 | 0, 0.50, -1.70 | Y90 | WARN |
+| 8 | `WarheadBody` | Cyl | 0.50, 0.56, 0.56 | 0, 0.50, -2.20 | Y90 | WARHEAD |
+| 9 | `WarheadTip` | Cyl | 0.30, 0.34, 0.34 | 0, 0.50, -2.60 | Y90 | 90,90,94 Metal |
 | 10 | `Pad` | Part | 0.34, 0.30, 0.70 | 0, 0.0, 0.95 | | PAD |
-| 11 | `ForeGrip` | Part | 0.18, 0.44, 0.20 | 0, -0.07, -1.55 | | BLACK |
+| 11 | `ForeGrip` | Part | 0.18, 0.44, 0.20 | 0, -0.07, -1.60 | | BLACK |
 | 12 | `Grip` | Part | 0.20, 0.44, 0.24 | 0, -0.30, 0.18 | rx(-15) | POLY |
 | 13 | `GuardBottom` | Part | 0.05, 0.035, 0.40 | 0, -0.20, -0.02 | | BLACK |
 | 14 | `Trigger` | Part | 0.035, 0.10, 0.03 | 0, -0.13, -0.08 | rx(15) | STEEL |
 | 15 | `SightBase` | Part | 0.10, 0.08, 0.50 | 0, 0.91, -0.55 | | BLACK |
 | 16 | `RearSight` | Part | 0.12, 0.20, 0.05 | 0, 1.02, -0.30 | | BLACK |
-| 17 | `FrontSight` | Part | 0.04, 0.20, 0.05 | 0, 1.02, -1.95 | | BLACK |
+| 17 | `FrontSight` | Part | 0.04, 0.22, 0.05 | 0, 0.98, -1.80 | | BLACK |
 
 `WarheadBody` and `WarheadTip` are visible only while the launcher is loaded: the client sets their `Transparency = 1`
 on the shot and back to 0 when the reload finishes (a free "is it loaded" read for the player and other players).
@@ -377,9 +393,9 @@ Notes on the numbers (so the balance can be checked):
   pellets are fanned inside the 5 degree cone with the cone sampler (`GunLogic.pelletFan`); every pellet is its own ray and
   its own wall check. At 10 studs a 120 HP zombie takes 2 shots.
 - **Reload.** The server refills the magazine at the *end* of the reload time, and cancels it on swap or death.
-  The Shotgun's 3.2 s is the whole fill from empty (0.4 s open, 6 shells at 0.38 s, 0.5 s pump); a shot or a swap
-  during the shell loop cancels the rest. Partial reload is not modelled: the server tops up all shells at the end.
-  A reload at a full magazine is refused.
+  The Shotgun's 3.2 s is the whole fill from empty (0.4 s open, 6 shells at 0.38 s, 0.5 s pump); a shot
+  is rejected while reloading (the FIRE button is disabled). A swap or a death cancels the reload with **no change to the ammo**: the
+  magazine keeps what it had, and shells are never partly loaded. The server tops up all shells at the end. A reload at a full magazine is refused.
 - **Rocket.** Flight speed 140 studs/s from the muzzle along the aim ray (with the aim spread 0); the server moves it
   by raycast each Heartbeat step. Armed after 6 studs of flight (a rocket that hits something closer explodes with
   its splash scaled by 0.5 and no self damage, so a point-blank shot into a wall does not kill the shooter). Explodes
@@ -388,12 +404,23 @@ Notes on the numbers (so the balance can be checked):
   to the target root part. A target takes splash only if a ray from the explosion centre (moved 1 stud out along
   the surface normal) to the target root is not blocked by collidable geometry: no splash through walls, which
   also covers the shooter. The shooter takes 30% of the splash, capped at 40, never lethal at full health. A direct hit on a
-  Humanoid adds 160 on that one target. Zombies get splash in full. At most 4 rockets alive at once in the world (the
-  server rejects further shots). Reload 2.8 s, magazine 1, and 8 spare rockets.
+  Humanoid adds 160 on that one target. Zombies get splash in full; **other players take no rocket damage** (no friendly fire), only the shooter's
+  own 30%. At most 8 rockets alive at once in the world (6 players, each with at most one rocket in flight because the flight of up to
+  2.8 s equals the reload, plus margin), so the cap never rejects a legitimate shot; if it ever did, the server rejects the shot before it
+  uses ammo or starts a reload, and the client keeps the warhead visible. Reload 2.8 s, magazine 1, and 8 spare rockets.
 - **Plasma.** Hit-scan like the other guns (the visual bolt is cosmetic, section 5.3). It does not pierce. Cell charge
   is the magazine.
 - **Bloom.** Only the weapons' own table values apply; there is no shot-by-shot spread growth, so the full-auto guns stay
   predictable on a phone where the aim cannot be corrected. The recoil kick (section 3) moves the camera instead.
+
+### 2.1 Shot origin and walls (client and server)
+
+- **Client.** The shot starts at the muzzle if it is within 5.5 studs of the head, else at the head (section 1.0). It sends the origin it used and the aim direction.
+- **Server.** It accepts an origin within 6 studs of its view of the head, plus `speed x 0.3 s` (at most 8 more) while the shooter moves (that view lags);
+  a farther origin is replaced by the head, the shot is not dropped.
+- **Wall rule.** Before the shot ray, the server casts a short ray from the head to the accepted origin (collidable parts only, ignoring the shooter).
+  If it hits a part, the shot starts at that hit point moved back 0.05 along the cast (so a gun poked through a wall cannot fire through it). Every shotgun pellet
+  and the rocket spawn use the same corrected origin; the rocket's 6 stud arming distance is measured from that point.
 
 ---
 
@@ -410,7 +437,7 @@ camera.CFrame = camera.CFrame * CFrame.Angles(rad(pitch - lastPitch), rad(yaw - 
 lastPitch, lastYaw = pitch, yaw
 ```
 
-Never write `camera.CFrame = base * offset`, never read the camera back to reconstruct a base. As `pitch` and `yaw`
+Never write `camera.CFrame = base * offset`, and never store a base CFrame of your own to rebuild the camera from. As `pitch` and `yaw`
 decay to 0 the deltas sum to 0, so the aim returns to where the player pointed it (no drift). Clamp `dt` to at most 0.1 s.
 
 On each shot (own gun only): `targetPitch = min(cap, targetPitch + kick)`, `targetYaw += U(-yawJ, yawJ)`.
@@ -433,6 +460,9 @@ targetYaw   *= math.exp(-dt / tau)
 | Sniper Rifle | 6.0 | 0.5 | 0.050 | 0.30 | 8.0 | 6.1 per shot (recovers in about 1.2 s) |
 | Plasma Gun | 0.50 | 0.25 | 0.030 | 0.09 | 2.5 | 0.6 |
 | Rocket Launcher | 7.0 | 1.0 | 0.050 | 0.35 | 9.0 | 7.0 per shot (about 1.5 s) |
+
+The caps are deliberately far above the steady states (1.3x to 4x), and the held full-auto climb is only about 0.6 to 1.2 degrees: mild by
+design, because a phone player cannot pull the aim back down.
 
 The steady state for automatic guns is `kick / (1 - exp(-interval / tau))` (SMG: 0.55 / (1 - e^-0.714) = 1.08; AR:
 0.75 / (1 - e^-1) = 1.19; Plasma 0.5 / (1 - e^-1.85) = 0.59): the cap is never reached by one gun on its own, it only
@@ -474,9 +504,9 @@ flip the sign of `up`. Other players' guns get no hand kick.
 | Assault Rifle | 0.08 | 2.5 | 0.07 | 0.07 < 0.10 |
 | Sniper Rifle | 0.35 | 10 | 0.45 | 0.45 < 1.25 |
 | Plasma Gun | 0.05 | 1.5 | 0.08 | 0.08 < 0.1667 |
-| Rocket Launcher | 0.45 | 9 | 0.50 | 0.50 = min interval |
+| Rocket Launcher | 0.45 | 9 | 0.50 | 0.50 (the real interval is the 2.8 s reload; 0.50 is the minimum) |
 
-Each T is shorter than the gun's interval, so the hand is back at rest before the next shot and a held auto
+Each T is shorter than the gun's interval (the Rocket's 0.50 equals its 0.50 minimum, and its real interval is 2.8 s), so the hand is back at rest before the next shot and a held auto
 gun shows a clean per-shot flick instead of a smeared tremble.
 
 ---
@@ -489,13 +519,12 @@ name) so a re-render gives the same file. Per-sample loops are fine: the longest
 is a few dozen layers.
 
 ```
-ffmpeg -y -i name.wav -ac 1 -ar 44100 -c:a libvorbis -q:a 4 name.ogg     # each file is 15 to 45 KB
+ffmpeg -y -i name.wav -ac 1 -ar 44100 -c:a libvorbis -q:a 4 name.ogg     # each file is about 3 KB (0.06 s) to 45 KB (3 s)
 ```
 
 `tools/sounds/make_sounds.py` writes `name.wav` with `wave` (16-bit), then calls ffmpeg. `U(a, b)` is `rng.uniform(a, b)`.
-Layers are added into one float buffer at their start time `t0` (seconds). If a name below is not defined here, it is the
-v1 primitive of the same name (`git show 53d7047:docs/superpowers/specs/2026-12-14-roblox-gun-polish.md`, sections 3.1,
-3.3 and 3.5); the ones needed are restated so this file is enough on its own.
+Layers are added into one float buffer at their start time `t0` (seconds). Every primitive and every foley piece used below is
+defined in this file (4.1 and 4.7); nothing has to be fetched from git history.
 
 ### 4.1 Primitives
 
@@ -519,9 +548,11 @@ v1 primitive of the same name (`git show 53d7047:docs/superpowers/specs/2026-12-
   `r = exp(-1/(tau sr))`; each rings `5 tau`; skip `f >= 0.45 sr`.
 - **`K(t0, amp, freqs, dec)`** click = `B(t0, .0005, amp .5, hp=2500)` plus `Mo(t0, .0004, [[f U(.96, 1.04), dec U(.75, 1.25), amp U(.45, 1)] ...])`.
 - **`Th(t0, f0, f1, d, amp)`** body thump: sine gliding `f1 + (f0 - f1) exp(-t/(0.3 d))`, amplitude `amp exp(-5 t / d)`, 0.5 ms attack, lasts `d`.
-- **`S(t0, d, f0, f1, Q, amp, grit)`** friction scrape: noise through an RBJ band-pass at `f0 (f1/f0)^(t/d)` (update every
-  16 samples), plus sparse grit grains (`noise2 grit 5` whenever `z > 0.96`), roughness `rg` random-walk (`rg += (0.4 + rand 1.2 - rg) 0.5`
-  every 16 samples), envelope rising to 1 over `0.2 d` then `u sqrt(u)` down to 0; output `env rg amp 1.6 sqrt(Q)`.
+- **`S(t0, d, f0, f1, Q, amp, grit)`** friction scrape. Per sample: `z` = uniform white noise in -1..1, `z2` = a second independent noise,
+  `x = z (1 - grit)`, and `x += z2 grit 5` whenever `z > 0.96` (sparse grit grains). `x` goes through an RBJ band-pass (constant 0 dB
+  peak) at `f = f0 (f1/f0)^(t'/d)` with quality `Q`, coefficients updated every 16 samples (`t'` = time since `t0`). A roughness
+  `rg` follows `rg += (0.4 + rand 1.2 - rg) 0.5` every 16 samples. Envelope: `u = t'/(0.2 d)` while `t' < 0.2 d` (envelope `u`), then
+  `u = 1 - (t' - 0.2 d)/(0.8 d)` (envelope `u sqrt(u)`). Output `env rg amp 1.6 sqrt(Q) band-passed x`.
 - **NEW `Z(t0, amp, f0, f1, fT, dur, fm, fmd)`** synth zap: a sine whose frequency is `f(t) = f1 + (f0 - f1) exp(-t/fT)`
   times `(1 + fmd sin(2 pi fm t))`; amplitude `amp`, 2 ms attack, `exp(-5 t / dur)` decay, lasts `dur`. The phase is the running
   sum of `2 pi f / sr` (do not compute `sin(2 pi f t)` directly).
@@ -532,7 +563,7 @@ v1 primitive of the same name (`git show 53d7047:docs/superpowers/specs/2026-12-
 - **`Rs(x, r)`** resample by rate `r` with linear interpolation (pure python), used for pitch changes in reload pieces.
 
 **Finish a gunshot:** DC block (`y = x - x1 + R y1`, `R = 1 - 2 pi 25/sr`), glue `ft(y gl)`, normalise to peak 1,
-slapback (4.2), cut to the file length with a **30 ms linear fade-out**, normalise to -1 dBFS.
+slapback (4.3), cut to the file length with a **30 ms linear fade-out**, normalise to -1 dBFS.
 **Finish a foley piece:** 30 Hz one-pole DC block, 3 ms fade-out, normalise to peak 1.
 
 ### 4.2 Shot sounds
@@ -666,7 +697,7 @@ The echoes that fall past the file's length are cut (every echo above starts bef
 Each reload file is exactly the gun's reload time (section 2), so the sound and the server's refill end together. The
 last click lands at least 0.12 s before the end (a click then rings out into the remaining tail). Pieces are mixed at the
 start times below at the given gain, then the file is normalised to -1 dBFS. `rus`, `magRel`, `magOut`, `magDrop`, `magIn`,
-`slideBack`, `slideFwd`, `dry`, `hit` and `hitH` are the v1 foley pieces (3.3), unchanged; `rus` is cloth rustle.
+`slideBack`, `slideFwd`, `dry`, `hit` and `hitH` are defined in 4.7; `rus` is cloth rustle.
 "Click time" is the transient of the last event.
 
 New pieces:
@@ -683,7 +714,7 @@ boltFwd    .24  M(0,.18,[700,1500,2600,4200],.014); Th(0,160,90,.07,.7); B(0,.00
 boltDown   .22  K(0,.9,[2000,3300,4800],.014); Th(0,170,100,.06,.7); Mo(0,.002,[[U(800,900),.05,.5],[U(1700,1800),.04,.5]])
 cylOpen    .30  K(.002,.8,[2800,4400,6300],.012); S(.01,.06,U(1800,2200),U(1200,1500),2,.5,.5);
                 Mo(.07,.002,[[U(1000,1100),.05,.6],[U(2300,2500),.035,.5]]); Th(.07,260,180,.05,.5)
-ejectRod   .55  S(0,.12,1400,2400,2,.5,.6); then 6 casing clinks, i = 0..5 at t = .14 + sum of U(.05,.09):
+ejectRod   .80  S(0,.12,1400,2400,2,.5,.6); then 6 casing clinks, i = 0..5 at t = .14 + sum of U(.05,.09) (last at most .68):
                 Mo(t,.0006,[[U(3300,3700),.03,.6],[U(5200,5800),.02,.4]], 1 - .1 i); Th(t,180,120,.03,.3)
 cylClose   .50  K(0,.9,[2400,3900,5600],.015); Mo(0,.002,[[U(850,950),.05,.7],[U(1800,1900),.04,.6],[U(3000,3100),.03,.4]]);
                 Th(0,170,100,.07,.7); then 6 spin ticks K(t,.2,[4200],.004) at t = .08, .12, .17, .23, .30, .38
@@ -701,7 +732,7 @@ breechLock  .30 K(0,.9,[2200,3600,5400],.015); Th(0,150,80,.08,.8); Mo(0,.002,[[
 | File | Length | Stage 1 | Stage 2 | Stage 3 | Last click |
 |---|---|---|---|---|---|
 | `reload_pistol` | 1.30 | rus 0.00 (.06); magRel 0.12 (.16); magOut 0.16 (.20); magDrop 0.48 (.06) | magIn 0.70 (.26), seat click 0.755 | slideBack 0.96 (.24), slideFwd 1.06 (.25) | 1.086 (needs <= 1.18) |
-| `reload_revolver` | 2.60 | cylOpen 0.20 (.24); ejectRod 0.80 (.20) | rnd at 1.40, 1.53, 1.66, 1.79, 1.92, 2.05 (.20 each) | cylClose 2.20 (.26) | 2.20 incl. spin to 2.48 |
+| `reload_revolver` | 2.60 | cylOpen 0.20 (.24); ejectRod 0.60 (.20), casings spawn at 0.60 | rnd at 1.30, 1.42, 1.54, 1.66, 1.78, 1.90 (.20 each) | cylClose 2.05 (.26), its spin ticks run to 2.43 | 2.43 (needs <= 2.48) |
 | `reload_smg` | 1.70 | rus 0 (.06); magRel 0.15 (.16); magOut 0.20 (.20); magDrop 0.55 (.06) | magIn 0.95 (.26), seat 1.005 | slideBack 1.30 (.24), slideFwd 1.40 (.25) | 1.426 (needs <= 1.58) |
 | `reload_shotgun` | 3.20 | rus 0 (.06); latch 0.12 (.16) | shellIn at 0.45, 0.83, 1.21, 1.59, 1.97, 2.35 (.22 each) | pumpBack 2.62 (.24), pumpFwd 2.80 (.25) | 2.80 (needs <= 3.08) |
 | `reload_ar` | 2.00 | rus 0 (.06); magRel 0.20 (.16); magOut 0.26 (.20); magDrop 0.80 (.06) | magIn 1.145 (.26), seat 1.20 | slideBack 1.47 (.24), slideFwd 1.574 (.25) | 1.60 (needs <= 1.88) |
@@ -717,15 +748,58 @@ spacing in section 2 (`0.4 + 6 x 0.38 + 0.5 = 3.18`, rounded to 3.2).
 
 | File | Length | Recipe |
 |---|---|---|
-| `empty_click` | 0.09 | v1 `dry` (hammer on empty chamber); heavy guns (shotgun, sniper, rocket) play it at `PlaybackSpeed 0.8` |
+| `empty_click` | 0.09 | `dry` (4.7; hammer on empty chamber); heavy guns (shotgun, sniper, rocket) play it at `PlaybackSpeed 0.8` |
 | `equip_light` | 0.25 | `K(0,.7,[2600,4200],.01); S(.01,.12,U(2000,2400),U(3000,3400),2,.4,.4); Th(.12,200,140,.04,.4); K(.13,.5,[3000,4800],.008)` (Pistol, Revolver, SMG) |
 | `equip_heavy` | 0.40 | `S(0,.2,U(900,1200),U(1500,1900),1.5,.55,.5); K(.2,.8,[1600,2600,4000],.02); Th(.2,180,100,.07,.8); K(.26,.5,[2800,4400],.01)` (Shotgun, Assault Rifle, Sniper, Rocket) |
 | `equip_plasma` | 0.45 | `Z(0,.5,400,1800,.12,.25,0,0); K(.30,.5,[2000,3400],.01); Z(.30,.3,2400,2400,1,.08,0,0)` |
-| `hit_tick` | 0.06 | v1 `hit` (the hit marker sound; body) |
-| `hit_head` | 0.22 | v1 `hitH` (headshot) |
-| `impact_concrete` | 0.37 | v1 section 3.5, unchanged |
+| `hit_tick` | 0.06 | `hit` (4.7; the hit marker sound; body) |
+| `hit_head` | 0.22 | `hitH` (4.7; headshot) |
+| `impact_concrete` | 0.37 | 4.8 |
 
-### 4.6 Sound objects in Roblox
+### 4.7 Foley pieces (each rendered into its own buffer of the given length, then finished as a foley piece)
+
+```
+rus      .30  S(0,.25,U(700,900),U(1500,1900),.7,.6,.15); S(.03,.18,U(2500,3000),U(3500,4200),.9,.25,.3)
+magRel   .09  K(.002,1,[2900,4300,6100,8200],.012); Mo(.002,.0003,[[U(5000,5400),.05,.06]]); Th(.002,420,300,.02,.2)
+magOut   .26  S(0,.15,U(1500,1900),U(1100,1300),2,.6,.5); K(.15,.7,[1500,2600,3900],.02); Th(.15,260,190,.05,.45)
+              Mo(.15,.002,[[U(380,450),.035,.35],[U(900,1000),.025,.25]])
+magDrop  .25  b=U(.06,.09); Th(0,150,95,.12,.8); Mo(0,.003,[[U(480,560),.04,.4],[U(1200,1400),.025,.25]])
+              B(0,.008,.4,lp=1200); Th(b,140,95,.08,.35); Mo(b,.003,[[U(480,560),.03,.15]])
+magIn    .30  c=.055; s=c+U(.028,.045); S(0,c,U(1300,1500),U(2000,2400),2,.45,.6); Th(c,200,140,.07,.85)
+              Mo(c,.0015,[[U(400,450),.035,.5],[U(950,1050),.028,.45],[U(1700,1800),.02,.35]])
+              K(c,.75,[2600,4100,5900],.02); B(c,.004,.35,lp=3000); K(s,.55,[3300,5200,7400],.012); Th(s,320,240,.03,.25)
+slideBack .20 e=.07; K(.002,.4,[3500,5600],.008); S(.004,.065,U(2300,2700),U(3500,4000),3,.5,.6)
+              Mo(e,.0008,[[U(1200,1300),.05,.6],[U(2300,2400),.04,.7],[U(3600,3700),.03,.5],[U(5000,5200),.02,.4]])
+              Th(e,300,220,.04,.3); B(e,.0015,.4,hp=2000)
+slideFwd .24  e=.026; S(0,e,U(3400,3800),U(2400,2800),3,.45,.5)
+              Mo(e,.0008,[[U(860,900),.07,.6],[U(1620,1680),.06,.7],[U(2700,2800),.05,.6],[U(4250,4400),.03,.5],[U(6100,6300),.015,.3]])
+              Th(e,150,90,.08,.75); B(e,.002,.6,hp=1500)
+dry      .09  t=U(.012,.018); K(.001,.25,[3800,6000],.006); B(t,.0006,.8,hp=3000)
+              Mo(t,.0004,[[U(2600,2800),.018,.7],[U(4200,4400),.012,.6],[U(6800,7000),.008,.4],[U(1450,1550),.025,.25]]); Th(t,380,300,.02,.25)
+hit      .06  B(0,.0012,1,hp=3000); Mo(0,.0004,[[U(1950,2050),.012,.6],[U(3150,3250),.009,.5],[5200,.006,.4]]); Th(0,700,480,.018,.3)
+hitH     .22  B(0,.0012,1,hp=3000); Mo(0,.0004,[[U(1950,2050),.012,.5],[U(3150,3250),.009,.4]])
+              Mo(.003,.0003,[[U(2950,3050),.09,.6],[U(4650,4750),.06,.45],[U(7250,7350),.03,.3]]); Th(0,500,300,.03,.4)
+```
+
+`empty_click`, `hit_tick` and `hit_head` are `dry`, `hit` and `hitH` on their own, normalised to -1 dBFS.
+Where a piece is mixed with a rate other than 1 (`magDrop` at `U(0.9, 1.1)`), resample it with `Rs`.
+
+### 4.8 `impact_concrete` (0.37 s; `fb = U(0.85, 1.2)`)
+
+```
+Nz(0, dur .016, HP, 3600 -> 3600, Q .7, amp 1,   atk .0002, dec .0018)   # crack
+Nz(0, dur .15,  BP, 2700 fb -> 1100, Q 1, amp .7, atk .0004, dec .022)    # gritty body
+Sn(0, dur .10, 190 fb -> 90, tau .02, amp .3, atk .0005, dec .022)        # small thump
+Ck(.012, dur .30, rate U(110,170), tau .08, 2000..7000 Hz, amp .22, decay .0007..003)   # crumbs
+Nz(.004, dur .30, HP, 4200 -> 4200, Q .7, amp .07, atk .012, dec .07)     # dust breath
+```
+
+`Nz` is the `N` filter (4.1) with an exponential cutoff sweep `f0 (f1/f0)^(i/n)` over the layer, level-compensated by
+`0.87 sqrt((sr/2)/bw)` with `bw = fc` for LP, `fc/Q` for BP and `sr/2 - fc` for HP; envelope is a linear attack then an exponential decay.
+`Sn` is a sine gliding `f1 + (f0 - f1) exp(-t/tau)` with the same envelope. `Ck` is as in 4.1. End: normalise to -1 dBFS and fade the
+last 12% with a squared curve.
+
+### 4.9 Sound objects in Roblox
 
 All gun sounds are played by clients; the server never plays one, so the shooter never hears a late copy. `SoundGroup "Guns"`
 (Volume 1) holds them all. A sound with an empty id is skipped silently.
@@ -816,9 +890,9 @@ the effective speed is `(d + L) / life`, so a 500 stud Sniper shot flies at 4,64
 Every `RenderStepped`, with `dir = (to - from).Unit` and `t` the time since the shot:
 
 ```lua
-local front = L + t * speed
+local front = t * speed                              -- the head starts at the muzzle, so life = (d + L) / speed lets the tail leave the end
 local headDist = math.min(d, front)
-local tailDist = math.min(d, math.max(0, front - L))   -- from the unclamped front, or the tail never leaves the end
+local tailDist = math.min(d, math.max(0, front - L))   
 head.WorldPosition = from + dir * headDist;  tail.WorldPosition = from + dir * tailDist
 -- when tailDist >= d: disable the beam, return it to the pool
 ```
@@ -906,7 +980,7 @@ life 1.2 s then back to the pool.
 | Assault Rifle | 0.05 x 0.05 x 0.18 | BRASS | every 2nd shot (5 per s = 6 alive) |
 | Shotgun | 0.09 x 0.09 x 0.30 | SHELL_RED | on the pump, at 0.46 s after the shot (1 per shot) |
 | Sniper | 0.06 x 0.06 x 0.28 | BRASS | on the bolt, at 0.55 s after the shot |
-| Revolver | 0.05 x 0.05 x 0.14 | BRASS | none per shot; on reload start `min(6, shots fired)` casings at once from `Eject`, velocity `Up * U(1, 3)` only |
+| Revolver | 0.05 x 0.05 x 0.14 | BRASS | none per shot; at 0.60 s into the reload (the `ejectRod` push) `min(6, shots fired)` casings at once from `Eject`, velocity `Up * U(1, 3)` only |
 | Plasma, Rocket | none | | |
 
 ### 5.7 Rocket launch, flight and explosion
@@ -947,14 +1021,14 @@ The blast does not use a Roblox `Explosion` instance (damage is the server's spl
 |---|---|---|
 | Flash rigs | 6 | 18 parts |
 | Flash lights (shared with rocket and explosion) | 6 | 6 lights |
-| Tracer beams | 24 | 24 beams, 48 attachments |
+| Tracer beams | 24 | 24 beams, 48 attachments (plus 20 on the plasma bolts, 8 on rocket trails, 2 on explosions) |
 | Plasma bolts, bursts | 10, 8 | 30 parts, 10 beams, 8 parts |
 | Bullet holes and scorch | 30 | 30 parts |
 | Casings | 8 | 8 parts |
 | Impact emitter | 1 | 1 attachment, 4 emitters |
 | Explosion rigs | 3 | 3 x (2 parts, 2 emitters) |
-| Rocket visuals | 4 | 24 parts, 8 emitters |
-| **Total ever alive** | | **about 125 parts, 48 attachments, 34 beams, 18 emitters, 6 lights** |
+| Rocket visuals | 8 | 48 parts, 16 emitters |
+| **Total ever alive** | | **about 150 parts, 78 attachments, 34 beams, 26 emitters, 6 lights** (client-only; not part of the 160-part held-gun line in section 1.0, which counts only the parts of held guns in Workspace) |
 
 **Worst case: six players, all firing SMGs** (14 shots/s each, 84 shots/s in the world):
 
@@ -971,7 +1045,10 @@ The blast does not use a Roblox `Explosion` instance (damage is the server's spl
 | Sounds playing at once | about 5 own + 10 remote + 4 impact + 2 other = 21 | pools |
 | Instances created per shot | 0 | all pooled |
 
-Six Rocket Launchers: each fires once per 2.8 s, so about 2 launches per second world-wide; at most 4 rockets in flight (server cap), 3 explosion rigs,
+Under six SMGs only about 12 of 70 remote shots a second get a flash, 16 a tracer and 12 a sound (about 17%): the remote fire looks and sounds
+sparser than the real rate, and that is accepted for the frame rate (own fire is always complete).
+
+Six Rocket Launchers: each fires once per 2.8 s, so about 2 launches per second world-wide; at most 8 rockets in flight (server cap), 3 explosion rigs,
 the light pool as above.
 
 ---
@@ -980,7 +1057,7 @@ the light pool as above.
 
 Everything is a `ScreenGui` `GunHud` (`ResetOnSpawn = false`, `IgnoreGuiInset = true`, `DisplayOrder = 5`), built with `Frame`,
 `TextLabel` and `UICorner`/`UIStroke`; no images. Coordinates are pixels from the top-left corner of the screen; `W`, `H` are the
-`ScreenGui.AbsoluteSize`; `safe` is the safe-area inset from `GuiService:GetGuiInset()` and the display cutout
+`ScreenGui.AbsoluteSize`; `safe` is the display cutout from `GuiService:GetSafeZoneOffsets()`
 (`left, right, top, bottom`, 0 on devices without a notch). Fonts: `GothamBold` for numbers and buttons, `Gotham` for names.
 
 ### 6.1 Crosshair (all devices)
@@ -1028,40 +1105,75 @@ When a gun is equipped, the name tweens from scale 1.1 and the panel stroke flas
 
 ### 6.4 Touch buttons (phones)
 
-Roblox's own jump button (`TouchGui.TouchControlFrame.JumpButton`, `J`) and the RUN button (up-left of it, `RUN`) are *read*
-at start-up and on every `AbsoluteSize` change; their rectangles are the fixed obstacles. If a rectangle is missing, assume the
-small-screen default: `J` = left `W - 95`, top `H - 90`, 70 x 70; `RUN` = 60 x 60 with its left at `J.left - 72` and its top at
-`J.top - 72` (so its bottom is 12 px above `J.top`). Hide the default Backpack hotbar on touch.
+The two obstacles are rectangles in absolute screen pixels, and the layout is a pure function of them:
 
-All buttons are circles or rounded squares, fill 28,24,22 Transparency 0.45, `UIStroke` 2 px 255,214,150 Transparency 0.2, labels
-`GothamBold` 240,232,214. Pressed: fill 255,214,150 Transparency 0.6 and scale 0.94 over 0.05 s. Disabled: all Transparency +0.4.
+- `J`: the jump button, read from `PlayerGui.TouchGui.TouchControlFrame.JumpButton` (`AbsolutePosition`, `AbsoluteSize`). If it is
+  missing, fall back to the estimate used by `Sprint.client.luau`: small screens `J = (W - 95, H - 90, 70 x 70)`, large screens
+  `J = (W - 170, H - 210, 120 x 120)` (these are estimates; the live rectangle always wins).
+- `RUN`: the project's own RUN button (made by `roblox/src/client/Sprint.client.luau`), read from its live `AbsolutePosition` and
+  `AbsoluteSize`. If it does not exist yet, compute it with the real `SprintLogic.runButtonRect(J.x, J.y, J.w)`:
+  `s = max(48, round(0.6 J.w))`, `gap = max(8, round(0.1 J.w))`, rectangle `(J.x - gap - s, J.y - gap - s/2, s, s)`. For `J.w = 70` that is
+  a 48 px square at `(J.x - 56, J.y - 32)`: **it sits beside the jump button, and its bottom is 16 px below `J.y`.** For `J.w = 120`: 72 px
+  at `(J.x - 84, J.y - 48)`.
 
-| Button | Size (px) | Label | Position (rules) |
+Hide the default Backpack hotbar on touch. All buttons: fill 28,24,22 Transparency 0.45, `UIStroke` 2 px 255,214,150 Transparency 0.2,
+labels `GothamBold` 240,232,214. Pressed: fill 255,214,150 Transparency 0.6 and scale 0.94 over 0.05 s. Disabled: Transparency +0.4.
+
+**`HudLayout.place(W, H, safe, J, RUN)`** returns the rectangles `{FIRE, RELOAD, SWAP, PANEL}`, all pixels, `{x, y, w, h}`:
+
+```
+fs  = clamp(round(J.w * 1.08), 64, 96)          -- FIRE size: 76 at J.w 70, 96 at 120
+rs  = clamp(round(J.w * 0.86), 56, 72)          -- RELOAD size: 60 at J.w 70, 72 at 120
+FIRE.right   = RUN.x - 12                        -- left of RUN, 12 px gap
+FIRE.bottom  = min(J.y + J.h + 3, H - safe.bottom - 8)
+FIRE.top     = FIRE.bottom - fs ;  FIRE.left = FIRE.right - fs
+RELOAD.right = FIRE.left - 12 ;  RELOAD.bottom = FIRE.bottom ;  RELOAD = rs x rs
+SWAP (56 x 56).right = RELOAD.right ;  SWAP.bottom = RELOAD.top - 12
+PANEL (148 x 62).right = W - safe.right - 12 ;  PANEL.bottom = RUN.y - 12
+```
+
+| Button | Size (px) | Label |
+|---|---|---|
+| FIRE | 76 (64 to 96) | "FIRE" 15 px |
+| RELOAD | 60 (56 to 72) | "RELOAD" 12 px |
+| SWAP | 56 x 56, `UICorner 12` | "SWAP" 11 px |
+| Ammo panel | 148 x 62 | section 6.3 |
+
+Nothing in the cluster sits above or beside the jump button: FIRE sits left of RUN (which is left of J), RELOAD and SWAP continue
+leftward and upward, and the ammo panel sits above RUN. The touch targets are all at least 56 px. `safe` comes from
+`GuiService:GetSafeZoneOffsets()` (the display cutout; the top bar inset is separate and not used here).
+
+The function is tested with Lune and uses the real `SprintLogic.runButtonRect` to build `RUN` for each case. The test asserts that every
+rectangle is inside `[safe.left, W - safe.right] x [safe.top, H - safe.bottom]`, that every width and height is at least 56, that no
+two of FIRE, RELOAD, SWAP, PANEL, `J` and `RUN` overlap, and that FIRE, RELOAD and SWAP are separated from RUN and J by at least 12 px
+(FIRE to RUN is exactly 12). Cases: 800 x 360, 844 x 390 with insets 47 / 47 / 21, 960 x 432, and the large-screen jump button
+(`J.w = 120`, for example 1024 x 768). If `FIRE.top` would fall under `safe.top + 8` (a very short screen) the sizes shrink,
+never below 56.
+
+Worked example 1, 800 x 360, no insets. `J = (705, 270, 70)`. `RUN = runButtonRect(705, 270, 70)`: `s = max(48, round(42)) = 48`,
+`gap = max(8, round(7)) = 8`, so `RUN = (649, 238, 48)`: x 649 to 697, y 238 to 286.
+
+| Rect | x range | y range | Check |
 |---|---|---|---|
-| FIRE | `clamp(round(J.w x 1.08), 64, 96)`, 76 at `J.w` 70 | "FIRE" 15 px | right edge at `J.left - 14`, top at `J.top` (so it clears RUN by 12 px, because RUN's bottom is `J.top - 12`); bottom aligned to `J.top + size`, and if that is below `H - safe.bottom - 8`, keep the top and shrink the size to fit (minimum 60) |
-| RELOAD | `clamp(round(J.w x 0.86), 56, 72)`, 60 at `J.w` 70 | "RELOAD" 12 px | right edge at `FIRE.left - 12`, bottom aligned to `FIRE.bottom` |
-| SWAP | 56 x 56, `UICorner 12` | "SWAP" 11 px | right edge aligned to `RELOAD.right`, bottom at `RELOAD.top - 12` |
-| Ammo panel | 148 x 62 | (6.3) | right edge at `W - safe.right - 12`, bottom at `J.top - 84` (12 px above `RUN.top`) |
+| FIRE 76 | 561 to 637 | 267 to 343 | 12 left of RUN; 68 left of J; bottom = min(343, 352) = 343 |
+| RELOAD 60 | 489 to 549 | 283 to 343 | 12 left of FIRE |
+| SWAP 56 | 493 to 549 | 215 to 271 | 12 above RELOAD |
+| Ammo panel | 640 to 788 | 164 to 226 | 12 above RUN (RUN.y 238); right edge 788 = 800 - 12 |
 
-Every touch target is at least 56 px (the smallest are RELOAD at 60, SWAP at 56 and FIRE at 60 when shrunk).
-The layout is a pure function `HudLayout.place(W, H, safe, J, RUN)` that returns the five rectangles, tested with Lune:
-the rectangles stay inside `[safe.left, W - safe.right] x [safe.top, H - safe.bottom]` (the buttons stay at or right of
-the thumbstick area, `x > 0.45 W`), every size is at least 56, and every pair among FIRE, RELOAD, SWAP, ammo panel,
-`J` and `RUN` is separated by at least 12 px. The test covers 800 x 360 (no insets), 844 x 390 (insets 47 left and right, 21 bottom), 960 x 432
-and the large-screen jump button (120 px).
+No pair overlaps: FIRE and RUN are separated horizontally by 12 (637 to 649); the panel is separated from RUN vertically by 12 (226 to 238);
+the cluster's x range 489 to 637 is also well right of the thumbstick (`x > 0.45 W = 360`).
 
-Worked example, 800 x 360, no insets, `J` = (705, 270, 70 x 70), `RUN` = (633, 198, 60 x 60):
+Worked example 2, 844 x 390, insets L 47, R 47, B 21. `J = (749, 300, 70)` (the default estimate, used only for the arithmetic: Roblox
+places the real jump button inside the safe area). `RUN = (693, 268, 48)`: x 693 to 741, y 268 to 316.
 
-| Rect | x range | y range | Gap to the nearest obstacle |
+| Rect | x range | y range | Check |
 |---|---|---|---|
-| FIRE 76 | 615 to 691 | 270 to 346 | 14 to `J`, 12 below `RUN` |
-| RELOAD 60 | 543 to 603 | 286 to 346 | 12 to FIRE |
-| SWAP 56 | 547 to 603 | 218 to 274 | 12 above RELOAD, 30 left of `RUN` |
-| Ammo panel | 640 to 788 | 124 to 186 | 12 above `RUN` |
+| FIRE 76 | 605 to 681 | 285 to 361 | 12 left of RUN; bottom = min(373, 390 - 21 - 8 = 361) = 361 |
+| RELOAD 60 | 533 to 593 | 301 to 361 | 12 left of FIRE |
+| SWAP 56 | 537 to 593 | 233 to 289 | 12 above RELOAD |
+| Ammo panel | 637 to 785 | 194 to 256 | 12 above RUN (RUN.y 268); right edge 785 = 844 - 47 - 12 |
 
-Worked example, 844 x 390, insets L 47, R 47, B 21: `J` = (749, 300), `RUN` = (677, 228). FIRE bottom would be 376, but the limit is
-`390 - 21 - 8 = 361`, so it shrinks to 61 px: x 674 to 735, y 300 to 361. RELOAD x 602 to 662, y 301 to 361. SWAP x 606 to 662, y 233 to 289 (15 px left of `RUN`).
-Ammo panel x 637 to 785, y 154 to 216 (12 above `RUN`). All inside the safe area, no overlaps.
+All inside the safe area (x 47 to 797, y 0 to 369), no overlaps.
 
 **Behaviour.**
 
@@ -1069,7 +1181,7 @@ Ammo panel x 637 to 785, y 154 to 216 (12 above `RUN`). All inside the safe area
   Firing stops when the finger lifts (even if it slid off the button), on unequip, death, a reload, `WindowFocusReleased`, and when the GUI is disabled.
   The same finger sliding rotates the camera: `delta px x 0.22` degrees per pixel (scaled by the user's camera sensitivity), applied as per-frame
   deltas (section 3.1 rules) so firing and aiming need only one thumb, at most 25 degrees in one frame.
-- RELOAD: a tap; ignored if the magazine is full, reload in progress, or no reserve.
+- RELOAD: a tap; ignored if the magazine is full, a reload is in progress, or there is no reserve.
 - SWAP: a tap cycles to the next gun in the Backpack (slot order).
 - PC: left mouse fires (hold for auto guns), R reloads, 1 to 9 and scroll wheel swap; the panel is at the bottom right with 24 px margins, and no on-screen buttons.
 
@@ -1078,14 +1190,14 @@ Ammo panel x 637 to 785, y 154 to 216 (12 above `RUN`). All inside the safe area
 ## 7. Deliberately cheap or left out (cheap Android phone)
 
 - **No meshes, textures or decals**: only primitives. The Backpack guns cost nothing; held guns are at most 26 parts, all with `CastShadow = false`.
-- **Neon only on the Plasma Gun and on flashes.** Bloom stays cheap; nothing else glows.
+- **Neon only where it must glow**: the Plasma Gun, flashes, plasma bolts and the explosion fireball (all short-lived and pooled). Bloom stays cheap; no other part glows.
 - **At most 6 lit lights** in the whole gun FX (one pool), all `Shadows = false`. A local light on the map's fire (map notes) is untouched.
 - **Zero Instances per shot**: pools for flashes, tracers, bolts, holes, casings, explosions. Emitters are shared (one `ImpactFx` attachment).
 - **Caps per second** (section 5.8): 12 remote flashes, 16 remote tracers, 20 emits, 10 holes, 12 remote shot sounds, 6 impact sounds.
 - **Distance culling**: remote flash and tracer only within 250 and 400 studs; remote lights only within 60; impacts sounds within 80.
 - **Remote players** get no hand kick, no casings, no pump or bolt animation, no reload animation (only its sound), no ammo cell glow update.
 - **No animations at all** (no `AnimationTrack`); the only motion is the `RightGrip` weld kick and the simple part slides of the pump and the bolt (own only).
-- **Sound** is baked: the echo is part of each file (no reverb send, no `EqualizerSoundEffect`); mono 44.1 kHz Vorbis, 15 to 45 KB each.
+- **Sound** is baked: the echo is part of each file (no reverb send, no `EqualizerSoundEffect`); mono 44.1 kHz Vorbis, about 3 to 45 KB each.
 - **Quality ladder** (client, checked every 2 s on the average frame time): above 28 ms, step 1: turn off remote flash lights, step 2: stop remote tracers
   and all `Dust`, step 3: own casings and bullet holes off. Go back up one step after 6 s below 20 ms.
 - **Left out**: aim-down-sights and scope zoom, bullet drop and travel time (all non-rocket guns are hit-scan), wall penetration and ricochet,
@@ -1099,7 +1211,7 @@ Ammo panel x 637 to 785, y 154 to 216 (12 above `RUN`). All inside the safe area
 | Gun | Interval (s) | Flash life | Hand-kick T | Shot sound | Voices | Cycle end | Reload (s) | Reload file | Last click | Steady recoil | Cap |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Pistol | 0.250 | 0.050 | 0.12 | 0.60 | 3 | 0.04 | 1.3 | 1.30 | 1.086 | 1.6 | 3.0 |
-| Revolver | 0.625 | 0.060 | 0.30 | 0.90 | 2 | 0.30 | 2.6 | 2.60 | 2.20 | 4.2 | 6.0 |
+| Revolver | 0.625 | 0.060 | 0.30 | 0.90 | 2 | 0.30 | 2.6 | 2.60 | 2.43 | 4.2 | 6.0 |
 | SMG | 0.0714 | 0.035 | 0.06 | 0.30 | 5 | 0.03 | 1.7 | 1.70 | 1.426 | 1.1 | 3.5 |
 | Shotgun | 0.90 | 0.070 | 0.35 | 1.00 | 2 | 0.76 | 3.2 | 3.20 | 2.80 | 5.1 | 7.0 |
 | Assault Rifle | 0.100 | 0.035 | 0.07 | 0.45 | 5 | 0.04 | 2.0 | 2.00 | 1.60 | 1.2 | 3.5 |
@@ -1107,8 +1219,9 @@ Ammo panel x 637 to 785, y 154 to 216 (12 above `RUN`). All inside the safe area
 | Plasma Gun | 0.1667 | 0.080 | 0.08 | 0.40 | 3 | 0.12 | 2.2 | 2.20 | 1.80 | 0.6 | 2.5 |
 | Rocket Launcher | 0.50 min | 0.080 | 0.50 | 1.20 | 1 | 0.40 | 2.8 | 2.80 | 2.48 | 7.0 | 9.0 |
 
-- Every flash life, hand-kick T and mechanical cycle is shorter than the interval; every reload file length equals the reload time, and its last click is at least 0.12 s before the end.
+- Every flash life, hand-kick T and mechanical cycle is shorter than the interval (the Rocket's T equals its 0.50 minimum interval, and its real interval is the 2.8 s reload); every reload file length equals the reload time, and its last click is at least 0.12 s before the end.
 - Rate to interval: Pistol 4.0 -> 0.250, Revolver 1.6 -> 0.625, SMG 14 -> 0.0714, Shotgun 1.1 -> 0.909 (rounded to 0.90), Assault Rifle 10 -> 0.100, Sniper 0.8 -> 1.25, Plasma 6 -> 0.1667.
 - Hits to kill (120 HP, body): 5, 3, 8, 2 (close), 6, 1, 4, and 1 for the rocket (160 direct).
-- Every muzzle is within 4.5 studs of its palm point: Pistol 0.9, Revolver 1.6, SMG 2.0, Shotgun 3.0, Assault Rifle 2.8, Sniper 4.4, Plasma 1.8, Rocket 3.3 (computed from each Muzzle z and Grip z).
+- Muzzle reach (3D palm to muzzle, then plus the assumed 2.3 head to palm): Pistol 0.94 / 3.24, Revolver 1.63 / 3.93, SMG 1.99 / 4.29, Shotgun 2.90 / 5.20, Assault Rifle 2.79 / 5.09, Sniper 3.06 / 5.36, Plasma 1.87 / 4.17, Rocket 3.03 / 5.33; all under 5.5.
+- Lengths: Pistol 1.1, Revolver 1.7, Plasma 2.2, SMG 2.8, Shotgun 4.0, Assault Rifle 4.0, Sniper 4.3, Rocket 4.65.
 - Max parts per gun: Pistol 21, Revolver 18, SMG 21, Shotgun 21, Assault Rifle 24, Sniper 26, Plasma 21, Rocket 17 (limit 40).
