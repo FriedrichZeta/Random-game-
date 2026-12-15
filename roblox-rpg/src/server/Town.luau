@@ -10,6 +10,7 @@ local Weapons = require(Shared.Logic.Weapons)
 local RateLimit = require(Shared.Logic.RateLimit)
 local RigBuilder = require(Shared.RigBuilder)
 local NpcRig = require(Shared.Logic.NpcRig)
+local Quests = require(Shared.Logic.Quests)
 local Net = require(script.Parent.Net)
 local Progress = require(script.Parent.Progress)
 local Fighters = require(script.Parent.Fighters)
@@ -31,6 +32,10 @@ local MESSAGES = {
 	busy = "Finish your move first.",
 	dead = "You can't do that right now.",
 	cooldown = "Wait a moment before the next potion.",
+	farQuest = "Walk up to them to talk about that.",
+	locked = "They have something else for you first.",
+	taken = "You're already on that one.",
+	notReady = "That isn't finished yet.",
 }
 
 local function now(): number
@@ -157,6 +162,47 @@ local function drink(player: Player)
 	end
 end
 
+-- Takes a quest from, or hands one in to, the townsperson who gives it (world note, "Quests").
+local function questAction(player: Player, action: any, id: any)
+	if not allowed(player) then
+		return
+	end
+	local q = Quests.get(id)
+	local prof = Progress.profile(player)
+	if not q or not prof or (action ~= "accept" and action ~= "turnIn") then
+		return
+	end
+	local root = rootOf(player)
+	local n = TownLayout.npc(q.giver)
+	if not root or not n or (Vector3.new((root :: BasePart).Position.X - n.x, 0, (root :: BasePart).Position.Z - n.z)).Magnitude > 16 then
+		Net.ShopResult:FireClient(player, false, MESSAGES.farQuest)
+		return
+	end
+	if action == "accept" then
+		local ok, why = Quests.accept(prof, q.id)
+		if ok then
+			Progress.publish(player)
+			Net.ShopResult:FireClient(player, true, "New quest: " .. q.title .. ".", "ui_click")
+		else
+			Net.ShopResult:FireClient(player, false, MESSAGES[why or "unknown"] or "That didn't work.")
+		end
+		return
+	end
+	local ok, why, reward = false, nil :: string?, nil :: any
+	Progress.change(player, function(p)
+		ok, why, reward = Quests.turnIn(p, q.id, Shop.MAX_POTIONS)
+	end)
+	if ok and reward then
+		local parts = { string.format("+%d coins", reward.coins), string.format("+%d EXP", reward.exp) }
+		if reward.potions then
+			table.insert(parts, string.format("+%d potions", reward.potions))
+		end
+		Net.ShopResult:FireClient(player, true, q.title .. " done! " .. table.concat(parts, ", "), "shop_buy")
+	else
+		Net.ShopResult:FireClient(player, false, MESSAGES[why or "unknown"] or "That didn't work.")
+	end
+end
+
 function Town.init()
 	local townFolder = workspace:WaitForChild("Town")
 	local npcFolder = Instance.new("Folder")
@@ -195,6 +241,7 @@ function Town.init()
 	Net.WeaponSell.OnServerEvent:Connect(function(player, id)
 		tradeWeapon(player, id, false)
 	end)
+	Net.QuestAction.OnServerEvent:Connect(questAction)
 	Players.PlayerRemoving:Connect(function(p)
 		limits[p] = nil
 	end)

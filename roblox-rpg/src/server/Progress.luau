@@ -8,6 +8,7 @@ local Progression = require(Shared.Logic.Progression)
 local Shop = require(Shared.Logic.Shop)
 local Skills = require(Shared.Logic.Skills)
 local Weapons = require(Shared.Logic.Weapons)
+local Quests = require(Shared.Logic.Quests)
 local Net = require(script.Parent.Net)
 
 local Progress = {}
@@ -27,6 +28,7 @@ local function publish(player: Player)
 	player:SetAttribute("Armour", prof.gear.armour or "")
 	player:SetAttribute("EquippedWeapon", Weapons.equipped(prof))
 	player:SetAttribute("OwnedWeapons", Weapons.encode(prof))
+	player:SetAttribute("Quests", Quests.encode(prof))
 	local stats = player:FindFirstChild("leaderstats")
 	if stats then
 		(stats:FindFirstChild("Level") :: IntValue).Value = level;
@@ -105,7 +107,35 @@ function Progress.applyHealth(player: Player, heal: boolean)
 	end
 end
 
--- A kill: every earner gets the full reward (look notes 4.3; earners dealt at least 20%).
+-- Shows the profile after a change that may have added EXP since `before` (the level then): a level up heals
+-- the gain and is announced.
+local function afterGain(player: Player, prof: any, before: number, position: Vector3)
+	local after = Progression.levelForExp(prof.exp)
+	publish(player)
+	if after > before then
+		Progress.applyHealth(player, false)
+		local char = player.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+		Net.LevelUp:FireAllClients(player.UserId, after, if root then root.Position else position)
+	end
+end
+
+-- Adds coins, EXP and potions (a quest's reward or a pickup), changed by `apply(prof)`. Returns false with no profile.
+function Progress.change(player: Player, apply: (any) -> ()): boolean
+	local prof = profiles[player]
+	if not prof or not player.Parent then
+		return false
+	end
+	local before = Progression.levelForExp(prof.exp)
+	apply(prof)
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	afterGain(player, prof, before, if root then root.Position else Vector3.zero)
+	return true
+end
+
+-- A kill: every earner gets the full reward (look notes 4.3; earners dealt at least 20%), and it counts for
+-- their quests.
 function Progress.award(earners: { Player }, kind: string, position: Vector3)
 	local reward = Progression.reward(kind)
 	if not reward then
@@ -118,14 +148,16 @@ function Progress.award(earners: { Player }, kind: string, position: Vector3)
 			local before = Progression.levelForExp(prof.exp)
 			prof.exp += reward.exp
 			prof.coins += reward.coins
-			local after = Progression.levelForExp(prof.exp)
-			publish(player)
+			local moved = Quests.onKill(prof, kind)
+			afterGain(player, prof, before, position)
 			table.insert(ids, player.UserId)
-			if after > before then
-				Progress.applyHealth(player, false)
-				local char = player.Character
-				local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
-				Net.LevelUp:FireAllClients(player.UserId, after, if root then root.Position else position)
+			for _, q in moved do
+				local n = prof.quests[q.id].count
+				local msg = string.format("%s: %d/%d", q.title, n, q.goal)
+				if n >= q.goal then
+					msg ..= ". Done! Go back to " .. q.giver .. "."
+				end
+				Net.ShopResult:FireClient(player, true, msg, if n >= q.goal then "shop_buy" else nil)
 			end
 		end
 	end

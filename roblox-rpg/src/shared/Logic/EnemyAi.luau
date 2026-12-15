@@ -1,11 +1,16 @@
 --!strict
--- Enemy decisions (look notes 4.3). Pure: the server feeds positions in, applies the command out.
--- Positions are flat {x, z}; the server keeps y.
+-- Enemy decisions (look notes 4.3; Thornwood's kinds in the world-and-content note). Pure: the server feeds
+-- positions in, applies the command out. Positions are flat {x, z}; the server keeps y.
+-- `brain` picks the behaviour: "melee" (close in and swing, like the Grunt) or "ranged" (keep away and shoot,
+-- like the Archer). `rig` is the body it wears (RigData), and the boss adds a ground slam.
 
 local EnemyAi = {}
 
 EnemyAi.KINDS = {
 	Grunt = {
+		brain = "melee",
+		rig = "Grunt",
+		name = "Bandit Grunt",
 		health = 45,
 		damage = 18,
 		speed = 11,
@@ -27,6 +32,9 @@ EnemyAi.KINDS = {
 		hipHeight = 2.35,
 	},
 	Archer = {
+		brain = "ranged",
+		rig = "Archer",
+		name = "Bandit Archer",
 		health = 30,
 		damage = 12,
 		speed = 9,
@@ -49,7 +57,129 @@ EnemyAi.KINDS = {
 		trackUntil = 0.75,
 		hipHeight = 2.3,
 	},
+	-- Thornwood: quicker cutthroats
+	Bandit = {
+		brain = "melee",
+		rig = "Grunt",
+		name = "Thornwood Bandit",
+		health = 75,
+		damage = 20,
+		speed = 14,
+		aggro = 34,
+		leash = 62,
+		windup = 0.60,
+		resolve = 0.65,
+		clip = 1.20,
+		cooldown = 1.4,
+		reach = 5.5,
+		halfAngle = 55,
+		startRange = 5.0,
+		stopRange = 3.5,
+		knockback = 3.0,
+		knockTime = 0.15,
+		flinch = 0.18,
+		stagger = 0.45,
+		trackUntil = 0.50,
+		hipHeight = 2.35,
+	},
+	-- Thornwood: big, slow and hard to stop; only a finisher staggers it
+	Brute = {
+		brain = "melee",
+		rig = "Grunt",
+		scale = 1.35,
+		name = "Thornwood Brute",
+		health = 190,
+		damage = 32,
+		speed = 9,
+		aggro = 30,
+		leash = 58,
+		windup = 0.60,
+		resolve = 0.65,
+		clip = 1.40,
+		cooldown = 2.4,
+		reach = 7.5,
+		halfAngle = 70,
+		startRange = 6.5,
+		stopRange = 4.6,
+		knockback = 7.0,
+		knockTime = 0.25,
+		flinch = 0.10,
+		stagger = 0.40,
+		trackUntil = 0.50,
+		hipHeight = 2.35 * 1.35,
+	},
+	-- Thornwood: archers who hit harder and keep further off
+	Hunter = {
+		brain = "ranged",
+		rig = "Archer",
+		name = "Thornwood Hunter",
+		health = 55,
+		damage = 17,
+		speed = 10,
+		backSpeed = 13,
+		aggro = 52,
+		leash = 78,
+		windup = 1.00,
+		resolve = 1.00,
+		clip = 1.30,
+		cooldown = 2.2,
+		keepMin = 22,
+		keepMax = 34,
+		backAway = 12,
+		arrowSpeed = 60,
+		arrowRange = 70,
+		knockback = 1.5,
+		knockTime = 0.10,
+		flinch = 0.35,
+		stagger = 0.35,
+		trackUntil = 0.75,
+		hipHeight = 2.3,
+	},
+	-- The boss at Thornwatch Ruins. Never staggers; every third attack is a ground slam with a 1.45 s warning
+	-- ring; below half health it gets faster.
+	Warden = {
+		brain = "melee",
+		rig = "Grunt",
+		scale = 1.9,
+		boss = true,
+		name = "The Warden",
+		health = 900,
+		damage = 36,
+		speed = 11,
+		aggro = 42,
+		leash = 52,
+		windup = 0.60,
+		resolve = 0.65,
+		clip = 1.40,
+		cooldown = 2.0,
+		reach = 10,
+		halfAngle = 75,
+		startRange = 8.5,
+		stopRange = 6.5,
+		knockback = 8.0,
+		knockTime = 0.25,
+		flinch = 0.08,
+		stagger = 0,
+		poise = true,
+		trackUntil = 0.50,
+		hipHeight = 2.35 * 1.9,
+		slamEvery = 3,
+		slamRadius = 15,
+		slamDamage = 30,
+		slamResolve = 1.45,
+		slamClip = 2.2,
+		slamKnock = 10,
+		enrageAt = 0.5,
+		enrageSpeed = 1.3,
+		enrageCooldown = 0.65,
+		respawn = 90,
+	},
 }
+
+-- Seconds before a dead enemy of `kind` comes back.
+function EnemyAi.respawn(kind: string): number
+	return EnemyAi.KINDS[kind].respawn or EnemyAi.RESPAWN
+end
 
 EnemyAi.HEAL_TIME = 3
 EnemyAi.HOME_RADIUS = 2
@@ -103,19 +233,45 @@ export type State = {
 	actionStart: number,
 	nextAttack: number,
 	reactUntil: number,
+	special: string?, -- "slam" while the boss's slam is the attack in progress
+	swings: number,
+	enraged: boolean,
 }
 
 function EnemyAi.new(kind: string): State
-	return { kind = kind, mode = "idle", target = nil, actionStart = -math.huge, nextAttack = 0, reactUntil = -math.huge }
+	return {
+		kind = kind,
+		mode = "idle",
+		target = nil,
+		actionStart = -math.huge,
+		nextAttack = 0,
+		reactUntil = -math.huge,
+		special = nil,
+		swings = 0,
+		enraged = false,
+	}
+end
+
+-- How long the attack in progress lasts, and when it lands.
+local function clipOf(s: State, k: any): number
+	return if s.special == "slam" then k.slamClip else k.clip
+end
+local function resolveOf(s: State, k: any): number
+	return if s.special == "slam" then k.slamResolve else k.resolve
 end
 
 export type Target = { id: any, x: number, z: number, alive: boolean }
 
--- One decision. ctx: { x, z (enemy), px, pz (its pit), targets: {Target}, clearShot: ((Target) -> boolean)? }
--- Returns a command: { goal = {x, z}?, speed, face = {x, z}?, start = "Windup" | "Draw" | nil, heal = boolean }
+-- One decision. ctx: { x, z (enemy), px, pz (its home), targets: {Target}, clearShot: ((Target) -> boolean)?,
+-- health: fraction left (for the boss's rage) }
+-- Returns a command: { goal = {x, z}?, speed, face = {x, z}?, start = "Windup" | "Draw" | "Slam" | nil, heal = boolean }
 function EnemyAi.step(s: State, now: number, ctx: any): any
 	local k = EnemyAi.KINDS[s.kind]
-	local cmd: any = { speed = k.speed, heal = false }
+	if k.enrageAt and not s.enraged and (ctx.health or 1) <= k.enrageAt then
+		s.enraged = true
+	end
+	local cmd: any = { speed = if s.enraged then k.speed * k.enrageSpeed else k.speed, heal = false }
+	local cooldown = if s.enraged then k.cooldown * k.enrageCooldown else k.cooldown
 
 	if s.mode == "react" then
 		if now < s.reactUntil then
@@ -126,7 +282,7 @@ function EnemyAi.step(s: State, now: number, ctx: any): any
 
 	if s.mode == "attack" then
 		local e = now - s.actionStart
-		if e < k.clip then
+		if e < clipOf(s, k) then
 			local t = s.target
 			if t and e < k.trackUntil then
 				cmd.face = { t.x, t.z }
@@ -134,6 +290,7 @@ function EnemyAi.step(s: State, now: number, ctx: any): any
 			return cmd
 		end
 		s.mode = if s.target then "chase" else "idle"
+		s.special = nil
 	end
 
 	if s.mode == "return" then
@@ -204,12 +361,20 @@ function EnemyAi.step(s: State, now: number, ctx: any): any
 	local d = dist(ctx.x, ctx.z, t.x, t.z)
 	cmd.face = { t.x, t.z }
 
-	if s.kind == "Grunt" then
+	if k.brain == "melee" then
 		if d <= k.startRange and now >= s.nextAttack then
 			s.mode = "attack"
 			s.actionStart = now
-			s.nextAttack = now + k.cooldown
-			cmd.start = "Windup"
+			s.nextAttack = now + cooldown
+			s.swings += 1
+			if k.slamEvery and s.swings % k.slamEvery == 0 then
+				s.special = "slam"
+				s.nextAttack = now + k.slamClip + cooldown * 0.5
+				cmd.start = "Slam"
+			else
+				s.special = nil
+				cmd.start = "Windup"
+			end
 			return cmd
 		end
 		if d > k.stopRange then
@@ -230,7 +395,7 @@ function EnemyAi.step(s: State, now: number, ctx: any): any
 	if d <= k.keepMax and d <= k.arrowRange and clear and now >= s.nextAttack then
 		s.mode = "attack"
 		s.actionStart = now
-		s.nextAttack = now + k.cooldown
+		s.nextAttack = now + cooldown
 		cmd.start = "Draw"
 		return cmd
 	end
@@ -244,24 +409,25 @@ function EnemyAi.step(s: State, now: number, ctx: any): any
 end
 
 -- A hit on the enemy. finisher: the player's hit 3. Returns the reaction ("Hit" or "Stagger") and its length.
--- Grunt: hits 1 and 2 only flinch (the wind-up goes on); a finisher staggers and cancels it.
--- Archer: any hit staggers and cancels the draw.
+-- Melee: hits 1 and 2 only flinch (the wind-up goes on); a finisher staggers and cancels it. The boss (poise)
+-- only ever flinches. Ranged: any hit staggers and cancels the draw.
 function EnemyAi.onHit(s: State, now: number, finisher: boolean): (string, number)
 	local k = EnemyAi.KINDS[s.kind]
-	if s.kind == "Grunt" and not finisher then
+	if k.brain == "melee" and (not finisher or k.poise) then
 		return "Hit", k.flinch
 	end
 	s.mode = "react"
 	s.reactUntil = now + k.stagger
 	-- a cancelled attack may start again right after the stagger
 	s.nextAttack = math.max(s.nextAttack - k.cooldown, now + k.stagger)
+	s.special = nil
 	return "Stagger", k.stagger
 end
 
 -- Whether an attack started at actionStart is still live (not cancelled) and has reached its resolve point.
 function EnemyAi.resolves(s: State, now: number): boolean
 	local k = EnemyAi.KINDS[s.kind]
-	return s.mode == "attack" and now - s.actionStart >= k.resolve - 1e-9
+	return s.mode == "attack" and now - s.actionStart >= resolveOf(s, k) - 1e-9
 end
 
 -- Stuck check: an enemy that is trying to walk but has not moved 1 stud for 1.5 s jumps;

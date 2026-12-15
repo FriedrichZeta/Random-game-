@@ -231,4 +231,136 @@ RigData.Kit = {
 	},
 }
 
+---------------------------------------------------------------------------- Thornwood's enemies (world note)
+-- Each wears a Grunt's or an Archer's body, scaled and recoloured, with some parts left off and others added.
+-- `add` parts are placed in the base rig's own (unscaled) frame, like the base parts. The model keeps the base
+-- rig's name, so the animator and the effects treat it as that rig.
+
+local DARK_IRON = { 52, 52, 60 }
+local EMBER_EYES = { 255, 96, 40 }
+local HOOD = { "HoodL", "HoodR", "HoodBack", "HoodTop", "HoodPeak", "Mask" }
+
+RigData.VARIANTS = {
+	Bandit = {
+		base = "Grunt",
+		scale = 1,
+		colors = {
+			Torso = { 62, 66, 84 }, RightArm = { 62, 66, 84 }, LeftArm = { 62, 66, 84 },
+			HoodL = { 30, 30, 34 }, HoodR = { 30, 30, 34 }, HoodBack = { 30, 30, 34 }, HoodTop = { 30, 30, 34 },
+			HoodPeak = { 30, 30, 34 }, Tabard = { 120, 36, 40 }, FurCollar = { 70, 64, 58 },
+			RightLeg = { 48, 46, 50 }, LeftLeg = { 48, 46, 50 },
+		},
+		add = {
+			P("ShoulderPad", "Box", { 1.2, 0.45, 1.2 }, { -1.65, 0.95, 0 }, { 0, 0, -10 }, { 74, 74, 80 }, "Metal", { weld = "LeftArm" }),
+			P("Sash", "Box", { 2.4, 0.28, 1.4 }, { 0, -0.55, 0 }, { 0, 0, -12 }, { 120, 36, 40 }, "Fabric", { weld = "Torso" }),
+		},
+	},
+	Brute = {
+		base = "Grunt",
+		scale = 1.35,
+		hide = HOOD,
+		colors = {
+			Torso = { 112, 80, 56 }, RightArm = { 150, 108, 82 }, LeftArm = { 150, 108, 82 },
+			Tabard = { 60, 46, 36 }, FurCollar = { 120, 104, 80 }, RightLeg = { 70, 56, 44 }, LeftLeg = { 70, 56, 44 },
+			ClubHead = { 80, 80, 86 }, ClubShaft = { 76, 54, 36 },
+		},
+		add = {
+			P("Helm", "Box", { 1.24, 0.75, 1.24 }, { 0, 2.3, 0 }, nil, DARK_IRON, "Metal", { weld = "Head" }),
+			P("HelmBrow", "Box", { 1.3, 0.2, 0.2 }, { 0, 2.0, -0.6 }, nil, { 80, 80, 88 }, "Metal", { weld = "Head" }),
+			P("HornL", "Wedge", { 0.25, 0.9, 0.5 }, { -0.75, 2.75, 0 }, { 0, 0, 20 }, { 220, 210, 180 }, "SmoothPlastic", { weld = "Head" }),
+			P("HornR", "Wedge", { 0.25, 0.9, 0.5 }, { 0.75, 2.75, 0 }, { 0, 0, -20 }, { 220, 210, 180 }, "SmoothPlastic", { weld = "Head" }),
+			P("PlateChest", "Box", { 1.9, 1.3, 0.2 }, { 0, 0.25, -0.72 }, nil, DARK_IRON, "Metal", { weld = "Torso" }),
+			P("PadR", "Box", { 1.25, 0.5, 1.25 }, { 1.65, 0.95, 0 }, nil, DARK_IRON, "Metal", { weld = "RightArm" }),
+			P("PadL", "Box", { 1.25, 0.5, 1.25 }, { -1.65, 0.95, 0 }, nil, DARK_IRON, "Metal", { weld = "LeftArm" }),
+		},
+	},
+	Hunter = {
+		base = "Archer",
+		scale = 1,
+		colors = {
+			Torso = { 78, 66, 52 }, Cloak = { 52, 40, 32 }, Mantle = { 40, 36, 32 },
+			HoodL = { 52, 40, 32 }, HoodR = { 52, 40, 32 }, HoodBack = { 52, 40, 32 }, HoodTop = { 52, 40, 32 },
+			HoodPeak = { 52, 40, 32 }, Scarf = { 120, 36, 40 },
+			RightUpperArm = { 78, 66, 52 }, RightLowerArm = { 78, 66, 52 }, LeftArm = { 78, 66, 52 },
+			RightLeg = { 46, 42, 38 }, LeftLeg = { 46, 42, 38 },
+		},
+		add = {
+			P("Feather", "Box", { 0.1, 0.9, 0.3 }, { 0.5, 2.6, 0.4 }, { 0, 0, -25 }, { 230, 220, 190 }, "Fabric", { weld = "Head" }),
+		},
+	},
+	Warden = {
+		base = "Grunt",
+		scale = 1.9,
+		hide = HOOD,
+		colors = {
+			Torso = { 46, 46, 54 }, RightArm = { 46, 46, 54 }, LeftArm = { 46, 46, 54 },
+			Tabard = { 140, 34, 38 }, FurCollar = { 60, 52, 46 }, Belt = { 30, 26, 24 },
+			RightLeg = { 40, 38, 44 }, LeftLeg = { 40, 38, 44 }, Head = { 120, 110, 104 },
+			Eyes = EMBER_EYES, ClubHead = { 40, 40, 46 }, ClubBand = GOLD, ClubShaft = { 50, 36, 28 },
+			RightBracer = GOLD, LeftBracer = GOLD,
+		},
+		add = {
+			P("Helm", "Box", { 1.3, 1.1, 1.3 }, { 0, 2.05, 0.02 }, nil, DARK_IRON, "Metal", { weld = "Head" }),
+			P("Visor", "Box", { 1.0, 0.16, 0.12 }, { 0, 1.98, -0.66 }, nil, EMBER_EYES, "Neon", { weld = "Head" }),
+			P("Crown1", "Wedge", { 0.2, 0.7, 0.4 }, { -0.45, 2.85, 0 }, nil, GOLD, "Metal", { weld = "Head" }),
+			P("Crown2", "Wedge", { 0.2, 0.9, 0.4 }, { 0, 2.95, 0 }, nil, GOLD, "Metal", { weld = "Head" }),
+			P("Crown3", "Wedge", { 0.2, 0.7, 0.4 }, { 0.45, 2.85, 0 }, nil, GOLD, "Metal", { weld = "Head" }),
+			P("Cape", "Box", { 2.2, 3.4, 0.14 }, { 0, -0.6, 0.75 }, { -6, 0, 0 }, { 120, 28, 34 }, "Fabric", { weld = "Torso" }),
+			P("PadR", "Box", { 1.35, 0.55, 1.35 }, { 1.65, 0.97, 0 }, nil, DARK_IRON, "Metal", { weld = "RightArm" }),
+			P("PadL", "Box", { 1.35, 0.55, 1.35 }, { -1.65, 0.97, 0 }, nil, DARK_IRON, "Metal", { weld = "LeftArm" }),
+			P("RimR", "Box", { 1.4, 0.12, 1.4 }, { 1.65, 0.72, 0 }, nil, GOLD, "Metal", { weld = "RightArm" }),
+			P("RimL", "Box", { 1.4, 0.12, 1.4 }, { -1.65, 0.72, 0 }, nil, GOLD, "Metal", { weld = "LeftArm" }),
+		},
+	},
+}
+
+local function scaled(v: { number }, s: number): { number }
+	return { v[1] * s, v[2] * s, v[3] * s }
+end
+
+-- The rig data for any enemy kind: a base rig as it is, or a variant built from its base.
+function RigData.forKind(kind: string): any
+	local v = RigData.VARIANTS[kind]
+	if not v then
+		return (RigData :: any)[kind]
+	end
+	local base = (RigData :: any)[v.base]
+	local s = v.scale or 1
+	local out: any = table.clone(base)
+	out.variant = kind
+	out.feet = base.feet * s
+	out.hipHeight = base.hipHeight * s
+	out.joints = {}
+	for _, j in base.joints do
+		table.insert(out.joints, { name = j.name, part0 = j.part0, part1 = j.part1, c0 = scaled(j.c0, s), c1 = scaled(j.c1, s) })
+	end
+	local hide = {}
+	for _, name in v.hide or {} do
+		hide[name] = true
+	end
+	out.parts = {}
+	local function copy(p)
+		local c = table.clone(p)
+		c.size = scaled(p.size, s)
+		c.offset = scaled(p.offset, s)
+		c.color = v.colors[p.name] or p.color
+		table.insert(out.parts, c)
+	end
+	for _, p in base.parts do
+		if not hide[p.name] then
+			copy(p)
+		end
+	end
+	for _, p in v.add or {} do
+		copy(p)
+	end
+	if base.clubPoints then
+		out.clubPoints = {}
+		for _, pt in base.clubPoints do
+			table.insert(out.clubPoints, scaled(pt, s))
+		end
+	end
+	return out
+end
+
 return RigData

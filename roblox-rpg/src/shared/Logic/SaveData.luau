@@ -2,7 +2,8 @@
 -- The saved record and its rules (docs/superpowers/specs/2026-12-15-rpg-save-system.md). Pure: no Roblox APIs.
 -- SaveService does the DataStore calls; everything it decides goes through here so the specs can check it.
 -- Modules here don't require each other, so the shop, weapon and class ids come in through `rules`
--- (SaveData.rules(Shop, Weapons, Skills)).
+-- (SaveData.rules(Shop, Weapons, Skills, Quests)). The quest log is an optional field added without a version
+-- bump: an older server drops it on load, and a save without it starts with no quests.
 
 local SaveData = {}
 
@@ -29,6 +30,7 @@ export type Rules = {
 	defaultWeapon: string,
 	classes: { [string]: boolean },
 	defaultClass: string,
+	quests: ((any) -> any)?, -- Quests.sanitize
 }
 
 export type Data = {
@@ -39,13 +41,14 @@ export type Data = {
 	weapons: { string },
 	equipped: string,
 	class: string,
+	quests: { [string]: any },
 }
 
 export type Lock = { job: string, time: number }
 export type Record = { version: number, savedAt: number, lock: Lock?, data: Data }
 
 -- The ids the shops and skills know, from the modules themselves.
-function SaveData.rules(Shop: any, Weapons: any, Skills: any): Rules
+function SaveData.rules(Shop: any, Weapons: any, Skills: any, Quests: any?): Rules
 	local gear = {}
 	for id, item in Shop.ITEMS do
 		if item.slot ~= "potions" then
@@ -69,6 +72,7 @@ function SaveData.rules(Shop: any, Weapons: any, Skills: any): Rules
 		defaultWeapon = Weapons.DEFAULT,
 		classes = classes,
 		defaultClass = Skills.DEFAULT_CLASS,
+		quests = if Quests then Quests.sanitize else nil,
 	}
 end
 
@@ -81,6 +85,7 @@ function SaveData.defaults(rules: Rules): Data
 		weapons = { rules.defaultWeapon },
 		equipped = rules.defaultWeapon,
 		class = rules.defaultClass,
+		quests = {},
 	}
 end
 
@@ -130,6 +135,7 @@ function SaveData.sanitize(raw: any, rules: Rules): Data
 	end
 	out.equipped = if type(d.equipped) == "string" and owned[d.equipped] then d.equipped else rules.defaultWeapon
 	out.class = known(d.class, rules.classes) or rules.defaultClass
+	out.quests = if rules.quests then rules.quests(d.quests) else {}
 	return out
 end
 
@@ -217,6 +223,7 @@ function SaveData.fromProfile(p: any, rules: Rules): Data
 		weapons = owned,
 		equipped = p.equipped,
 		class = p.class,
+		quests = p.quests,
 	}, rules)
 end
 
@@ -232,6 +239,10 @@ function SaveData.toProfile(d: Data, p: any)
 	end
 	p.equipped = d.equipped
 	p.class = d.class
+	p.quests = {}
+	for id, e in d.quests or {} do
+		p.quests[id] = { state = e.state, count = e.count }
+	end
 end
 
 ---------------------------------------------------------------------------- the session lock

@@ -12,6 +12,7 @@ local TownLayout = require(Shared.Logic.TownLayout)
 local Shop = require(Shared.Logic.Shop)
 local Weapons = require(Shared.Logic.Weapons)
 local NpcRig = require(Shared.Logic.NpcRig)
+local Quests = require(Shared.Logic.Quests)
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 
@@ -127,31 +128,71 @@ dName.Position = UDim2.fromOffset(18, 12)
 dName.Size = UDim2.new(1, -36, 0, 24)
 local dText = text(dialog, "Line", "", 18, INK, false)
 dText.Position = UDim2.fromOffset(18, 42)
-dText.Size = UDim2.new(1, -170, 1, -54)
+dText.Size = UDim2.new(1, -36, 1, -128)
 local dNext = button(dialog, "Next", "Next", 120, rgb(90, 66, 40))
 dNext.AnchorPoint = Vector2.new(1, 1)
 dNext.Position = UDim2.new(1, -14, 1, -14)
+-- the quest button (world note, "Quests"): Accept or Hand in, left of Next
+local dQuest = button(dialog, "Quest", "Accept", 170, rgb(60, 104, 52))
+dQuest.AnchorPoint = Vector2.new(1, 1)
+dQuest.Position = UDim2.new(1, -148, 1, -14)
+dQuest.Visible = false
 
-local talking: any = nil -- { npc, line }
+local talking: any = nil -- { npc, line, quest?, status? }
 local nodUntil: { [string]: number } = {}
+local openShop: (n: any) -> () -- below
+
+-- My quest log, from the server's attribute (the server decides; this is only for showing it).
+local function myLog(): any
+	return Quests.decode(player:GetAttribute("Quests"))
+end
 
 local function closeDialog()
 	talking = nil
 	dialog.Visible = false
+	dQuest.Visible = false
 end
 
 local function showLine()
 	local n = talking.npc
 	dName.Text = n.name .. "  -  " .. n.title
-	dText.Text = n.lines[talking.line]
-	dNext.Text = if talking.line < #n.lines then "Next" else "Close"
+	local q = talking.quest
+	if q then
+		-- a quest on offer, or one to hand in
+		local r = q.reward
+		local pay = string.format("Reward: %d coins, %d EXP", r.coins, r.exp) .. (if r.potions then string.format(", %d potions", r.potions) else "")
+		if talking.status == "ready" then
+			dText.Text = q.done
+			dQuest.Text = "Hand in"
+		else
+			dText.Text = q.text .. "\n" .. pay
+			dQuest.Text = "Accept"
+		end
+		dQuest.Visible = true
+		dNext.Text = if n.shop then "Shop" else "Later"
+	else
+		local line = n.lines[talking.line]
+		if talking.line == 1 and talking.progress then
+			line = talking.progress
+		end
+		dText.Text = line
+		dQuest.Visible = false
+		dNext.Text = if talking.line < #n.lines then "Next" else "Close"
+	end
 	nodUntil[n.id] = os.clock() + 0.5
 end
 
 local function openDialog(n: any)
 	local W = screen()
-	dialog.Size = UDim2.fromOffset(math.min(W - 32, 620), 150)
+	dialog.Size = UDim2.fromOffset(math.min(W - 32, 620), 190)
+	local q, st = Quests.forGiver(myLog(), n.id)
 	talking = { npc = n, line = 1 }
+	if q and (st == "available" or st == "ready") then
+		talking.quest, talking.status = q, st
+	elseif q and st == "active" then
+		local e = myLog().quests[q.id]
+		talking.progress = string.format("%s: %d of %d done. %s", q.title, if e then e.count else 0, q.goal, q.text)
+	end
 	dialog.Visible = true
 	showLine()
 end
@@ -160,12 +201,30 @@ dNext.Activated:Connect(function()
 	if not talking then
 		return
 	end
-	if talking.line < #talking.npc.lines then
+	local n = talking.npc
+	if talking.quest then
+		if n.shop then
+			openShop(n)
+		else
+			closeDialog()
+		end
+		return
+	end
+	if talking.line < #n.lines then
 		talking.line += 1
 		showLine()
 	else
 		closeDialog()
 	end
+end)
+
+dQuest.Activated:Connect(function()
+	if not talking or not talking.quest then
+		return
+	end
+	local q = talking.quest
+	Remotes:WaitForChild("QuestAction"):FireServer(if talking.status == "ready" then "turnIn" else "accept", q.id)
+	closeDialog()
 end)
 
 ---------------------------------------------------------------------------- shop panels
@@ -341,7 +400,7 @@ local function closeShop()
 	openKind = nil
 end
 
-local function openShop(n: any)
+function openShop(n: any)
 	closeDialog()
 	closeShop()
 	local p = PANELS[n.shop]
@@ -380,10 +439,11 @@ ProximityPromptService.PromptTriggered:Connect(function(prompt: ProximityPrompt,
 	if not n then
 		return
 	end
-	if n.shop then
+	local _, st = Quests.forGiver(myLog(), n.id)
+	if n.shop and st ~= "available" and st ~= "ready" then
 		openShop(n)
 	else
-		openDialog(n)
+		openDialog(n) -- a shopkeeper with a quest talks first; their Shop button opens the shop
 	end
 end)
 
@@ -400,6 +460,44 @@ type Npc = {
 	phase: number,
 }
 local npcs: { Npc } = {}
+
+-- "!" over someone with a quest for you, "?" over someone to hand one in to (my own log, so it's per player).
+local marks: { [string]: TextLabel } = {}
+local function refreshMarks()
+	local log = myLog()
+	for id, label in marks do
+		local m = Quests.marker(log, id)
+		label.Text = m or ""
+		label.TextColor3 = if m == "?" then rgb(150, 230, 120) else GOLD
+	end
+end
+player:GetAttributeChangedSignal("Quests"):Connect(refreshMarks)
+
+local function addMark(id: string, head: BasePart, model: Model)
+	local tag = head:FindFirstChild("NameTag") :: BillboardGui?
+	local bb = Instance.new("BillboardGui")
+	bb.Name = "QuestMark"
+	bb.Size = UDim2.fromOffset(48, 56)
+	bb.StudsOffsetWorldSpace = (if tag then tag.StudsOffsetWorldSpace else Vector3.new(0, 2, 0)) + Vector3.new(0, 2.2, 0)
+	bb.MaxDistance = 90
+	bb.AlwaysOnTop = true
+	bb.Adornee = head
+	local l = Instance.new("TextLabel")
+	l.BackgroundTransparency = 1
+	l.Size = UDim2.fromScale(1, 1)
+	l.Font = Enum.Font.GothamBlack
+	l.TextSize = 46
+	l.TextStrokeTransparency = 0.2
+	l.Text = ""
+	l.Parent = bb
+	bb.Parent = playerGui
+	marks[id] = l
+	model.Destroying:Connect(function()
+		bb:Destroy()
+		marks[id] = nil
+	end)
+	refreshMarks()
+end
 
 local function track(model: Instance)
 	if not model:IsA("Model") then
@@ -419,6 +517,7 @@ local function track(model: Instance)
 				motors[name] = m
 			end
 		end
+		addMark((model:GetAttribute("NpcId") :: string?) or model.Name, head :: BasePart, model)
 		table.insert(npcs, {
 			id = (model:GetAttribute("NpcId") :: string?) or model.Name,
 			model = model,

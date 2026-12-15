@@ -9,6 +9,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local FxBudget = require(Shared.Logic.FxBudget)
 local ArrowMath = require(Shared.Logic.ArrowMath)
 local Skills = require(Shared.Logic.Skills)
+local EnemyAi = require(Shared.Logic.EnemyAi)
 local Weapons = require(Shared.Logic.Weapons)
 local SoundConfig = require(Shared.Logic.SoundConfig)
 local RigBuilder = require(Shared.RigBuilder)
@@ -420,10 +421,15 @@ local function stepTelegraphs()
 		for _, m in enemies:GetChildren() do
 			local action = m:GetAttribute("Action")
 			local tick = m:GetAttribute("ActionTick") :: number?
-			if m:IsA("Model") and m.PrimaryPart and tick and (action == "Windup" or action == "Draw") then
+			local slam = m:GetAttribute("SlamTick") :: number?
+			local kind = EnemyAi.KINDS[(m:GetAttribute("Kind") :: string?) or ""] or EnemyAi.KINDS.Grunt
+			if m:IsA("Model") and m.PrimaryPart and slam and kind.slamResolve and t - slam < kind.slamResolve then
+				-- the boss's slam: a ring the size of the blast, for the whole wind-up
+				table.insert(list, { m = m, e = t - slam, action = "Slam", k = kind, d = 0 })
+			elseif m:IsA("Model") and m.PrimaryPart and tick and (action == "Windup" or action == "Draw") then
 				local e = t - tick
 				if (action == "Windup" and e < 0.6) or (action == "Draw" and e >= 0.5 and e < 1.0) then
-					table.insert(list, { m = m, e = e, action = action, d = ((m.PrimaryPart :: BasePart).Position - cam.CFrame.Position).Magnitude })
+					table.insert(list, { m = m, e = e, action = action, k = kind, d = ((m.PrimaryPart :: BasePart).Position - cam.CFrame.Position).Magnitude })
 				end
 			end
 		end
@@ -436,12 +442,17 @@ local function stepTelegraphs()
 		local e = list[i]
 		if e then
 			local root = e.m.PrimaryPart :: BasePart
-			if e.action == "Windup" then
+			if e.action == "Windup" or e.action == "Slam" then
+				local k = e.k
+				local slam = e.action == "Slam"
+				local d = if slam then 2 * k.slamRadius else 2 * k.reach
+				local span = if slam then k.slamResolve else 0.6
+				local u = math.clamp(e.e / span, 0, 1)
 				p.Shape = Enum.PartType.Cylinder
-				p.Size = Vector3.new(0.06, 11, 11)
-				local floor = root.Position - Vector3.new(0, 3.3, 0)
+				p.Size = Vector3.new(0.06, d * (if slam then 0.4 + 0.6 * u else 1), d * (if slam then 0.4 + 0.6 * u else 1))
+				local floor = root.Position - Vector3.new(0, k.hipHeight + 0.95, 0)
 				p.CFrame = CFrame.new(floor) * CFrame.Angles(0, 0, math.rad(90))
-				p.Transparency = 0.9 - 0.35 * math.clamp(e.e / 0.6, 0, 1)
+				p.Transparency = (if slam then 0.75 else 0.9) - 0.35 * u
 			else
 				p.Shape = Enum.PartType.Block
 				local origin = (root.CFrame * CFrame.new(-0.3, 1.25, -1.81)).Position
@@ -509,7 +520,32 @@ local ringSlots = skillSlots(6, Enum.PartType.Cylinder, "SkillRing")
 local streakSlots = skillSlots(3, Enum.PartType.Block, "SkillStreak")
 local nextRing, nextStreak = ring(ringSlots), ring(streakSlots)
 
+-- The Warden's slam landing (world note): a wide orange shock ring at its feet, a thud and a shake nearby.
+local function bossSlam(pos: Vector3)
+	local slot = nextRing()
+	slot.start = os.clock()
+	slot.len = 0.5
+	slot.radius = EnemyAi.KINDS.Warden.slamRadius
+	slot.pos = pos + Vector3.new(0, 0.2, 0)
+	slot.dir = Vector3.new(0, 0, -1)
+	slot.mine = false
+	slot.heavy = true
+	slot.burst = false
+	slot.dash = nil
+	slot.part.Color = rgb(255, 120, 40)
+	Audio.play("skill_ground_slam", pos)
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if root and (root.Position - pos).Magnitude < 40 then
+		addShake(0.45, 0.35)
+	end
+end
+
 Remotes.SkillFx.OnClientEvent:Connect(function(userId: number, id: string, t0: number, pos: Vector3, lx: number, lz: number)
+	if id == "BossSlam" then
+		bossSlam(pos)
+		return
+	end
 	local s = Skills.get(id)
 	if not s then
 		return

@@ -14,13 +14,14 @@ local Progression = require(Shared.Logic.Progression)
 local Shop = require(Shared.Logic.Shop)
 local Weapons = require(Shared.Logic.Weapons)
 local Skills = require(Shared.Logic.Skills)
+local Quests = require(Shared.Logic.Quests)
 local Net = require(script.Parent.Net)
 local Progress = require(script.Parent.Progress)
 local Fighters = require(script.Parent.Fighters)
 
 local SaveService = {}
 
-local RULES = SaveData.rules(Shop, Weapons, Skills)
+local RULES = SaveData.rules(Shop, Weapons, Skills, Quests)
 local IS_STUDIO = RunService:IsStudio()
 -- the lock's owner: this server (Studio's JobId is empty, so a fresh id per test)
 local JOB = if game.JobId ~= "" then game.JobId else SaveData.STUDIO_PREFIX .. HttpService:GenerateGUID(false)

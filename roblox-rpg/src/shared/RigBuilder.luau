@@ -65,10 +65,14 @@ end
 
 -- Enemy rig: a Model with a Humanoid, an unanchored HRP and Motor6Ds; every part is placed at its rest
 -- pose relative to `at` (the HRP CFrame) before the welds are made.
+-- `kind` is an enemy kind: a base rig (Grunt, Archer) or a variant of one (RigData.VARIANTS). The model is
+-- named after the base rig, which is what the animator and the effects go by; Kind says which enemy it is.
 function RigBuilder.enemy(kind: string, at: CFrame): Model
-	local data = (RigData :: any)[kind]
+	local data = RigData.forKind(kind)
 	local model = Instance.new("Model")
-	model.Name = kind
+	model.Name = data.kind
+	model:SetAttribute("Kind", kind)
+	kind = data.kind
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	local parts: { [string]: BasePart } = {}
 	local rest: { [string]: CFrame } = {}

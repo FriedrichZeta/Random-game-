@@ -18,6 +18,10 @@ end
 local REWARDS = {
 	Grunt = { exp = 12, coins = 3 },
 	Archer = { exp = 18, coins = 5 },
+	Bandit = { exp = 24, coins = 6 },
+	Hunter = { exp = 30, coins = 8 },
+	Brute = { exp = 55, coins = 14 },
+	Warden = { exp = 320, coins = 120 },
 }
 
 local function clampLevel(level: number): number
@@ -94,6 +98,7 @@ function Progression.newProfile()
 		class = "Sword", -- picks the skill loadout (Skills.LOADOUTS)
 		weapons = { Sword = true } :: { [string]: boolean }, -- owned weapons (Weapons.LIST)
 		equipped = "Sword",
+		quests = {} :: { [string]: { state: string, count: number } }, -- Quests.luau
 	}
 end
 

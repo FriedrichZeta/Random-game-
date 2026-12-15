@@ -1,6 +1,8 @@
 --!strict
--- EnemyService (look notes 4.3, 5.5 to 5.8): pooled Grunts and Archers, a 10 Hz AI loop on the server,
--- server-only arrows, the training dummy, kills and rewards.
+-- EnemyService (look notes 4.3, 5.5 to 5.8; Thornwood in the world-and-content note): pooled enemies, a 10 Hz AI
+-- loop on the server, server-only arrows, the boss's slam, the training dummy, kills, rewards and loot.
+-- Every enemy has a home: a pit in the yard, or a camp or the fort in Thornwood. It chases from there and
+-- goes back there.
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
@@ -10,15 +12,18 @@ local CombatLogic = require(Shared.Logic.CombatLogic)
 local EnemyAi = require(Shared.Logic.EnemyAi)
 local ArrowMath = require(Shared.Logic.ArrowMath)
 local Progression = require(Shared.Logic.Progression)
+local WorldLayout = require(Shared.Logic.WorldLayout)
+local Loot = require(Shared.Logic.Loot)
 local RigBuilder = require(Shared.RigBuilder)
 local Net = require(script.Parent.Net)
 local Progress = require(script.Parent.Progress)
+local LootService = require(script.Parent.LootService)
 
 local Enemies = {}
 
 local PER_PIT = { "Grunt", "Grunt", "Archer" }
-local CAP = 24
-local POOL_SIZE = { Grunt = 16, Archer = 8 }
+local CAP = 48
+local POOL_SIZE: { [string]: number } = { Grunt = 16, Archer = 8 } -- Thornwood's kinds are added from its camps
 local DEATH_RETURN = 2.8
 local DUMMY_RESET = 4
 
@@ -50,7 +55,7 @@ type Rec = {
 	pos: Vector3,
 }
 
-local pools: { [string]: { Model } } = { Grunt = {}, Archer = {} }
+local pools: { [string]: { Model } } = {}
 local live: { Rec } = {}
 local nextId = 0
 local dummy: Model? = nil
@@ -74,6 +79,7 @@ end
 ---------------------------------------------------------------------------- spawning
 
 local function take(kind: string): Model
+	pools[kind] = pools[kind] or {}
 	local pool = pools[kind]
 	local m = table.remove(pool)
 	if m then
@@ -82,7 +88,11 @@ local function take(kind: string): Model
 	return RigBuilder.enemy(kind, CFrame.new(0, -200, 0))
 end
 
+-- Where a home's enemies stand: a pit's spawn point, or the middle of a camp (the boss: before the dais).
 local function pitSpawn(pit: any): Vector3
+	if pit.world then
+		return Vector3.new(pit.x, WorldLayout.height(pit.x, pit.z) + 0.06, pit.z)
+	end
 	local pitModel = workspace:FindFirstChild("Arena") and workspace.Arena:FindFirstChild(pit.name, true)
 	if pitModel and pitModel:GetAttribute("SpawnPoint") then
 		return pitModel:GetAttribute("SpawnPoint") :: Vector3
@@ -105,7 +115,14 @@ local function spawnAt(kind: string, pit: any)
 		end
 	end
 	local ang = count * 2.1
-	local at = spawn + Vector3.new(math.cos(ang) * 2.5, 1 + k.hipHeight, math.sin(ang) * 2.5)
+	local spread = pit.spread or 2.5
+	local at = spawn + Vector3.new(math.cos(ang) * spread, 1 + k.hipHeight, math.sin(ang) * spread)
+	if k.boss and pit.bossAt then
+		local b = pit.bossAt
+		at = Vector3.new(b.x, WorldLayout.height(b.x, b.z) + 1.06 + k.hipHeight, b.z)
+	elseif pit.world then
+		at = Vector3.new(at.X, WorldLayout.height(at.X, at.Z) + 1.06 + k.hipHeight, at.Z)
+	end
 	model:PivotTo(CFrame.new(at))
 	;(model.PrimaryPart :: BasePart).CanCollide = true
 	for _, d in model:GetDescendants() do
@@ -137,6 +154,9 @@ local function spawnAt(kind: string, pit: any)
 	hum.AutoRotate = true
 	model:SetAttribute("Kind", kind)
 	model:SetAttribute("EnemyId", rec.id)
+	model:SetAttribute("Boss", if k.boss then k.name else nil)
+	model:SetAttribute("Enraged", false)
+	model:SetAttribute("SlamTick", nil)
 	publishHealth(rec)
 	setAction(rec, "Idle")
 	model.Parent = folder
@@ -152,7 +172,7 @@ local function despawn(rec: Rec)
 	rec.model.Parent = storage
 	table.insert(pools[rec.kind], rec.model)
 	local pit, kind = rec.pit, rec.kind
-	task.delay(EnemyAi.RESPAWN, function()
+	task.delay(EnemyAi.respawn(kind), function()
 		spawnAt(kind, pit)
 	end)
 end
@@ -166,6 +186,8 @@ local function kill(rec: Rec)
 	setAction(rec, "Dead")
 	local earners = Progression.earners(rec.damageBy, rec.maxHealth)
 	Progress.award(earners, rec.kind, rec.root.Position)
+	local feet = rec.root.Position - Vector3.new(0, EnemyAi.KINDS[rec.kind].hipHeight + 1, 0)
+	LootService.drop(feet, Loot.roll(rec.kind, math.random), earners)
 	task.delay(DEATH_RETURN, function()
 		despawn(rec)
 	end)
@@ -268,6 +290,7 @@ local function aiTick()
 				z = p.Z,
 				px = rec.pit.x,
 				pz = rec.pit.z,
+				health = rec.health / rec.maxHealth,
 				targets = targets,
 				clearShot = function(tg)
 					local o = bowOrigin(rec)
@@ -276,12 +299,28 @@ local function aiTick()
 			}
 			local k = EnemyAi.KINDS[rec.kind]
 			local cmd = EnemyAi.step(rec.ai, t, ctx)
+			if rec.ai.enraged and rec.model:GetAttribute("Enraged") ~= true then
+				rec.model:SetAttribute("Enraged", true)
+			end
 			if cmd.heal and rec.health < rec.maxHealth then
 				rec.health = math.min(rec.maxHealth, rec.health + rec.maxHealth / EnemyAi.HEAL_TIME * EnemyAi.TICK)
 				rec.damageBy = if rec.health >= rec.maxHealth then {} else rec.damageBy
 				publishHealth(rec)
 			end
-			if cmd.start then
+			if cmd.start == "Slam" then
+				-- the slam: a warning ring for the whole wind-up, then the club comes down as it lands
+				rec.resolved = false
+				rec.hum:MoveTo(p)
+				setAction(rec, "Slam")
+				rec.model:SetAttribute("SlamTick", t)
+				local ai = rec.ai
+				local started = ai.actionStart
+				task.delay(k.slamResolve - k.resolve, function()
+					if rec.alive and ai.mode == "attack" and ai.special == "slam" and ai.actionStart == started then
+						setAction(rec, "Windup")
+					end
+				end)
+			elseif cmd.start then
 				rec.resolved = false
 				rec.lockPos = nil
 				rec.hum:MoveTo(p)
@@ -320,7 +359,7 @@ local function aiTick()
 				end
 			end
 			-- the Archer's aim locks 0.75 s into the draw
-			if rec.kind == "Archer" and rec.ai.mode == "attack" and rec.lockPos == nil and t - rec.ai.actionStart >= k.trackUntil then
+			if k.brain == "ranged" and rec.ai.mode == "attack" and rec.lockPos == nil and t - rec.ai.actionStart >= k.trackUntil then
 				local tg = rec.ai.target
 				for _, c in targets do
 					if tg and c.id == tg.id then
@@ -345,8 +384,23 @@ type Arrow = { id: number, origin: Vector3, dir: Vector3, t0: number, last: Vect
 local arrows: { Arrow } = {}
 local arrowId = 0
 
-local function resolveGrunt(rec: Rec)
-	local k = EnemyAi.KINDS.Grunt
+-- The boss's slam: everyone near it on the ground, all round, outside the safe places.
+local function resolveSlam(rec: Rec)
+	local k = EnemyAi.KINDS[rec.kind]
+	local p = rec.root.Position
+	local t = now()
+	for _, b in fighters.bodies() do
+		local bp = b.pos
+		local flat = Vector3.new(bp.X - p.X, 0, bp.Z - p.Z).Magnitude
+		if flat <= k.slamRadius and math.abs(bp.Y - p.Y) < 9 and not fighters.isInvulnerable(b.player, t) and not EnemyAi.inRect(bp.X, bp.Z, 0) then
+			fighters.damagePlayer(b.player, k.slamDamage, p, k.slamKnock, 0.3)
+		end
+	end
+	Net.SkillFx:FireAllClients(0, "BossSlam", t, p - Vector3.new(0, k.hipHeight + 1, 0), 0, 0)
+end
+
+local function resolveMelee(rec: Rec)
+	local k = EnemyAi.KINDS[rec.kind]
 	local p = rec.root.Position
 	local look = rec.root.CFrame.LookVector
 	local t = now()
@@ -354,7 +408,7 @@ local function resolveGrunt(rec: Rec)
 		local bp = b.pos
 		if
 			CombatLogic.inArc(p.X, p.Z, look.X, look.Z, bp.X, bp.Z, k.reach, k.halfAngle)
-			and math.abs(bp.Y - p.Y) < 6
+			and math.abs(bp.Y - p.Y) < 6 * (k.scale or 1)
 			and not fighters.isInvulnerable(b.player, t)
 			and not EnemyAi.inRect(bp.X, bp.Z, 0)
 			and workspace:Raycast(p, bp - p, clearParams) == nil
@@ -402,7 +456,7 @@ local function stepArrows(t: number)
 				not fighters.isInvulnerable(b.player, t)
 				and ArrowMath.hits(a.last.X, a.last.Y, a.last.Z, stop.X, stop.Y, stop.Z, bp.X, bp.Y, bp.Z)
 			then
-				local k = EnemyAi.KINDS.Archer
+				local k = EnemyAi.KINDS[a.shooter.kind]
 				-- end the arrow first: clients hear its landing before the hit, so the hit doesn't add a blade clang
 				endArrow(i, bp)
 				fighters.damagePlayer(b.player, k.damage, a.last, k.knockback, k.knockTime)
@@ -427,8 +481,11 @@ local function heartbeat()
 		if rec.alive then
 			if not rec.resolved and EnemyAi.resolves(rec.ai, t) then
 				rec.resolved = true
-				if rec.kind == "Grunt" then
-					resolveGrunt(rec)
+				local k = EnemyAi.KINDS[rec.kind]
+				if rec.ai.special == "slam" then
+					resolveSlam(rec)
+				elseif k.brain == "melee" then
+					resolveMelee(rec)
 				else
 					fireArrow(rec)
 				end
@@ -449,7 +506,15 @@ end
 function Enemies.init(fighterService: any)
 	fighters = fighterService
 	-- pools are made once, up front (look notes 7: nothing is created during play)
+	local camps = table.clone(WorldLayout.CAMPS)
+	table.insert(camps, WorldLayout.FORT)
+	for _, c in camps do
+		for _, kind in c.enemies do
+			POOL_SIZE[kind] = (POOL_SIZE[kind] or 0) + 2 -- one standing, one coming back
+		end
+	end
 	for kind, n in POOL_SIZE do
+		pools[kind] = pools[kind] or {}
 		for _ = 1, n do
 			local m = RigBuilder.enemy(kind, CFrame.new(0, -200, 0))
 			m.Parent = storage
@@ -465,6 +530,15 @@ function Enemies.init(fighterService: any)
 	for _, pit in ArenaLayout.features().pits do
 		for _, kind in PER_PIT do
 			spawnAt(kind, pit)
+		end
+	end
+	-- Thornwood: the camps and the fort
+	local homes = table.clone(WorldLayout.CAMPS)
+	table.insert(homes, WorldLayout.FORT)
+	for _, c in homes do
+		local home = { name = c.id, x = c.x, z = c.z, world = true, spread = 7, bossAt = (c :: any).boss }
+		for _, kind in c.enemies do
+			spawnAt(kind, home)
 		end
 	end
 	fighters.refreshFilter()

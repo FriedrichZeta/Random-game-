@@ -181,6 +181,7 @@ TownLayout.NPCS = {
 		lines = {
 			"Emberford stands because the old Training Yard holds.",
 			"Bandits have dug into its pits, just through the north gate.",
+			"Beyond the yard's far gate lies Thornwood. Bandit camps line its road, and the Warden holds the ruins at the end.",
 			"Grow strong there. Every bandit you beat makes you stronger.",
 			"Spend your coins with Mira, or see Garrick at the forge for a new weapon.",
 		},
@@ -204,6 +205,7 @@ TownLayout.NPCS = {
 			"Grunts glow red before they slam. Step out of the red circle.",
 			"Archers show a red line before they shoot. Move sideways when the tip flashes.",
 			"The paved square just inside the gate is safe. They won't follow you there.",
+			"In Thornwood, Brutes only stagger on your third hit. And if the Warden's ring glows, run out of it.",
 		},
 	},
 }

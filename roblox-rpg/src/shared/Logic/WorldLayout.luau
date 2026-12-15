@@ -27,12 +27,16 @@ WorldLayout.ROAD = {
 }
 WorldLayout.ROAD_WIDTH = 12
 -- bandit camps (enemy spawns, quests) and the fort (the boss); r is the flattened, tree-free radius
+-- `enemies` are EnemyAi kinds spawned there (the boss stands at the fort's dais, the rest round the middle)
 WorldLayout.CAMPS = {
-	{ id = "Hollow", name = "Bandit Hollow", x = -100, z = -296, r = 26 },
-	{ id = "Wolfden", name = "Wolf Den", x = 118, z = -392, r = 26 },
-	{ id = "Ridge", name = "Raider Ridge", x = -118, z = -478, r = 26 },
+	{ id = "Hollow", name = "Bandit Hollow", x = -100, z = -296, r = 26, enemies = { "Bandit", "Bandit", "Bandit", "Hunter" } },
+	{ id = "Wolfden", name = "Wolf Den", x = 118, z = -392, r = 26, enemies = { "Bandit", "Bandit", "Brute", "Hunter" } },
+	{ id = "Ridge", name = "Raider Ridge", x = -118, z = -478, r = 26, enemies = { "Brute", "Brute", "Hunter", "Hunter" } },
 }
-WorldLayout.FORT = { id = "Fort", name = "Thornwatch Ruins", x = 0, z = -612, r = 46 }
+WorldLayout.FORT = {
+	id = "Fort", name = "Thornwatch Ruins", x = 0, z = -612, r = 46, enemies = { "Warden", "Bandit", "Bandit", "Hunter" },
+	boss = { x = 0, z = -634 }, -- in front of the dais
+}
 WorldLayout.LAKE = { x = 150, z = -232, r = 50 }
 WorldLayout.MAX_PARTS = 1450
 
