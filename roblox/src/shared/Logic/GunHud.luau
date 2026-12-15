@@ -50,6 +50,14 @@ function GunHud.place(W: number, H: number, safe: Safe, J: Rect, RUN: Rect)
 	return { FIRE = FIRE, RELOAD = RELOAD, SWAP = SWAP, PANEL = PANEL }
 end
 
+-- A live rectangle read from another gui's AbsolutePosition is in screen pixels; this gui
+-- positions things relative to its own top-left corner (origin = its AbsolutePosition).
+-- Convert explicitly instead of assuming both share an origin (Sprint's gui is inset to
+-- the safe area, ours is not).
+function GunHud.toLocal(r: Rect, originX: number, originY: number): Rect
+	return { x = r.x - originX, y = r.y - originY, w = r.w, h = r.h }
+end
+
 -- The panel on PC (no buttons): bottom right with 24 px margins.
 function GunHud.pcPanel(W: number, H: number): Rect
 	return rect(W - 24 - GunHud.PANEL_W, H - 24 - GunHud.PANEL_H, GunHud.PANEL_W, GunHud.PANEL_H)

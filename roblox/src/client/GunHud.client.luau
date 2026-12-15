@@ -261,7 +261,7 @@ local function layoutPanel()
 	end
 	local rect
 	if isTouch then
-		rect = GunCommon.layout(size.X, size.Y).PANEL
+		rect = GunCommon.layout(size.X, size.Y, root.AbsolutePosition).PANEL
 	else
 		rect = GunHud.pcPanel(size.X, size.Y)
 	end

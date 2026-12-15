@@ -138,6 +138,17 @@ return function(t)
 	end)
 
 	describe("GunHud misc", function()
+		it("converts a live rectangle into the HUD's own space", function()
+			local live = { x = 693, y = 268, w = 48, h = 48 }
+			expectRect(expect, GunHud.toLocal(live, 0, 0), 693, 268, 48, 48)
+			-- a gui whose origin is inset (47, 21): the same screen rect lies that much nearer its corner
+			expectRect(expect, GunHud.toLocal(live, 47, 21), 646, 247, 48, 48)
+			-- the layout function itself is unchanged
+			local c = CASES[2]
+			local p = GunHud.place(c.W, c.H, c.safe, c.J, GunHud.toLocal(c.RUN, 0, 0))
+			expectRect(expect, p.FIRE, 605, 285, 76, 76)
+		end)
+
 		it("puts the PC panel 24 px from the corner", function()
 			expectRect(expect, GunHud.pcPanel(1920, 1080), 1748, 994, 148, 62)
 		end)

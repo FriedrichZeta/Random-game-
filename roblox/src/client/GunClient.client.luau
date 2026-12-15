@@ -694,7 +694,7 @@ if isTouch then
 		if size.X < 100 then
 			return
 		end
-		local p = GunCommon.layout(size.X, size.Y)
+		local p = GunCommon.layout(size.X, size.Y, root.AbsolutePosition)
 		local key = string.format("%d,%d,%d,%d,%d", size.X, size.Y, p.FIRE.x, p.FIRE.y, p.FIRE.w)
 		if key == lastLayoutKey then
 			return

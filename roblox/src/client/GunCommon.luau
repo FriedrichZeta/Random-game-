@@ -75,13 +75,13 @@ local function rectOf(obj: GuiObject): GunHud.Rect
 end
 
 -- The live jump button rectangle, or the estimate Sprint.client.luau falls back to.
-function GunCommon.jumpRect(W: number, H: number): GunHud.Rect
+function GunCommon.jumpRect(W: number, H: number, origin: Vector2): GunHud.Rect
 	local pg = player:FindFirstChild("PlayerGui")
 	local touchGui = pg and pg:FindFirstChild("TouchGui")
 	local frame = touchGui and touchGui:FindFirstChild("TouchControlFrame")
 	local jb = frame and frame:FindFirstChild("JumpButton")
 	if jb and jb:IsA("GuiObject") and jb.AbsoluteSize.X > 0 then
-		return rectOf(jb)
+		return GunHud.toLocal(rectOf(jb), origin.X, origin.Y)
 	end
 	if math.min(W, H) <= 500 then
 		return { x = W - 95, y = H - 90, w = 70, h = 70 }
@@ -91,22 +91,24 @@ end
 
 -- The RUN button rectangle: the live one made by Sprint.client.luau, else the same
 -- formula Sprint uses from the jump button.
-function GunCommon.runRect(J: GunHud.Rect): GunHud.Rect
+function GunCommon.runRect(J: GunHud.Rect, origin: Vector2): GunHud.Rect
 	local pg = player:FindFirstChild("PlayerGui")
 	local sprint = pg and pg:FindFirstChild("SprintGui")
 	local root = sprint and sprint:FindFirstChild("Root")
 	local run = root and root:FindFirstChild("Run")
 	if run and run:IsA("GuiObject") and run.AbsoluteSize.X > 0 then
-		return rectOf(run)
+		return GunHud.toLocal(rectOf(run), origin.X, origin.Y)
 	end
 	local x, y, s = SprintLogic.runButtonRect(J.x, J.y, math.max(J.w, J.h))
 	return { x = x, y = y, w = s, h = s }
 end
 
 -- The phone layout for a screen of W x H pixels: FIRE, RELOAD, SWAP, PANEL.
-function GunCommon.layout(W: number, H: number)
-	local J = GunCommon.jumpRect(W, H)
-	local RUN = GunCommon.runRect(J)
+-- origin is the AbsolutePosition of the gui root being laid out: the live jump and RUN
+-- rectangles (screen pixels, from guis with their own insets) are converted into its space.
+function GunCommon.layout(W: number, H: number, origin: Vector2)
+	local J = GunCommon.jumpRect(W, H, origin)
+	local RUN = GunCommon.runRect(J, origin)
 	return GunHud.place(W, H, GunCommon.safe(), J, RUN)
 end
 

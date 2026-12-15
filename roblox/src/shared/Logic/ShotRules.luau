@@ -47,4 +47,35 @@ function ShotRules.betterHit(a: string?, b: string?): string?
 	return if ShotRules.RANK[b] > ShotRules.RANK[a] then b else a
 end
 
+---------------------------------------------------------------------------- per-player cooldown
+
+ShotRules.EQUIP_DELAY = 0.3 -- no shot this soon after a gun is equipped (the notes give none)
+ShotRules.CROSS_GUN_MAX = 0.3 -- after any shot, no other gun fires for min(interval, this) x tolerance
+ShotRules.TOLERANCE = 0.85
+
+-- Time before which this player may not fire any gun. It survives swaps, so swapping
+-- guns and firing in the same frame cannot add up the guns' rates.
+function ShotRules.afterShot(nextAllowed: number, now: number, interval: number): number
+	return math.max(nextAllowed, now + math.min(interval, ShotRules.CROSS_GUN_MAX) * ShotRules.TOLERANCE)
+end
+
+function ShotRules.afterEquip(nextAllowed: number, now: number): number
+	return math.max(nextAllowed, now + ShotRules.EQUIP_DELAY)
+end
+
+function ShotRules.shotAllowed(now: number, nextAllowed: number): boolean
+	return now >= nextAllowed
+end
+
+---------------------------------------------------------------------------- ray skipping
+
+ShotRules.MAX_SKIPS = 30
+
+-- A cast skips parts that cannot stop a shot (not collidable, dead bodies). After
+-- MAX_SKIPS the shot counts as BLOCKED, never as a miss: failing open would let a
+-- shot, the wall rule or a splash check pass through a wall.
+function ShotRules.skipOutcome(skips: number): string
+	return if skips >= ShotRules.MAX_SKIPS then "blocked" else "continue"
+end
+
 return ShotRules

@@ -223,11 +223,19 @@ end
 local function cast(origin: Vector3, vec: Vector3, filter: { Instance }, skipHumanoids: boolean?): RaycastResult?
 	local list = table.clone(filter)
 	local params = newParams(list)
-	for _ = 1, 10 do
+	local skips = 0
+	local last: RaycastResult? = nil
+	while true do
+		-- too many skipped parts: treat the shot as blocked by the last one, never as a miss
+		if ShotRules.skipOutcome(skips) == "blocked" then
+			return last
+		end
 		local r = workspace:Raycast(origin, vec, params)
 		if not r then
 			return nil
 		end
+		last = r
+		skips += 1
 		local inst = r.Instance
 		local model, hum = humanoidModel(inst)
 		local skip: Instance? = nil
@@ -244,7 +252,6 @@ local function cast(origin: Vector3, vec: Vector3, filter: { Instance }, skipHum
 		table.insert(list, skip)
 		params.FilterDescendantsInstances = list
 	end
-	return nil
 end
 
 ---------------------------------------------------------------------------- hits
@@ -285,6 +292,9 @@ type Rocket = {
 	born: number,
 	filter: { Instance },
 }
+-- per player: the earliest time any gun may fire again (survives swaps)
+local nextAllowed: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any
+
 local rockets: { [number]: Rocket } = {}
 local rocketCount = 0
 local nextRocketId = 0
@@ -483,6 +493,9 @@ FireRemote.OnServerEvent:Connect(function(player: Player, gunId: any, origin: an
 	local gun = ctx.gun
 	local ts = getState(ctx.tool, player)
 	local now = time()
+	if not ShotRules.shotAllowed(now, nextAllowed[player] or -math.huge) then
+		return
+	end
 
 	local state = readAmmo(ctx.tool, ts)
 	state = GunLogic.updateReload(state, gun, now)
@@ -498,6 +511,7 @@ FireRemote.OnServerEvent:Connect(function(player: Player, gunId: any, origin: an
 		end
 		return
 	end
+	nextAllowed[player] = ShotRules.afterShot(nextAllowed[player] or -math.huge, now, gun.interval)
 	writeAmmo(ctx.tool, ts, gun, after)
 	fire(ctx, origin, aim.Unit, seed)
 end)
@@ -524,8 +538,20 @@ ReloadRemote.OnServerEvent:Connect(function(player: Player, gunId: any)
 end)
 
 -- dying drops any reload (LoadoutApi also destroys the guns)
+local function watchCharacter(player: Player, character: Model)
+	character.ChildAdded:Connect(function(child)
+		if child:IsA("Tool") and child:GetAttribute("GunId") then
+			nextAllowed[player] = ShotRules.afterEquip(nextAllowed[player] or -math.huge, time())
+		end
+	end)
+end
+
 local function watchPlayer(player: Player)
+	if player.Character then
+		watchCharacter(player, player.Character)
+	end
 	player.CharacterAdded:Connect(function(character)
+		watchCharacter(player, character)
 		local humanoid = character:WaitForChild("Humanoid", 10) :: Humanoid?
 		if humanoid then
 			humanoid.Died:Connect(function()

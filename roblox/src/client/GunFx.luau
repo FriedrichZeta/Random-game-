@@ -569,6 +569,7 @@ function GunFx.casing(gunId: string, ejectCF: CFrame, rootVelocity: Vector3, upO
 	p.Color = if gunId == "shotgun" then SHELL_RED else BRASS
 	p.CFrame = ejectCF
 	p.Transparency = 0
+	p.CanCollide = true
 	p.Anchored = false
 	local right, up, back = ejectCF.RightVector, ejectCF.UpVector, -ejectCF.LookVector
 	if upOnly then
