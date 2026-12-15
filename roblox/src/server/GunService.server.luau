@@ -378,11 +378,12 @@ Remotes.Fire.OnServerEvent:Connect(function(player: Player, gunId: any, origin: 
 	-- for that, and past it draw the tracer from the head instead of dropping the shot
 	local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local speed = if root then root.AssemblyLinearVelocity.Magnitude else 0
-	local shotFrom, replaced = Combat.shotOrigin(origin, headPos, speed)
+	local shotFrom, replaced, allowance = Combat.shotOrigin(origin, headPos, speed)
 	origin = shotFrom :: Vector3
 	-- the client limits its aim to `range` from the muzzle; from the head that can be
-	-- up to 6 studs more
-	if not Combat.validShot(origin, aimPoint, headPos, gun.range + (if replaced then 6 else 0)) then
+	-- up to 6 studs more. (The damage ray below still starts at headPos and is capped
+	-- at gun.range; the origin only moves the tracer others see.)
+	if not Combat.validShot(origin, aimPoint, headPos, gun.range + (if replaced then 6 else 0), allowance) then
 		return
 	end
 	local toAim = aimPoint - headPos

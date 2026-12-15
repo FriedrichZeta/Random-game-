@@ -38,22 +38,29 @@ function Combat.canFire(lastShot: number, now: number, rate: number): boolean
 	return now - lastShot >= (1 / rate) * (1 - RATE_SLACK)
 end
 
--- The origin the server uses for a shot's tracer. The client's muzzle is accepted
--- within 6 studs of the server's view of the head, plus speed * 0.3 s (at most 8
--- more) because that view lags behind a running or falling shooter. Beyond that the
--- head is used instead: the shot still counts, only its tracer starts at the head.
--- Returns (origin, replaced).
-function Combat.shotOrigin(origin: Vec, headPos: Vec, speed: number): (Vec, boolean)
-	if dist(origin, headPos) <= ORIGIN_MAX + math.min(LAG_MAX, speed * LAG_S) then
-		return origin, false
-	end
-	return headPos, true
+-- How far (studs) the client's muzzle may be from the server's view of the head: 6,
+-- plus speed * 0.3 s (at most 8 more) because that view lags behind a running or
+-- falling shooter.
+function Combat.originAllowance(speed: number): number
+	return ORIGIN_MAX + math.min(LAG_MAX, math.max(0, speed) * LAG_S)
 end
 
--- True when the origin is within 6 studs of the head and the aim point at most
--- `range` studs from the origin.
-function Combat.validShot(origin: Vec, aim: Vec, headPos: Vec, range: number): boolean
-	return dist(origin, headPos) <= ORIGIN_MAX and dist(origin, aim) <= range
+-- The origin the server uses for a shot's tracer. The client's muzzle is kept within
+-- Combat.originAllowance(speed) of the head; beyond that the head is used instead:
+-- the shot still counts, only its tracer starts at the head.
+-- Returns (origin, replaced, allowance); pass allowance on to validShot.
+function Combat.shotOrigin(origin: Vec, headPos: Vec, speed: number): (Vec, boolean, number)
+	local allowance = Combat.originAllowance(speed)
+	if dist(origin, headPos) <= allowance then
+		return origin, false, allowance
+	end
+	return headPos, true, allowance
+end
+
+-- True when the origin is within originMax (default 6) studs of the head and the aim
+-- point at most `range` studs from the origin.
+function Combat.validShot(origin: Vec, aim: Vec, headPos: Vec, range: number, originMax: number?): boolean
+	return dist(origin, headPos) <= (originMax or ORIGIN_MAX) and dist(origin, aim) <= range
 end
 
 -- Friendly fire is off: true (skip damage) when both attacker and victim are players.
