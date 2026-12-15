@@ -94,6 +94,19 @@ potion, **T** to swap weapons. On a phone, the ATTACK, DODGE, POTION, RUN and th
 - [ ] Selling gives half the price back. Selling the weapon in hand puts the sword back. The sword can't be sold.
 - [ ] After dying, you respawn holding the same weapon.
 
+## Saving
+
+Studio needs the place published and **Game Settings > Security > Enable Studio Access to API Services** on
+(Studio saves go to a separate test store). In a live server nothing needs turning on.
+
+- [ ] Without API access in Studio, the game still runs: Output shows one "[Save] ... progress will NOT be saved"
+      warning and you see "progress won't be saved this session".
+- [ ] With API access: earn some EXP and coins, buy a potion, the Honed Blade and a weapon, equip it, then stop
+      and press Play again. Level, coins, potions, gear, weapons and the weapon in hand all come back.
+- [ ] Leave a live server and join another one right away: your progress is there (at worst you wait a few
+      seconds; if a message says your save is still in use, rejoining a moment later works).
+- [ ] Shutting a server down (or stopping Studio) keeps what you earned since the last autosave.
+
 ## Several players
 
 - [ ] With a few players in the server, everyone sees the same enemy actions, arrows and

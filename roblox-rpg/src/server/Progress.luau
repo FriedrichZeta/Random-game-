@@ -1,6 +1,6 @@
 --!strict
--- EXP, levels and coins (design spec 3; look notes 4.6). In memory for this slice: the profile keeps the
--- Gear slots for the next slice and is not saved yet.
+-- EXP, levels and coins (design spec 3; look notes 4.6). SaveService loads each player's profile and hands it
+-- over with Progress.setProfile; until then the player has no profile, so nothing they do is counted or traded.
 local Players = game:GetService("Players")
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
@@ -15,10 +15,7 @@ local Progress = {}
 local profiles: { [Player]: any } = {}
 
 local function publish(player: Player)
-	local prof = profiles[player]
-	if not prof then
-		return
-	end
+	local prof = profiles[player] or Progression.newProfile() -- the defaults while the save loads
 	local level, into, need = Progression.progress(prof.exp)
 	player:SetAttribute("Level", level)
 	player:SetAttribute("Exp", prof.exp)
@@ -37,7 +34,19 @@ local function publish(player: Player)
 	end
 end
 
--- The live profile (the shop changes it, then calls publish).
+-- The loaded profile, from SaveService: shown, healed to the new max health.
+function Progress.setProfile(player: Player, prof: any)
+	profiles[player] = prof
+	publish(player)
+	Progress.applyHealth(player, true)
+end
+
+-- Drops a player's profile (SaveService, once their last save is written).
+function Progress.forget(player: Player)
+	profiles[player] = nil
+end
+
+-- The live profile (the shop changes it, then calls publish). Nil until the save has loaded.
 function Progress.profile(player: Player): any?
 	return profiles[player]
 end
@@ -127,7 +136,6 @@ end
 
 function Progress.init()
 	local function added(player: Player)
-		profiles[player] = Progression.newProfile()
 		local stats = Instance.new("Folder")
 		stats.Name = "leaderstats"
 		local lv = Instance.new("IntValue")
@@ -143,9 +151,6 @@ function Progress.init()
 	for _, p in Players:GetPlayers() do
 		task.spawn(added, p)
 	end
-	Players.PlayerRemoving:Connect(function(p)
-		profiles[p] = nil
-	end)
 end
 
 return Progress

@@ -12,16 +12,18 @@ the arena, models, animation, combat, HUD and FX):
 `docs/superpowers/specs/2026-12-15-rpg-combat-look.md`. Town note:
 `docs/superpowers/specs/2026-12-15-rpg-town-hub.md`. Skills note:
 `docs/superpowers/specs/2026-12-15-rpg-skills.md`. Weapons note:
-`docs/superpowers/specs/2026-12-15-rpg-weapons.md` (all at the repo root).
+`docs/superpowers/specs/2026-12-15-rpg-weapons.md`. Save note:
+`docs/superpowers/specs/2026-12-15-rpg-save-system.md` (all at the repo root).
 
 ## Layout
 
 | Path | What it is |
 | --- | --- |
-| `src/shared/Logic/` | Pure modules with no Roblox APIs, tested by Lune: CombatLogic (combo, stamina, dodge), Progression (EXP curve, damage), ArenaLayout, TorchPool, EnemyAi, RigData, RigMath, AnimClip, AnimData, HudLayout, FxBudget, RateLimit, ArrowMath, TownLayout, Shop, Skills, Weapons. |
+| `src/shared/Logic/` | Pure modules with no Roblox APIs, tested by Lune: CombatLogic (combo, stamina, dodge), Progression (EXP curve, damage), ArenaLayout, TorchPool, EnemyAi, RigData, RigMath, AnimClip, AnimData, HudLayout, FxBudget, RateLimit, ArrowMath, TownLayout, Shop, Skills, Weapons, SaveData. |
 | `src/shared/RigBuilder.luau` | Builds enemy rigs, the FX arrow and the player kit (sword, shield, armour) from RigData. |
 | `src/shared/PartKit.luau` | Turns a layout's part list into Instances (used for the arena and the town). |
 | `src/server/BuildArena.server.luau` | Builds `workspace.Arena`, the town's Terrain and `workspace.Town`, then sets `ArenaReady`. |
+| `src/server/SaveService.luau` | DataStore saves: load with a session lock on join, autosave every 2 minutes, save on leave and on shutdown, defaults with saving off when the store is unavailable. |
 | `src/server/Town.luau` | The townsfolk, their prompts, and the server side of both shops (Mira's goods, Garrick's weapons) and potions. |
 | `src/server/Main.server.luau` | Starts Progress, Fighters and Enemies once the arena is ready. |
 | `src/server/Fighters.luau` | Player combat: validated attack, dodge and skills, mana and cooldowns, hit tests, movement check, damage to players. |
@@ -76,9 +78,13 @@ built XML is missing it.
 - **Weapons** are config in `Weapons.luau`: each entry has a price, its three hits (the same fields as
   `CombatLogic.HITS`), a clip prefix and its part model. The sword is the start weapon; Garrick sells the
   Dagger (45, fast, short) and the War Axe (110, slow, wide, heavy) and buys them back at half price. Owning,
-  equipping (from his panel, the WEAPON button or T) and damage are all decided on the server. Profiles are
-  in memory only, so weapons last for the session until save data exists. A new weapon is one `LIST` entry,
+  equipping (from his panel, the WEAPON button or T) and damage are all decided on the server. A new weapon is one `LIST` entry,
   its id in `ORDER` and three clips in `AnimData`.
+- **Saves** (DataStore `PlayerSave`, `PlayerSave_Studio` in Studio) keep EXP (so the level), coins, potions,
+  Mira's gear, owned weapons, the equipped weapon and the class. Each record has a version with migrations, every
+  loaded value is clamped on the server, and a session lock stops two servers writing the same save. A player
+  whose load failed plays on defaults with saving off, so a real save is never overwritten. To save in Studio,
+  publish the place and turn on Game Settings > Security > Enable Studio Access to API Services.
 - Townsfolk dialog is in English and lives in TownLayout.
 - **Skills** are data in `Skills.luau`: `LIST` defines each skill, `LOADOUTS` gives each class its three
   (only `Sword` today: Whirlwind, Lunge, Ground Slam). Mana is 100 and regenerates 6 per second. The server

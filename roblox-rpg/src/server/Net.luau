@@ -25,6 +25,7 @@ local NAMES = {
 	"WeaponBuy", -- client -> server: (weaponId), near Garrick
 	"WeaponSell", -- client -> server: (weaponId), near Garrick
 	"WeaponEquip", -- client -> server: (weaponId), anywhere when idle
+	"Notice", -- to one player: (message), e.g. that saving is off this session
 }
 
 local folder = Instance.new("Folder")

@@ -98,11 +98,11 @@ toast.Visible = false
 corner(toast, 10)
 local toastUntil = 0
 
-local function showToast(s: string, good: boolean)
+local function showToast(s: string, good: boolean, seconds: number?)
 	toast.Text = s
 	toast.TextColor3 = if good then rgb(170, 230, 150) else rgb(255, 170, 150)
 	toast.Visible = true
-	toastUntil = os.clock() + 2.5
+	toastUntil = os.clock() + (seconds or 2.5)
 end
 
 ---------------------------------------------------------------------------- dialog
@@ -355,6 +355,9 @@ forge.close.Activated:Connect(closeShop)
 
 Remotes:WaitForChild("ShopResult").OnClientEvent:Connect(function(ok: boolean, message: string)
 	showToast(message, ok)
+end)
+Remotes:WaitForChild("Notice").OnClientEvent:Connect(function(message: string)
+	showToast(message, false, 8) -- e.g. saving is off this session
 end)
 
 ---------------------------------------------------------------------------- prompts
