@@ -477,6 +477,13 @@ end
 
 ---------------------------------------------------------------------------- characters
 
+-- body parts the kit is welded to (R15, and R6 for the weapon)
+local BODY_PARTS = {
+	RightHand = true, RightLowerArm = true, RightUpperArm = true, UpperTorso = true, LowerTorso = true,
+	LeftUpperArm = true, LeftLowerArm = true, LeftHand = true, RightUpperLeg = true, LeftUpperLeg = true,
+	["Right Arm"] = true, Torso = true,
+}
+
 local function onCharacter(player: Player, char: Model)
 	local st = newState()
 	states[player] = st
@@ -502,6 +509,33 @@ local function onCharacter(player: Player, char: Model)
 		char:SetAttribute("SkillReady_" .. id, 0)
 	end
 	RigBuilder.kit(char, st.weapon)
+	-- The avatar's body parts can arrive or be swapped after spawn (appearance loading, bundles). The kit is
+	-- welded to them, so rebuild it on the new parts, or the weapon falls out of the hand.
+	local pending = false
+	local function rebuild()
+		if pending then
+			return
+		end
+		pending = true
+		task.delay(0.1, function()
+			pending = false
+			if states[player] == st and char.Parent and not st.dead then
+				RigBuilder.kit(char, st.weapon)
+			end
+		end)
+	end
+	char.ChildAdded:Connect(function(c)
+		if c:IsA("BasePart") and BODY_PARTS[c.Name] then
+			rebuild()
+		end
+	end)
+	if not player:HasAppearanceLoaded() then
+		player.CharacterAppearanceLoaded:Once(function(c)
+			if c == char then
+				rebuild()
+			end
+		end)
+	end
 	refreshFilter()
 	hum.Died:Connect(function()
 		if states[player] == st then

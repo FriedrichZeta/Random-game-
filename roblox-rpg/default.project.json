@@ -132,7 +132,9 @@
     "StarterPlayer": {
       "$className": "StarterPlayer",
       "$properties": {
-        "EnableMouseLockOption": false
+        "EnableMouseLockOption": false,
+        "GameSettingsAvatar": "R15",
+        "LoadCharacterAppearance": true
       },
       "StarterPlayerScripts": {
         "$className": "StarterPlayerScripts",

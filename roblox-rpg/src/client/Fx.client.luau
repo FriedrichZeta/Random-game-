@@ -728,11 +728,8 @@ local function watchRig(model: Model, isPlayer: boolean)
 		trail = tr
 	end
 	if isPlayer then
-		task.spawn(function()
-			local kit = model:WaitForChild("Kit", 10)
-			if not kit then
-				return
-			end
+		-- the server rebuilds the whole Kit when the avatar's body parts change, and the Weapon on every equip
+		local function watchKit(kit: Instance)
 			kit.ChildAdded:Connect(function(c)
 				if c.Name == "Weapon" then
 					attach(c)
@@ -742,7 +739,16 @@ local function watchRig(model: Model, isPlayer: boolean)
 			if weapon then
 				attach(weapon)
 			end
+		end
+		model.ChildAdded:Connect(function(c)
+			if c.Name == "Kit" then
+				watchKit(c)
+			end
 		end)
+		local kit = model:FindFirstChild("Kit")
+		if kit then
+			watchKit(kit)
+		end
 	end
 	model:GetAttributeChangedSignal("ActionTick"):Connect(function()
 		local action = model:GetAttribute("Action")

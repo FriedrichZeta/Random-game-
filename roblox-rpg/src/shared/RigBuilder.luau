@@ -53,10 +53,13 @@ function RigBuilder.makePart(p: any): BasePart
 	return part
 end
 
+-- A rigid Weld holding b where it is now relative to a. A Weld with an explicit C0 keeps that offset however
+-- and whenever the parts reach the workspace (a WeldConstraint records it when it first becomes active).
 local function weld(a: BasePart, b: BasePart)
-	local w = Instance.new("WeldConstraint")
+	local w = Instance.new("Weld")
 	w.Part0 = a
 	w.Part1 = b
+	w.C0 = a.CFrame:Inverse() * b.CFrame
 	w.Parent = b
 end
 
@@ -165,9 +168,14 @@ function RigBuilder.arrow(): Model
 	return model
 end
 
--- The player's kit (3.1 to 3.4), welded to an R15 character. Missing body parts are skipped (R6 avatars).
+-- The player's kit (3.1 to 3.4), welded to an R15 character, replacing any Kit already there. Missing body
+-- parts are skipped (an R6 avatar gets the weapon in its right arm and no belt, shield or armour).
 function RigBuilder.kit(character: Model, weaponId: string?)
 	local kit = RigData.Kit
+	local old = character:FindFirstChild("Kit")
+	if old then
+		old:Destroy()
+	end
 	local folder = Instance.new("Folder")
 	folder.Name = "Kit"
 
@@ -213,13 +221,27 @@ function RigBuilder.kit(character: Model, weaponId: string?)
 	return folder
 end
 
+-- Where a held weapon sits: the R15 RightHand, or the bottom of an R6 "Right Arm" (the arm is 2 studs long,
+-- the hand is its lower end). Returns the part to weld to and the hand's frame.
+function RigBuilder.handFrame(character: Model): (BasePart?, CFrame?)
+	local hand = character:FindFirstChild("RightHand")
+	if hand and hand:IsA("BasePart") then
+		return hand, hand.CFrame
+	end
+	local arm = character:FindFirstChild("Right Arm")
+	if arm and arm:IsA("BasePart") then
+		return arm, arm.CFrame * CFrame.new(0, -0.85, 0)
+	end
+	return nil, nil
+end
+
 -- The held weapon (weapons note), in a Folder "Weapon" inside the Kit, replacing the one there. The blade
 -- (handle -Z) follows the hand's -Y, the way a held Tool points. The held part is named SwordHandle and
 -- carries the TrailBase and TrailTip attachments for every weapon.
 function RigBuilder.weapon(character: Model, id: string, kitFolder: Instance?): Folder?
 	local kit = kitFolder or character:FindFirstChild("Kit")
-	local hand = character:FindFirstChild("RightHand")
-	if not kit or not hand or not hand:IsA("BasePart") then
+	local hand, handCF = RigBuilder.handFrame(character)
+	if not kit or not hand or not handCF then
 		return nil
 	end
 	local old = kit:FindFirstChild("Weapon")
@@ -232,7 +254,7 @@ function RigBuilder.weapon(character: Model, id: string, kitFolder: Instance?): 
 	local folder = Instance.new("Folder")
 	folder.Name = "Weapon"
 	folder:SetAttribute("WeaponId", w.id)
-	local handle = hand.CFrame * CFrame.Angles(math.rad(-90), 0, 0) * CFrame.new(v3(grip)):Inverse()
+	local handle = handCF * CFrame.Angles(math.rad(-90), 0, 0) * CFrame.new(v3(grip)):Inverse()
 	local handlePart
 	for _, p in parts do
 		local made = RigBuilder.makePart(p)
