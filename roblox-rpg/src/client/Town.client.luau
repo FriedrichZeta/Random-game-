@@ -11,6 +11,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local TownLayout = require(Shared.Logic.TownLayout)
 local Shop = require(Shared.Logic.Shop)
 local Weapons = require(Shared.Logic.Weapons)
+local NpcRig = require(Shared.Logic.NpcRig)
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 
@@ -388,7 +389,16 @@ end)
 
 ---------------------------------------------------------------------------- townsfolk posing
 
-type Npc = { id: string, model: Model, root: BasePart, neck: Motor6D, waist: Motor6D, yaw: number, pitch: number, phase: number }
+type Npc = {
+	id: string,
+	model: Model,
+	root: BasePart,
+	motors: { [string]: Motor6D },
+	idle: string,
+	yaw: number,
+	pitch: number,
+	phase: number,
+}
 local npcs: { Npc } = {}
 
 local function track(model: Instance)
@@ -396,20 +406,25 @@ local function track(model: Instance)
 		return
 	end
 	task.spawn(function()
-		local root = model:WaitForChild("Root", 10) :: BasePart?
-		local torso = model:WaitForChild("Torso", 10)
+		local root = model:WaitForChild("HumanoidRootPart", 10) :: BasePart?
 		local head = model:WaitForChild("Head", 10)
-		local neck = head and head:WaitForChild("Neck", 10) :: Motor6D?
-		local waist = torso and torso:WaitForChild("Waist", 10) :: Motor6D?
-		if not root or not neck or not waist then
+		local neck = head and head:WaitForChild("Neck", 10)
+		if not root or not neck then
 			return
+		end
+		local motors: { [string]: Motor6D } = {}
+		for _, name in NpcRig.JOINTS do
+			local m = model:FindFirstChild(name, true)
+			if m and m:IsA("Motor6D") then
+				motors[name] = m
+			end
 		end
 		table.insert(npcs, {
 			id = (model:GetAttribute("NpcId") :: string?) or model.Name,
 			model = model,
 			root = root,
-			neck = neck,
-			waist = waist,
+			motors = motors,
+			idle = (model:GetAttribute("Idle") :: string?) or "stand",
 			yaw = 0,
 			pitch = 0,
 			phase = math.random() * 6.28,
@@ -455,11 +470,15 @@ RunService.RenderStepped:Connect(function(dt)
 		end
 	end
 	local k = 1 - math.exp(-8 * dt)
+	local cam = workspace.CurrentCamera.CFrame.Position
 	for i = #npcs, 1, -1 do
 		local n = npcs[i]
 		if n.model.Parent == nil then
 			table.remove(npcs, i)
 			continue
+		end
+		if (n.root.Position - cam).Magnitude > 140 then
+			continue -- too far to see the idle
 		end
 		local want, wantPitch = 0, 0
 		if me then
@@ -479,8 +498,17 @@ RunService.RenderStepped:Connect(function(dt)
 		if until_ and t < until_ then
 			nod = math.sin((until_ - t) / 0.5 * math.pi) * math.rad(8)
 		end
-		n.neck.Transform = CFrame.Angles(n.pitch - nod, n.yaw, 0)
-		local b = math.sin(t * 1.7 + n.phase)
-		n.waist.Transform = CFrame.new(0, 0.03 * b, 0) * CFrame.Angles(math.rad(1.2) * b, 0, 0)
+		-- the idle, then the head (and a little of the waist) turned to you
+		local pose = NpcRig.idlePose(n.idle, t, n.phase)
+		for name, m in n.motors do
+			local a = pose[name]
+			local cf = if a then CFrame.Angles(math.rad(a[1]), math.rad(a[2]), math.rad(a[3])) else CFrame.identity
+			if name == "Neck" then
+				cf = CFrame.Angles(n.pitch - nod, n.yaw * 0.75, 0) * cf
+			elseif name == "Waist" then
+				cf = CFrame.Angles(0, n.yaw * 0.25, 0) * cf
+			end
+			m.Transform = cf
+		end
 	end
 end)

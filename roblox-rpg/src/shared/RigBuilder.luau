@@ -285,55 +285,90 @@ function RigBuilder.weapon(character: Model, id: string, kitFolder: Instance?): 
 	return folder
 end
 
--- A townsperson (town hub note): an anchored invisible root that blocks players, the Torso on a Waist
--- Motor6D and the Head on a Neck Motor6D (clients pose both), everything else welded. `at` is the feet,
--- facing -Z. `parts` comes from TownLayout.npcParts and `root` from TownLayout.NPC_ROOT.
-function RigBuilder.npc(id: string, parts: { any }, root: any, waistY: number, neckY: number, at: CFrame): Model
+-- A townsperson (world note, "People"): an R15 rig from NpcRig.build with a Humanoid, its HumanoidRootPart
+-- anchored (it blocks players), every body part on its R15 Motor6D (clients pose them: idles, looking at you),
+-- clothing, hair and props welded on, and a name tag. `at` is the feet, facing -Z.
+function RigBuilder.npc(id: string, name: string, title: string, parts: { any }, at: CFrame, build: number?): Model
+	local s = build or 1
 	local model = Instance.new("Model")
 	model.Name = id
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
-	local rootPart = Instance.new("Part")
-	rootPart.Name = "Root"
-	rootPart.Size = v3(root.size)
-	rootPart.Transparency = 1
-	rootPart.Anchored = true
-	rootPart.CanCollide = true
-	rootPart.CanQuery = true
-	rootPart.CanTouch = false
-	rootPart.CastShadow = false
-	rootPart.CFrame = at * CFrame.new(0, root.y, 0)
-	rootPart.Parent = model
-	model.PrimaryPart = rootPart
-	local byName: { [string]: BasePart } = {}
+	local hrp = Instance.new("Part")
+	hrp.Name = "HumanoidRootPart"
+	hrp.Size = Vector3.new(2, 2, 1) * s
+	hrp.Transparency = 1
+	hrp.Anchored = true
+	hrp.CanCollide = true
+	hrp.CanQuery = true
+	hrp.CanTouch = false
+	hrp.CastShadow = false
+	hrp.CFrame = at * CFrame.new(0, 3 * s, 0)
+	hrp.Parent = model
+	model.PrimaryPart = hrp
+	local byName: { [string]: BasePart } = { HumanoidRootPart = hrp }
 	for _, p in parts do
 		local part = RigBuilder.makePart(p)
 		part.CFrame = at * local_(p)
+		part.CastShadow = p.joint ~= nil -- the body casts shadows, the small bits don't
 		part.Parent = model
 		byName[p.name] = part
 	end
-	local torso, head = byName.Torso, byName.Head
-	local function motor(name: string, p0: BasePart, p1: BasePart, y: number)
-		local joint = at * CFrame.new(0, y, 0)
-		local m = Instance.new("Motor6D")
-		m.Name = name
-		m.Part0 = p0
-		m.Part1 = p1
-		m.C0 = p0.CFrame:Inverse() * joint
-		m.C1 = p1.CFrame:Inverse() * joint
-		m.Parent = p1
-	end
-	motor("Waist", rootPart, torso, waistY)
-	motor("Neck", torso, head, neckY)
 	for _, p in parts do
 		local part = byName[p.name]
-		if p.joint == "root" then
-			weld(rootPart, part)
-		elseif p.joint == "torso" then
-			weld(torso, part)
-		elseif p.joint == "head" then
-			weld(head, part)
+		if p.joint then
+			local p0 = byName[p.joint.parent]
+			local pivot = at * CFrame.new(v3(p.joint.pivot))
+			local m = Instance.new("Motor6D")
+			m.Name = p.joint.name
+			m.Part0 = p0
+			m.Part1 = part
+			m.C0 = p0.CFrame:Inverse() * pivot
+			m.C1 = part.CFrame:Inverse() * pivot
+			m.Parent = part
+		elseif p.on then
+			weld(byName[p.on], part)
 		end
 	end
+	local hum = Instance.new("Humanoid")
+	hum.RigType = Enum.HumanoidRigType.R15
+	hum.HipHeight = 2 * s
+	hum.DisplayName = name
+	hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+	hum.BreakJointsOnDeath = false
+	hum.RequiresNeck = false
+	hum.Parent = model
+
+	-- the name tag
+	local tag = Instance.new("BillboardGui")
+	tag.Name = "NameTag"
+	tag.Size = UDim2.fromOffset(220, 52)
+	tag.StudsOffsetWorldSpace = Vector3.new(0, 1.9 * s, 0)
+	tag.MaxDistance = 70
+	tag.LightInfluence = 0
+	local nameLabel = Instance.new("TextLabel")
+	nameLabel.Name = "Name"
+	nameLabel.BackgroundTransparency = 1
+	nameLabel.Size = UDim2.new(1, 0, 0, 28)
+	nameLabel.Font = Enum.Font.GothamBold
+	nameLabel.TextSize = 22
+	nameLabel.TextColor3 = Color3.fromRGB(240, 204, 110)
+	nameLabel.TextStrokeTransparency = 0.35
+	nameLabel.Text = name
+	nameLabel.Parent = tag
+	local titleLabel = Instance.new("TextLabel")
+	titleLabel.Name = "Title"
+	titleLabel.BackgroundTransparency = 1
+	titleLabel.Position = UDim2.fromOffset(0, 27)
+	titleLabel.Size = UDim2.new(1, 0, 0, 20)
+	titleLabel.Font = Enum.Font.Gotham
+	titleLabel.TextSize = 16
+	titleLabel.TextColor3 = Color3.fromRGB(236, 226, 204)
+	titleLabel.TextStrokeTransparency = 0.5
+	titleLabel.Text = title
+	titleLabel.Parent = tag
+	tag.Adornee = byName.Head
+	tag.Parent = byName.Head
 	return model
 end
 

@@ -1,6 +1,7 @@
 --!strict
 -- Emberford, the town hub (docs/superpowers/specs/2026-12-15-rpg-town-hub.md).
 local TownLayout = require("../src/shared/Logic/TownLayout")
+local NpcRig = require("../src/shared/Logic/NpcRig")
 
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
@@ -35,11 +36,11 @@ return function(t)
 			expect(#layout.parts <= 400).toBe(true)
 			local npcParts = 0
 			for _, n in TownLayout.NPCS do
-				local c = #TownLayout.npcParts(n) + 1 -- plus the root
-				expect(c <= 40).toBe(true)
+				local c = #NpcRig.build(n.look) + 1 -- plus the HumanoidRootPart
+				expect(c <= NpcRig.MAX_PARTS).toBe(true)
 				npcParts += c
 			end
-			expect(#layout.parts + npcParts <= 480).toBe(true)
+			expect(#layout.parts + npcParts <= 640).toBe(true)
 		end)
 
 		it("keeps every part inside the town walls and the gate", function()

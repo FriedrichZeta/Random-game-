@@ -113,8 +113,12 @@ TownLayout.NPCS = {
 		face = { 1, 0 },
 		prompt = "Shop",
 		shop = "goods", -- Mira's goods (Shop.luau)
-		look = { shirt = { 120, 70, 96 }, pants = { 74, 60, 52 }, skin = { 224, 176, 140 } },
-		extras = "Mira",
+		look = {
+			skin = { 224, 176, 140 }, shirt = { 120, 70, 96 }, pants = { 74, 60, 52 }, shoes = { 80, 52, 36 },
+			hair = { style = "bun", color = { 96, 54, 34 } }, accent = { 156, 48, 44 },
+			extras = { "apron", "scarf", "basket" },
+		},
+		idle = "wipe",
 		lines = {
 			"Welcome to Mira's Goods! Coins only, no credit.",
 		},
@@ -128,8 +132,12 @@ TownLayout.NPCS = {
 		face = { -1, 0 },
 		prompt = "Shop",
 		shop = "weapons", -- Garrick's Forge (Weapons.luau)
-		look = { shirt = { 96, 74, 60 }, pants = { 58, 50, 44 }, skin = { 190, 132, 98 } },
-		extras = "Garrick",
+		look = {
+			skin = { 190, 132, 98 }, shirt = { 150, 92, 62 }, pants = { 58, 50, 44 }, shoes = { 52, 40, 32 },
+			hair = { style = "short", color = { 60, 36, 24 } }, accent = { 60, 60, 66 }, apron = { 70, 48, 32 },
+			build = 1.12, extras = { "apron", "beard", "bandana", "glove", "hammer" },
+		},
+		idle = "hammer",
 		lines = {
 			"Garrick's Forge. Every blade here I hammered myself.",
 		},
@@ -142,8 +150,12 @@ TownLayout.NPCS = {
 		z = 129.5,
 		face = { -1, 0 },
 		prompt = "Talk",
-		look = { shirt = { 150, 120, 84 }, pants = { 62, 54, 48 }, skin = { 196, 140, 104 } },
-		extras = "Bram",
+		look = {
+			skin = { 196, 140, 104 }, shirt = { 176, 140, 96 }, pants = { 62, 54, 48 }, shoes = { 60, 44, 32 },
+			hair = { style = "short", color = { 92, 60, 40 } }, apron = { 232, 226, 210 },
+			build = 1.06, extras = { "apron", "moustache", "mug" },
+		},
+		idle = "polish",
 		lines = {
 			"Welcome to the Ember Tankard, traveller.",
 			"Chain your swings. Three hits, and the last one lands hardest.",
@@ -160,8 +172,12 @@ TownLayout.NPCS = {
 		z = 148,
 		face = { 0, -1 },
 		prompt = "Talk",
-		look = { shirt = { 54, 62, 104 }, pants = { 44, 50, 86 }, skin = { 230, 190, 160 } },
-		extras = "Oswin",
+		look = {
+			skin = { 230, 190, 160 }, shirt = { 54, 62, 104 }, pants = { 44, 50, 86 }, shoes = { 48, 40, 36 },
+			hair = { style = "long", color = { 230, 226, 216 } }, accent = { 196, 156, 60 },
+			extras = { "robe", "longbeard", "staff" },
+		},
+		idle = "lean",
 		lines = {
 			"Emberford stands because the old Training Yard holds.",
 			"Bandits have dug into its pits, just through the north gate.",
@@ -177,8 +193,12 @@ TownLayout.NPCS = {
 		z = 84,
 		face = { -1, 0 },
 		prompt = "Talk",
-		look = { shirt = { 80, 84, 92 }, pants = { 58, 56, 60 }, skin = { 206, 150, 112 } },
-		extras = "Hale",
+		look = {
+			skin = { 206, 150, 112 }, shirt = { 80, 84, 92 }, pants = { 58, 56, 60 }, shoes = { 46, 40, 36 },
+			hair = { style = "short", color = { 40, 30, 24 } }, accent = { 156, 48, 44 }, metal = { 120, 124, 132 },
+			build = 1.1, extras = { "helmet", "pauldrons", "tabard", "belt", "spear" },
+		},
+		idle = "guard",
 		lines = {
 			"Off to the yard? Mind yourself.",
 			"Grunts glow red before they slam. Step out of the red circle.",
@@ -499,67 +519,6 @@ local function buildTrees()
 		add("Trees", x + r.u(-2, 2), 8.6, z + r.u(-2, 2), 4.2, 4.2, 4.2, jitter(C.LEAF, 8), "Grass", { shape = "Ball", name = "Leaves" })
 	end
 	model(nil)
-end
-
----------------------------------------------------------------------------- townsfolk part tables
-
--- An NPC rig in local studs: the feet are at y 0 and it faces -Z. `joint` says what each part hangs from:
--- "root", "waist" (the Torso, on the Waist motor), "torso", "neck" (the Head, on the Neck motor) or "head".
-TownLayout.NPC_ROOT = { size = { 2.2, 7, 1.2 }, y = 3.5 }
-TownLayout.WAIST_Y = 2.8
-TownLayout.NECK_Y = 5.4
-function TownLayout.npcParts(n: any): { any }
-	local L = n.look
-	local parts = {}
-	local function p(name: string, shape: string, sx: number, sy: number, sz: number, x: number, y: number, z: number, col, mat: string, joint: string)
-		local rot = if shape == "Cyl" then { 0, 0, 90 } else { 0, 0, 0 } -- cylinders stand upright
-		table.insert(parts, { name = name, shape = shape, size = { sx, sy, sz }, offset = { x, y, z }, rot = rot, color = col, material = mat, joint = joint })
-	end
-	local boots = { 52, 40, 32 }
-	p("LeftLeg", "Box", 0.95, 2.8, 1, -0.5, 1.4, 0, L.pants, "Fabric", "root")
-	p("RightLeg", "Box", 0.95, 2.8, 1, 0.5, 1.4, 0, L.pants, "Fabric", "root")
-	p("LeftBoot", "Box", 1.05, 0.7, 1.2, -0.5, 0.35, -0.1, boots, "Leather", "root")
-	p("RightBoot", "Box", 1.05, 0.7, 1.2, 0.5, 0.35, -0.1, boots, "Leather", "root")
-	p("Torso", "Box", 2.2, 2.6, 1.15, 0, 4.1, 0, L.shirt, "Fabric", "waist")
-	p("Belt", "Box", 2.3, 0.35, 1.25, 0, 2.95, 0, { 60, 42, 28 }, "Leather", "torso")
-	p("LeftArm", "Box", 0.85, 2.5, 0.9, -1.55, 4.05, 0, L.shirt, "Fabric", "torso")
-	p("RightArm", "Box", 0.85, 2.5, 0.9, 1.55, 4.05, 0, L.shirt, "Fabric", "torso")
-	p("LeftHand", "Ball", 0.75, 0.75, 0.75, -1.55, 2.65, 0, L.skin, "SmoothPlastic", "torso")
-	p("RightHand", "Ball", 0.75, 0.75, 0.75, 1.55, 2.65, 0, L.skin, "SmoothPlastic", "torso")
-	p("Head", "Box", 1.35, 1.45, 1.3, 0, 6.15, 0, L.skin, "SmoothPlastic", "neck")
-	p("LeftEye", "Box", 0.18, 0.22, 0.05, -0.3, 6.3, -0.66, { 30, 26, 24 }, "SmoothPlastic", "head")
-	p("RightEye", "Box", 0.18, 0.22, 0.05, 0.3, 6.3, -0.66, { 30, 26, 24 }, "SmoothPlastic", "head")
-	if n.extras == "Mira" then
-		p("Apron", "Box", 1.9, 2.4, 0.12, 0, 3.6, -0.64, C.CLOTH_CREAM, "Fabric", "torso")
-		p("Scarf", "Box", 1.45, 0.5, 1.4, 0, 6.95, 0.02, C.CLOTH_RED, "Fabric", "head")
-		p("Hair", "Box", 1.4, 1.1, 0.3, 0, 6.3, 0.62, { 70, 40, 30 }, "Fabric", "head")
-	elseif n.extras == "Bram" then
-		p("Apron", "Box", 1.9, 2.2, 0.12, 0, 3.5, -0.64, { 232, 226, 210 }, "Fabric", "torso")
-		p("HairBand", "Box", 1.4, 0.35, 1.35, 0, 6.75, 0.05, { 92, 60, 40 }, "Fabric", "head")
-		p("Moustache", "Box", 0.9, 0.18, 0.1, 0, 5.85, -0.67, { 92, 60, 40 }, "Fabric", "head")
-		p("Mug", "Cyl", 0.6, 0.5, 0.5, 1.55, 2.2, -0.45, { 150, 120, 84 }, "Wood", "torso")
-	elseif n.extras == "Oswin" then
-		p("Robe", "Box", 2.3, 2.6, 1.3, 0, 1.5, 0, L.pants, "Fabric", "root")
-		p("Beard", "Box", 1.0, 1.1, 0.3, 0, 5.6, -0.6, { 230, 226, 216 }, "Fabric", "head")
-		p("Hair", "Box", 1.45, 0.45, 1.4, 0, 6.95, 0, { 230, 226, 216 }, "Fabric", "head")
-		p("Staff", "Cyl", 6.5, 0.25, 0.25, 1.95, 3.25, -0.4, C.WOOD, "Wood", "root")
-		p("StaffTop", "Ball", 0.55, 0.55, 0.55, 1.95, 6.6, -0.4, { 255, 190, 90 }, "Neon", "root")
-	elseif n.extras == "Garrick" then
-		p("Apron", "Box", 1.95, 2.6, 0.14, 0, 3.4, -0.64, { 70, 48, 32 }, "Leather", "torso")
-		p("Beard", "Box", 1.1, 0.7, 0.3, 0, 5.75, -0.6, { 60, 36, 24 }, "Fabric", "head")
-		p("Bandana", "Box", 1.45, 0.35, 1.4, 0, 6.85, 0.02, { 60, 60, 66 }, "Fabric", "head")
-		p("Glove", "Box", 0.85, 0.6, 0.9, -1.55, 2.95, 0, { 52, 40, 32 }, "Leather", "torso")
-		p("Hammer", "Cyl", 1.8, 0.2, 0.2, 1.55, 2.0, -0.4, C.WOOD, "Wood", "torso")
-		p("HammerHead", "Box", 0.5, 0.45, 0.8, 1.55, 1.15, -0.4, C.IRON, "Metal", "torso")
-	elseif n.extras == "Hale" then
-		p("Helmet", "Box", 1.5, 0.7, 1.45, 0, 7.0, 0, C.IRON, "Metal", "head")
-		p("Tabard", "Box", 1.6, 2.4, 0.1, 0, 3.9, -0.62, C.CLOTH_RED, "Fabric", "torso")
-		p("LeftPauldron", "Box", 1.0, 0.4, 1.1, -1.5, 5.35, 0, C.IRON, "Metal", "torso")
-		p("RightPauldron", "Box", 1.0, 0.4, 1.1, 1.5, 5.35, 0, C.IRON, "Metal", "torso")
-		p("SpearShaft", "Cyl", 8, 0.22, 0.22, -1.95, 4, -0.3, C.WOOD, "Wood", "root")
-		p("SpearHead", "Box", 0.3, 0.9, 0.1, -1.95, 8.45, -0.3, { 180, 184, 190 }, "Metal", "root")
-	end
-	return parts
 end
 
 ---------------------------------------------------------------------------- generate
