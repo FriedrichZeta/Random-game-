@@ -1,8 +1,8 @@
 -- Mystery weapon chest at the base plaza. Hold E / tap the prompt to open it: the lid
 -- swings up, a roulette of weapon names spins above it, slowing down, and lands on a
 -- weapon decided here on the server. One player at a time, then a short cooldown.
--- Weapons are names only for now; ChestResult (RemoteEvent) tells the winner's client,
--- for the weapons task to hook into.
+-- The winning gun is given on the server (LoadoutApi.grant); ChestResult (RemoteEvent)
+-- only tells the winner's client which one it was.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -10,6 +10,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ChestLogic = require(Shared.Logic.ChestLogic)
 local MapKit = require(Shared.MapKit)
+local LoadoutApi = require(script.Parent.LoadoutApi)
 
 while not workspace:GetAttribute("MapReady") do
 	workspace:GetAttributeChangedSignal("MapReady"):Wait()
@@ -158,6 +159,11 @@ local function roll(player: Player)
 	board.Size = UDim2.fromOffset(460, 110)
 	label.TextColor3 = Color3.fromRGB(255, 196, 72)
 	if player.Parent then
+		-- the server hands over the gun where the roll is decided; the client only hears of it
+		local ok, err = pcall(LoadoutApi.grant, player, winner)
+		if not ok then
+			warn("[ZombieRuins] gun grant failed: " .. tostring(err))
+		end
 		chestResult:FireClient(player, winner)
 	end
 	task.wait(ChestLogic.SHOW_TIME)

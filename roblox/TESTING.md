@@ -59,3 +59,27 @@ The chest stands in the plaza's south-east corner, just outside the diagonal san
 - [ ] While someone else's roll is running you can't start another.
 - [ ] Two rolls in a row never give the same weapon.
 - [ ] You can't use the chest (lid shut or open) to climb onto anything.
+
+## Guns: data, models and loadout
+
+No firing yet (that is the next task): this checks the guns exist, look right and are handed
+out correctly.
+
+- [ ] **Spawn:** you start with a **Pistol** already in your hand, and it shows in the hotbar
+      (phone: the tool slot at the bottom). Nothing else is carried.
+- [ ] **Chest gives a gun:** open the chest. When the gold name settles, the gun appears in
+      the hotbar (not in your hand) with the name the chest showed.
+- [ ] **No duplicates:** win the same gun twice. You still have one tool of that name.
+- [ ] **Three at most:** with 3 guns carried, a 4th win replaces the one in your hand (the
+      Pistol too) and puts the new one in your hand. Never more than 3 in the hotbar.
+- [ ] **Death:** die, respawn: only a fresh Pistol, in hand. The old guns are gone.
+- [ ] **Two players:** each player's chest win goes to that player only.
+- [ ] **Models:** equip each gun and look at it from behind and from the side. The barrel
+      points forward, the grip sits in the hand, nothing floats or sticks out sideways.
+      Pistol: small and black. Revolver: silver with a wooden grip. SMG: black with an amber
+      magazine and foregrip. Shotgun: wood and a long black barrel, red shells on the
+      stock. Assault Rifle: tan and black, curved magazine, optic. Sniper Rifle: olive,
+      very long, big scope. Plasma Gun: pearl white with a glowing cyan-green barrel and
+      cell. Rocket Launcher: fat olive tube, wooden heat shield, yellow bands.
+- [ ] No gun is longer than you are tall, and none clips through your face or camera.
+- [ ] Only the Plasma Gun glows.
