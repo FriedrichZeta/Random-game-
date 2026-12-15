@@ -65,6 +65,7 @@ function RigBuilder.enemy(kind: string, at: CFrame): Model
 	local data = (RigData :: any)[kind]
 	local model = Instance.new("Model")
 	model.Name = kind
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	local parts: { [string]: BasePart } = {}
 	local rest: { [string]: CFrame } = {}
 
