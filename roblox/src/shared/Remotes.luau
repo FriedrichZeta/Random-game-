@@ -12,11 +12,18 @@
 --       "pistol") shot: from the muzzle to where it ended; normal and hit when it hit
 --       something
 --   Hit (server -> shooter): (isHead: boolean) the shot hit someone (crosshair flash)
+--   SpawnCar (client -> server): () a car at the car point within 20 studs; one per
+--       player, a new one replaces the old
+--   EnterCar (client -> server): () sit in the nearest car's free seat (driver first)
+--   TakeParcel (client -> server): () take a delivery job at the depot
+--   Job (server -> client): (state: "none" | "pickup" | "dropoff", target: Vector3?,
+--       endsAt: number?) the delivery target; endsAt is the deadline in server time
+--       (workspace:GetServerTimeNow()) while carrying a parcel
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
-local NAMES = { "Toast", "Fire", "Reload", "Tracer", "Hit" }
+local NAMES = { "Toast", "Fire", "Reload", "Tracer", "Hit", "SpawnCar", "EnterCar", "TakeParcel", "Job" }
 
 local Remotes = {} :: { [string]: RemoteEvent }
 

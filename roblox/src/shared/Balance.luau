@@ -26,6 +26,7 @@ local crime = {
 	walkersBusy = 12, -- townsfolk when 4 or more players are in (phones)
 	refill = 4, -- seconds between refill walkers
 	refillMin = 40, -- a refill walker spawns at least this far from every player
+	carKill = 9, -- m/s: a car hitting a walker faster than this kills them
 	heatKill = 60,
 	heatCop = 60,
 	copKillMin = 180,
@@ -44,8 +45,14 @@ local Balance = {
 	-- coins a brand-new player starts with (web game metro.start)
 	startCoins = 500,
 
-	-- deliveries: pay = round(base + perM * metres)
-	job = { base = 25, perM = 0.5 },
+	-- deliveries: pay = round(base + perM * metres). A drop is at least minM away,
+	-- the job lasts limitS seconds, arriving means within reachStuds of the drop, and
+	-- a friend in the passenger seat gets passengerShare of the pay on top (co-op).
+	job = { base = 25, perM = 0.5, minM = 120, limitS = 240, reachStuds = 15, passengerShare = 0.5 },
+
+	-- cars (plan Task 6): top speed in studs/s, a car point's reach for the Car
+	-- button, and how long an empty car whose owner left or died stays
+	car = { topSpeed = 90, pointReach = 20, abandonS = 60 },
 
 	-- busted fine = stars * perStar + flat
 	police = { perStar = 60, flat = 40 },
@@ -72,6 +79,7 @@ local Balance = {
 		stopR = crime.stopR * STUDS_PER_M,
 		shootR = crime.shootR * STUDS_PER_M,
 		refillMin = crime.refillMin * STUDS_PER_M,
+		carKill = crime.carKill * STUDS_PER_M, -- studs/s
 	},
 }
 

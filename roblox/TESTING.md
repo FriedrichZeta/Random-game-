@@ -66,3 +66,19 @@ Sounds were uploaded to Roblox on 2026-12-14 and were still "Reviewing" (Roblox 
 7. After a while new people walk in from out of sight, never popping up right in front of you; the street stays full (24 people; 12 when 4 or more players are in).
 8. With a friend: both run to one pile at the same time. Only one of you gets the coins (only one Coins number goes up).
 9. (Optional) `/console`, **Server** tab: no `[Townsfolk]`, `[NpcRig]` or `[Piles]` warnings. A `[NpcRig] R15 rig failed` warning means people are drawn as simple block figures instead.
+
+## Task 6: Car and deliveries
+
+1. Walk to a car point: a parking bay painted on the road by the kerb, with a blue **P / CAR** sign on the sidewalk (there are 8 around the outer roads). Near it, a round **CAR** button appears on the right, above the jump button. Tap it: a car in your colour appears in the bay (red for the first player, blue for the second ...). Tap **CAR** again next to your car to get in the driver's seat (or tap the **Drive** prompt on the car).
+2. The car looks like a car: body, dark glass cabin, roof, black bumpers, pale headlights, red tail lights, black wheels with silver hub caps. Your head stays under the roof when seated. If your avatar's head pokes through the roof, note it.
+3. Push the thumbstick forward: the car drives forward (not backward), smoothly speeding up to about 90 km/h in 5 s; push it a little to drive slowly. Pull back while moving: it brakes, then reverses. Let go: it rolls to a stop. Steer left and right: the front wheels turn, sharp when slow, gentle at speed. If the car ever drove backward with the stick forward, or steered the wrong way, note it (and check `/console` for a `[Cars] ... flipped` warning).
+4. Drive fast into a kerb, across a sidewalk and around tight corners: the car bounces on its springs but does not flip. If it ever ends up on its side or roof, it is set back on its wheels within about 3 s.
+5. With a friend: they walk up to the car and tap **Ride**: they sit in the passenger seat and ride along while you drive. They can get out with jump or **EXIT** and land beside the car, not on the roof.
+6. Tap **EXIT** (or jump): you get out beside the driver's door. Tap **CAR** at a car point again: your old car disappears and a new one appears (one car each). If a friend is still sitting in your old car, it is left for them instead.
+7. Drive into a walker faster than a jog (about 32 km/h or more): they fall dead and drop a coin pile, exactly as if you had shot them. Slowly bumping them only pushes them. Driving into your friend does nothing to them.
+8. At night, the car's headlights glow and light the road while someone drives; they go dark when the car is empty.
+9. An orange arrow at the top of the screen points to the depot with the distance under it, and an orange light column stands over the depot. At the depot (orange disc by the big roller door) a gold-ringed **TAKE** button appears: tap it. A message says where to go and what it pays (at least about 85 coins). The arrow turns cyan and points to the drop, a cyan beam rises over the drop point (seen over the roofs), and the time left (4:00 counting down) shows next to the distance.
+10. Drive (or walk) to the cyan marker: within about 4 m of it the coins go up by the pay with a "Delivered" message, and the arrow points back to the depot. With a friend in the passenger seat, they get half that pay on top as a "Ride-along bonus" (your pay is not reduced).
+11. Take a job and wait 4 minutes: "Too late" shows and the arrow goes back to the depot.
+12. Die in the car (or while it is parked): you respawn, your friend (if any) can keep riding or driving it, and once the car is empty it goes after 60 s. Leave the game while a friend sits in your car: they stay seated and can keep using it; it goes 60 s after it is empty.
+13. (PC) **F** is the car button, **T** takes a parcel, **E** drives and **Q** rides.
