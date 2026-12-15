@@ -32,3 +32,14 @@ Screenshots (add below):
 
 Notes:
 
+
+## Sprint
+
+- [ ] **Phone:** a round **RUN** button sits up and to the left of the jump button and
+      never covers it (check in portrait and landscape if you can, and on a notched
+      phone). Tap it: it turns orange. Walk: you run noticeably faster and the view
+      widens a little, smoothly. Stop: RUN turns itself off and you walk again.
+- [ ] Tapping RUN while standing still keeps it on until you move and then stop.
+- [ ] After dying and respawning, walking speed is normal and RUN still works.
+- [ ] **PC:** holding LeftShift runs; letting go walks. The view eases in and out, no jerk.
+- [ ] The camera never jumps or drifts while sprinting.
