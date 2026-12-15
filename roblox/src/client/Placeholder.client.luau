@@ -1,0 +1,1 @@
+-- Client scripts (flicker, dust, mood) arrive in Task 3. Placeholder so the folder exists.

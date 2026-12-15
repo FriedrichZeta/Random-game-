@@ -1,0 +1,116 @@
+# Minimal Roblox standard library for selene.
+# `selene generate-roblox-std` could not fetch the Roblox API dump from this
+# environment (TLS through the network proxy), so this hand-written file stands
+# in for it. It declares the Roblox globals as permissive (`any: true`) on top of
+# selene's built-in Luau std. Regenerate the full one with
+# `selene generate-roblox-std` on a machine with plain internet access.
+---
+base: luau
+name: roblox
+globals:
+  game:
+    any: true
+  workspace:
+    any: true
+  script:
+    any: true
+  plugin:
+    any: true
+  shared:
+    any: true
+  settings:
+    any: true
+  UserSettings:
+    any: true
+  Instance:
+    any: true
+  Vector3:
+    any: true
+  Vector2:
+    any: true
+  Vector3int16:
+    any: true
+  Vector2int16:
+    any: true
+  CFrame:
+    any: true
+  Color3:
+    any: true
+  BrickColor:
+    any: true
+  UDim:
+    any: true
+  UDim2:
+    any: true
+  Enum:
+    any: true
+  Ray:
+    any: true
+  RaycastParams:
+    any: true
+  OverlapParams:
+    any: true
+  TweenInfo:
+    any: true
+  NumberRange:
+    any: true
+  NumberSequence:
+    any: true
+  NumberSequenceKeypoint:
+    any: true
+  ColorSequence:
+    any: true
+  ColorSequenceKeypoint:
+    any: true
+  Rect:
+    any: true
+  Region3:
+    any: true
+  Region3int16:
+    any: true
+  PhysicalProperties:
+    any: true
+  Random:
+    any: true
+  DateTime:
+    any: true
+  Font:
+    any: true
+  Axes:
+    any: true
+  Faces:
+    any: true
+  PathWaypoint:
+    any: true
+  SharedTable:
+    any: true
+  Content:
+    any: true
+  CatalogSearchParams:
+    any: true
+  FloatCurveKey:
+    any: true
+  RotationCurveKey:
+    any: true
+  task:
+    any: true
+  tick:
+    any: true
+  time:
+    any: true
+  elapsedTime:
+    any: true
+  wait:
+    any: true
+  delay:
+    any: true
+  spawn:
+    any: true
+  warn:
+    any: true
+  version:
+    any: true
+  stats:
+    any: true
+  DockWidgetPluginGuiInfo:
+    any: true
