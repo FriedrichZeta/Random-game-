@@ -89,7 +89,7 @@ local function trade(player: Player, id: any, buying: boolean)
 		Progress.publish(player)
 		Progress.applyHealth(player, false) -- the armour changes max health
 		local item = Shop.ITEMS[id]
-		Net.ShopResult:FireClient(player, true, (if buying then "Bought " else "Sold ") .. item.name .. ".")
+		Net.ShopResult:FireClient(player, true, (if buying then "Bought " else "Sold ") .. item.name .. ".", if buying then "shop_buy" else "coin_pickup")
 	else
 		Net.ShopResult:FireClient(player, false, MESSAGES[why or "unknown"] or "That didn't work.")
 	end
@@ -120,7 +120,12 @@ local function tradeWeapon(player: Player, id: any, buying: boolean)
 		Progress.publish(player)
 		Fighters.applyWeapon(player)
 		local w = Weapons.LIST[id]
-		Net.ShopResult:FireClient(player, true, if buying then "Bought the " .. w.name .. "." else "Sold the " .. w.name .. " for " .. w.sell .. " coins.")
+		Net.ShopResult:FireClient(
+			player,
+			true,
+			if buying then "Bought the " .. w.name .. "." else "Sold the " .. w.name .. " for " .. w.sell .. " coins.",
+			if buying then "shop_buy" else "coin_pickup"
+		)
 	else
 		local msg = if why == "unknown" then "Garrick doesn't sell that." else MESSAGES[why or "unknown"]
 		Net.ShopResult:FireClient(player, false, msg or "That didn't work.")
@@ -141,7 +146,7 @@ local function drink(player: Player)
 	if ok then
 		h.Health = math.min(h.MaxHealth, h.Health + heal)
 		Progress.publish(player)
-		Net.ShopResult:FireClient(player, true, "+" .. tostring(math.round(heal)) .. " health")
+		Net.ShopResult:FireClient(player, true, "+" .. tostring(math.round(heal)) .. " health", "potion_drink")
 	elseif why == "full" then
 		Net.ShopResult:FireClient(player, false, "You're already at full health.")
 	elseif why == "none" then

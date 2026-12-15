@@ -403,8 +403,9 @@ local function stepArrows(t: number)
 				and ArrowMath.hits(a.last.X, a.last.Y, a.last.Z, stop.X, stop.Y, stop.Z, bp.X, bp.Y, bp.Z)
 			then
 				local k = EnemyAi.KINDS.Archer
-				fighters.damagePlayer(b.player, k.damage, a.last, k.knockback, k.knockTime)
+				-- end the arrow first: clients hear its landing before the hit, so the hit doesn't add a blade clang
 				endArrow(i, bp)
+				fighters.damagePlayer(b.player, k.damage, a.last, k.knockback, k.knockTime)
 				ended = true
 				break
 			end

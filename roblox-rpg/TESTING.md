@@ -107,6 +107,18 @@ Studio needs the place published and **Game Settings > Security > Enable Studio 
       seconds; if a message says your save is still in use, rejoining a moment later works).
 - [ ] Shutting a server down (or stopping Studio) keeps what you earned since the last autosave.
 
+## Sound
+
+Only once `tools/upload_sfx.sh` has written the ids and the place is published again. Before that the game is
+silent and Studio's Output says how many sounds have no id yet.
+
+- [ ] Each weapon's swing sounds as the blade moves (the axe heavier, the dagger lighter), and hits clang.
+- [ ] Enemies grunt when hit and cry out when they die; archers' shots and landings are heard, quieter far away.
+- [ ] Dodge, each skill, a level up, coins reaching you, buying, selling and drinking a potion all make a sound.
+- [ ] Town buttons click. Walking out of the gate fades the town bed into the arena bed; standing in the gate
+      doesn't flip back and forth.
+- [ ] A long fight doesn't make sounds cut out or pile up into noise.
+
 ## Several players
 
 - [ ] With a few players in the server, everyone sees the same enemy actions, arrows and

@@ -10,7 +10,9 @@ local FxBudget = require(Shared.Logic.FxBudget)
 local ArrowMath = require(Shared.Logic.ArrowMath)
 local Skills = require(Shared.Logic.Skills)
 local Weapons = require(Shared.Logic.Weapons)
+local SoundConfig = require(Shared.Logic.SoundConfig)
 local RigBuilder = require(Shared.RigBuilder)
+local Audio = require(script.Parent:WaitForChild("Audio"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 
 local player = Players.LocalPlayer
@@ -260,10 +262,16 @@ end)
 
 ---------------------------------------------------------------------------- hits
 
+-- where and when the last arrow landed: an arrow that hits a player already made its sound
+local lastArrowAt, lastArrowPos = -math.huge, Vector3.zero
+
 Remotes.HitFx.OnClientEvent:Connect(function(pos: Vector3, amount: number, hit: number, attacker: number, victim: number, isEnemy: boolean)
 	local onPlayer = victim ~= 0
 	emit(nextSpark(), pos, if onPlayer then 4 elseif hit == 3 then 10 else 6, 0.30)
 	if onPlayer then
+		if os.clock() - lastArrowAt > 0.25 or (lastArrowPos - pos).Magnitude > 6 then
+			Audio.play("sword_hit", pos) -- a Grunt's blade
+		end
 		if victim == player.UserId then
 			showNumber(pos, amount, false, true)
 			local char = player.Character
@@ -277,6 +285,10 @@ Remotes.HitFx.OnClientEvent:Connect(function(pos: Vector3, amount: number, hit: 
 		return
 	end
 	showNumber(pos, amount, hit == 3, false)
+	-- the attacker's weapon decides the clang (the axe has its own)
+	local who = Players:GetPlayerByUserId(attacker)
+	local char = who and who.Character
+	Audio.play(SoundConfig.hit(char and char:GetAttribute("WeaponId")), pos)
 	if attacker == player.UserId then
 		if hit == 3 then
 			addShake(0.30, 0.20)
@@ -289,6 +301,9 @@ Remotes.HitFx.OnClientEvent:Connect(function(pos: Vector3, amount: number, hit: 
 		if m then
 			lastDamaged[m] = os.clock()
 			flash(m)
+			if ((m:GetAttribute("Health") :: number?) or 0) > 0 then
+				Audio.play("enemy_hurt", pos) -- the killing blow gets the death cry instead
+			end
 		end
 	end
 end)
@@ -336,6 +351,7 @@ Remotes.ArrowFired.OnClientEvent:Connect(function(id: number, origin: Vector3, d
 	byId[id] = slot
 	slot.model:PivotTo(CFrame.lookAt(origin, origin + dir))
 	slot.trail.Enabled = true
+	Audio.play("arrow_shoot", origin)
 end)
 
 local function stopArrow(slot: any, point: Vector3)
@@ -348,6 +364,8 @@ Remotes.ArrowEnded.OnClientEvent:Connect(function(id: number, point: Vector3)
 	local slot = byId[id]
 	if slot and slot.live and slot.endAt < 0 then
 		stopArrow(slot, point)
+		Audio.play("arrow_hit", point)
+		lastArrowAt, lastArrowPos = os.clock(), point
 	end
 end)
 
@@ -509,6 +527,10 @@ Remotes.SkillFx.OnClientEvent:Connect(function(userId: number, id: string, t0: n
 	slot.burst = false
 	slot.dash = s
 	slot.part.Color = rgb(s.fx.color[1], s.fx.color[2], s.fx.color[3])
+	local sound = SoundConfig.skill(id)
+	if sound then
+		Audio.playIn(slot.start - os.clock(), sound, pos)
+	end
 end)
 
 local function stepSkillFx()
@@ -594,6 +616,7 @@ local nextLevel = ring(levelFx)
 
 Remotes.LevelUp.OnClientEvent:Connect(function(_userId: number, _level: number, pos: Vector3)
 	local fx = nextLevel()
+	Audio.play("level_up", pos)
 	local floor = pos - Vector3.new(0, 3, 0)
 	emit(fx, floor, 24, 0.9)
 	fx.ring.Size = Vector3.new(0.2, 3, 3)
@@ -628,6 +651,9 @@ local nextCoin = ring(coins)
 
 Remotes.CoinDrop.OnClientEvent:Connect(function(pos: Vector3, count: number, userIds: { number })
 	local target: BasePart? = nil
+	if table.find(userIds, player.UserId) then
+		Audio.playIn(0.9, "coin_pickup") -- as they reach you
+	end
 	for _, id in userIds do
 		local p = Players:GetPlayerByUserId(id)
 		local root = p and p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -726,6 +752,7 @@ local function watchRig(model: Model, isPlayer: boolean)
 		end
 		local feet = root.Position - Vector3.new(0, 2.8, 0)
 		if action == "Dodge" then
+			Audio.play("dodge", root.Position)
 			emit(nextDust(), feet, 6, 0.5)
 			task.delay(0.45, function()
 				if root.Parent then
@@ -733,24 +760,33 @@ local function watchRig(model: Model, isPlayer: boolean)
 				end
 			end)
 		elseif action == "Dead" and not isPlayer then
+			Audio.play("enemy_death", root.Position)
 			task.delay(1.0, function()
 				emit(nextDust(), root.Position - Vector3.new(0, 2.5, 0), 6, 0.5)
 			end)
-		elseif trail and Weapons.fromAction(action) then
-			local tr = trail :: Trail
-			-- on for the hit's active window, a little longer so the ribbon trails off
+		elseif Weapons.fromAction(action) then
+			local tr = trail
+			-- the swing sounds and the trail comes on for the hit's active window, a little longer so the ribbon
+			-- trails off
 			local id, hit = Weapons.fromAction(action)
 			local h = Weapons.hits(id)[hit :: number]
 			local on, off = h.activeStart, h.activeEnd + 0.08
 			local tick = model:GetAttribute("ActionTick") :: number
 			task.delay(math.max(0, on - (now() - tick)), function()
 				if model:GetAttribute("ActionTick") == tick then
-					tr.Enabled = true
+					if tr then
+						tr.Enabled = true
+					end
+					if root.Parent then
+						Audio.play(SoundConfig.swing(id), root.Position)
+					end
 				end
 			end)
-			task.delay(math.max(0, off - (now() - tick)), function()
-				tr.Enabled = false
-			end)
+			if tr then
+				task.delay(math.max(0, off - (now() - tick)), function()
+					tr.Enabled = false
+				end)
+			end
 		end
 	end)
 end

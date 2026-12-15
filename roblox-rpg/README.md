@@ -19,7 +19,7 @@ the arena, models, animation, combat, HUD and FX):
 
 | Path | What it is |
 | --- | --- |
-| `src/shared/Logic/` | Pure modules with no Roblox APIs, tested by Lune: CombatLogic (combo, stamina, dodge), Progression (EXP curve, damage), ArenaLayout, TorchPool, EnemyAi, RigData, RigMath, AnimClip, AnimData, HudLayout, FxBudget, RateLimit, ArrowMath, TownLayout, Shop, Skills, Weapons, SaveData. |
+| `src/shared/Logic/` | Pure modules with no Roblox APIs, tested by Lune: CombatLogic (combo, stamina, dodge), Progression (EXP curve, damage), ArenaLayout, TorchPool, EnemyAi, RigData, RigMath, AnimClip, AnimData, HudLayout, FxBudget, RateLimit, ArrowMath, TownLayout, Shop, Skills, Weapons, SaveData, SoundConfig (every sound and its asset id). |
 | `src/shared/RigBuilder.luau` | Builds enemy rigs, the FX arrow and the player kit (sword, shield, armour) from RigData. |
 | `src/shared/PartKit.luau` | Turns a layout's part list into Instances (used for the arena and the town). |
 | `src/server/BuildArena.server.luau` | Builds `workspace.Arena`, the town's Terrain and `workspace.Town`, then sets `ArenaReady`. |
@@ -30,10 +30,11 @@ the arena, models, animation, combat, HUD and FX):
 | `src/server/Enemies.luau` | Pooled Grunts and Archers, their AI at 10 Hz, server-simulated arrows, the training dummy. |
 | `src/server/Progress.luau` | EXP, levels and coins (kept in memory only), leaderstats. |
 | `src/server/Net.luau` | The RemoteEvents under `ReplicatedStorage.Remotes`. |
-| `src/client/` | Actions (input and prediction), Animator (procedural animation), Hud, Fx (pooled effects), TorchLights, Town (dialog, shop window, townsfolk looking at you). |
+| `src/client/` | Actions (input and prediction), Animator (procedural animation), Hud, Fx (pooled effects), Audio (pooled sounds and the ambience beds), TorchLights, Town (dialog, shop window, townsfolk looking at you). |
+| `assets/sfx/` | The sound files (MP3). Not part of the place: `tools/upload_sfx.sh` uploads them. |
 | `src/character/` | Empty `Animate` and `Health` scripts that replace Roblox's defaults. |
 | `tests/` | Lune specs (`*.spec.luau`), run by `tests/run.luau`. |
-| `tools/` | `install.sh` (Lune, Selene, Rojo into `.tools/`), `check.sh`, `publish.sh`. |
+| `tools/` | `install.sh` (Lune, Selene, Rojo into `.tools/`), `check.sh`, `publish.sh`, `upload_sfx.sh` (uploads `assets/sfx` and writes the ids into SoundConfig). |
 
 ## Workflow
 
@@ -58,7 +59,11 @@ built XML is missing it.
   `HitTick`, `FlinchTick`) and on the player (`Level`, `Exp`, `ExpInto`, `ExpNeed`,
   `Coins`). Every client poses every rig itself from those attributes.
 - **Animation is procedural:** Motor6D transforms from the clips in AnimData, with no
-  uploaded animations, meshes, images or sounds.
+  uploaded animations, meshes or images.
+- **Sounds** are in `assets/sfx` and play on the client from pooled Sounds (sound note,
+  `docs/superpowers/specs/2026-12-15-rpg-sound.md`). Each has an asset id in SoundConfig; one that is still 0 is
+  skipped, so the game is silent until `tools/upload_sfx.sh` has run (it needs `ROBLOX_CREATOR_USER_ID` or
+  `ROBLOX_CREATOR_GROUP_ID` for the experience's owner).
 - **Nothing is created during play.** Enemies come from a pool in `ServerStorage`, and
   every effect (sparks, damage numbers, health bars, arrows, telegraphs, coins, level-up)
   comes from a pool made when the client starts.

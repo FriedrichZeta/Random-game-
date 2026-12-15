@@ -11,6 +11,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local TownLayout = require(Shared.Logic.TownLayout)
 local Shop = require(Shared.Logic.Shop)
 local Weapons = require(Shared.Logic.Weapons)
+local Audio = require(script.Parent:WaitForChild("Audio"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 
 local player = Players.LocalPlayer
@@ -75,6 +76,9 @@ local function button(parent: Instance, name: string, s: string, w: number, colo
 	b.TextColor3 = INK
 	corner(b, 10)
 	stroke(b, rgb(250, 220, 200), 2)
+	b.Activated:Connect(function()
+		Audio.play("ui_click")
+	end)
 	b.Parent = parent
 	return b
 end
@@ -353,8 +357,11 @@ end
 goods.close.Activated:Connect(closeShop)
 forge.close.Activated:Connect(closeShop)
 
-Remotes:WaitForChild("ShopResult").OnClientEvent:Connect(function(ok: boolean, message: string)
+Remotes:WaitForChild("ShopResult").OnClientEvent:Connect(function(ok: boolean, message: string, sound: string?)
 	showToast(message, ok)
+	if ok and type(sound) == "string" then
+		Audio.play(sound) -- the server names it: a purchase, a sale or a potion
+	end
 end)
 Remotes:WaitForChild("Notice").OnClientEvent:Connect(function(message: string)
 	showToast(message, false, 8) -- e.g. saving is off this session

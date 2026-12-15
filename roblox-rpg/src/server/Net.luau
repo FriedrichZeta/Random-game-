@@ -21,7 +21,7 @@ local NAMES = {
 	"ShopBuy", -- client -> server: (itemId)
 	"ShopSell", -- client -> server: (itemId)
 	"Drink", -- client -> server: drink a potion
-	"ShopResult", -- to one player: (ok, message)
+	"ShopResult", -- to one player: (ok, message, sound?) where sound names a SoundConfig sound to play
 	"WeaponBuy", -- client -> server: (weaponId), near Garrick
 	"WeaponSell", -- client -> server: (weaponId), near Garrick
 	"WeaponEquip", -- client -> server: (weaponId), anywhere when idle

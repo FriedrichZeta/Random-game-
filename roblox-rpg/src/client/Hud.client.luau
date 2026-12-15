@@ -18,6 +18,7 @@ local Progression = require(Shared.Logic.Progression)
 local Skills = require(Shared.Logic.Skills)
 local Weapons = require(Shared.Logic.Weapons)
 local Actions = require(script.Parent:WaitForChild("Actions"))
+local Audio = require(script.Parent:WaitForChild("Audio"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 
 local player = Players.LocalPlayer
@@ -201,7 +202,9 @@ showPotions()
 local weaponBtn = button("Weapon", "", 15, rgb(84, 70, 56));
 (weaponBtn:FindFirstChildOfClass("UICorner") :: UICorner).CornerRadius = UDim.new(0, 12)
 local function swapWeapon()
-	Actions.equip(Actions.nextWeapon())
+	if Actions.equip(Actions.nextWeapon()) then
+		Audio.play("ui_click")
+	end
 end
 press(weaponBtn, swapWeapon)
 local function showWeapon()
