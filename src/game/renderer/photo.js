@@ -19,7 +19,9 @@ function photoLoad(){PHOTO.st='loading';const L=new THREE.TextureLoader(),got=[]
 /* once a frame from pbrStep(): start loading, and turn the photos on or off (PBR.gen tells the PBR step to convert the meshes again) */
 function photoTick(){const want=photoWant();if(want&&PHOTO.st==='idle')photoLoad();
  const on=want&&PHOTO.st==='ready'&&!PHOTO.off;if(on!==PHOTO.on){PHOTO.on=on;PBR.gen++}}
-window.__duskPhoto={state:()=>({st:PHOTO.st,on:PHOTO.on,n:PHOTO.n,sets:Object.keys(PHOTO.tex).length}),enable(b){PHOTO.off=!b;return!b},breakShader(){PHOTO.brk=true}};
+/* the photo textures uploaded to the GPU right now */
+const photoGpu=()=>{let n=0;for(const s in PHOTO.tex)for(const k of['a','n','r'])if(renderer.properties.get(PHOTO.tex[s][k]).__webglTexture)n++;return n};
+window.__duskPhoto={state:()=>({st:PHOTO.st,on:PHOTO.on,n:PHOTO.n,sets:Object.keys(PHOTO.tex).length,gpu:photoGpu()}),enable(b){PHOTO.off=!b;return!b},breakShader(){PHOTO.brk=true}};
 /* ---------- the photo materials ----------
    For a tagged source material (userData.photo, set in cityInit) the PBR step asks photoConv() first. The photo copy is a second
    PBR copy of the same source, so pbrSync() keeps its colour, emissive and maps in step; its shader samples the photo by world position
@@ -82,4 +84,8 @@ function photoConv(src){const P=src.userData.photo;if(!PHOTO.on||mapId!=='city'|
 function photoDone(){if(!PHOTO.on){PHOTO.n=0;return}let n=0,bad=false;const gl=renderer.getContext();
  for(const d of PBR.live){if(!d.userData.ph)continue;n++;if(d.userData.phOk)continue;const pr=renderer.properties.get(d).currentProgram;if(!pr||!pr.program)continue;
   if(gl.getProgramParameter(pr.program,gl.LINK_STATUS))d.userData.phOk=1;else bad=true}
- PHOTO.n=n;if(bad){PHOTO.st='failed';PHOTO.on=false;PHOTO.n=0;PBR.gen++;console.warn('Photo textures off: shader failed')}}
+ PHOTO.n=n;if(bad){PHOTO.st='failed';PBR.gen++;photoFree();console.warn('Photo textures off: shader failed')}}
+/* GPU copies of the photos go; the images stay in PHOTO.tex, so coming back to High uploads them again without a download */
+function photoFree(){PHOTO.on=false;PHOTO.n=0;for(const s in PHOTO.tex)for(const k of['a','n','r'])PHOTO.tex[s][k].dispose()}
+/* from pbrOff(): the preset dropped below High- */
+function photoOff(){if(PHOTO.on)PBR.gen++;photoFree()}

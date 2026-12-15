@@ -83,7 +83,7 @@ function pbrVisit(o){if(o.isLight){if(o.visible&&o.intensity>0)PBR.lts.push(o);r
  const a=o.material;let b=a;if(Array.isArray(a)){let ch=false;const c=a.map(x=>{const y=pbrConv(x);if(y!==x)ch=true;return y});if(ch)b=c}else b=pbrConv(a);
  if(b!==a){u.pbr0=a;u.pbrD=b;u.pbrG=PBR.gen;o.material=b}}
 /* swap back, for a lower preset */
-function pbrOff(){disposeWorld();scene.traverse(o=>{const u=o.userData;if(u.pbrD){if(o.material===u.pbrD)o.material=u.pbr0;delete u.pbr0;delete u.pbrD}});PBR.on=false;PBR.n=0;PBR.live.length=0;PBR.seen.clear();PBR.lts.length=0}
+function pbrOff(){photoOff();disposeWorld();scene.traverse(o=>{const u=o.userData;if(u.pbrD){if(o.material===u.pbrD)o.material=u.pbr0;delete u.pbr0;delete u.pbrD}});PBR.on=false;PBR.n=0;PBR.live.length=0;PBR.seen.clear();PBR.lts.length=0}
 /* called just before the scene is drawn */
 function pbrTick(){if(TOUCH||PBR.bad)return;try{pbrStep()}catch(e){PBR.bad=true;console.warn('PBR off:',e);try{pbrOff()}catch(e2){}}}
 function pbrStep(){const want=pbrWant();if(!want){if(PBR.on)pbrOff();return}
