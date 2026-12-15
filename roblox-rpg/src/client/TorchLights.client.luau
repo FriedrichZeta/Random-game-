@@ -1,0 +1,141 @@
+-- The torch light pool (look notes section 2): at most 6 PointLights, on Attachments under
+-- Terrain, follow the torches nearest the camera; 2 of them cast shadows. Torch positions
+-- come from the shared layout, so streaming does not matter.
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local ArenaLayout = require(Shared.Logic.ArenaLayout)
+local TorchPool = require(Shared.Logic.TorchPool)
+
+local torches = ArenaLayout.features().torches
+local terrain = workspace:WaitForChild("Terrain")
+local tweenInfo = TweenInfo.new(TorchPool.TWEEN, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+
+local function seq(a, b)
+	return ColorSequence.new(a, b)
+end
+
+local slots = {}
+for i = 1, TorchPool.MAX_LIGHTS do
+	local att = Instance.new("Attachment")
+	att.Name = "TorchLight" .. i
+	att.Position = Vector3.new(0, -50, 0)
+
+	local light = Instance.new("PointLight")
+	light.Color = Color3.fromRGB(255, 172, 92)
+	light.Brightness = TorchPool.BRIGHTNESS
+	light.Range = TorchPool.LIGHT_RANGE
+	light.Shadows = false
+	light.Enabled = false
+	light.Parent = att
+
+	local fire = Instance.new("ParticleEmitter")
+	fire.Rate = 12
+	fire.Lifetime = NumberRange.new(0.5, 0.8)
+	fire.Size = NumberSequence.new(0.9, 0.2)
+	fire.Color = seq(Color3.fromRGB(255, 200, 90), Color3.fromRGB(255, 90, 20))
+	fire.LightEmission = 1
+	fire.Speed = NumberRange.new(2, 4)
+	fire.EmissionDirection = Enum.NormalId.Top
+	fire.SpreadAngle = Vector2.new(12, 12)
+	fire.Transparency = NumberSequence.new(0.2, 1)
+	fire.Enabled = false
+	local fireAtt = Instance.new("Attachment")
+	fireAtt.Name = "TorchFire" .. i
+	fireAtt.Position = att.Position
+	fire.Parent = fireAtt
+
+	att.Parent = terrain
+	fireAtt.Parent = terrain
+	slots[i] = { att = att, fireAtt = fireAtt, light = light, fire = fire, torch = nil, phase = math.random() * 2 * math.pi }
+end
+
+-- The layout's light position is 0.3 above the flame and 1.0 into the yard; the fire sits
+-- on the flame itself.
+local function lightPos(torch)
+	return Vector3.new(torch.x, torch.y, torch.z)
+end
+local function flamePos(torch)
+	local inward
+	if math.abs(torch.x) > math.abs(torch.z) then
+		inward = Vector3.new(-math.sign(torch.x), 0, 0)
+	else
+		inward = Vector3.new(0, 0, -math.sign(torch.z))
+	end
+	return lightPos(torch) - Vector3.new(0, 0.3, 0) - inward
+end
+
+local function reassign()
+	local cam = workspace.CurrentCamera
+	if not cam then
+		return
+	end
+	local p = cam.CFrame.Position
+	local pick = TorchPool.pick(torches, p.X, p.Y, p.Z)
+	local wanted = {}
+	for rank, idx in pick do
+		wanted[idx] = rank
+	end
+	-- keep slots already on a wanted torch, free the rest
+	local free = {}
+	for _, s in slots do
+		if s.torch and wanted[s.torch] then
+			wanted[s.torch] = nil
+		else
+			s.torch = nil
+			table.insert(free, s)
+		end
+	end
+	for idx in wanted do
+		local s = table.remove(free)
+		if not s then
+			break
+		end
+		local first = not s.light.Enabled
+		s.torch = idx
+		local goal = lightPos(torches[idx])
+		local fireGoal = flamePos(torches[idx])
+		if first then
+			s.att.Position = goal
+			s.fireAtt.Position = fireGoal
+		else
+			TweenService:Create(s.att, tweenInfo, { Position = goal }):Play()
+			-- the fire jumps (a travelling flame would look wrong); it is off while it moves
+			s.fire:Clear()
+			s.fireAtt.Position = fireGoal
+		end
+	end
+	local rankOf = {}
+	for rank, idx in pick do
+		rankOf[idx] = rank
+	end
+	for _, s in slots do
+		local on = s.torch ~= nil
+		s.light.Enabled = on
+		s.fire.Enabled = on
+		s.light.Shadows = on and TorchPool.hasShadow(rankOf[s.torch] or 99)
+	end
+end
+
+local acc, flickAcc, clock = 0, 0, 0
+RunService.Heartbeat:Connect(function(dt)
+	clock += dt
+	acc += dt
+	flickAcc += dt
+	if acc >= TorchPool.REASSIGN then
+		acc = 0
+		reassign()
+	end
+	if flickAcc >= 0.05 then
+		flickAcc = 0
+		for _, s in slots do
+			if s.torch then
+				local b, r = TorchPool.flicker(clock, s.phase)
+				s.light.Brightness = b
+				s.light.Range = r
+			end
+		end
+	end
+end)
+reassign()
