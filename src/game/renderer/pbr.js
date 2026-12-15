@@ -5,7 +5,7 @@
    game code talks to: colours, emissive, opacity and texture swaps are copied to the copy every frame, so day and night, hit flashes
    and window lights keep working. When the preset drops to Medium or Low the source materials go back and the copies are freed by the
    usual dispose code (disposeWorld / gcSweep). Phones never get here: everything below returns at once on TOUCH. ---------- */
-const PBR={lts:[],on:false,dst:new WeakMap(),nt:new WeakMap(),ni:new WeakMap(),live:[],seen:new Set(),k:'',ms:0,n:0,tag:''};
+const PBR={gen:0,lts:[],on:false,dst:new WeakMap(),nt:new WeakMap(),ni:new WeakMap(),live:[],seen:new Set(),k:'',ms:0,n:0,tag:''};
 const PBK=new WeakMap();
 /* r roughness · m metalness · n normal-map strength · e reflection (environment) strength · rm roughness-map spread · w roughness when wet */
 const PBRK={
@@ -86,7 +86,7 @@ function pbrOff(){disposeWorld();scene.traverse(o=>{const u=o.userData;if(u.pbrD
 function pbrTick(){if(TOUCH||PBR.bad)return;try{pbrStep()}catch(e){PBR.bad=true;console.warn('PBR off:',e);try{pbrOff()}catch(e2){}}}
 function pbrStep(){const want=pbrWant();if(!want){if(PBR.on)pbrOff();return}
  if(!PBR.on){PBR.on=true;PBR.ons=(PBR.ons||0)+1;disposeWorld();envBuild()}
- const t0=performance.now();pbrTags();PBR.envK=pbrEnvK();PBR.live.length=0;PBR.seen.clear();PBR.lts.length=0;scene.traverse(pbrVisit);
+ const t0=performance.now();pbrTags();photoTick();PBR.envK=pbrEnvK();PBR.live.length=0;PBR.seen.clear();PBR.lts.length=0;scene.traverse(pbrVisit);
  for(const d of PBR.live)pbrSync(d.userData.pbr,d);PBR.n=PBR.live.length;PBR.tick=performance.now()-t0;
  const L=PBRL[inVoid?'void':mapId]||PBRL.desert,I=PBR.lti=PBR.lti||[],h=L.h+(L.hn&&mapId==='metro'&&!inVoid?L.hn*DN.nt:0);I.length=0;
  for(const l of PBR.lts){I.push(l.intensity);l.intensity*=l.isHemisphereLight?h:l.isDirectionalLight?L.s:l.isSpotLight?L.f:l.isPointLight?L.p:1}}
