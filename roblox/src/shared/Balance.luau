@@ -32,8 +32,12 @@ local crime = {
 	copKillMin = 180,
 	footStars = 3,
 	footMax = 6,
+	perCar = 2, -- officers per police car (from footStars)
 	stopR = 25,
 	shootR = 18,
+	burst = { 3, 5 }, -- shots per cop burst
+	shotGap = 0.12, -- s between shots in a burst
+	burstGap = { 0.9, 1.4 }, -- s between bursts
 	dmg = { 0, 0, 0, 8, 6, 6 }, -- indexed by stars (index 1 = 0 stars)
 	acc = { 0, 0, 0, 0.45, 0.4, 0.4 }, -- indexed by stars (index 1 = 0 stars)
 	wasted = { share = 0.2, cap = 5000, min = 100 },
@@ -54,8 +58,11 @@ local Balance = {
 	-- button, and how long an empty car whose owner left or died stays
 	car = { topSpeed = 90, pointReach = 20, abandonS = 60 },
 
-	-- busted fine = stars * perStar + flat
-	police = { perStar = 60, flat = 40 },
+	-- busted fine = stars * perStar + flat. Wanted heat decays `decay` a second once
+	-- no cop has seen a player for `coolS` s; `seenR` (studs) is how far a cop sees.
+	-- Busted: a cop within `bustR` studs of a player on foot for `bustS` s, at 1 to
+	-- 2 stars. At most `maxCars` police cars on the server (phones).
+	police = { perStar = 60, flat = 40, decay = 6, coolS = 10, seenR = 150, bustR = 6, bustS = 2, maxCars = 3 },
 
 	-- street crime (web game units: metres, seconds, coins, health)
 	crime = crime,
