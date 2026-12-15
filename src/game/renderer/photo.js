@@ -20,3 +20,66 @@ function photoLoad(){PHOTO.st='loading';const L=new THREE.TextureLoader(),got=[]
 function photoTick(){const want=photoWant();if(want&&PHOTO.st==='idle')photoLoad();
  const on=want&&PHOTO.st==='ready'&&!PHOTO.off;if(on!==PHOTO.on){PHOTO.on=on;PBR.gen++}}
 window.__duskPhoto={state:()=>({st:PHOTO.st,on:PHOTO.on,n:PHOTO.n,sets:Object.keys(PHOTO.tex).length}),enable(b){PHOTO.off=!b;return!b},breakShader(){PHOTO.brk=true}};
+/* ---------- the photo materials ----------
+   For a tagged source material (userData.photo, set in cityInit) the PBR step asks photoConv() first. The photo copy is a second
+   PBR copy of the same source, so pbrSync() keeps its colour, emissive and maps in step; its shader samples the photo by world position
+   on the plane the surface faces (the city is built from axis-aligned boxes, so one sample per map is enough, and nothing stretches).
+   The photo is tinted so its average colour is the canvas colour it replaces; the mask keeps the canvas where it has painted details. */
+PHOTO.dst=new WeakMap();
+const PH_VS_HEAD='varying vec3 vPhW;\nvarying vec3 vPhN;\n';
+const PH_FS_HEAD=`uniform sampler2D phA;uniform sampler2D phN;uniform sampler2D phR;uniform vec3 phTint;uniform float phTile;uniform float phRb;
+#ifdef PH_MASK
+uniform sampler2D phM;
+#endif
+varying vec3 vPhW;varying vec3 vPhN;
+`;
+/* dominant axis → tangent T, bitangent B and normal N (right-handed), and the photo's uv on that plane */
+const PH_FS_UV=`
+	vec3 phAx=abs(vPhN);vec3 phT,phB,phNn;
+	if(phAx.x>=phAx.y&&phAx.x>=phAx.z){float s=sign(vPhN.x);phNn=vec3(s,0.,0.);phT=vec3(0.,0.,-s);phB=vec3(0.,1.,0.);}
+	else if(phAx.z>=phAx.y){float s=sign(vPhN.z);phNn=vec3(0.,0.,s);phT=vec3(s,0.,0.);phB=vec3(0.,1.,0.);}
+	else{float s=sign(vPhN.y);phNn=vec3(0.,s,0.);phT=vec3(1.,0.,0.);phB=vec3(0.,0.,-s);}
+	vec2 phUv=vec2(dot(vPhW,phT),dot(vPhW,phB))/phTile;
+	#ifdef PH_MASK
+	float phMk=texture2D(phM,vUv).r;
+	#else
+	float phMk=1.;
+	#endif
+	diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(phA,phUv).rgb*phTint*diffuse,phMk);
+`;
+function photoPatch(s,u){
+ Object.assign(s.uniforms,u);
+ s.vertexShader=PH_VS_HEAD+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+	vec4 phP=vec4(transformed,1.);
+	#ifdef USE_INSTANCING
+	phP=instanceMatrix*phP;
+	#endif
+	vPhW=(modelMatrix*phP).xyz;vPhN=mat3(modelMatrix)*objectNormal;`);
+ let f=PH_FS_HEAD+s.fragmentShader;
+ f=f.replace('#include <map_fragment>','#include <map_fragment>'+PH_FS_UV);
+ f=f.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n\troughnessFactor=mix(roughnessFactor,clamp(phRb+(texture2D(phR,phUv).g-.5)*.6,.3,1.),phMk);');
+ f=f.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+	vec3 phTn=texture2D(phN,phUv).xyz*2.-1.;
+	vec3 phNv=normalize((viewMatrix*vec4(normalize(phT*phTn.x+phB*phTn.y+phNn*phTn.z),0.)).xyz);
+	normal=normalize(mix(normal,phNv,phMk));`);
+ if(PHOTO.brk)f=f.replace('void main() {','void main() {\n\tphoto_broken_on_purpose;');
+ s.fragmentShader=f}
+function photoConv(src){const P=src.userData.photo;if(!PHOTO.on||mapId!=='city'||!P)return null;const T=PHOTO.tex[P.set];if(!T)return null;
+ let d=PHOTO.dst.get(src);if(d)return d;
+ d=pbrMake(src);d.userData.ph=1;
+ /* the colour to match: the canvas texture's own average where the photo covers it all, the wall colour under a mask (windows would darken the average) */
+ const cv=!P.mask&&src.map&&src.map.image&&src.map.image.getContext?src.map.image:null,base=cv?photoAvg(cv):new THREE.Color(P.base),tint=new THREE.Vector3(...['r','g','b'].map(k=>clamp(base[k]/Math.max(.02,T.avg[k]),.5,2))),mask=P.mask&&src.map?P.mask:null;
+ const u={phA:{value:T.a},phN:{value:T.n},phR:{value:T.r},phTint:{value:tint},phTile:{value:PHOTO_SETS[P.set].tile},phRb:{value:d.roughness}};if(mask)u.phM={value:mask};
+ if(mask)d.defines=Object.assign(d.defines||{},{PH_MASK:''});
+ /* the photo brings its own relief and roughness; under a mask the painted details (frames, sills, graffiti) stay flat, so the canvas
+    relief and roughness maps would only cost texture reads */
+ d.normalMap=null;d.roughnessMap=null;d.bumpMap=null;
+ const ob=d.onBeforeCompile&&Object.prototype.hasOwnProperty.call(d,'onBeforeCompile')?d.onBeforeCompile:null,ck=d.customProgramCacheKey&&Object.prototype.hasOwnProperty.call(d,'customProgramCacheKey')?d.customProgramCacheKey:null;
+ d.onBeforeCompile=function(s,r){if(ob)ob.call(this,s,r);photoPatch(s,u)};
+ const key='|ph'+(mask?'m':'')+(PHOTO.brk?'x':'');d.customProgramCacheKey=()=>(ck?ck():ob?ob.toString():'')+key;
+ PHOTO.dst.set(src,d);return d}
+/* after the frame: count the photo materials drawn, and if one of their shaders failed to link, turn the photos off for the session */
+function photoDone(){if(!PHOTO.on){PHOTO.n=0;return}let n=0,bad=false;const gl=renderer.getContext();
+ for(const d of PBR.live){if(!d.userData.ph)continue;n++;if(d.userData.phOk)continue;const pr=renderer.properties.get(d).currentProgram;if(!pr||!pr.program)continue;
+  if(gl.getProgramParameter(pr.program,gl.LINK_STATUS))d.userData.phOk=1;else bad=true}
+ PHOTO.n=n;if(bad){PHOTO.st='failed';PHOTO.on=false;PHOTO.n=0;PBR.gen++;console.warn('Photo textures off: shader failed')}}

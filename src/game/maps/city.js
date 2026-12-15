@@ -9,9 +9,14 @@ function nzF(g,w,h,n,a,sz=2){for(let i=0;i<n;i++){g.fillStyle=Math.random()<.5?`
 function blot(g,x,y,r,col){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}
 function streak(g,x,y,w,h,a,col='30,24,20'){const gr=g.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,`rgba(${col},${a})`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(x,y,w,h)}
 function crk(g,x,y,n,len,a,lw=1.2){g.strokeStyle=`rgba(14,12,10,${a})`;g.lineWidth=lw;g.beginPath();g.moveTo(x,y);for(let k=0;k<n;k++){x+=rand(-len,len);y+=rand(-len,len);g.lineTo(x,y)}g.stroke()}
+/* photo set for each facade style, in FSTY order */
+const FSET=['brick','plaster','panel','stone','brickDark','plasterGrey'];
+/* desktop only: the material's photo texture set, the canvas colour the photo replaces, and the mask of painted details to keep */
+function photoTag(m,set,base,mask){if(m&&!TOUCH)m.userData.photo={set,base,mask:mask||null}}
 const FSTY=[{n:'brick',base:'#8b4a3a',mort:'#b3a394',fr:'#e8e2d6',tr:'#c9bba8'},{n:'stucco',base:'#bba684',fr:'#3b3530',tr:'#ddd0b4'},{n:'panel',base:'#8e9296',fr:'#2a2d31',tr:'#b0b4b6'},
  {n:'stone',base:'#a39a8c',fr:'#ece6dc',tr:'#c8bfb0'},{n:'brick',base:'#5e4438',mort:'#8d8378',fr:'#d9d2c2',tr:'#a8957f'},{n:'stucco',base:'#8f9a88',fr:'#efe9dc',tr:'#c2cab8'}];
-function facadeHD(st){const S=512,[ec,e]=blankC(S,S);
+/* mk: the photo mask (desktop only): white where the wall is bare, black over ledges, windows, frames and sills */
+function facadeHD(st){const S=512,[ec,e]=blankC(S,S),mk=TOUCH?null:photoMaskC(S),hole=(x,y,w,h)=>{if(mk){mk.fillStyle='#000';mk.fillRect(x,y,w,h)}};
  const map=cvT(S,S,g=>{
   if(st.n==='brick'){g.fillStyle=st.mort;g.fillRect(0,0,S,S);const bh=11,bw=28;for(let y=0,r=0;y<S;y+=bh,r++)for(let x=(r%2?-bw/2:0);x<S;x+=bw){g.fillStyle=shd(st.base,rand(-22,16));g.fillRect(x+1.5,y+1.5,bw-3,bh-3)}}
   else if(st.n==='stone'){g.fillStyle=shd(st.base,-34);g.fillRect(0,0,S,S);for(let y=0,r=0;y<S;y+=32,r++)for(let x=(r%2?-32:0);x<S;x+=64){g.fillStyle=shd(st.base,rand(-12,12));g.fillRect(x+1.5,y+1.5,61,29)}}
@@ -19,8 +24,8 @@ function facadeHD(st){const S=512,[ec,e]=blankC(S,S);
   else{g.fillStyle=st.base;g.fillRect(0,0,S,S);for(let i=0;i<46;i++)blot(g,rand(0,S),rand(0,S),rand(20,70),Math.random()<.5?'rgba(0,0,0,.07)':'rgba(255,240,220,.06)')}
   nzF(g,S,S,9000,.13);
   for(let f=0;f<2;f++){const y0=f*256;
-   g.fillStyle=st.tr;g.fillRect(0,y0,S,13);g.fillStyle='rgba(255,255,255,.2)';g.fillRect(0,y0,S,2);streak(g,0,y0+13,S,12,.5,'0,0,0');
-   for(let c=0;c<4;c++){const x=c*128+32,wy=y0+64,ww=64,wh=128,r=Math.random();
+   hole(0,y0,S,25);g.fillStyle=st.tr;g.fillRect(0,y0,S,13);g.fillStyle='rgba(255,255,255,.2)';g.fillRect(0,y0,S,2);streak(g,0,y0+13,S,12,.5,'0,0,0');
+   for(let c=0;c<4;c++){const x=c*128+32,wy=y0+64,ww=64,wh=128,r=Math.random();hole(x-11,wy-17,ww+22,wh+42);
     g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x-7,wy-17,ww+14,4);g.fillStyle=st.tr;g.fillRect(x-8,wy-15,ww+16,12);
     g.fillStyle='rgba(0,0,0,.45)';g.fillRect(x-6,wy-6,ww+12,wh+10);g.fillStyle=st.fr;g.fillRect(x-4,wy-4,ww+8,wh+8);
     let mull=true;
@@ -38,7 +43,9 @@ function facadeHD(st){const S=512,[ec,e]=blankC(S,S);
   for(let i=0;i<26;i++)streak(g,rand(0,S),rand(0,S),rand(3,14),rand(60,220),rand(.08,.22));
   for(let i=0;i<14;i++)blot(g,rand(0,S),rand(0,S),rand(15,60),'rgba(20,16,12,.12)');
   for(let i=0;i<4;i++)crk(g,rand(0,S),rand(0,S),10,14,.5)});
- return{map,em:cvE(ec)}}
+ return{map,em:cvE(ec),mask:mk?cvE(mk.canvas):null}}
+/* a white canvas for a photo mask */
+function photoMaskC(S){const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,S,S);return g}
 const SHOPS=[['TOKO JAYA','#b8352a','#ffe9a8'],['APOTEK','#1f7a5a','#e8fff4'],['KOPI SENJA','#3a2418','#ffb35a'],['WARUNG 24','#d8a21c','#2a1a0a'],['BENGKEL','#2a3f6a','#ffffff'],
  ['LAUNDRY','#2b8ac0','#ffffff'],['ROTI MANIS','#8a3a5a','#ffd6e6'],['PONSEL','#1c1c22','#4af0ff'],['BAR NEON','#140c1c','#ff4ac8'],['HOTEL KOTA','#4a1a1a','#ffcf5a']];
 function shopHD(i){const[nm,bg,fg]=SHOPS[i],W=512,H=256,[ec,e]=blankC(W,H),neon=Math.random()<.65;
@@ -100,18 +107,20 @@ function cityInit(){if(CM)return CM;const P=(o)=>TOUCH?new THREE.MeshLambertMate
  const puddleT=alpha((g,S)=>{g.fillStyle='#fff';g.beginPath();for(let i=0;i<=24;i++){const a=i/24*6.283,r=rand(38,58);g.lineTo(64+Math.cos(a)*r,64+Math.sin(a)*r*.7)}g.fill()});
  const skyF=cvT(512,512,(g,S)=>{g.fillStyle='#211d23';g.fillRect(0,0,S,S);for(let y=6;y<S;y+=23)for(let x=5;x<S;x+=19){g.fillStyle=`rgba(0,0,0,${rand(.06,.18)})`;g.fillRect(x,y,10,13)}nzF(g,S,S,3000,.1)});
  const skyW=cvT(512,512,(g,S)=>{g.fillStyle='#000';g.fillRect(0,0,S,S);for(let y=6;y<S;y+=23)for(let x=5;x<S;x+=19)if(Math.random()<.07){g.fillStyle=Math.random()<.85?`rgba(255,${rand(140,200)|0},80,${rand(.45,.9)})`:'rgba(150,200,255,.7)';g.fillRect(x,y,10,13)}});
+ const cwM=TOUCH?null:photoMaskC(512);
  const cwall=cvT(512,512,(g,S)=>{g.fillStyle='#8c8780';g.fillRect(0,0,S,S);for(let x=0;x<S;x+=128){g.fillStyle=shd('#8f8a83',rand(-12,8));g.fillRect(x+3,0,122,S);g.fillStyle='rgba(0,0,0,.45)';g.fillRect(x,0,3,S);g.fillStyle='rgba(255,255,255,.12)';g.fillRect(x+3,0,2,S)}nzF(g,S,S,14000,.16);
   for(let i=0;i<8;i++)crk(g,rand(0,S),rand(0,S*.8),8,14,.5);for(let i=0;i<30;i++)streak(g,rand(0,S),rand(0,S*.4),rand(3,10),rand(60,200),rand(.08,.2));
-  const cols=['#d23a2a','#2f8fd0','#e8c43a','#efeae0','#6ad04a','#d04ab0'];for(let i=0;i<9;i++){g.strokeStyle=pick(cols);g.lineWidth=rand(4,9);g.lineCap='round';g.beginPath();let x=rand(0,S),y=rand(140,360);g.moveTo(x,y);for(let k=0;k<6;k++){x+=rand(-40,40);y+=rand(-30,30);g.lineTo(x,y)}g.stroke()}
-  g.save();g.translate(S/2,S*.42);g.rotate(rand(-.08,.04));g.font='bold 84px Impact,"Arial Black",sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=10;g.strokeStyle='rgba(20,10,8,.7)';const tx=pick(['ZONA MERAH','AWAS ZOMBI','DILARANG MASUK','JANGAN KELUAR']);g.strokeText(tx,0,0);g.fillStyle='#c8281e';g.fillText(tx,0,0);g.restore();
-  for(let i=0;i<6;i++){g.fillStyle='rgba(200,40,30,.6)';g.fillRect(S*.2+rand(-60,200),S*.42+rand(30,40),4,rand(20,70))}
-  const y0=S*.84;g.fillStyle='#1b1a1c';g.fillRect(0,y0,S,S-y0);g.fillStyle='#f0b62c';for(let x=-80;x<S;x+=80){g.beginPath();g.moveTo(x,S);g.lineTo(x+40,S);g.lineTo(x+80,y0);g.lineTo(x+40,y0);g.fill()}nzF(g,S,S-y0,1500,.3);
+  const cols=['#d23a2a','#2f8fd0','#e8c43a','#efeae0','#6ad04a','#d04ab0'];for(let i=0;i<9;i++){g.strokeStyle=pick(cols);g.lineWidth=rand(4,9);g.lineCap='round';g.beginPath();let x=rand(0,S),y=rand(140,360);g.moveTo(x,y);const pts=[[x,y]];for(let k=0;k<6;k++){x+=rand(-40,40);y+=rand(-30,30);g.lineTo(x,y);pts.push([x,y])}g.stroke();
+   if(cwM){cwM.strokeStyle='#000';cwM.lineWidth=g.lineWidth+3;cwM.lineCap='round';cwM.beginPath();pts.forEach(([a,b],k)=>k?cwM.lineTo(a,b):cwM.moveTo(a,b));cwM.stroke()}}
+  g.save();g.translate(S/2,S*.42);g.rotate(rand(-.08,.04));g.font='bold 84px Impact,"Arial Black",sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=10;g.strokeStyle='rgba(20,10,8,.7)';const tx=pick(['ZONA MERAH','AWAS ZOMBI','DILARANG MASUK','JANGAN KELUAR']);g.strokeText(tx,0,0);g.fillStyle='#c8281e';g.fillText(tx,0,0);if(cwM){const tw=g.measureText(tx).width;cwM.save();cwM.setTransform(g.getTransform());cwM.fillStyle='#000';cwM.fillRect(-tw/2-12,-52,tw+24,104);cwM.restore()}g.restore();
+  for(let i=0;i<6;i++){g.fillStyle='rgba(200,40,30,.6)';const dx=S*.2+rand(-60,200),dy=S*.42+rand(30,40),dh=rand(20,70);g.fillRect(dx,dy,4,dh);if(cwM){cwM.fillStyle='#000';cwM.fillRect(dx-2,dy,8,dh+2)}}
+  const y0=S*.84;if(cwM){cwM.fillStyle='#000';cwM.fillRect(0,y0-2,S,S-y0+2)}g.fillStyle='#1b1a1c';g.fillRect(0,y0,S,S-y0);g.fillStyle='#f0b62c';for(let x=-80;x<S;x+=80){g.beginPath();g.moveTo(x,S);g.lineTo(x+40,S);g.lineTo(x+80,y0);g.lineTo(x+40,y0);g.fill()}nzF(g,S,S-y0,1500,.3);
   const gr=g.createLinearGradient(0,S*.6,0,S);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(20,16,14,.5)');g.fillStyle=gr;g.fillRect(0,S*.6,S,S*.4)});
  const tr=(m,o)=>new THREE.MeshLambertMaterial(Object.assign({map:m,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2},o));
  const em=(c,i=1)=>new THREE.MeshLambertMaterial({color:0x111111,emissive:c,emissiveIntensity:i});
  const roofM=P({map:roof});
  CM={P,cwall:aoMat(P({map:cwall,bumpMap:TOUCH?null:cwall,bumpScale:.03})),asphalt:P({map:asphalt,bumpMap:TOUCH?null:asphalt,bumpScale:.06}),walk:P({map:walk,bumpMap:TOUCH?null:walk,bumpScale:.05}),conc:P({map:conc,bumpMap:TOUCH?null:conc,bumpScale:.03}),curb:P({map:conc,color:0xd8d4cc}),
-  fac:FSTY.map(s=>{const t=facadeHD(s),f=TOUCH?new THREE.MeshLambertMaterial({map:t.map,emissive:0xffffff,emissiveMap:t.em}):new THREE.MeshPhongMaterial({map:t.map,emissive:0xffffff,emissiveMap:t.em,bumpMap:t.map,bumpScale:.045,shininess:5,specular:0x0c0c0c});aoMat(f);return[f,f,roofM,roofM,f,f]}),
+  fac:FSTY.map((s,i)=>{const t=facadeHD(s),f=TOUCH?new THREE.MeshLambertMaterial({map:t.map,emissive:0xffffff,emissiveMap:t.em}):new THREE.MeshPhongMaterial({map:t.map,emissive:0xffffff,emissiveMap:t.em,bumpMap:t.map,bumpScale:.045,shininess:5,specular:0x0c0c0c});aoMat(f);photoTag(f,FSET[i],s.base,t.mask);return[f,f,roofM,roofM,f,f]}),
   shops:SHOPS.map((s,i)=>{const t=shopHD(i);const m=new THREE.MeshLambertMaterial({map:t.map,emissive:0xffffff,emissiveMap:t.em,emissiveIntensity:t.neon?1:.6});return t.neon?GLOW.reg(m,2.2,false):m}),
   car:{},carD:carD,ac:P({map:grille}),wood:P({map:wood}),metal:P({color:0x2c2f33,shininess:30,specular:0x333333}),steel:P({color:0x8a8f94,shininess:60,specular:0x777777}),rust:P({color:0x5a3a2a}),dark:new THREE.MeshLambertMaterial({color:0x151515}),
   awn:[P({map:awnR}),P({map:awnG})],par:P({map:conc,color:0x8a857e}),red:P({color:0xa8201c}),green:P({color:0x2a4a34}),blue:P({color:0x2a4a7a}),orange:P({color:0xe0601a}),white:P({color:0xe8e4dc}),bark:P({color:0x3a2e26}),
@@ -126,6 +135,9 @@ function cityInit(){if(CM)return CM;const P=(o)=>TOUCH?new THREE.MeshLambertMate
   ads:[adHD(),adHD()].map(t=>new THREE.MeshLambertMaterial({map:t.map,emissive:0xffffff,emissiveMap:t.em,emissiveIntensity:.8})),
   signs:[['HOTEL','#3a1010','#ffcf5a'],['BAR','#140c1c','#ff4ac8'],['OBAT','#0e3a2a','#7affc0'],['MOTEL','#10203a','#6ac8ff']].map(a=>{const t=signHD(...a);return new THREE.MeshLambertMaterial({map:t.map,emissive:0xffffff,emissiveMap:t.em})})};
  CM.puddle.map=null;
+ /* photo texture sets (renderer/photo.js) and the canvas colour each one replaces; dirt has no canvas, so its colour is the material's */
+ photoTag(CM.asphalt,'asphalt','#34353a');photoTag(CM.walk,'walk','#8f8a83');for(const m of[CM.conc,CM.curb,CM.par])photoTag(m,'conc','#a19c94');
+ photoTag(CM.cwall,'cwall','#8c8780',cwM?cvE(cwM.canvas):null);photoTag(roofM,'roof','#46433f');photoTag(CM.wood,'wood','#6b4a32');photoTag(CM.dirt,'dirt','#ffffff');
  CM.UB=new THREE.BoxGeometry(1,1,1);CM.UC=new THREE.CylinderGeometry(.5,.5,1,12);CM.UC6=new THREE.CylinderGeometry(.5,.5,1,6);CM.UCone=new THREE.ConeGeometry(.5,1,12);CM.UP=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);CM.UPV=new THREE.PlaneGeometry(1,1);CM.ICO=new THREE.IcosahedronGeometry(1,0);
  CM.pole=new THREE.CylinderGeometry(.07,.1,1,8);
  {const g=new THREE.BoxGeometry(2.3,.62,1.74),p=g.attributes.position;for(let i=0;i<p.count;i++)if(p.getY(i)>0){p.setX(i,p.getX(i)*.7-.12);p.setZ(i,p.getZ(i)*.9)}g.computeVertexNormals();CM.cab=g}
