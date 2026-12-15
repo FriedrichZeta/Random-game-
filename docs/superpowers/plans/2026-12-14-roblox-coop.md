@@ -259,7 +259,7 @@ Each item gives exact numbers (Color3 RGB, sizes in studs, materials) so the cod
   - all are at least 64×64.
   
   Run. Expected: FAIL.
-- [ ] Step 2: Implement `Layout` and refit `TouchButtons` to use it. The HUD shows coins (top centre), stars (top right), the job arrow, and big WASTED or BUSTED cards on Toast.
+- [ ] Step 2: Implement `Layout` and refit `TouchButtons` to use it. The HUD shows coins and stars (top right, look notes 7.4), the job arrow (top centre), and big WASTED or BUSTED cards on Toast.
 - [ ] Step 3: Run `check.sh`, then `publish.sh`, and update the docs.
 - [ ] Step 4: `TESTING.md` Task 8: the full playthrough checklist with friends.
 - [ ] Step 5: Commit "Roblox: HUD and docs", then push and open the PR.

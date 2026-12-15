@@ -176,8 +176,11 @@ RunService.Heartbeat:Connect(function(dt)
 		local car = carOfSeat(seat)
 		if car then
 			drive(seat, car, dt)
+			return
 		end
 	end
+	lastSpeed = nil -- not driving: the next car starts without a false "bump"
+	wrongDrive = 0
 end)
 
 ---------------------------------------------------------------------------

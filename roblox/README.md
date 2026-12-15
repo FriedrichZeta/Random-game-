@@ -31,6 +31,11 @@ top left: messages. WASTED and BUSTED cover the screen for about 3.5 s.
 `Logic/Layout` places all of it from the screen size, and `tests/Layout.spec.luau`
 checks five screens (1600x720, 800x360, 1334x750, 2400x1080, 1024x768): no overlaps,
 nothing on the thumbstick, the jump button or Roblox's top bar, buttons at least 64 px.
+Phones with a notch or punch-hole: Roblox moves its jump button and thumbstick inside
+the safe area, so `TouchButtons` measures the side insets (a `DeviceSafeInsets` probe)
+and passes them to `Layout`, and keeps clear of Roblox's live JumpButton if it is still
+in the way (`Layout.fit`). The spec also runs with 40 px insets on either side. The
+layout is redone on rotation and resize.
 
 PC: mouse to shoot, R reload, 1 / 2 (hotbar) for the guns, F car, T take a parcel.
 

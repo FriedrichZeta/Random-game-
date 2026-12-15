@@ -955,6 +955,13 @@ local function driveStep(car: Car, dt: number, now: number)
 		end
 	end
 
+	-- driven clear of the last wedge spot: start counting afresh next time
+	local wedgeAt = car.wedgeAt
+	if wedgeAt and (flat(pos - wedgeAt)).Magnitude > WEDGE_R then
+		car.wedgeAt = nil
+		car.wedgeN = 0
+	end
+
 	-- stuck against something: back up a little, wheels the other way
 	if car.revT > 0 then
 		car.revT -= dt

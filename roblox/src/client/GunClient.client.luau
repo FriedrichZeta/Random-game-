@@ -365,6 +365,10 @@ UserInputService.InputBegan:Connect(function(input: InputObject, processed: bool
 		pressTrigger(true)
 	elseif input.KeyCode == Enum.KeyCode.R then
 		requestReload()
+	elseif TouchButtons.isTouch and input.KeyCode == Enum.KeyCode.One then
+		equip("pistol") -- touchscreen laptops: the hotbar (and its keys) is hidden
+	elseif TouchButtons.isTouch and input.KeyCode == Enum.KeyCode.Two then
+		equip("rifle")
 	end
 end)
 UserInputService.InputEnded:Connect(function(input: InputObject)

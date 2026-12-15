@@ -130,7 +130,7 @@ local function layout()
 		return
 	end
 	-- Logic/Layout.hud: the arrow's box and the distance box under it
-	local L = Layout.hud(size.X, size.Y)
+	local L = Layout.hud(size.X, size.Y, TouchButtons.currentInsets())
 	local a, d = L.arrow, L.distance
 	arrowFrame.Position = UDim2.fromOffset(math.floor(a.x + a.w / 2 + 0.5), math.floor(a.y + 0.5))
 	arrowFrame.Size = UDim2.fromOffset(math.floor(d.w + 0.5), math.floor(d.y + d.h - a.y + 0.5))
@@ -140,6 +140,7 @@ local function layout()
 	dist.Size = UDim2.fromOffset(math.floor(d.w + 0.5), math.floor(d.h + 0.5))
 end
 hud:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+TouchButtons.changed:Connect(layout)
 layout()
 
 ---------------------------------------------------------------------------

@@ -16,6 +16,10 @@ local Layout = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Lo
 
 local CREAM = Color3.fromRGB(255, 240, 200)
 
+-- the same shapes as Logic/Layout's Box and Insets
+type Box = { x: number, y: number, w: number, h: number }
+type Insets = { left: number, right: number }
+
 local TouchButtons = {}
 
 TouchButtons.isTouch = UserInputService.TouchEnabled
@@ -49,12 +53,83 @@ type Entry = { button: TextButton, name: string, limit: UITextSizeConstraint }
 local entries: { Entry } = {}
 local watching = false
 
+---------------------------------------------------------------------------
+-- Safe area (notch / punch-hole). Roblox's thumbstick and jump button sit inside the
+-- device safe area, so on a phone with a cutout on the right the jump button moves
+-- in. We measure the side insets with a probe ScreenGui (ScreenInsets
+-- DeviceSafeInsets) and, when Roblox's own JumpButton exists, keep clear of where it
+-- really is (Layout.fit). `TouchButtons.changed` fires whenever the result changes
+-- (rotation, resize, the touch controls appearing).
+
+local changedEvent = Instance.new("BindableEvent")
+TouchButtons.changed = changedEvent.Event
+
+local probe: Frame? = nil
+local function probeFrame(): Frame
+	if probe then
+		return probe
+	end
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "SafeAreaProbe"
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true
+	gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+	local f = Instance.new("Frame")
+	f.Name = "Safe"
+	f.BackgroundTransparency = 1
+	f.Size = UDim2.fromScale(1, 1)
+	f.Parent = gui
+	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	probe = f
+	return f
+end
+
+-- Roblox's jump button in HUD pixels, when it is on screen.
+local function jumpBox(hud: ScreenGui): Box?
+	local pg = Players.LocalPlayer:FindFirstChild("PlayerGui")
+	local touchGui = pg and pg:FindFirstChild("TouchGui") :: ScreenGui?
+	if not touchGui or not touchGui.Enabled then
+		return nil
+	end
+	local frame = touchGui:FindFirstChild("TouchControlFrame")
+	local jump = frame and frame:FindFirstChild("JumpButton") :: GuiObject?
+	if not jump or not jump.Visible or jump.AbsoluteSize.X < 1 then
+		return nil
+	end
+	local p = jump.AbsolutePosition - hud.AbsolutePosition
+	return { x = p.X, y = p.Y, w = jump.AbsoluteSize.X, h = jump.AbsoluteSize.Y }
+end
+
+-- The side insets to lay out with (Insets), in HUD pixels.
+function TouchButtons.insets(): Insets
+	local hud = TouchButtons.hud()
+	local W = hud.AbsoluteSize.X
+	local f = probeFrame()
+	local left, right = 0, 0
+	if f.AbsoluteSize.X > 1 and W > 1 then
+		local cap = 0.15 * W
+		left = math.clamp(f.AbsolutePosition.X - hud.AbsolutePosition.X, 0, cap)
+		right = math.clamp(
+			(hud.AbsolutePosition.X + W) - (f.AbsolutePosition.X + f.AbsoluteSize.X),
+			0,
+			cap
+		)
+	end
+	local ins = { left = math.floor(left + 0.5), right = math.floor(right + 0.5) }
+	if not TouchButtons.isTouch then
+		return ins
+	end
+	return Layout.fit(W, hud.AbsoluteSize.Y, ins, jumpBox(hud))
+end
+
+local current: Insets = { left = 0, right = 0 }
+
 local function place(e: Entry)
 	local size = TouchButtons.hud().AbsoluteSize
 	if size.X < 1 or size.Y < 1 then
 		return -- not laid out yet; AbsoluteSize changes again in a moment
 	end
-	local box = Layout.buttons(size.X, size.Y)[e.name]
+	local box = Layout.buttons(size.X, size.Y, current)[e.name]
 	if not box then
 		return
 	end
@@ -64,16 +139,43 @@ local function place(e: Entry)
 	e.limit.MaxTextSize = math.max(1, math.floor(0.3 * s))
 end
 
+local function relayout()
+	current = TouchButtons.insets()
+	for _, e in entries do
+		place(e)
+	end
+	changedEvent:Fire()
+end
+
 local function watchSize()
 	if watching then
 		return
 	end
 	watching = true
-	TouchButtons.hud():GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-		for _, e in entries do
-			place(e)
+	local hud = TouchButtons.hud()
+	hud:GetPropertyChangedSignal("AbsoluteSize"):Connect(relayout)
+	local f = probeFrame()
+	f:GetPropertyChangedSignal("AbsoluteSize"):Connect(relayout)
+	f:GetPropertyChangedSignal("AbsolutePosition"):Connect(relayout)
+	-- the touch controls appear (and move on rotation) on their own schedule: check
+	-- twice a second and lay out again only when the answer changes
+	task.spawn(function()
+		while true do
+			task.wait(0.5)
+			local ins = TouchButtons.insets()
+			if ins.left ~= current.left or ins.right ~= current.right then
+				relayout()
+			end
 		end
 	end)
+	current = TouchButtons.insets()
+end
+
+-- The insets the buttons are laid out with now (for the HUD, so the coins and
+-- messages move with them). Listen to TouchButtons.changed for updates.
+function TouchButtons.currentInsets(): Insets
+	watchSize()
+	return current
 end
 
 function TouchButtons.add(name: string, label: string, onPress: () -> (), onRelease: (() -> ())?): TextButton
@@ -173,8 +275,8 @@ function TouchButtons.add(name: string, label: string, onPress: () -> (), onRele
 	b.Parent = hud
 	local e: Entry = { button = b, name = name, limit = limit }
 	table.insert(entries, e)
-	place(e)
 	watchSize()
+	place(e)
 	return b
 end
 

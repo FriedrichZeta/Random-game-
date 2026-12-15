@@ -73,12 +73,26 @@ return function(t)
 		end)
 	end)
 
+	-- every screen with no safe-area insets, and the small and the common phone with a
+	-- 40 px notch / punch-hole inset on the right, the left or both sides (Roblox moves
+	-- its thumbstick and jump button inside the safe area)
+	local CASES = {}
 	for _, screen in SCREENS do
-		local W, H = screen[1], screen[2]
-		describe(string.format("Layout on %d x %d", W, H), function()
-			local b = Layout.buttons(W, H)
-			local k = Layout.keepOut(W, H)
-			local hud = Layout.hud(W, H)
+		table.insert(CASES, { screen[1], screen[2], 0, 0 })
+	end
+	for _, screen in { { 800, 360 }, { 1600, 720 }, { 1334, 750 } } do
+		for _, ins in { { 0, 40 }, { 40, 0 }, { 40, 40 } } do
+			table.insert(CASES, { screen[1], screen[2], ins[1], ins[2] })
+		end
+	end
+
+	for _, case in CASES do
+		local W, H, IL, IR = case[1], case[2], case[3], case[4]
+		local ins = { left = IL, right = IR }
+		describe(string.format("Layout on %d x %d, insets %d / %d", W, H, IL, IR), function()
+			local b = Layout.buttons(W, H, ins)
+			local k = Layout.keepOut(W, H, ins)
+			local hud = Layout.hud(W, H, ins)
 
 			it("has every button, square, at least 64 x 64, on screen", function()
 				for _, name in BUTTONS do
@@ -102,7 +116,7 @@ return function(t)
 
 			it("no button covers the thumbstick (left 40% x bottom 50%)", function()
 				expect(k.thumb.x).toBe(0)
-				expect(k.thumb.w).toBeNear(0.4 * W, 0.01)
+				expect(k.thumb.w).toBeNear(0.4 * W + IL, 0.01)
 				expect(k.thumb.y).toBeNear(0.5 * H, 0.01)
 				for _, name in BUTTONS do
 					if overlap(b[name], k.thumb) then
@@ -111,8 +125,8 @@ return function(t)
 				end
 			end)
 
-			it("no button covers the jump circle (centre (W-0.12H, H-0.2H), r 0.1H)", function()
-				local cx, cy, r = W - 0.12 * H, H - 0.2 * H, 0.1 * H
+			it("no button covers the jump circle (centre (W-0.12H, H-0.2H), r 0.1H, moved in by the inset)", function()
+				local cx, cy, r = W - IR - 0.12 * H, H - 0.2 * H, 0.1 * H
 				for _, name in BUTTONS do
 					if distToBox(cx, cy, b[name]) <= r then
 						error(name .. " covers the jump circle")
@@ -121,10 +135,10 @@ return function(t)
 			end)
 
 			it("no button covers the jump keep-out box (look notes 7.2)", function()
-				expect(k.jump.x).toBeNear(W - math.max(0.3 * H, 115), 0.01)
+				expect(k.jump.x).toBeNear(W - IR - math.max(0.3 * H, 115), 0.01)
 				expect(k.jump.y).toBeNear(H - math.max(0.32 * H, 115), 0.01)
 				-- the box holds the whole jump circle
-				expect(k.jump.x <= W - 0.22 * H).toBe(true)
+				expect(k.jump.x <= W - IR - 0.22 * H).toBe(true)
 				expect(k.jump.y <= H - 0.3 * H).toBe(true)
 				for _, name in BUTTONS do
 					if overlap(b[name], k.jump) then
@@ -204,6 +218,38 @@ return function(t)
 			end)
 		end)
 	end
+
+	describe("Layout.fit (a live jump button where we didn't expect it)", function()
+		it("800 x 360 with a 40 px right inset: the jump box moves in and FIRE stays clear", function()
+			local k = Layout.keepOut(800, 360, { left = 0, right = 40 })
+			local b = Layout.buttons(800, 360, { left = 0, right = 40 })
+			expect(overlap(b.Shoot, k.jump)).toBe(false)
+			-- without the inset, FIRE would sit on the moved jump button
+			local flat = Layout.buttons(800, 360)
+			expect(overlap(flat.Shoot, k.jump)).toBe(true)
+		end)
+		it("moves the right-hand buttons left until they clear a reported jump button", function()
+			-- Roblox's jump button seen at x 650-720, y 270-340 on 800 x 360, no inset known
+			local jump = { x = 650, y = 270, w = 70, h = 70 }
+			local ins = Layout.fit(800, 360, { left = 0, right = 0 }, jump)
+			expect(ins.right > 0).toBe(true)
+			local b = Layout.buttons(800, 360, ins)
+			for _, name in BUTTONS do
+				if overlap(b[name], jump, 6) then
+					error(name .. " still covers the jump button")
+				end
+				expect(b[name].x >= 0.4 * 800 or b[name].y + b[name].h <= 180).toBe(true)
+			end
+		end)
+		it("keeps the insets when the jump button is clear or unknown", function()
+			local ins = { left = 10, right = 20 }
+			local same = Layout.fit(1600, 720, ins, nil)
+			expect(same.left).toBe(10)
+			expect(same.right).toBe(20)
+			local clear = Layout.fit(1600, 720, ins, { x = 1500, y = 600, w = 60, h = 60 })
+			expect(clear.right).toBe(20)
+		end)
+	end)
 
 	describe("Layout.hud on 1600 x 720 (look notes 7.4)", function()
 		local hud = Layout.hud(1600, 720)

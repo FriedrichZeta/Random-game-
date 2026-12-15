@@ -64,7 +64,9 @@ local function text(name: string, parent: Instance, font: Enum.Font, color: Colo
 	return l
 end
 
-local function at(g: GuiObject, box: Layout.Box)
+type Box = { x: number, y: number, w: number, h: number }
+
+local function at(g: GuiObject, box: Box)
 	g.Position = UDim2.fromOffset(math.floor(box.x + 0.5), math.floor(box.y + 0.5))
 	g.Size = UDim2.fromOffset(math.floor(box.w + 0.5), math.floor(box.h + 0.5))
 end
@@ -115,7 +117,7 @@ outline(coinText, 2)
 local coinTextMax = Instance.new("UITextSizeConstraint")
 coinTextMax.Parent = coinText
 
-local deltaBox: Layout.Box = { x = 0, y = 0, w = 0, h = 0 }
+local deltaBox: Box = { x = 0, y = 0, w = 0, h = 0 }
 local riseBy = 0
 
 local function showCoins()
@@ -295,7 +297,7 @@ local function layout()
 		return
 	end
 	local W, H = size.X, size.Y
-	local L = Layout.hud(W, H)
+	local L = Layout.hud(W, H, TouchButtons.currentInsets())
 
 	at(coinPanel, L.coins)
 	local ch = L.coins.h
@@ -326,6 +328,7 @@ local function layout()
 	bodyMax.MaxTextSize = math.max(15, math.floor(0.04 * H + 0.5))
 end
 hud:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+TouchButtons.changed:Connect(layout) -- safe-area insets changed (rotation)
 layout()
 
 ---------------------------------------------------------------------------
