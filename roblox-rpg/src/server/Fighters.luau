@@ -33,6 +33,7 @@ type State = {
 	attackRL: any,
 	dodgeRL: any,
 	skillRL: any,
+	sprintRL: any,
 	lastPos: Vector3?,
 	dead: boolean,
 	character: Model?,
@@ -64,6 +65,7 @@ local function publishStamina(st: State)
 	if char then
 		char:SetAttribute("StaminaValue", st.stamina.value)
 		char:SetAttribute("StaminaSpend", if st.stamina.lastSpend == NEVER then 0 else st.stamina.lastSpend)
+		char:SetAttribute("StaminaDrain", st.stamina.drainFrom or 0)
 	end
 end
 
@@ -87,6 +89,7 @@ local function newState(): State
 		attackRL = RateLimit.new(6),
 		dodgeRL = RateLimit.new(3),
 		skillRL = RateLimit.new(4),
+		sprintRL = RateLimit.new(8),
 		lastPos = nil,
 		dead = false,
 		character = nil,
@@ -272,6 +275,25 @@ local function onSkill(player: Player, id: any, clientTime: any)
 	Net.SkillFx:FireAllClients(player.UserId, s.id, t, here, look.X, look.Z)
 end
 
+-- Sprint on or off (hold Shift). Stamina drains while it is on; the client sets its own walk speed, and the
+-- movement check already allows sprint speed.
+local function onSprint(player: Player, on: any, clientTime: any)
+	local st = states[player]
+	local t = now()
+	if not st or not RateLimit.allow(st.sprintRL, t) or type(on) ~= "boolean" or type(clientTime) ~= "number" then
+		return
+	end
+	if on then
+		if not alive(st) or not CombatLogic.startSprint(st.stamina, t) then
+			Net.Rejected:FireClient(player, "Sprint")
+			return
+		end
+	else
+		CombatLogic.stopSprint(st.stamina, t)
+	end
+	publishStamina(st)
+end
+
 ---------------------------------------------------------------------------- heartbeat
 
 local function flat(v: Vector3): Vector3
@@ -418,6 +440,7 @@ local function onCharacter(player: Player, char: Model)
 			st.dead = true
 			st.swing = nil
 			st.cast = nil
+			CombatLogic.stopSprint(st.stamina, now())
 			setAction(st, "Dead")
 		end
 	end)
@@ -429,6 +452,7 @@ function Fighters.init(enemyService: any)
 	Net.Attack.OnServerEvent:Connect(onAttack)
 	Net.Dodge.OnServerEvent:Connect(onDodge)
 	Net.Skill.OnServerEvent:Connect(onSkill)
+	Net.Sprint.OnServerEvent:Connect(onSprint)
 	local function added(player: Player)
 		player.CharacterAdded:Connect(function(char)
 			onCharacter(player, char)
@@ -449,10 +473,15 @@ function Fighters.init(enemyService: any)
 	-- stamina and mana are computed from the spend time; publish them again whenever they refill fully
 	task.spawn(function()
 		while true do
-			task.wait(0.5)
+			task.wait(0.25)
 			local t = now()
-			for _, st in states do
-				if st.stamina.value < CombatLogic.STAMINA_MAX and CombatLogic.staminaAt(st.stamina, t) >= CombatLogic.STAMINA_MAX then
+			for player, st in states do
+				if CombatLogic.sprintSpent(st.stamina, t) then
+					CombatLogic.stopSprint(st.stamina, t) -- ran dry
+					publishStamina(st)
+					Net.Rejected:FireClient(player, "Sprint")
+				end
+				if not st.stamina.drainFrom and st.stamina.value < CombatLogic.STAMINA_MAX and CombatLogic.staminaAt(st.stamina, t) >= CombatLogic.STAMINA_MAX then
 					CombatLogic.refill(st.stamina)
 					publishStamina(st)
 				end

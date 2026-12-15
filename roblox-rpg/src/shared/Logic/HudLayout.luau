@@ -34,10 +34,11 @@ function HudLayout.potion(attack: Rect, dodge: Rect): Rect
 	return { x = dodge.x - HudLayout.GAP - s, y = dodge.y + dodge.h - s, w = s, h = s }
 end
 
--- The three skill buttons on a phone (skills note): 64 x 64 each, in Q, E, R order. Each takes the first free
+-- The skill buttons (and RUN) on a phone (skills note): `count` (3 by default) 64 x 64 spots, in Q, E, R, RUN
+-- order. Each takes the first free
 -- spot from a fixed list around ATTACK that keeps the grown hit areas apart, stays clear of the jump button,
--- the thumbstick side (x >= 40% of W), the screen edges and the top bar (T). Returns fewer than three only if
--- nothing fits.
+-- the thumbstick side (x >= 40% of W), the screen edges and the top bar (T). Returns fewer only if nothing
+-- fits.
 function HudLayout.skills(
 	W: number,
 	H: number,
@@ -47,8 +48,10 @@ function HudLayout.skills(
 	attack: Rect,
 	dodge: Rect,
 	potion: Rect,
-	bars: Rect?
+	bars: Rect?,
+	count: number?
 ): { Rect }
+	local want = count or 3
 	local s, g = 64, HudLayout.GAP
 	local candidates = {
 		{ x = attack.x - g - s, y = attack.y + attack.h - s }, -- left of ATTACK
@@ -84,7 +87,7 @@ function HudLayout.skills(
 	end
 	local out: { Rect } = {}
 	for _, c in candidates do
-		if #out >= 3 then
+		if #out >= want then
 			break
 		end
 		local r = { x = c.x, y = c.y, w = s, h = s }
@@ -97,7 +100,7 @@ function HudLayout.skills(
 	-- last resort reach into the thumbstick side
 	local cx, cy = attack.x + attack.w / 2, attack.y + attack.h / 2
 	local relaxed = false
-	while #out < 3 do
+	while #out < want do
 		local best: Rect? = nil
 		local bestD = math.huge
 		for y = math.max(safe.top, T) + 8, H - safe.bottom - 8 - s, 8 do

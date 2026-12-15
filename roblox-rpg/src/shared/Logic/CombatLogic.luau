@@ -58,6 +58,15 @@ CombatLogic.DODGE = {
 	regenRate = 25,
 }
 
+-- Sprint (sprint note in the skills note): hold Shift while moving. It drains stamina, which then waits the
+-- usual delay before it regenerates.
+CombatLogic.SPRINT = {
+	walk = 16,
+	speed = 24,
+	drain = 14, -- per second
+	minStart = 10, -- stamina needed to start
+}
+
 local EPS = 1e-9
 local NEVER = -math.huge
 
@@ -137,13 +146,18 @@ end
 
 ---------------------------------------------------------------------------- stamina
 
-export type Stamina = { value: number, lastSpend: number }
+-- drainFrom is set while sprinting: from then on stamina falls instead of regenerating.
+export type Stamina = { value: number, lastSpend: number, drainFrom: number? }
 
 function CombatLogic.newStamina(): Stamina
-	return { value = CombatLogic.STAMINA_MAX, lastSpend = NEVER }
+	return { value = CombatLogic.STAMINA_MAX, lastSpend = NEVER, drainFrom = nil }
 end
 
 function CombatLogic.staminaAt(st: Stamina, now: number): number
+	local from = st.drainFrom
+	if from then
+		return math.max(0, st.value - math.max(0, now - from) * CombatLogic.SPRINT.drain)
+	end
 	local d = CombatLogic.DODGE
 	local regen = math.max(0, now - st.lastSpend - d.regenDelay) * d.regenRate
 	return math.min(CombatLogic.STAMINA_MAX, st.value + regen)
@@ -157,12 +171,45 @@ function CombatLogic.trySpend(st: Stamina, now: number): boolean
 	end
 	st.value = math.max(0, v - CombatLogic.DODGE.cost)
 	st.lastSpend = now
+	if st.drainFrom then
+		st.drainFrom = now
+	end
 	return true
 end
 
 function CombatLogic.refill(st: Stamina)
 	st.value = CombatLogic.STAMINA_MAX
 	st.lastSpend = NEVER
+	st.drainFrom = nil
+end
+
+-- Starts draining for a sprint. False (and no change) when there isn't enough stamina to start.
+function CombatLogic.startSprint(st: Stamina, now: number): boolean
+	if st.drainFrom then
+		return true
+	end
+	local v = CombatLogic.staminaAt(st, now)
+	if v + EPS < CombatLogic.SPRINT.minStart then
+		return false
+	end
+	st.value = v
+	st.lastSpend = now
+	st.drainFrom = now
+	return true
+end
+
+-- Stops a sprint; the regen delay counts from now.
+function CombatLogic.stopSprint(st: Stamina, now: number)
+	if not st.drainFrom then
+		return
+	end
+	st.value = CombatLogic.staminaAt(st, now)
+	st.lastSpend = now
+	st.drainFrom = nil
+end
+
+function CombatLogic.sprintSpent(st: Stamina, now: number): boolean
+	return st.drainFrom ~= nil and CombatLogic.staminaAt(st, now) <= EPS
 end
 
 ---------------------------------------------------------------------------- dodge

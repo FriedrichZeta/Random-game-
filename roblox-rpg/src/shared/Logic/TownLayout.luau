@@ -131,8 +131,8 @@ TownLayout.NPCS = {
 		lines = {
 			"Welcome to the Ember Tankard, traveller.",
 			"Chain your swings. Three hits, and the last one lands hardest.",
-			"Press Shift to dodge. Nothing can hit you mid-roll, but it costs stamina.",
-			"Q, E and R are your sword arts. They cost mana, so pick your moment.",
+			"Press Q to dodge. Nothing can hit you mid-roll, but it costs stamina. Hold Shift to run.",
+			"E, R and F are your sword arts. They cost mana, so pick your moment.",
 			"Carry potions. Press G to drink one when it gets rough.",
 		},
 	},

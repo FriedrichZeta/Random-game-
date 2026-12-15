@@ -1,6 +1,6 @@
 --!strict
 -- Active skills and mana (skills note). Pure: no Roblox APIs. Skills are data, and each class lists its three
--- skills in Q, E, R order in LOADOUTS, so a class system can add its own later without touching the rules.
+-- skills in hotbar order (E, R, F) in LOADOUTS, so a class system can add its own later without touching the rules.
 
 local Skills = {}
 
@@ -8,7 +8,7 @@ local EPS = 1e-9
 local NEVER = -math.huge
 
 Skills.MANA = { max = 100, regen = 6 }
-Skills.KEYS = { "Q", "E", "R" }
+Skills.KEYS = { "E", "R", "F" } -- the hotbar keys, in loadout order
 Skills.TOLERANCE = 0.15 -- client timestamp tolerance, as for attacks
 
 export type Skill = {
@@ -99,7 +99,7 @@ Skills.LIST = {
 	},
 } :: { [string]: Skill }
 
--- Each class's skills in Q, E, R order. Only the sword fighter exists so far.
+-- Each class's skills in hotbar order (E, R, F). Only the sword fighter exists so far.
 Skills.LOADOUTS = {
 	Sword = { "Whirlwind", "Lunge", "Slam" },
 }

@@ -1,7 +1,7 @@
 # Training Yard (Roblox RPG combat slice)
 
 Melee combat slice for the fantasy RPG: a three-hit combo, a dodge with i-frames, three skills with mana and
-cooldowns (Q, E, R), two
+cooldowns (E, R, F), sprint, two
 enemy types (Grunt and Archer), EXP, levels and coins, and a phone-friendly HUD, in a
 walled training yard, plus Emberford, a safe town hub south of the yard where players
 spawn, talk to townsfolk and trade at Mira's shop. This folder is a [Rojo](https://rojo.space) project. The zombie
@@ -76,5 +76,5 @@ built XML is missing it.
 - **Skills** are data in `Skills.luau`: `LIST` defines each skill, `LOADOUTS` gives each class its three
   (only `Sword` today: Whirlwind, Lunge, Ground Slam). Mana is 100 and regenerates 6 per second. The server
   checks the class, cooldown, mana and timing, and runs the hits; a skill can't be interrupted by a hit.
-- **Keys:** left mouse or F attacks, Left Shift dodges (shift lock is off), Q, E, R cast the skills, G drinks a
-  potion. In the town skills are off, so E there only talks to the townsfolk.
+- **Keys:** left mouse attacks, Q dodges, hold Shift to sprint (shift lock is off), E, R, F cast the skills, G
+  drinks a potion. On a phone, RUN toggles the sprint. In the town skills are off, so E there only talks to the townsfolk.

@@ -7,13 +7,13 @@ return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
 
 	describe("Skills data", function()
-		it("gives the sword fighter three skills in Q, E, R order, each defined", function()
+		it("gives the sword fighter three skills on E, R and F, each defined", function()
 			local list = Skills.loadout("Sword")
 			expect(#list).toBe(3)
 			expect(list[1]).toBe("Whirlwind")
 			expect(list[2]).toBe("Lunge")
 			expect(list[3]).toBe("Slam")
-			expect(#Skills.KEYS).toBe(3)
+			expect(table.concat(Skills.KEYS, ",")).toBe("E,R,F")
 			for _, id in list do
 				local s = Skills.LIST[id]
 				expect(s.id).toBe(id)

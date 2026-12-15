@@ -1,8 +1,8 @@
 --!strict
 -- HUD and controls (look notes 6; skills note): bars (health, stamina, mana, EXP), touch ATTACK and DODGE
 -- placed from the real jump button, the POTION button, the skill buttons (a hotbar on PC), the death screen,
--- the level-up banner and the hit vignette. PC: left mouse or F attacks, Left Shift dodges, Q, E and R cast the
--- skills (E talks to townsfolk in the town, where skills are off), G drinks a potion.
+-- the level-up banner and the hit vignette. PC: left mouse attacks, Q dodges, hold Shift to sprint, E, R and F
+-- cast the skills (E talks to townsfolk in the town, where skills are off), G drinks a potion. Phone: a RUN toggle.
 local Players = game:GetService("Players")
 local GuiService = game:GetService("GuiService")
 local RunService = game:GetService("RunService")
@@ -249,6 +249,11 @@ for i, id in Actions.loadout() do
 	slots[i] = { id = id, skill = s, btn = b, shade = shade, count = count }
 end
 
+-- RUN (phone only): a toggle for sprinting
+local runBtn = button("Run", "RUN", 16, rgb(60, 110, 70))
+runBtn.Size = UDim2.fromOffset(64, 64)
+press(runBtn, Actions.toggleSprint)
+
 local function safeArea()
 	local W, H = gui.AbsoluteSize.X, gui.AbsoluteSize.Y
 	local p, s = probe.AbsolutePosition, probe.AbsoluteSize
@@ -289,13 +294,18 @@ local function layout()
 		place(potionBtn, p)
 		local J = jumpRect(W, H)
 		local barsRect = { x = 0, y = 0, w = b.health.x + b.health.w, h = b.bottom }
-		local spots = HudLayout.skills(W, H, safe, T, J, a, d, p, barsRect)
+		local spots = HudLayout.skills(W, H, safe, T, J, a, d, p, barsRect, #slots + 1)
 		for i, slot in slots do
 			local r = spots[i]
 			slot.btn.Visible = r ~= nil
 			if r then
 				place(slot.btn, r)
 			end
+		end
+		local run = spots[#slots + 1]
+		runBtn.Visible = run ~= nil
+		if run then
+			place(runBtn, run)
 		end
 	else
 		local bar4 = HudLayout.hotbar(W, H, safe, #slots + 1)
@@ -321,18 +331,27 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		return
 	end
 	local k = input.KeyCode
-	if input.UserInputType == Enum.UserInputType.MouseButton1 or k == Enum.KeyCode.F then
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
 		Actions.attack()
-	elseif k == Enum.KeyCode.LeftShift or k == Enum.KeyCode.RightShift then
+	elseif k == Enum.KeyCode.Q then
 		Actions.dodge()
+	elseif k == Enum.KeyCode.LeftShift or k == Enum.KeyCode.RightShift then
+		Actions.setSprint(true)
 	elseif k == Enum.KeyCode.G then
 		drink()
-	elseif k == Enum.KeyCode.Q or k == Enum.KeyCode.E or k == Enum.KeyCode.R then
-		local i = if k == Enum.KeyCode.Q then 1 elseif k == Enum.KeyCode.E then 2 else 3
-		local slot = slots[i]
-		if slot then
-			Actions.skill(slot.id) -- does nothing in the town, so E there only talks
+	else
+		for i, key in Skills.KEYS do
+			local slot = slots[i]
+			if slot and k == (Enum.KeyCode :: any)[key] then
+				Actions.skill(slot.id) -- does nothing in the town, so E there only talks
+			end
 		end
+	end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+	if input.KeyCode == Enum.KeyCode.LeftShift or input.KeyCode == Enum.KeyCode.RightShift then
+		Actions.setSprint(false) -- also when the game took the key, so a sprint never sticks
 	end
 end)
 
@@ -475,6 +494,12 @@ RunService.RenderStepped:Connect(function(dt)
 		dodgeBtn.BackgroundTransparency = if low then 0.6 else 0.2
 		ringStroke.Transparency = if low then 0.2 else 1
 		ringStroke.Color = rgb(224, 178, 60):Lerp(Color3.new(1, 1, 1), st / CombatLogic.DODGE.cost)
+	end
+
+	if touch then
+		local on = Actions.sprintWanted()
+		runBtn.BackgroundTransparency = if on then 0 else 0.45
+		runBtn.Text = if Actions.sprinting() then "RUN\nON" elseif on then "RUN\n..." else "RUN"
 	end
 
 	local mana = Actions.mana()

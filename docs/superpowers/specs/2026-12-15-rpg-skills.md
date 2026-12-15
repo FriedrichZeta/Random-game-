@@ -10,7 +10,7 @@ Skills are data in `src/shared/Logic/Skills.luau` (a ModuleScript):
 
 - `Skills.LIST` holds every skill by id: name, mana, cooldown, timings, damage multiplier, hit shape, knockback,
   an optional dash, the animation clip and the effect.
-- `Skills.LOADOUTS` maps a class to its three skills, in Q, E, R order. Today there is one class, `Sword`.
+- `Skills.LOADOUTS` maps a class to its three skills, in hotbar order (E, R, F). Today there is one class, `Sword`.
   A class system adds a class name to the profile and a line here, with no change to the server or the HUD.
 - The rules (can this skill start now, spend mana, start the cooldown, is the hit window open, is a target in
   the shape) are pure functions, tested by Lune.
@@ -32,9 +32,9 @@ Damage is the level's base hit (combo hit 1) times the skill's multiplier, times
 
 | Key | Skill | Mana | Cooldown | What it does |
 |---|---|---|---|---|
-| Q | Whirlwind | 25 | 6 s | A full spin. Hits everything within 8 studs around you, once. x1.3, light knockback. |
-| E | Lunge | 20 | 5 s | Dashes 10 studs forward and stabs. Hits what is in front (7 studs, 45 degrees each side) during the dash's end. x1.8, staggers. |
-| R | Ground Slam | 40 | 12 s | Leaps up and slams the ground 4 studs ahead. Hits everything within 7 studs of that point. x2.6, staggers, strong knockback. |
+| E | Whirlwind | 25 | 6 s | A full spin. Hits everything within 8 studs around you, once. x1.3, light knockback. |
+| R | Lunge | 20 | 5 s | Dashes 10 studs forward and stabs. Hits what is in front (7 studs, 45 degrees each side) during the dash's end. x1.8, staggers. |
+| F | Ground Slam | 40 | 12 s | Leaps up and slams the ground 4 studs ahead. Hits everything within 7 studs of that point. x2.6, staggers, strong knockback. |
 
 Timings (seconds from the cast): Whirlwind lasts 0.7 and hits from 0.2 to 0.45. Lunge lasts 0.55, dashes from
 0 to 0.3, and hits from 0.15 to 0.35. Slam lasts 0.9 and hits from 0.45 to 0.55.
@@ -55,27 +55,37 @@ movement allowance (its distance plus 2 studs) so the movement check doesn't pul
 
 Every client gets `SkillFx(userId, id, t0, position, lookX, lookZ)` for the effect.
 
-## Keys (the conflict and how it is solved)
+## Keys (chosen by the user)
 
 | Key | Before | Now |
 |---|---|---|
-| Q | dodge | Whirlwind |
-| E | talk to townsfolk | Lunge outside the town, talk inside it |
-| R | drink a potion | Ground Slam |
-| Left Shift | (shift lock) | dodge |
+| Left mouse | attack | attack |
+| Q | dodge | dodge |
+| Shift (hold) | (shift lock) | sprint |
+| E | talk to townsfolk | Whirlwind outside the town, talk inside it |
+| R | drink a potion | Lunge |
+| F | attack | Ground Slam |
 | G | | drink a potion |
 
 E is context sensitive and needs no special code: skills are refused in the town, so the client skips the skill
 there, and the townsfolk's prompts only exist in the town. Shift lock is turned off in the project
-(`StarterPlayer.EnableMouseLockOption = false`) so Left Shift is free for the dodge. Left mouse and F still
-attack.
+(`StarterPlayer.EnableMouseLockOption = false`) so Shift is free for the sprint.
+
+## Sprint
+
+Hold Shift while moving (a RUN toggle on a phone, which turns off when you stop after moving). Walk speed goes
+from 16 to 24 and stamina drains 14 per second; it needs 10 stamina to start and stops at 0. Stamina is still
+the server's: the client sends `Sprint(on, clientTime)`, the server starts or stops the drain
+(`CombatLogic.startSprint`, `stopSprint`), publishes `StaminaDrain` with the other stamina attributes, and stops
+a sprint that runs dry (`Rejected("Sprint")`). A dodge mid-sprint costs its 30 on top. The client sets the walk
+speed itself (0 during a dodge or the Lunge's dash); the movement check already allows sprint speed.
 
 ## HUD
 
-- **PC:** a hotbar centred at the bottom with four 64 px slots: Q, E, R and the potion (G). Each skill slot
+- **PC:** a hotbar centred at the bottom with four 64 px slots: E, R, F and the potion (G). Each skill slot
   shows its name, its key, its mana cost, a dark cooldown sweep with the seconds left, and dims when mana is
   short.
-- **Phone:** the same three slots become touch buttons around ATTACK, 64 px each, placed from the real jump
+- **Phone:** the same three slots and a RUN toggle become touch buttons around ATTACK, 64 px each, placed from the real jump
   button. Each takes the first free spot from a fixed list (left of ATTACK, above DODGE, above JUMP, left of
   POTION, above POTION, two above JUMP) that keeps the 8 px hit areas apart, stays off the thumbstick side
   (x at least 40% of the width), off the bars and below the top bar. If a small screen has an oversized jump

@@ -6,8 +6,8 @@ and tick each item. Note anything odd and attach screenshots.
 
 Before you start: in Game Settings > Avatar, the avatar type must be **R15**.
 
-Controls: click or **F** to attack, **Left Shift** to dodge, **Q**, **E**, **R** for skills, **G** for a potion.
-On a phone, the ATTACK, DODGE, POTION and three skill buttons sit around the jump button.
+Controls: click to attack, **Q** to dodge, hold **Shift** to sprint, **E**, **R**, **F** for skills, **G** for a
+potion. On a phone, the ATTACK, DODGE, POTION, RUN and three skill buttons sit around the jump button.
 
 ## Combat feel
 
@@ -63,16 +63,18 @@ On a phone, the ATTACK, DODGE, POTION and three skill buttons sit around the jum
 
 ## Skills
 
-- [ ] The hotbar (PC) shows Q, E, R and the potion at the bottom; on a phone the three skill buttons don't
+- [ ] The hotbar (PC) shows E, R, F and the potion at the bottom; on a phone the three skill buttons and RUN don't
       overlap ATTACK, DODGE, POTION, the jump button or the bars.
-- [ ] Q (Whirlwind) spins and hits every enemy around you once; a gold ring grows on the ground.
-- [ ] E (Lunge) dashes about 10 studs forward and stabs; you are not pulled back after the dash.
-- [ ] R (Ground Slam) leaps and smashes the ground in front, staggers enemies, and shakes the camera.
+- [ ] E (Whirlwind) spins and hits every enemy around you once; a gold ring grows on the ground.
+- [ ] R (Lunge) dashes about 10 studs forward and stabs; you are not pulled back after the dash.
+- [ ] F (Ground Slam) leaps and smashes the ground in front, staggers enemies, and shakes the camera.
 - [ ] Each skill spends mana (the blue bar) and shows a dark cooldown with the seconds left. With too little
       mana or during the cooldown the button dims or flashes red and nothing happens.
 - [ ] Getting hit during a skill costs health but doesn't stop the skill.
-- [ ] In the town, Q and R do nothing and E opens the townsfolk's dialog.
-- [ ] Shift dodges and does not toggle shift lock.
+- [ ] In the town, R and F do nothing and E opens the townsfolk's dialog.
+- [ ] Holding Shift while moving runs faster and drains stamina; it stops at empty and the bar refills
+      after you let go. Shift does not toggle shift lock.
+- [ ] On a phone, RUN starts running while you move and turns off when you stop.
 
 ## Several players
 

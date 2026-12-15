@@ -78,7 +78,7 @@ return function(t)
 	end)
 
 	describe("HudLayout skills", function()
-		it("places three 64 px skill buttons clear of everything across a sweep", function()
+		it("places three 64 px skill buttons and RUN clear of everything across a sweep", function()
 			local screens = { { 568, 320 }, { 667, 375 }, { 844, 390 }, { 1024, 768 }, { 1920, 1080 }, { 2778, 1284 } }
 			local bad = 0
 			for _, s in screens do
@@ -92,13 +92,13 @@ return function(t)
 						local a, d = HudLayout.place(W, H, safe, J)
 						local p = HudLayout.potion(a, d)
 						local bars = HudLayout.bars(W, safe, T)
-						local list = HudLayout.skills(W, H, safe, T, J, a, d, p, { x = 0, y = 0, w = bars.health.x + bars.health.w, h = bars.bottom })
-						if #list ~= 3 then
+						local list = HudLayout.skills(W, H, safe, T, J, a, d, p, { x = 0, y = 0, w = bars.health.x + bars.health.w, h = bars.bottom }, 4)
+						if #list ~= 4 then -- three skills and RUN
 							bad += 1
 						end
 						local all = { a, d, p }
 						for _, r in list do
-							if r.w < 64 or r.h < 64 or r.x < W * 0.4 or r.y < T + 8 or r.y + r.h > H or r.x + r.w > W then
+							if r.w < 64 or r.h < 64 or r.x < math.floor(W * 0.4) or r.y < T + 8 or r.y + r.h > H or r.x + r.w > W then
 								bad += 1
 							end
 							if HudLayout.overlap(r, J) or HudLayout.overlap(r, { x = 0, y = 0, w = bars.health.x + bars.health.w, h = bars.bottom }) then

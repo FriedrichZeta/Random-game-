@@ -1,5 +1,6 @@
 --!strict
--- The local player's attack, dodge and skill requests, with prediction (look notes 4.1, 4.2, 5.7; skills note).
+-- The local player's attack, dodge, skill and sprint requests, with prediction (look notes 4.1, 4.2, 5.7;
+-- skills note). It also owns the walk speed: still during a dodge or dash, faster while sprinting.
 -- Used by Controls (keys and touch buttons) and read by the Animator and the HUD.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -25,6 +26,11 @@ Actions.skillRejectedId = ""
 local combo = CombatLogic.newCombo()
 local dodgeStart = -math.huge
 local castStart, castId = -math.huge, ""
+local freezeUntil = 0 -- os.clock(): walk speed 0 until then (dodge, dash)
+local sprintWanted = false -- Shift held, or RUN toggled on a phone
+local sprinting = false
+local sprintBlockedUntil = 0
+local SPRINT = CombatLogic.SPRINT
 local queued: thread? = nil
 
 local function now(): number
@@ -52,8 +58,12 @@ function Actions.stamina(): number
 	end
 	local v = char:GetAttribute("StaminaValue") :: number?
 	local spend = char:GetAttribute("StaminaSpend") :: number?
+	local drain = char:GetAttribute("StaminaDrain") :: number?
 	if v == nil then
 		return CombatLogic.STAMINA_MAX
+	end
+	if drain and drain > 0 then
+		return CombatLogic.staminaAt({ value = v, lastSpend = spend or drain, drainFrom = drain }, now())
 	end
 	if spend == nil or spend == 0 then
 		return v
@@ -201,13 +211,8 @@ function Actions.dodge()
 	Remotes.Dodge:FireServer(t, a)
 	local pos = root.Position
 	root.CFrame = CFrame.lookAt(pos, pos + dir)
-	local speed = hum.WalkSpeed
-	hum.WalkSpeed = 0
-	slide(root, dir, DODGE.distance, DODGE.duration, function()
-		if hum.Parent then
-			hum.WalkSpeed = speed
-		end
-	end)
+	freezeUntil = os.clock() + DODGE.duration
+	slide(root, dir, DODGE.distance, DODGE.duration, nil)
 end
 
 -- A skill by id. Refused here (as on the server) in the town, while dead, dodging, mid-swing, mid-skill,
@@ -248,17 +253,65 @@ function Actions.skill(id: string): boolean
 		local look = root.CFrame.LookVector
 		local dir = Vector3.new(look.X, 0, look.Z)
 		if dir.Magnitude > 1e-3 then
-			local speed = hum.WalkSpeed
-			hum.WalkSpeed = 0
-			slide(root, dir.Unit, dash.distance, dash.duration, function()
-				if hum.Parent then
-					hum.WalkSpeed = speed
-				end
-			end)
+			freezeUntil = os.clock() + dash.duration
+			slide(root, dir.Unit, dash.distance, dash.duration, nil)
 		end
 	end
 	return true
 end
+
+-- Sprint: held Shift on a keyboard, or the RUN toggle on a phone.
+local toggled = false -- the phone's RUN button: on until tapped again, or until you stop after moving
+local wasMoving = false
+
+function Actions.setSprint(on: boolean)
+	sprintWanted = on
+	toggled = false
+end
+
+function Actions.toggleSprint()
+	sprintWanted = not sprintWanted
+	toggled = sprintWanted
+end
+
+function Actions.sprintWanted(): boolean
+	return sprintWanted
+end
+
+function Actions.sprinting(): boolean
+	return sprinting
+end
+
+local function setSprinting(on: boolean)
+	if on ~= sprinting then
+		sprinting = on
+		Remotes.Sprint:FireServer(on, now())
+	end
+end
+
+-- Each frame: start or stop the sprint, and set the walk speed.
+RunService.Heartbeat:Connect(function()
+	local _, root, hum = character()
+	if not root or not hum then
+		sprinting = false
+		return
+	end
+	local isMoving = hum.MoveDirection.Magnitude > 0.1
+	if toggled and wasMoving and not isMoving then
+		sprintWanted, toggled = false, false
+	end
+	wasMoving = isMoving
+	local frozen = os.clock() < freezeUntil
+	local want = sprintWanted and isMoving and not frozen
+	if want and not sprinting then
+		if os.clock() >= sprintBlockedUntil and Actions.stamina() >= SPRINT.minStart then
+			setSprinting(true)
+		end
+	elseif sprinting and (not want or Actions.stamina() <= 0) then
+		setSprinting(false)
+	end
+	hum.WalkSpeed = if frozen then 0 elseif sprinting then SPRINT.speed else SPRINT.walk
+end)
 
 Remotes.Knock.OnClientEvent:Connect(function(dx: number, dz: number, dist: number, time: number)
 	local _, root = character()
@@ -268,6 +321,11 @@ Remotes.Knock.OnClientEvent:Connect(function(dx: number, dz: number, dist: numbe
 end)
 
 Remotes.Rejected.OnClientEvent:Connect(function(what: string)
+	if what == "Sprint" then
+		sprinting = false -- out of stamina (the server's word); try again a moment later
+		sprintBlockedUntil = os.clock() + 0.5
+		return
+	end
 	if what == "Dodge" then
 		Actions.dodgeRejectedAt = now()
 	elseif what == "Skill" then
@@ -284,6 +342,8 @@ player.CharacterAdded:Connect(function(char)
 	combo = CombatLogic.newCombo()
 	dodgeStart = -math.huge
 	castStart, castId = -math.huge, ""
+	freezeUntil = 0
+	sprinting = false
 	Actions.predicted = nil
 	char:GetAttributeChangedSignal("Action"):Connect(function()
 		if char:GetAttribute("Action") == "Hit" and not inCast() then
