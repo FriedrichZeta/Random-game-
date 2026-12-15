@@ -59,15 +59,22 @@ EnemyAi.TICK = 0.1
 -- SafeZone rectangle (ArenaLayout), grown by 2 for targets and by 6 for move goals.
 EnemyAi.SAFE = { x1 = -20, x2 = 20, z1 = 52, z2 = 76 }
 
-function EnemyAi.inRect(x: number, z: number, grow: number): boolean
-	local r = EnemyAi.SAFE
+-- The town (TownLayout.RECT): no combat there either, so enemies treat it like the SafeZone.
+EnemyAi.TOWN = { x1 = -48, x2 = 48, z1 = 80, z2 = 176 }
+
+local function within(r, x: number, z: number, grow: number): boolean
 	return x >= r.x1 - grow and x <= r.x2 + grow and z >= r.z1 - grow and z <= r.z2 + grow
 end
 
--- Pushes a move goal out to at least 6 studs outside the SafeZone.
+-- True inside the SafeZone or the town, grown by `grow`.
+function EnemyAi.inRect(x: number, z: number, grow: number): boolean
+	return within(EnemyAi.SAFE, x, z, grow) or within(EnemyAi.TOWN, x, z, grow)
+end
+
+-- Pushes a move goal out to at least 6 studs outside the SafeZone (the town is behind the yard's wall).
 function EnemyAi.clampGoal(x: number, z: number): (number, number)
 	local g = 6
-	if not EnemyAi.inRect(x, z, g) then
+	if not within(EnemyAi.SAFE, x, z, g) then
 		return x, z
 	end
 	local r = EnemyAi.SAFE

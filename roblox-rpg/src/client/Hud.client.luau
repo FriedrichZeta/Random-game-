@@ -1,6 +1,7 @@
 --!strict
 -- HUD and controls (look notes 6): bars, touch ATTACK and DODGE placed from the real jump button,
--- the death screen, the level-up banner and the hit vignette. PC: left mouse or F attacks, Q dodges.
+-- the POTION button, the death screen, the level-up banner and the hit vignette. PC: left mouse or F attacks,
+-- Q dodges, R drinks a potion.
 local Players = game:GetService("Players")
 local GuiService = game:GetService("GuiService")
 local RunService = game:GetService("RunService")
@@ -173,6 +174,20 @@ end
 press(attackBtn, Actions.attack)
 press(dodgeBtn, Actions.dodge)
 
+-- the POTION button (town hub note); R on a keyboard
+local potionBtn = button("Potion", "POTION", 13, rgb(150, 40, 60))
+local function drink()
+	Remotes:WaitForChild("Drink"):FireServer()
+end
+press(potionBtn, drink)
+local function showPotions()
+	local n = (player:GetAttribute("Potions") :: number?) or 0
+	potionBtn.Text = "POTION\n" .. tostring(n)
+	potionBtn.BackgroundTransparency = if n > 0 then 0.2 else 0.6
+end
+player:GetAttributeChangedSignal("Potions"):Connect(showPotions)
+showPotions()
+
 local function safeArea()
 	local W, H = gui.AbsoluteSize.X, gui.AbsoluteSize.Y
 	local p, s = probe.AbsolutePosition, probe.AbsoluteSize
@@ -208,6 +223,7 @@ local function layout()
 		local a, d = HudLayout.place(W, H, safe, jumpRect(W, H))
 		place(attackBtn, a)
 		place(dodgeBtn, d)
+		place(potionBtn, HudLayout.potion(a, d))
 	end
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
@@ -229,6 +245,8 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		Actions.attack()
 	elseif input.KeyCode == Enum.KeyCode.Q then
 		Actions.dodge()
+	elseif input.KeyCode == Enum.KeyCode.R then
+		drink()
 	end
 end)
 

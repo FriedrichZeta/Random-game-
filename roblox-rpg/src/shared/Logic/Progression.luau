@@ -89,6 +89,8 @@ function Progression.newProfile()
 		exp = 0,
 		coins = 0,
 		gear = { weapon = nil :: string?, armour = nil :: string? },
+		potions = 0,
+		lastPotion = -math.huge,
 	}
 end
 

@@ -47,6 +47,24 @@ return function(t)
 	end)
 
 	describe("HudLayout bars and banner", function()
+		it("puts the POTION button left of DODGE, clear of the others and the thumbstick side", function()
+			local screens = { { 568, 320 }, { 667, 375 }, { 844, 390 }, { 1024, 768 }, { 1920, 1080 }, { 2778, 1284 } }
+			for _, s in screens do
+				local W, H = s[1], s[2]
+				for jw = 56, 120, 4 do
+					local J = { x = W - jw - 24, y = H - jw - 20, w = jw, h = jw }
+					local a, d = HudLayout.place(W, H, { left = 0, right = 0, top = 0, bottom = 0 }, J)
+					local p = HudLayout.potion(a, d)
+					expect(p.w >= 64 and p.h >= 64).toBe(true)
+					local gp = HudLayout.grow(p, 8)
+					expect(HudLayout.overlap(gp, HudLayout.grow(a, 8))).toBe(false)
+					expect(HudLayout.overlap(gp, HudLayout.grow(d, 8))).toBe(false)
+					expect(HudLayout.overlap(p, J)).toBe(false)
+					expect(p.x >= W * 0.4).toBe(true)
+					expect(p.y >= 0).toBe(true)
+				end
+			end
+		end)
 		it("matches the 844 x 390 example", function()
 			local b = HudLayout.bars(844, { left = 47, right = 47, top = 0, bottom = 21 }, 36)
 			rect(b.badge, 63, 44, 44, 44)

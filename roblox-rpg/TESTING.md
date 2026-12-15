@@ -47,6 +47,20 @@ buttons sit next to the jump button.
       phone too.
 - [ ] Frame rate stays steady with several enemies fighting you near the torches.
 
+## Town (Emberford)
+
+- [ ] You spawn on the town plaza, and the south gate of the yard leads straight to it.
+- [ ] Clicking in town does not swing, and enemies stop at the gate.
+- [ ] The roof gables sit the right way round (sloping down from the ridge). If they look
+      flipped, note which building.
+- [ ] Each townsfolk turns their head toward you, and E opens their dialog; Next steps
+      through the lines and Close (or walking away) shuts it.
+- [ ] Mira's prompt opens the shop. Buying with too few coins shows a message and changes
+      nothing; buying and selling update the coins and what you own.
+- [ ] A Potion heals 50 with R or the POTION button, and not at full health or within 8 s.
+- [ ] The Honed Blade makes damage numbers bigger, and Padded Armour raises max health.
+- [ ] The lamps glow, and the town stays easy to read.
+
 ## Several players
 
 - [ ] With a few players in the server, everyone sees the same enemy actions, arrows and

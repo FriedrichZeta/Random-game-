@@ -8,7 +8,13 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local ArenaLayout = require(Shared.Logic.ArenaLayout)
 local TorchPool = require(Shared.Logic.TorchPool)
 
+local TownLayout = require(Shared.Logic.TownLayout)
+
+-- the yard's torches and the town's lamps (lamps glow, with no fire)
 local torches = ArenaLayout.features().torches
+for _, l in TownLayout.lights() do
+	table.insert(torches, l)
+end
 local terrain = workspace:WaitForChild("Terrain")
 local tweenInfo = TweenInfo.new(TorchPool.TWEEN, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
 
@@ -113,7 +119,7 @@ local function reassign()
 	for _, s in slots do
 		local on = s.torch ~= nil
 		s.light.Enabled = on
-		s.fire.Enabled = on
+		s.fire.Enabled = on and not torches[s.torch].lamp
 		s.light.Shadows = on and TorchPool.hasShadow(rankOf[s.torch] or 99)
 	end
 end

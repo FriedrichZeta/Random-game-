@@ -6,9 +6,9 @@ local RunService = game:GetService("RunService")
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local CombatLogic = require(Shared.Logic.CombatLogic)
-local Progression = require(Shared.Logic.Progression)
 local RateLimit = require(Shared.Logic.RateLimit)
 local EnemyAi = require(Shared.Logic.EnemyAi)
+local TownLayout = require(Shared.Logic.TownLayout)
 local RigBuilder = require(Shared.RigBuilder)
 local Net = require(script.Parent.Net)
 local Progress = require(script.Parent.Progress)
@@ -176,6 +176,11 @@ local function onAttack(player: Player, clientTime: any)
 		Net.Rejected:FireClient(player, "Attack")
 		return
 	end
+	local here = (st.root :: BasePart).Position
+	if TownLayout.contains(here.X, here.Z) then
+		Net.Rejected:FireClient(player, "Attack") -- no combat in the town
+		return
+	end
 	local hit = CombatLogic.nextSwing(st.combo, t)
 	if not hit then
 		Net.Rejected:FireClient(player, "Attack")
@@ -260,7 +265,6 @@ local function stepSwing(player: Player, st: State, t: number)
 	local root = st.root :: BasePart
 	local pos = root.Position
 	local look = root.CFrame.LookVector
-	local level = Progress.level(player)
 	for _, target in enemies.hittable() do
 		if not swing.struck[target.id] then
 			local tp = target.pos
@@ -270,7 +274,7 @@ local function stepSwing(player: Player, st: State, t: number)
 				and Fighters.clear(pos + Vector3.new(0, 0.5, 0), tp)
 			then
 				swing.struck[target.id] = true
-				local dmg = Progression.damage(level, swing.hit)
+				local dmg = Progress.damage(player, swing.hit)
 				enemies.damage(target, dmg, player, swing.hit, pos)
 			end
 		end

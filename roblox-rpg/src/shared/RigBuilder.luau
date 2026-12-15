@@ -242,4 +242,56 @@ function RigBuilder.kit(character: Model)
 	return folder
 end
 
+-- A townsperson (town hub note): an anchored invisible root that blocks players, the Torso on a Waist
+-- Motor6D and the Head on a Neck Motor6D (clients pose both), everything else welded. `at` is the feet,
+-- facing -Z. `parts` comes from TownLayout.npcParts and `root` from TownLayout.NPC_ROOT.
+function RigBuilder.npc(id: string, parts: { any }, root: any, waistY: number, neckY: number, at: CFrame): Model
+	local model = Instance.new("Model")
+	model.Name = id
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+	local rootPart = Instance.new("Part")
+	rootPart.Name = "Root"
+	rootPart.Size = v3(root.size)
+	rootPart.Transparency = 1
+	rootPart.Anchored = true
+	rootPart.CanCollide = true
+	rootPart.CanQuery = true
+	rootPart.CanTouch = false
+	rootPart.CastShadow = false
+	rootPart.CFrame = at * CFrame.new(0, root.y, 0)
+	rootPart.Parent = model
+	model.PrimaryPart = rootPart
+	local byName: { [string]: BasePart } = {}
+	for _, p in parts do
+		local part = RigBuilder.makePart(p)
+		part.CFrame = at * local_(p)
+		part.Parent = model
+		byName[p.name] = part
+	end
+	local torso, head = byName.Torso, byName.Head
+	local function motor(name: string, p0: BasePart, p1: BasePart, y: number)
+		local joint = at * CFrame.new(0, y, 0)
+		local m = Instance.new("Motor6D")
+		m.Name = name
+		m.Part0 = p0
+		m.Part1 = p1
+		m.C0 = p0.CFrame:Inverse() * joint
+		m.C1 = p1.CFrame:Inverse() * joint
+		m.Parent = p1
+	end
+	motor("Waist", rootPart, torso, waistY)
+	motor("Neck", torso, head, neckY)
+	for _, p in parts do
+		local part = byName[p.name]
+		if p.joint == "root" then
+			weld(rootPart, part)
+		elseif p.joint == "torso" then
+			weld(torso, part)
+		elseif p.joint == "head" then
+			weld(head, part)
+		end
+	end
+	return model
+end
+
 return RigBuilder

@@ -13,6 +13,10 @@ local NAMES = {
 	"CoinDrop", -- (position, coins, userIds)
 	"LevelUp", -- (userId, level, position)
 	"Rejected", -- to one player: (what) "Attack" or "Dodge"
+	"ShopBuy", -- client -> server: (itemId)
+	"ShopSell", -- client -> server: (itemId)
+	"Drink", -- client -> server: drink a potion
+	"ShopResult", -- to one player: (ok, message)
 }
 
 local folder = Instance.new("Folder")

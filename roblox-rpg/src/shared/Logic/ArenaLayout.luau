@@ -468,7 +468,15 @@ local function buildWalls()
 		local wf = wallFrame(w)
 		local len = if w.name == "North" or w.name == "South" then 160 else 152
 		model(w.name .. "Wall")
-		add("Walls", sub(wf, 0, 8, -2), len, 16, 4, C.WALL_D, "Slate", { collide = true, name = "Core" })
+		if w.name == "South" then
+			-- the town gate (town hub note): the core leaves the 12 x 12 opening free
+			for _, s in { -1, 1 } do
+				add("Walls", sub(wf, s * 43, 8, -2), 74, 16, 4, C.WALL_D, "Slate", { collide = true, name = "Core" })
+			end
+			add("Walls", sub(wf, 0, 14, -2), 12, 4, 4, C.WALL_D, "Slate", { collide = true, name = "Core" })
+		else
+			add("Walls", sub(wf, 0, 8, -2), len, 16, 4, C.WALL_D, "Slate", { collide = true, name = "Core" })
+		end
 		for k = 0, 3 do
 			local y = 2 + 4 * k
 			local blocks = {}
@@ -501,7 +509,13 @@ local function buildWalls()
 		for k = 0, 23 do
 			add("Walls", sub(wf, -69 + 6 * k, 17, -2), 3, 2, 1.4, jitter(C.WALL_A, 6), "Slate", { collide = true, name = "Merlon" })
 		end
-		add("Walls", sub(wf, 0, 1, 0.3), 144, 2, 0.1, C.SOOT, "Slate", { name = "Soot" })
+		if w.name == "South" then
+			for _, s in { -1, 1 } do
+				add("Walls", sub(wf, s * 39, 1, 0.3), 66, 2, 0.1, C.SOOT, "Slate", { name = "Soot" })
+			end
+		else
+			add("Walls", sub(wf, 0, 1, 0.3), 144, 2, 0.1, C.SOOT, "Slate", { name = "Soot" })
+		end
 		add("Walls", sub(wf, 0, 48, 0), 160, 64, 6, C.WALL_D, "Slate",
 			{ collide = true, query = false, transparency = 1, name = "WallCap" })
 
@@ -542,7 +556,10 @@ local function buildGates()
 	for _, w in WALLS do
 		local g = wallFrame(w)
 		model(w.name .. "Gate")
-		add("Gates", sub(g, 0, 6, 0.3), 12, 12, 0.5, C.DOOR, "Wood", { collide = true, name = "DoorBacking" })
+		local open = w.name == "South" -- the way to the town
+		if not open then
+			add("Gates", sub(g, 0, 6, 0.3), 12, 12, 0.5, C.DOOR, "Wood", { collide = true, name = "DoorBacking" })
+		end
 		for _, u in { -7.2, 7.2 } do
 			add("Gates", sub(g, u, 7, 0.7), 2.4, 14, 1.4, jitter(C.TOWER, 5), "Granite", { name = "Pier" })
 		end
@@ -551,11 +568,13 @@ local function buildGates()
 			add("Gates", sub(g, 0, s[2], s[3]), s[1], 0.9, 0.9, jitter(C.WALL_A, 6), "Slate", { name = "ArchStep" .. i })
 		end
 		add("Gates", sub(g, 0, 14.6, 0.8), 1.6, 2, 1.6, C.GOLD, "Metal", { name = "Keystone" })
-		for k = 0, 6 do
-			add("Gates", sub(g, -4.5 + 1.5 * k, 5.9, 0.9), 0.35, 11.4, 0.35, C.IRON, "Metal", { name = "Bar" })
-		end
-		for _, y in { 2.5, 6, 9.5 } do
-			add("Gates", sub(g, 0, y, 1.0), 11.4, 0.35, 0.35, C.IRON, "Metal", { name = "CrossBar" })
+		if not open then
+			for k = 0, 6 do
+				add("Gates", sub(g, -4.5 + 1.5 * k, 5.9, 0.9), 0.35, 11.4, 0.35, C.IRON, "Metal", { name = "Bar" })
+			end
+			for _, y in { 2.5, 6, 9.5 } do
+				add("Gates", sub(g, 0, y, 1.0), 11.4, 0.35, 0.35, C.IRON, "Metal", { name = "CrossBar" })
+			end
 		end
 	end
 	G.model = nil
@@ -765,7 +784,7 @@ local function buildSafeZone()
 	add("Kerb", frame(-20, 0.6, 64), 1, 1.2, 24, jitter(C.TOWER, 4), "Granite", { collide = true, name = "Kerb" })
 	add("Kerb", frame(20, 0.6, 64), 1, 1.2, 24, jitter(C.TOWER, 4), "Granite", { collide = true, name = "Kerb" })
 	for i, p in PADS do
-		add("Pads", frame(p[1], 0.2, p[2]), 4, 0.4, 4, C.PAD, "Slate", { collide = true, shape = "Spawn", name = "Spawn" .. i })
+		add("Pads", frame(p[1], 0.2, p[2]), 4, 0.4, 4, C.PAD, "Slate", { collide = true, name = "Pad" .. i }) -- players spawn in the town now
 	end
 	G.model = nil
 end

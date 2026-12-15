@@ -27,6 +27,13 @@ function HudLayout.place(_W: number, H: number, safe: Safe, J: Rect): (Rect, Rec
 	return attack, dodge
 end
 
+-- The POTION button (town hub note): 64 x 64, level with DODGE and to its left.
+function HudLayout.potion(attack: Rect, dodge: Rect): Rect
+	local s = 64
+	local _ = attack
+	return { x = dodge.x - HudLayout.GAP - s, y = dodge.y + dodge.h - s, w = s, h = s }
+end
+
 -- Fallback jump button when the touch gui has none yet (Roblox's own sizing rule).
 function HudLayout.defaultJump(W: number, H: number): Rect
 	local small = math.min(W, H) <= 500

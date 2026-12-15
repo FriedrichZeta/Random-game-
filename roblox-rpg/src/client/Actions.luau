@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CombatLogic = require(Shared.Logic.CombatLogic)
+local TownLayout = require(Shared.Logic.TownLayout)
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 
 local player = Players.LocalPlayer
@@ -72,9 +73,12 @@ local function fire()
 end
 
 function Actions.attack()
-	local char = character()
+	local char, root = character()
 	if not char or Actions.inDodge() then
 		return
+	end
+	if root and TownLayout.contains(root.Position.X, root.Position.Z) then
+		return -- no combat in the town (the server refuses it too)
 	end
 	local t = now()
 	local what, at = CombatLogic.tap(combo, t)

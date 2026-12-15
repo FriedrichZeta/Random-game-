@@ -4,6 +4,7 @@ local EnemyAi = require("../src/shared/Logic/EnemyAi")
 local FxBudget = require("../src/shared/Logic/FxBudget")
 local RateLimit = require("../src/shared/Logic/RateLimit")
 local ArrowMath = require("../src/shared/Logic/ArrowMath")
+local TownLayout = require("../src/shared/Logic/TownLayout")
 
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
@@ -11,6 +12,22 @@ return function(t)
 	local function target(x, z)
 		return { id = "p", x = x, z = z, alive = true }
 	end
+
+	describe("EnemyAi and the town", function()
+		it("treats the town like the safe zone and ignores players there", function()
+			for k, v in TownLayout.RECT do
+				expect((EnemyAi.TOWN :: any)[k]).toBe(v)
+			end
+			expect(EnemyAi.inRect(0, 124, 0)).toBe(true)
+			expect(EnemyAi.inRect(0, 40, 0)).toBe(false)
+			local s = EnemyAi.new("Archer")
+			-- a pit 24 studs from a player standing just inside the town: in aggro range, but ignored
+			EnemyAi.step(s, 0, { x = 0, z = 40, px = 0, pz = 60, targets = { { id = "p", x = 30, z = 84, alive = true } } })
+			expect(s.target).toBe(nil)
+			EnemyAi.step(s, 0, { x = 0, z = 40, px = 0, pz = 60, targets = { { id = "p", x = 30, z = 70, alive = true } } })
+			expect(s.target ~= nil).toBe(true)
+		end)
+	end)
 
 	describe("EnemyAi stuck check", function()
 		it("jumps after 1.5 s without 1 stud of progress and gives up at 4 s", function()

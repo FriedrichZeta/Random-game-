@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Progression = require(Shared.Logic.Progression)
+local Shop = require(Shared.Logic.Shop)
 local Net = require(script.Parent.Net)
 
 local Progress = {}
@@ -22,11 +23,33 @@ local function publish(player: Player)
 	player:SetAttribute("ExpInto", into)
 	player:SetAttribute("ExpNeed", need or 0)
 	player:SetAttribute("Coins", prof.coins)
+	player:SetAttribute("Potions", prof.potions)
+	player:SetAttribute("Weapon", prof.gear.weapon or "")
+	player:SetAttribute("Armour", prof.gear.armour or "")
 	local stats = player:FindFirstChild("leaderstats")
 	if stats then
 		(stats:FindFirstChild("Level") :: IntValue).Value = level;
 		(stats:FindFirstChild("Coins") :: IntValue).Value = prof.coins
 	end
+end
+
+-- The live profile (the shop changes it, then calls publish).
+function Progress.profile(player: Player): any?
+	return profiles[player]
+end
+
+function Progress.publish(player: Player)
+	publish(player)
+end
+
+-- Damage of combo hit `hit` for this player: level and the Honed Blade.
+function Progress.damage(player: Player, hit: number): number
+	local prof = profiles[player]
+	local base = Progression.damage(Progress.level(player), hit)
+	if not prof then
+		return base
+	end
+	return math.round(base * Shop.damageBonus(prof))
 end
 
 function Progress.level(player: Player): number
@@ -41,11 +64,12 @@ function Progress.applyHealth(player: Player, heal: boolean)
 	if not hum then
 		return
 	end
-	local max = Progression.maxHealth(Progress.level(player))
+	local prof = profiles[player]
+	local max = Progression.maxHealth(Progress.level(player)) + (if prof then Shop.healthBonus(prof) else 0)
 	local gain = max - hum.MaxHealth
 	hum.MaxHealth = max
-	if heal then
-		hum.Health = max
+	if heal or hum.Health > max then
+		hum.Health = max -- a fresh life, or the armour was just sold
 	elseif gain > 0 and hum.Health > 0 then
 		hum.Health = math.min(max, hum.Health + gain)
 	end
