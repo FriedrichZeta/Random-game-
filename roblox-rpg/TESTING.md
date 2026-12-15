@@ -123,3 +123,17 @@ silent and Studio's Output says how many sounds have no id yet.
 
 - [ ] With a few players in the server, everyone sees the same enemy actions, arrows and
       hits.
+
+## Thornwood, quests and loot
+
+- [ ] Walking out of the yard's north gate leads onto a road through hills, trees and rocks, with no holes,
+      floating props or places to fall out of the world.
+- [ ] The banner names Thornwood, the camps and the fort as you reach them.
+- [ ] Bandits, Hunters and Brutes walk up and down the hills to you and back to their camp.
+- [ ] The Warden's slam ring grows before the hit, and stepping out of it avoids the damage.
+- [ ] Under half health the Warden turns faster and its visor glows; the boss bar changes colour.
+- [ ] "!" and "?" show over the right townsfolk; taking, counting and handing in each quest works, and the
+      tracker shows progress.
+- [ ] Drops appear where enemies die and go to you when you walk over them; the Warden gives a weapon.
+- [ ] After leaving and rejoining, quest progress is still there.
+- [ ] On a phone, the frame rate in Thornwood stays playable.

@@ -4,7 +4,8 @@ Melee combat slice for the fantasy RPG: a three-hit combo, a dodge with i-frames
 cooldowns (E, R, F), sprint, two
 enemy types (Grunt and Archer), EXP, levels and coins, and a phone-friendly HUD, in a
 walled training yard, plus Emberford, a safe town hub south of the yard where players
-spawn, talk to townsfolk, trade at Mira's shop and buy weapons (Dagger, War Axe) at Garrick's Forge. This folder is a [Rojo](https://rojo.space) project. The zombie
+spawn, talk to townsfolk, take quests, trade at Mira's shop and buy weapons (Dagger, War Axe) at Garrick's Forge,
+and Thornwood, a forest zone north of the yard with bandit camps, a fort and the Warden boss. This folder is a [Rojo](https://rojo.space) project. The zombie
 game in `roblox/` is separate and untouched.
 
 Spec: `docs/superpowers/specs/2026-12-15-rpg-combat-design.md`. Look notes (numbers for
@@ -13,13 +14,14 @@ the arena, models, animation, combat, HUD and FX):
 `docs/superpowers/specs/2026-12-15-rpg-town-hub.md`. Skills note:
 `docs/superpowers/specs/2026-12-15-rpg-skills.md`. Weapons note:
 `docs/superpowers/specs/2026-12-15-rpg-weapons.md`. Save note:
-`docs/superpowers/specs/2026-12-15-rpg-save-system.md` (all at the repo root).
+`docs/superpowers/specs/2026-12-15-rpg-save-system.md`. World, people, quests and loot:
+`docs/superpowers/specs/2026-12-15-rpg-world-and-content.md` (all at the repo root).
 
 ## Layout
 
 | Path | What it is |
 | --- | --- |
-| `src/shared/Logic/` | Pure modules with no Roblox APIs, tested by Lune: CombatLogic (combo, stamina, dodge), Progression (EXP curve, damage), ArenaLayout, TorchPool, EnemyAi, RigData, RigMath, AnimClip, AnimData, HudLayout, FxBudget, RateLimit, ArrowMath, TownLayout, Shop, Skills, Weapons, SaveData, SoundConfig (every sound and its asset id). |
+| `src/shared/Logic/` | Pure modules with no Roblox APIs, tested by Lune: CombatLogic (combo, stamina, dodge), Progression (EXP curve, damage), ArenaLayout, TorchPool, EnemyAi, RigData, RigMath, AnimClip, AnimData, HudLayout, FxBudget, RateLimit, ArrowMath, TownLayout, Shop, Skills, Weapons, SaveData, SoundConfig (every sound and its asset id), NpcRig, WorldLayout (Thornwood's land and props), Quests, Loot. |
 | `src/shared/RigBuilder.luau` | Builds enemy rigs, the FX arrow and the player kit (sword, shield, armour) from RigData. |
 | `src/shared/PartKit.luau` | Turns a layout's part list into Instances (used for the arena and the town). |
 | `src/server/BuildArena.server.luau` | Builds `workspace.Arena`, the town's Terrain and `workspace.Town`, then sets `ArenaReady`. |
@@ -27,10 +29,11 @@ the arena, models, animation, combat, HUD and FX):
 | `src/server/Town.luau` | The townsfolk, their prompts, and the server side of both shops (Mira's goods, Garrick's weapons) and potions. |
 | `src/server/Main.server.luau` | Starts Progress, Fighters and Enemies once the arena is ready. |
 | `src/server/Fighters.luau` | Player combat: validated attack, dodge and skills, mana and cooldowns, hit tests, movement check, damage to players. |
-| `src/server/Enemies.luau` | Pooled Grunts and Archers, their AI at 10 Hz, server-simulated arrows, the training dummy. |
+| `src/server/Enemies.luau` | Pooled enemies (yard and Thornwood), their AI at 10 Hz, server-simulated arrows, the boss slam, the training dummy. |
+| `src/server/LootService.luau` | Loot pickups on the ground and who takes them. |
 | `src/server/Progress.luau` | EXP, levels and coins (kept in memory only), leaderstats. |
 | `src/server/Net.luau` | The RemoteEvents under `ReplicatedStorage.Remotes`. |
-| `src/client/` | Actions (input and prediction), Animator (procedural animation), Hud, Fx (pooled effects), Audio (pooled sounds and the ambience beds), TorchLights, Town (dialog, shop window, townsfolk looking at you). |
+| `src/client/` | Actions (input and prediction), Animator (procedural animation), Hud, Fx (pooled effects), Audio (pooled sounds and the ambience beds), TorchLights, Town (dialog, quests, shop window, townsfolk looking at you), World (place banner, quest tracker, boss bar). |
 | `assets/sfx/` | The sound files (MP3). Not part of the place: `tools/upload_sfx.sh` uploads them. |
 | `src/character/` | Empty `Animate` and `Health` scripts that replace Roblox's defaults. |
 | `tests/` | Lune specs (`*.spec.luau`), run by `tests/run.luau`. |
