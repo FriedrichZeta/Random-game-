@@ -138,7 +138,8 @@
         }
       },
       "StarterCharacterScripts": {
-        "$className": "StarterCharacterScripts"
+        "$className": "StarterCharacterScripts",
+        "$path": "src/character"
       }
     },
     "SoundService": {

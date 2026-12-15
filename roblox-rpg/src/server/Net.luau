@@ -1,0 +1,29 @@
+--!strict
+-- The remotes (look notes 5.7, 5.8). Client to server: Attack(clientTime), Dodge(clientTime, dir).
+-- Server to client: everything else.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local NAMES = {
+	"Attack", -- client -> server
+	"Dodge", -- client -> server
+	"ArrowFired", -- (id, origin, dir, t0, maxDist)
+	"ArrowEnded", -- (id, point)
+	"HitFx", -- (position, amount, hit, attackerUserId, victimUserId, isEnemy)
+	"Knock", -- to one player: (dirX, dirZ, distance, time)
+	"CoinDrop", -- (position, coins, userIds)
+	"LevelUp", -- (userId, level, position)
+	"Rejected", -- to one player: (what) "Attack" or "Dodge"
+}
+
+local folder = Instance.new("Folder")
+folder.Name = "Remotes"
+local Net: { [string]: RemoteEvent } = {}
+for _, name in NAMES do
+	local r = Instance.new("RemoteEvent")
+	r.Name = name
+	r.Parent = folder
+	Net[name] = r
+end
+folder.Parent = ReplicatedStorage
+
+return Net

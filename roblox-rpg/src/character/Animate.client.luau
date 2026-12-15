@@ -1,0 +1,1 @@
+-- Replaces the default Animate script: every pose comes from the procedural animator (look notes 5.1).

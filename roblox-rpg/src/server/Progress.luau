@@ -1,0 +1,106 @@
+--!strict
+-- EXP, levels and coins (design spec 3; look notes 4.6). In memory for this slice: the profile keeps the
+-- Gear slots for the next slice and is not saved yet.
+local Players = game:GetService("Players")
+
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Progression = require(Shared.Logic.Progression)
+local Net = require(script.Parent.Net)
+
+local Progress = {}
+
+local profiles: { [Player]: any } = {}
+
+local function publish(player: Player)
+	local prof = profiles[player]
+	if not prof then
+		return
+	end
+	local level, into, need = Progression.progress(prof.exp)
+	player:SetAttribute("Level", level)
+	player:SetAttribute("Exp", prof.exp)
+	player:SetAttribute("ExpInto", into)
+	player:SetAttribute("ExpNeed", need or 0)
+	player:SetAttribute("Coins", prof.coins)
+	local stats = player:FindFirstChild("leaderstats")
+	if stats then
+		(stats:FindFirstChild("Level") :: IntValue).Value = level;
+		(stats:FindFirstChild("Coins") :: IntValue).Value = prof.coins
+	end
+end
+
+function Progress.level(player: Player): number
+	local prof = profiles[player]
+	return if prof then Progression.levelForExp(prof.exp) else 1
+end
+
+-- Max health from the level, written on the character's Humanoid. heal: fill it up.
+function Progress.applyHealth(player: Player, heal: boolean)
+	local char = player.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if not hum then
+		return
+	end
+	local max = Progression.maxHealth(Progress.level(player))
+	local gain = max - hum.MaxHealth
+	hum.MaxHealth = max
+	if heal then
+		hum.Health = max
+	elseif gain > 0 and hum.Health > 0 then
+		hum.Health = math.min(max, hum.Health + gain)
+	end
+end
+
+-- A kill: every earner gets the full reward (look notes 4.3; earners dealt at least 20%).
+function Progress.award(earners: { Player }, kind: string, position: Vector3)
+	local reward = Progression.reward(kind)
+	if not reward then
+		return
+	end
+	local ids = {}
+	for _, player in earners do
+		local prof = profiles[player]
+		if prof and player.Parent then
+			local before = Progression.levelForExp(prof.exp)
+			prof.exp += reward.exp
+			prof.coins += reward.coins
+			local after = Progression.levelForExp(prof.exp)
+			publish(player)
+			table.insert(ids, player.UserId)
+			if after > before then
+				Progress.applyHealth(player, false)
+				local char = player.Character
+				local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+				Net.LevelUp:FireAllClients(player.UserId, after, if root then root.Position else position)
+			end
+		end
+	end
+	if #ids > 0 then
+		Net.CoinDrop:FireAllClients(position, reward.coins, ids)
+	end
+end
+
+function Progress.init()
+	local function added(player: Player)
+		profiles[player] = Progression.newProfile()
+		local stats = Instance.new("Folder")
+		stats.Name = "leaderstats"
+		local lv = Instance.new("IntValue")
+		lv.Name = "Level"
+		lv.Parent = stats
+		local coins = Instance.new("IntValue")
+		coins.Name = "Coins"
+		coins.Parent = stats
+		stats.Parent = player
+		publish(player)
+	end
+	Players.PlayerAdded:Connect(added)
+	for _, p in Players:GetPlayers() do
+		task.spawn(added, p)
+	end
+	Players.PlayerRemoving:Connect(function(p)
+		profiles[p] = nil
+	end)
+end
+
+return Progress

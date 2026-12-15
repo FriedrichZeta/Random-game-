@@ -1,0 +1,244 @@
+--!strict
+-- Builds the primitive-part rigs from Logic/RigData (look notes section 3).
+-- Used by the server (enemies, the player kit) and the client (the FX arrow pool).
+
+local RigData = require(script.Parent.Logic.RigData)
+
+local RigBuilder = {}
+
+local function rgb(c: { number }): Color3
+	return Color3.fromRGB(c[1], c[2], c[3])
+end
+
+local function v3(t: { number }): Vector3
+	return Vector3.new(t[1], t[2], t[3])
+end
+
+local function angles(r: { number }): CFrame
+	return CFrame.Angles(math.rad(r[1]), math.rad(r[2]), math.rad(r[3]))
+end
+
+-- A part's CFrame in its frame: offset, then rotation.
+local function local_(p: any): CFrame
+	return CFrame.new(v3(p.offset)) * angles(p.rot)
+end
+
+function RigBuilder.makePart(p: any): BasePart
+	local part: BasePart
+	if p.shape == "Wedge" then
+		part = Instance.new("WedgePart")
+	else
+		local pp = Instance.new("Part")
+		if p.shape == "Cyl" then
+			pp.Shape = Enum.PartType.Cylinder
+		elseif p.shape == "Ball" then
+			pp.Shape = Enum.PartType.Ball
+		end
+		part = pp
+	end
+	part.Name = p.name
+	part.Size = v3(p.size)
+	part.Color = rgb(p.color)
+	part.Material = (Enum.Material :: any)[p.material]
+	part.Transparency = p.transparency or 0
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.CastShadow = false
+	part.Massless = true
+	part.Anchored = false
+	part.TopSurface = Enum.SurfaceType.Smooth
+	part.BottomSurface = Enum.SurfaceType.Smooth
+	return part
+end
+
+local function weld(a: BasePart, b: BasePart)
+	local w = Instance.new("WeldConstraint")
+	w.Part0 = a
+	w.Part1 = b
+	w.Parent = b
+end
+
+-- Enemy rig: a Model with a Humanoid, an unanchored HRP and Motor6Ds; every part is placed at its rest
+-- pose relative to `at` (the HRP CFrame) before the welds are made.
+function RigBuilder.enemy(kind: string, at: CFrame): Model
+	local data = (RigData :: any)[kind]
+	local model = Instance.new("Model")
+	model.Name = kind
+	local parts: { [string]: BasePart } = {}
+	local rest: { [string]: CFrame } = {}
+
+	local frameAngles = if kind == "Grunt" then angles(data.clubAngles) else angles(data.bowAngles)
+	local frameHand = if kind == "Grunt" then "RightHand" else "LeftHand"
+
+	-- body parts first (no frame), then the framed ones (club, bow) off their hand
+	for _, p in data.parts do
+		if p.frame == nil then
+			local part = RigBuilder.makePart(p)
+			rest[p.name] = CFrame.new(v3(p.offset)) * angles(p.rot)
+			part.CFrame = at * rest[p.name]
+			parts[p.name] = part
+		end
+	end
+	for _, p in data.parts do
+		if p.frame then
+			local part = RigBuilder.makePart(p)
+			rest[p.name] = rest[frameHand] * frameAngles * local_(p)
+			part.CFrame = at * rest[p.name]
+			parts[p.name] = part
+		end
+	end
+
+	local hrp = parts.HumanoidRootPart
+	hrp.Massless = false
+	hrp.CanCollide = true
+	hrp.CanQuery = true
+	hrp.Transparency = 1
+	model.PrimaryPart = hrp
+
+	for _, part in parts do
+		part.Parent = model
+	end
+
+	for _, j in data.joints do
+		local m = Instance.new("Motor6D")
+		m.Name = j.name
+		m.Part0 = parts[j.part0]
+		m.Part1 = parts[j.part1]
+		m.C0 = CFrame.new(v3(j.c0))
+		m.C1 = CFrame.new(v3(j.c1))
+		m.Parent = parts[j.part0]
+	end
+
+	for _, p in data.parts do
+		if p.weld then
+			local part = parts[p.name]
+			local to = parts[p.weld]
+			if p.posed then
+				-- a Weld whose C0 the client changes every frame (string and nocked arrow)
+				local w = Instance.new("Weld")
+				w.Name = p.name .. "Weld"
+				w.Part0 = parts[frameHand]
+				w.Part1 = part
+				w.C0 = rest[frameHand]:Inverse() * rest[p.name]
+				w.Parent = part
+			else
+				weld(to, part)
+			end
+		end
+	end
+	local hum = Instance.new("Humanoid")
+	hum.RigType = Enum.HumanoidRigType.R15
+	hum.HipHeight = data.hipHeight
+	hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+	hum.RequiresNeck = false
+	hum.BreakJointsOnDeath = false
+	hum.MaxHealth = math.huge
+	hum.Health = math.huge
+	hum.Parent = model
+
+	local animator = Instance.new("Animator")
+	animator.Parent = hum
+	return model
+end
+
+-- The FX arrow (3.7): an anchored Model whose PrimaryPart is the shaft; the arrow flies along its -Z.
+function RigBuilder.arrow(): Model
+	local model = Instance.new("Model")
+	model.Name = "Arrow"
+	local shaft
+	for _, p in RigData.Arrow do
+		local part = RigBuilder.makePart(p)
+		part.Anchored = true
+		part.CFrame = local_(p)
+		part.Parent = model
+		if p.name == "Shaft" then
+			shaft = part
+		end
+	end
+	model.PrimaryPart = shaft
+	-- the shaft is a Cylinder turned 90 degrees about Y; the model's pivot faces -Z
+	model.WorldPivot = CFrame.new()
+	return model
+end
+
+-- The player's kit (3.1 to 3.4), welded to an R15 character. Missing body parts are skipped (R6 avatars).
+function RigBuilder.kit(character: Model)
+	local kit = RigData.Kit
+	local folder = Instance.new("Folder")
+	folder.Name = "Kit"
+
+	local function part(name: string): BasePart?
+		local p = character:FindFirstChild(name)
+		return if p and p:IsA("BasePart") then p else nil
+	end
+
+	local function add(p: any, frameCF: CFrame, anchor: BasePart)
+		local made = RigBuilder.makePart(p)
+		made.CFrame = frameCF * local_(p)
+		weld(anchor, made)
+		made.Parent = folder
+	end
+
+	-- sword: the blade (handle -Z) follows the hand's -Y, the way a held Tool points
+	local hand = part("RightHand")
+	if hand then
+		local handle = hand.CFrame * CFrame.Angles(math.rad(-90), 0, 0) * CFrame.new(v3(kit.grip)):Inverse()
+		local handlePart
+		for _, p in kit.sword do
+			local made = RigBuilder.makePart(p)
+			made.CFrame = handle * local_(p)
+			made.Parent = folder
+			if p.name == "Handle" then
+				handlePart = made
+				weld(hand, made)
+			end
+		end
+		for _, made in folder:GetChildren() do
+			if made ~= handlePart and made:IsA("BasePart") then
+				weld(handlePart, made)
+			end
+		end
+		-- trail attachments in the handle's frame; Handle is a Cylinder turned 90 about Y, so undo that
+		local undo = angles({ 0, 90, 0 }):Inverse()
+		local base = Instance.new("Attachment")
+		base.Name = "TrailBase"
+		base.CFrame = undo * CFrame.new(v3(kit.trailBase))
+		base.Parent = handlePart
+		local tip = Instance.new("Attachment")
+		tip.Name = "TrailTip"
+		tip.CFrame = undo * CFrame.new(v3(kit.trailTip))
+		tip.Parent = handlePart
+		handlePart.Name = "SwordHandle"
+	end
+
+	local lower = part("LowerTorso")
+	if lower then
+		local sf = kit.scabbardFrame
+		local scab = lower.CFrame * CFrame.new(v3(sf.offset)) * CFrame.Angles(math.rad(sf.rx), 0, math.rad(sf.rz))
+		for _, p in kit.belt do
+			add(p, if p.frame == "Scabbard" then scab else lower.CFrame, lower)
+		end
+	end
+
+	local upper = part("UpperTorso")
+	if upper then
+		local shield = upper.CFrame * CFrame.new(v3(kit.shieldOffset))
+		for _, p in kit.shield do
+			add(p, if p.frame == "Shield" then shield else upper.CFrame, upper)
+		end
+	end
+
+	for _, p in kit.armour do
+		local anchor = part(p.frame)
+		if anchor then
+			add(p, anchor.CFrame, anchor)
+		end
+	end
+
+	folder.Parent = character
+	return folder
+end
+
+return RigBuilder

@@ -1,0 +1,1 @@
+-- Replaces the default Health script: no passive regeneration (look notes 4.3).
