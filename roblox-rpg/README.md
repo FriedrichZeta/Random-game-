@@ -1,6 +1,7 @@
 # Training Yard (Roblox RPG combat slice)
 
-Melee combat slice for the fantasy RPG: a three-hit combo, a dodge with i-frames, two
+Melee combat slice for the fantasy RPG: a three-hit combo, a dodge with i-frames, three skills with mana and
+cooldowns (Q, E, R), two
 enemy types (Grunt and Archer), EXP, levels and coins, and a phone-friendly HUD, in a
 walled training yard, plus Emberford, a safe town hub south of the yard where players
 spawn, talk to townsfolk and trade at Mira's shop. This folder is a [Rojo](https://rojo.space) project. The zombie
@@ -9,19 +10,20 @@ game in `roblox/` is separate and untouched.
 Spec: `docs/superpowers/specs/2026-12-15-rpg-combat-design.md`. Look notes (numbers for
 the arena, models, animation, combat, HUD and FX):
 `docs/superpowers/specs/2026-12-15-rpg-combat-look.md`. Town note:
-`docs/superpowers/specs/2026-12-15-rpg-town-hub.md` (all at the repo root).
+`docs/superpowers/specs/2026-12-15-rpg-town-hub.md`. Skills note:
+`docs/superpowers/specs/2026-12-15-rpg-skills.md` (all at the repo root).
 
 ## Layout
 
 | Path | What it is |
 | --- | --- |
-| `src/shared/Logic/` | Pure modules with no Roblox APIs, tested by Lune: CombatLogic (combo, stamina, dodge), Progression (EXP curve, damage), ArenaLayout, TorchPool, EnemyAi, RigData, RigMath, AnimClip, AnimData, HudLayout, FxBudget, RateLimit, ArrowMath, TownLayout, Shop. |
+| `src/shared/Logic/` | Pure modules with no Roblox APIs, tested by Lune: CombatLogic (combo, stamina, dodge), Progression (EXP curve, damage), ArenaLayout, TorchPool, EnemyAi, RigData, RigMath, AnimClip, AnimData, HudLayout, FxBudget, RateLimit, ArrowMath, TownLayout, Shop, Skills. |
 | `src/shared/RigBuilder.luau` | Builds enemy rigs, the FX arrow and the player kit (sword, shield, armour) from RigData. |
 | `src/shared/PartKit.luau` | Turns a layout's part list into Instances (used for the arena and the town). |
 | `src/server/BuildArena.server.luau` | Builds `workspace.Arena`, the town's Terrain and `workspace.Town`, then sets `ArenaReady`. |
 | `src/server/Town.luau` | The townsfolk, their prompts, and the server side of the shop and potions. |
 | `src/server/Main.server.luau` | Starts Progress, Fighters and Enemies once the arena is ready. |
-| `src/server/Fighters.luau` | Player combat: validated attack and dodge, arc hit test, movement check, damage to players. |
+| `src/server/Fighters.luau` | Player combat: validated attack, dodge and skills, mana and cooldowns, hit tests, movement check, damage to players. |
 | `src/server/Enemies.luau` | Pooled Grunts and Archers, their AI at 10 Hz, server-simulated arrows, the training dummy. |
 | `src/server/Progress.luau` | EXP, levels and coins (kept in memory only), leaderstats. |
 | `src/server/Net.luau` | The RemoteEvents under `ReplicatedStorage.Remotes`. |
@@ -67,7 +69,12 @@ built XML is missing it.
   walks home, and one stuck on the way home is put back in its pit.
 - **Emberford** is reached through the yard's south gate and is a safe zone: attacks are
   refused there and enemies never follow you in. Players spawn on the plaza pads.
-- **Mira's shop** sells Potions (15 coins, sell 7, carry 5, heal 50, 8 s cooldown, R or the
+- **Mira's shop** sells Potions (15 coins, sell 7, carry 5, heal 50, 8 s cooldown, G or the
   POTION button), a Honed Blade (60, +15% damage) and Padded Armour (80, +25 max health).
   The server checks the coins, the distance to Mira and that you are alive and in town.
 - Townsfolk dialog is in English and lives in TownLayout.
+- **Skills** are data in `Skills.luau`: `LIST` defines each skill, `LOADOUTS` gives each class its three
+  (only `Sword` today: Whirlwind, Lunge, Ground Slam). Mana is 100 and regenerates 6 per second. The server
+  checks the class, cooldown, mana and timing, and runs the hits; a skill can't be interrupted by a hit.
+- **Keys:** left mouse or F attacks, Left Shift dodges (shift lock is off), Q, E, R cast the skills, G drinks a
+  potion. In the town skills are off, so E there only talks to the townsfolk.

@@ -193,9 +193,10 @@ function Enemies.rayIgnore(): { Instance }
 	return list
 end
 
-function Enemies.damage(target: any, amount: number, player: Player, hit: number, from: Vector3)
+-- `knock` (a skill) overrides the combo hit's knockback; hit 3 means a heavy hit (stagger, big effects).
+function Enemies.damage(target: any, amount: number, player: Player, hit: number, from: Vector3, knock: any?)
 	local t = now()
-	local h = CombatLogic.HITS[hit]
+	local h: any = knock or CombatLogic.HITS[hit]
 	if target.dummy then
 		local d = dummy :: Model
 		local hp = (d:GetAttribute("Health") :: number) - amount

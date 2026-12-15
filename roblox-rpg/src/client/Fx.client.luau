@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local FxBudget = require(Shared.Logic.FxBudget)
 local ArrowMath = require(Shared.Logic.ArrowMath)
+local Skills = require(Shared.Logic.Skills)
 local RigBuilder = require(Shared.RigBuilder)
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 
@@ -438,6 +439,125 @@ local function stepTelegraphs()
 	end
 end
 
+---------------------------------------------------------------------------- skills (skills note): 6 rings, 3 streaks
+
+local function skillPart(name: string, shape: Enum.PartType): BasePart
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Shape = shape
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Material = Enum.Material.Neon
+	p.Transparency = 1
+	p.Parent = fxFolder
+	return p
+end
+
+type SkillSlot = {
+	part: BasePart,
+	start: number?, -- os.clock() when the effect begins (may be in the future)
+	len: number,
+	radius: number,
+	pos: Vector3,
+	dir: Vector3,
+	mine: boolean,
+	heavy: boolean,
+	burst: boolean,
+	dash: any,
+}
+local function skillSlots(n: number, shape: Enum.PartType, name: string): { SkillSlot }
+	local list = {}
+	for i = 1, n do
+		list[i] = {
+			part = skillPart(name .. i, shape),
+			start = nil,
+			len = 0,
+			radius = 0,
+			pos = Vector3.zero,
+			dir = Vector3.zero,
+			mine = false,
+			heavy = false,
+			burst = false,
+			dash = nil,
+		}
+	end
+	return list
+end
+local ringSlots = skillSlots(6, Enum.PartType.Cylinder, "SkillRing")
+local streakSlots = skillSlots(3, Enum.PartType.Block, "SkillStreak")
+local nextRing, nextStreak = ring(ringSlots), ring(streakSlots)
+
+Remotes.SkillFx.OnClientEvent:Connect(function(userId: number, id: string, t0: number, pos: Vector3, lx: number, lz: number)
+	local s = Skills.get(id)
+	if not s then
+		return
+	end
+	local look = Vector3.new(lx, 0, lz)
+	look = if look.Magnitude > 1e-3 then look.Unit else Vector3.new(0, 0, -1)
+	local slot = if s.fx.kind == "streak" then nextStreak() else nextRing()
+	slot.start = os.clock() + math.max(0, s.fx.at - (now() - t0))
+	slot.len = if s.fx.kind == "streak" then 0.5 else 0.35
+	slot.radius = s.fx.radius
+	slot.pos = if s.fx.kind == "ring" then pos + look * s.ahead - Vector3.new(0, 2.9, 0) else pos - Vector3.new(0, 1.2, 0)
+	slot.dir = look
+	slot.mine = userId == player.UserId
+	slot.heavy = s.heavy
+	slot.burst = false
+	slot.dash = s
+	slot.part.Color = rgb(s.fx.color[1], s.fx.color[2], s.fx.color[3])
+end)
+
+local function stepSkillFx()
+	local c = os.clock()
+	for _, slot in ringSlots do
+		local start = slot.start
+		if start then
+			local e = c - start
+			if e >= 0 then
+				if not slot.burst then
+					slot.burst = true
+					emit(nextSpark(), slot.pos + Vector3.new(0, 1, 0), if slot.heavy then 12 else 8, 0.30)
+					emit(nextDust(), slot.pos + Vector3.new(0, 0.3, 0), if slot.heavy then 10 else 5, 0.5)
+					if slot.mine then
+						addShake(if slot.heavy then 0.35 else 0.15, if slot.heavy then 0.25 else 0.15)
+					end
+				end
+				local u = e / slot.len
+				if u >= 1 then
+					slot.part.Transparency = 1
+					slot.start = nil
+				else
+					local d = 2 * slot.radius * (0.3 + 0.7 * (1 - (1 - u) ^ 2))
+					slot.part.Size = Vector3.new(0.08, d, d)
+					slot.part.CFrame = CFrame.new(slot.pos) * CFrame.Angles(0, 0, math.rad(90))
+					slot.part.Transparency = 0.35 + 0.65 * u
+				end
+			end
+		end
+	end
+	for _, slot in streakSlots do
+		local start = slot.start
+		if start then
+			local e = c - start
+			if e >= 0 then
+				local u = e / slot.len
+				if u >= 1 then
+					slot.part.Transparency = 1
+					slot.start = nil
+				else
+					local len = math.max(0.5, Skills.dashDistance(slot.dash, e))
+					slot.part.Size = Vector3.new(0.3, 0.1, len)
+					slot.part.CFrame = CFrame.lookAt(slot.pos, slot.pos + slot.dir) * CFrame.new(0, 0, -len / 2)
+					slot.part.Transparency = 0.3 + 0.7 * u
+				end
+			end
+		end
+	end
+end
+
 ---------------------------------------------------------------------------- level-up and coins
 
 local levelFx = {}
@@ -659,6 +779,7 @@ RunService.RenderStepped:Connect(function(dt)
 	end
 	stepArrows()
 	stepTelegraphs()
+	stepSkillFx()
 	stepCoins()
 	barClock += dt
 	if barClock > 0.2 then

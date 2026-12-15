@@ -1,5 +1,5 @@
 --!strict
--- The local player's attack and dodge requests, with prediction (look notes 4.1, 4.2, 5.7).
+-- The local player's attack, dodge and skill requests, with prediction (look notes 4.1, 4.2, 5.7; skills note).
 -- Used by Controls (keys and touch buttons) and read by the Animator and the HUD.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CombatLogic = require(Shared.Logic.CombatLogic)
 local TownLayout = require(Shared.Logic.TownLayout)
+local Skills = require(Shared.Logic.Skills)
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 
 local player = Players.LocalPlayer
@@ -18,9 +19,12 @@ local Actions = {}
 -- The predicted action: { action, tick } in server time, or nil.
 Actions.predicted = nil :: { action: string, tick: number }?
 Actions.dodgeRejectedAt = -math.huge
+Actions.skillRejectedAt = -math.huge
+Actions.skillRejectedId = ""
 
 local combo = CombatLogic.newCombo()
 local dodgeStart = -math.huge
+local castStart, castId = -math.huge, ""
 local queued: thread? = nil
 
 local function now(): number
@@ -61,6 +65,37 @@ function Actions.inDodge(): boolean
 	return now() - dodgeStart < DODGE.duration
 end
 
+-- Mana as the server last published it, regenerated locally.
+function Actions.mana(): number
+	local char = player.Character
+	local v = char and char:GetAttribute("ManaValue") :: number?
+	if v == nil then
+		return Skills.MANA.max
+	end
+	local spend = (char :: Model):GetAttribute("ManaSpend") :: number?
+	if spend == nil or spend == 0 then
+		return v
+	end
+	return Skills.manaAt({ value = v, lastSpend = spend }, now())
+end
+
+-- Seconds left on a skill's cooldown, from the server's SkillReady_<id> attribute.
+function Actions.cooldownLeft(id: string): number
+	local char = player.Character
+	local ready = char and char:GetAttribute("SkillReady_" .. id) :: number?
+	return math.max(0, (ready or 0) - now())
+end
+
+-- The local player's skills in Q, E, R order (one class for now).
+function Actions.loadout(): { string }
+	return Skills.loadout(nil)
+end
+
+local function inCast(): boolean
+	local s = Skills.LIST[castId]
+	return s ~= nil and now() - castStart < s.duration
+end
+
 local function fire()
 	local t = now()
 	local hit = CombatLogic.nextSwing(combo, t, 0)
@@ -74,7 +109,7 @@ end
 
 function Actions.attack()
 	local char, root = character()
-	if not char or Actions.inDodge() then
+	if not char or Actions.inDodge() or inCast() then
 		return
 	end
 	if root and TownLayout.contains(root.Position.X, root.Position.Z) then
@@ -87,7 +122,7 @@ function Actions.attack()
 	elseif what == "queue" and queued == nil then
 		queued = task.delay((at :: number) - t, function()
 			queued = nil
-			if character() and not Actions.inDodge() then
+			if character() and not Actions.inDodge() and not inCast() then
 				fire()
 			end
 		end)
@@ -141,7 +176,14 @@ function Actions.dodge()
 		return
 	end
 	local t = now()
-	if Actions.stamina() < DODGE.cost or not CombatLogic.canDodge(combo, t) or t - dodgeStart < DODGE.duration + DODGE.cooldown then
+	local s = Skills.LIST[castId]
+	local castLocked = s ~= nil and t - castStart < s.activeEnd
+	if
+		Actions.stamina() < DODGE.cost
+		or castLocked
+		or not CombatLogic.canDodge(combo, t)
+		or t - dodgeStart < DODGE.duration + DODGE.cooldown
+	then
 		Actions.dodgeRejectedAt = t
 		return
 	end
@@ -149,6 +191,7 @@ function Actions.dodge()
 	local dir = if move.Magnitude > 0.1 then Vector3.new(move.X, 0, move.Z).Unit else Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z).Unit
 	local a = angleOf(dir)
 	dodgeStart = t
+	castStart, castId = -math.huge, ""
 	if queued then
 		task.cancel(queued)
 		queued = nil
@@ -167,9 +210,59 @@ function Actions.dodge()
 	end)
 end
 
+-- A skill by id. Refused here (as on the server) in the town, while dead, dodging, mid-swing, mid-skill,
+-- cooling down or short of mana. Returns true when it was sent.
+function Actions.skill(id: string): boolean
+	local char, root, hum = character()
+	if not char or not root or not hum or Actions.inDodge() then
+		return false
+	end
+	local function refuse(): boolean
+		Actions.skillRejectedAt = now()
+		Actions.skillRejectedId = id
+		return false
+	end
+	if TownLayout.contains(root.Position.X, root.Position.Z) then
+		return false -- the town is safe: E talks to townsfolk there instead
+	end
+	local s = Skills.LIST[id]
+	local t = now()
+	if not s or inCast() or not CombatLogic.canDodge(combo, t) then
+		return refuse()
+	end
+	if Actions.cooldownLeft(id) > 0 or Actions.mana() < s.mana then
+		return refuse()
+	end
+	if queued then
+		task.cancel(queued)
+		queued = nil
+	end
+	castStart, castId = t, id
+	combo = CombatLogic.newCombo()
+	combo.lockUntil = t + s.duration
+	combo.dodgeLockUntil = t + s.activeEnd
+	Actions.predicted = { action = s.clip, tick = t }
+	Remotes.Skill:FireServer(id, t)
+	local dash = s.dash
+	if dash then
+		local look = root.CFrame.LookVector
+		local dir = Vector3.new(look.X, 0, look.Z)
+		if dir.Magnitude > 1e-3 then
+			local speed = hum.WalkSpeed
+			hum.WalkSpeed = 0
+			slide(root, dir.Unit, dash.distance, dash.duration, function()
+				if hum.Parent then
+					hum.WalkSpeed = speed
+				end
+			end)
+		end
+	end
+	return true
+end
+
 Remotes.Knock.OnClientEvent:Connect(function(dx: number, dz: number, dist: number, time: number)
 	local _, root = character()
-	if root and not Actions.inDodge() then
+	if root and not Actions.inDodge() and not inCast() then
 		slide(root, Vector3.new(dx, 0, dz), dist, time, nil)
 	end
 end)
@@ -177,6 +270,10 @@ end)
 Remotes.Rejected.OnClientEvent:Connect(function(what: string)
 	if what == "Dodge" then
 		Actions.dodgeRejectedAt = now()
+	elseif what == "Skill" then
+		Actions.skillRejectedAt = now()
+		Actions.skillRejectedId = castId
+		castStart, castId = -math.huge, ""
 	end
 	Actions.predicted = nil
 	combo = CombatLogic.newCombo()
@@ -186,9 +283,10 @@ end)
 player.CharacterAdded:Connect(function(char)
 	combo = CombatLogic.newCombo()
 	dodgeStart = -math.huge
+	castStart, castId = -math.huge, ""
 	Actions.predicted = nil
 	char:GetAttributeChangedSignal("Action"):Connect(function()
-		if char:GetAttribute("Action") == "Hit" then
+		if char:GetAttribute("Action") == "Hit" and not inCast() then
 			CombatLogic.hitReact(combo, now())
 		end
 	end)

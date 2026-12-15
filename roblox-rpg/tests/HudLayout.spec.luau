@@ -70,9 +70,97 @@ return function(t)
 			rect(b.badge, 63, 44, 44, 44)
 			rect(b.health, 115, 44, 253, 22)
 			rect(b.stamina, 115, 72, 253, 14)
-			rect(b.exp, 115, 92, 253, 10)
-			expect(b.bottom).toBe(102)
-			expect(HudLayout.banner(844, 390, b.bottom).y).toBe(117)
+			rect(b.mana, 115, 90, 253, 10)
+			rect(b.exp, 115, 104, 253, 10)
+			expect(b.bottom).toBe(114)
+			expect(HudLayout.banner(844, 390, b.bottom).y).toBe(126)
+		end)
+	end)
+
+	describe("HudLayout skills", function()
+		it("places three 64 px skill buttons clear of everything across a sweep", function()
+			local screens = { { 568, 320 }, { 667, 375 }, { 844, 390 }, { 1024, 768 }, { 1920, 1080 }, { 2778, 1284 } }
+			local bad = 0
+			for _, s in screens do
+				local W, H = s[1], s[2]
+				-- Roblox's jump button is 70 px on small screens and 120 px on the rest
+				local small = math.min(W, H) <= 500
+				for jw = if small then 56 else 96, if small then 72 else 140, 4 do
+					for _, T in { 0, 36, 58 } do
+						local safe = { left = 0, right = 0, top = 0, bottom = 0 }
+						local J = { x = W - jw - 24, y = H - jw - 20, w = jw, h = jw }
+						local a, d = HudLayout.place(W, H, safe, J)
+						local p = HudLayout.potion(a, d)
+						local bars = HudLayout.bars(W, safe, T)
+						local list = HudLayout.skills(W, H, safe, T, J, a, d, p, { x = 0, y = 0, w = bars.health.x + bars.health.w, h = bars.bottom })
+						if #list ~= 3 then
+							bad += 1
+						end
+						local all = { a, d, p }
+						for _, r in list do
+							if r.w < 64 or r.h < 64 or r.x < W * 0.4 or r.y < T + 8 or r.y + r.h > H or r.x + r.w > W then
+								bad += 1
+							end
+							if HudLayout.overlap(r, J) or HudLayout.overlap(r, { x = 0, y = 0, w = bars.health.x + bars.health.w, h = bars.bottom }) then
+								bad += 1
+							end
+							for _, o in all do
+								if HudLayout.overlap(HudLayout.grow(r, 8), HudLayout.grow(o, 8)) then
+									bad += 1
+								end
+							end
+							table.insert(all, r)
+						end
+					end
+				end
+			end
+			expect(bad).toBe(0)
+		end)
+
+		it("still finds three spots, apart and on screen, with an oversized jump button", function()
+			local bad = 0
+			for jw = 56, 140, 2 do
+				for _, T in { 0, 36, 58 } do
+					local safe = { left = 0, right = 0, top = 0, bottom = 0 }
+					local J = { x = 568 - jw - 24, y = 320 - jw - 20, w = jw, h = jw }
+					local a, d = HudLayout.place(568, 320, safe, J)
+					local p = HudLayout.potion(a, d)
+					local list = HudLayout.skills(568, 320, safe, T, J, a, d, p)
+					if #list ~= 3 then
+						bad += 1
+					end
+					local all = { a, d, p, J }
+					for _, r in list do
+						for _, o in all do
+							if HudLayout.overlap(r, o) then
+								bad += 1
+							end
+						end
+						if r.x < 0 or r.y < T or r.x + r.w > 568 or r.y + r.h > 320 then
+							bad += 1
+						end
+						table.insert(all, r)
+					end
+				end
+			end
+			expect(bad).toBe(0)
+		end)
+
+		it("puts the first skill left of ATTACK on a common phone", function()
+			local safe = { left = 47, right = 47, top = 0, bottom = 21 }
+			local J = { x = 697, y = 266, w = 88, h = 88 }
+			local a, d = HudLayout.place(844, 390, safe, J)
+			local list = HudLayout.skills(844, 390, safe, 36, J, a, d, HudLayout.potion(a, d))
+			rect(list[1], a.x - 16 - 64, a.y + a.h - 64, 64, 64)
+			rect(list[2], d.x, d.y - 16 - 64, 64, 64)
+		end)
+
+		it("centres the PC hotbar at the bottom", function()
+			local list = HudLayout.hotbar(1920, 1080, { left = 0, right = 0, top = 0, bottom = 0 }, 4)
+			expect(#list).toBe(4)
+			expect(list[1].x).toBe(1920 / 2 - (4 * 64 + 3 * 10) / 2)
+			expect(list[4].x + 64 - (1920 - list[1].x)).toBe(0)
+			expect(list[1].y).toBe(1080 - 20 - 64)
 		end)
 	end)
 end

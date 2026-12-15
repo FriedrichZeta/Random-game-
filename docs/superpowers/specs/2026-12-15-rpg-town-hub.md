@@ -37,7 +37,7 @@ NPC's head toward a nearby player and gives it a slow breathing sway.
 
 | Item | Price | Sells for | Effect |
 |---|---|---|---|
-| Health Potion | 15 | 7 | Heals 50. Up to 5 carried. 8 s between drinks. Drink with R or the POTION button. |
+| Health Potion | 15 | 7 | Heals 50. Up to 5 carried. 8 s between drinks. Drink with G (R before the skills note) or the POTION button. |
 | Honed Blade | 60 | 30 | Weapon slot: +15% sword damage. One. |
 | Padded Armour | 80 | 40 | Armour slot: +25 max health. One. |
 

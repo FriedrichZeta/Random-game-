@@ -1,7 +1,8 @@
 --!strict
--- HUD and controls (look notes 6): bars, touch ATTACK and DODGE placed from the real jump button,
--- the POTION button, the death screen, the level-up banner and the hit vignette. PC: left mouse or F attacks,
--- Q dodges, R drinks a potion.
+-- HUD and controls (look notes 6; skills note): bars (health, stamina, mana, EXP), touch ATTACK and DODGE
+-- placed from the real jump button, the POTION button, the skill buttons (a hotbar on PC), the death screen,
+-- the level-up banner and the hit vignette. PC: left mouse or F attacks, Left Shift dodges, Q, E and R cast the
+-- skills (E talks to townsfolk in the town, where skills are off), G drinks a potion.
 local Players = game:GetService("Players")
 local GuiService = game:GetService("GuiService")
 local RunService = game:GetService("RunService")
@@ -13,6 +14,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local HudLayout = require(Shared.Logic.HudLayout)
 local CombatLogic = require(Shared.Logic.CombatLogic)
 local Progression = require(Shared.Logic.Progression)
+local Skills = require(Shared.Logic.Skills)
 local Actions = require(script.Parent:WaitForChild("Actions"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 
@@ -115,6 +117,7 @@ end
 local health = bar("Health", rgb(196, 48, 44), 14)
 health.ghost.Visible = true
 local stamina = bar("Stamina", rgb(224, 178, 60), nil)
+local manaBar = bar("Mana", rgb(70, 120, 235), nil)
 local expBar = bar("Exp", rgb(96, 150, 230), 11)
 
 ---------------------------------------------------------------------------- buttons (6.2)
@@ -174,19 +177,77 @@ end
 press(attackBtn, Actions.attack)
 press(dodgeBtn, Actions.dodge)
 
--- the POTION button (town hub note); R on a keyboard
+-- the POTION button (town hub note); G on a keyboard, and the hotbar's fourth slot on PC
 local potionBtn = button("Potion", "POTION", 13, rgb(150, 40, 60))
+potionBtn.Visible = true
+if not touch then
+	(potionBtn:FindFirstChildOfClass("UICorner") :: UICorner).CornerRadius = UDim.new(0, 12) -- a hotbar slot
+end
 local function drink()
 	Remotes:WaitForChild("Drink"):FireServer()
 end
 press(potionBtn, drink)
 local function showPotions()
 	local n = (player:GetAttribute("Potions") :: number?) or 0
-	potionBtn.Text = "POTION\n" .. tostring(n)
+	potionBtn.Text = (if touch then "POTION\n" else "[G] POTION\n") .. tostring(n)
 	potionBtn.BackgroundTransparency = if n > 0 then 0.2 else 0.6
 end
 player:GetAttributeChangedSignal("Potions"):Connect(showPotions)
 showPotions()
+
+---------------------------------------------------------------------------- skills (skills note)
+
+type Slot = { id: string, skill: Skills.Skill, btn: TextButton, shade: Frame, count: TextLabel }
+local slots: { Slot } = {}
+for i, id in Actions.loadout() do
+	local s = Skills.LIST[id]
+	local b = Instance.new("TextButton")
+	b.Name = "Skill" .. i
+	b.AutoButtonColor = false
+	b.BackgroundColor3 = rgb(40, 34, 52)
+	b.BackgroundTransparency = 0.15
+	b.Text = ""
+	corner(b, UDim.new(0, 12))
+	stroke(b, rgb(160, 190, 255), 2)
+	local name = label(b, s.name, 11, Color3.new(1, 1, 1), true)
+	name.TextWrapped = true
+	name.Size = UDim2.new(1, -6, 0, 28)
+	name.Position = UDim2.fromOffset(3, 16)
+	name.ZIndex = 2
+	local key = label(b, Skills.KEYS[i], 13, GOLD, true)
+	key.Size = UDim2.fromOffset(18, 16)
+	key.Position = UDim2.fromOffset(4, 2)
+	key.TextXAlignment = Enum.TextXAlignment.Left
+	key.Visible = not touch
+	key.ZIndex = 2
+	local cost = label(b, tostring(s.mana), 11, rgb(150, 190, 255), true)
+	cost.Size = UDim2.new(1, -6, 0, 14)
+	cost.Position = UDim2.new(0, 3, 1, -16)
+	cost.TextXAlignment = Enum.TextXAlignment.Right
+	cost.ZIndex = 2
+	local shade = frame("Cooldown", b, Color3.new(0, 0, 0), 0.35)
+	shade.AnchorPoint = Vector2.new(0, 1)
+	shade.Position = UDim2.fromScale(0, 1)
+	shade.Size = UDim2.fromScale(1, 0)
+	shade.ZIndex = 3
+	corner(shade, UDim.new(0, 12))
+	local count = label(b, "", 22, Color3.new(1, 1, 1), true)
+	count.ZIndex = 4
+	-- the invisible hit area is the button grown by 8 px on every side (touch)
+	local pad = Instance.new("TextButton")
+	pad.Name = "HitArea"
+	pad.BackgroundTransparency = 1
+	pad.Text = ""
+	pad.Size = UDim2.new(1, 16, 1, 16)
+	pad.Position = UDim2.fromOffset(-8, -8)
+	pad.ZIndex = 5
+	pad.Parent = b
+	b.Parent = gui
+	press(b, function()
+		Actions.skill(id)
+	end)
+	slots[i] = { id = id, skill = s, btn = b, shade = shade, count = count }
+end
 
 local function safeArea()
 	local W, H = gui.AbsoluteSize.X, gui.AbsoluteSize.Y
@@ -217,13 +278,31 @@ local function layout()
 	place(badge, b.badge)
 	place(health.back, b.health)
 	place(stamina.back, b.stamina)
+	place(manaBar.back, b.mana)
 	place(expBar.back, b.exp)
 	barsBottom = b.bottom
 	if touch then
 		local a, d = HudLayout.place(W, H, safe, jumpRect(W, H))
 		place(attackBtn, a)
 		place(dodgeBtn, d)
-		place(potionBtn, HudLayout.potion(a, d))
+		local p = HudLayout.potion(a, d)
+		place(potionBtn, p)
+		local J = jumpRect(W, H)
+		local barsRect = { x = 0, y = 0, w = b.health.x + b.health.w, h = b.bottom }
+		local spots = HudLayout.skills(W, H, safe, T, J, a, d, p, barsRect)
+		for i, slot in slots do
+			local r = spots[i]
+			slot.btn.Visible = r ~= nil
+			if r then
+				place(slot.btn, r)
+			end
+		end
+	else
+		local bar4 = HudLayout.hotbar(W, H, safe, #slots + 1)
+		for i, slot in slots do
+			place(slot.btn, bar4[i])
+		end
+		place(potionBtn, bar4[#slots + 1])
 	end
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
@@ -241,12 +320,19 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	if processed then
 		return
 	end
-	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.KeyCode == Enum.KeyCode.F then
+	local k = input.KeyCode
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or k == Enum.KeyCode.F then
 		Actions.attack()
-	elseif input.KeyCode == Enum.KeyCode.Q then
+	elseif k == Enum.KeyCode.LeftShift or k == Enum.KeyCode.RightShift then
 		Actions.dodge()
-	elseif input.KeyCode == Enum.KeyCode.R then
+	elseif k == Enum.KeyCode.G then
 		drink()
+	elseif k == Enum.KeyCode.Q or k == Enum.KeyCode.E or k == Enum.KeyCode.R then
+		local i = if k == Enum.KeyCode.Q then 1 elseif k == Enum.KeyCode.E then 2 else 3
+		local slot = slots[i]
+		if slot then
+			Actions.skill(slot.id) -- does nothing in the town, so E there only talks
+		end
 	end
 end)
 
@@ -389,6 +475,24 @@ RunService.RenderStepped:Connect(function(dt)
 		dodgeBtn.BackgroundTransparency = if low then 0.6 else 0.2
 		ringStroke.Transparency = if low then 0.2 else 1
 		ringStroke.Color = rgb(224, 178, 60):Lerp(Color3.new(1, 1, 1), st / CombatLogic.DODGE.cost)
+	end
+
+	local mana = Actions.mana()
+	manaBar.fill.Size = UDim2.fromScale(math.clamp(mana / Skills.MANA.max, 0, 1), 1)
+	local rejected = t - Actions.skillRejectedAt < 0.25
+	for _, slot in slots do
+		local left = Actions.cooldownLeft(slot.id)
+		slot.shade.Size = UDim2.fromScale(1, math.clamp(left / slot.skill.cooldown, 0, 1))
+		slot.count.Text = if left > 0 then tostring(math.ceil(left)) else ""
+		local short = mana < slot.skill.mana
+		slot.btn.BackgroundTransparency = if short then 0.55 else 0.15
+		local s = slot.btn:FindFirstChildOfClass("UIStroke")
+		if s then
+			s.Color = if rejected and Actions.skillRejectedId == slot.id
+				then rgb(255, 90, 60)
+				elseif short then rgb(90, 100, 140)
+				else rgb(160, 190, 255)
+		end
 	end
 
 	local level = (player:GetAttribute("Level") :: number?) or 1

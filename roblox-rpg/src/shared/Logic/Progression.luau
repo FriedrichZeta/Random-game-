@@ -91,6 +91,7 @@ function Progression.newProfile()
 		gear = { weapon = nil :: string?, armour = nil :: string? },
 		potions = 0,
 		lastPotion = -math.huge,
+		class = "Sword", -- picks the skill loadout (Skills.LOADOUTS)
 	}
 end
 

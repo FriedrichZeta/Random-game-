@@ -1,5 +1,6 @@
 --!strict
--- The remotes (look notes 5.7, 5.8). Client to server: Attack(clientTime), Dodge(clientTime, dir).
+-- The remotes (look notes 5.7, 5.8). Client to server: Attack(clientTime), Dodge(clientTime, dir),
+-- Skill(id, clientTime).
 -- Server to client: everything else.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -12,7 +13,9 @@ local NAMES = {
 	"Knock", -- to one player: (dirX, dirZ, distance, time)
 	"CoinDrop", -- (position, coins, userIds)
 	"LevelUp", -- (userId, level, position)
-	"Rejected", -- to one player: (what) "Attack" or "Dodge"
+	"Rejected", -- to one player: (what) "Attack", "Dodge" or "Skill"
+	"Skill", -- client -> server: (skillId, clientTime)
+	"SkillFx", -- (userId, skillId, t0, position, lookX, lookZ)
 	"ShopBuy", -- client -> server: (itemId)
 	"ShopSell", -- client -> server: (itemId)
 	"Drink", -- client -> server: drink a potion

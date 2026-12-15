@@ -130,6 +130,65 @@ AnimData.Player = {
 	},
 }
 
+-- Skills (skills note): full-body clips, the same length as each skill.
+AnimData.Player.clips.Skill_Whirlwind = {
+	length = 0.7,
+	keys = {
+		{ t = 0, base = true },
+		{ t = 0.15, ease = "QuadOut", pose = {
+			Waist = { 0, 40, 0 }, Neck = { 0, -30, 0 }, RightShoulder = { 90, 0, 80 }, RightElbow = { 10, 0, 0 },
+			LeftShoulder = { 30, 0, -60 }, LeftElbow = { 40, 0, 0 }, RightHip = { 20, 0, 0 }, LeftHip = { 20, 0, 0 },
+			RightKnee = { -30, 0, 0 }, LeftKnee = { -30, 0, 0 }, RootJoint = { 0, 0, 0, 0, -0.4, 0 },
+		} },
+		{ t = 0.32, ease = "Linear", pose = { RootJoint = { 0, -180, 0, 0, -0.4, 0 }, Waist = { 0, -10, 0 } } },
+		{ t = 0.48, ease = "Linear", pose = { RootJoint = { 0, -360, 0, 0, -0.4, 0 } } },
+		{ t = 0.7, ease = "CubicOut", base = true },
+	},
+}
+
+AnimData.Player.clips.Skill_Lunge = {
+	length = 0.55,
+	keys = {
+		{ t = 0, base = true },
+		{ t = 0.08, ease = "QuadOut", pose = {
+			Waist = { -10, -20, 0 }, RightShoulder = { 60, 0, 30 }, RightElbow = { 100, 0, 0 },
+			LeftShoulder = { 40, 0, -30 }, RightHip = { 40, 0, 0 }, LeftHip = { -20, 0, 0 },
+			RightKnee = { -50, 0, 0 }, LeftKnee = { -20, 0, 0 }, RootJoint = { 0, 0, 0, 0, -0.6, 0 },
+		} },
+		{ t = 0.22, ease = "QuadOut", pose = {
+			Waist = { -24, 20, 0 }, Neck = { 14, -10, 0 }, RightShoulder = { 95, 0, 0 }, RightElbow = { 0, 0, 0 },
+			LeftShoulder = { 20, 0, -50 }, LeftElbow = { 20, 0, 0 }, RightHip = { 60, 0, 0 }, LeftHip = { -35, 0, 0 },
+			RightKnee = { -40, 0, 0 }, LeftKnee = { -5, 0, 0 }, RootJoint = { 0, 0, 0, 0, -0.9, 0 },
+		} },
+		{ t = 0.36, ease = "Linear", pose = { RightShoulder = { 92, 0, 4 } } },
+		{ t = 0.55, ease = "CubicInOut", base = true },
+	},
+}
+
+AnimData.Player.clips.Skill_Slam = {
+	length = 0.9,
+	keys = {
+		{ t = 0, base = true },
+		{ t = 0.12, ease = "QuadOut", pose = {
+			Waist = { 10, 0, 0 }, RightShoulder = { 30, 0, 10 }, LeftShoulder = { 30, 0, -10 },
+			RightHip = { 40, 0, 0 }, LeftHip = { 40, 0, 0 }, RightKnee = { -80, 0, 0 }, LeftKnee = { -80, 0, 0 },
+			RootJoint = { 0, 0, 0, 0, -1.0, 0 },
+		} },
+		{ t = 0.32, ease = "QuadOut", pose = {
+			Waist = { 20, 0, 0 }, Neck = { -15, 0, 0 }, RightShoulder = { 175, 0, 10 }, RightElbow = { 30, 0, 0 },
+			LeftShoulder = { 165, 0, -10 }, LeftElbow = { 30, 0, 0 }, RightHip = { 10, 0, 0 }, LeftHip = { 10, 0, 0 },
+			RightKnee = { -30, 0, 0 }, LeftKnee = { -30, 0, 0 }, RootJoint = { 0, 0, 0, 0, 1.6, 0 },
+		} },
+		{ t = 0.45, ease = "QuadIn", pose = {
+			Waist = { -40, 0, 0 }, Neck = { 20, 0, 0 }, RightShoulder = { 40, 0, 6 }, RightElbow = { 6, 0, 0 },
+			LeftShoulder = { 36, 0, -6 }, LeftElbow = { 6, 0, 0 }, RightHip = { 50, 0, 0 }, LeftHip = { 50, 0, 0 },
+			RightKnee = { -90, 0, 0 }, LeftKnee = { -90, 0, 0 }, RootJoint = { 0, 0, 0, 0, -1.2, 0 },
+		} },
+		{ t = 0.65, ease = "Linear", pose = { Waist = { -36, 0, 0 } } },
+		{ t = 0.9, ease = "CubicInOut", base = true },
+	},
+}
+
 -- Player walk (5.2): writes into out, scaled by min(speed / 16, 1) from the Guard pose.
 function AnimData.playerWalk(speed: number, t: number, out: { [string]: { number } })
 	local f = speed / 7.5

@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Progression = require(Shared.Logic.Progression)
 local Shop = require(Shared.Logic.Shop)
+local Skills = require(Shared.Logic.Skills)
 local Net = require(script.Parent.Net)
 
 local Progress = {}
@@ -50,6 +51,17 @@ function Progress.damage(player: Player, hit: number): number
 		return base
 	end
 	return math.round(base * Shop.damageBonus(prof))
+end
+
+-- Damage of a skill for this player: the level's base hit, the skill's multiplier and the Honed Blade.
+function Progress.skillDamage(player: Player, skill: Skills.Skill): number
+	local prof = profiles[player]
+	return Skills.damage(skill, Progression.damage(Progress.level(player), 1), if prof then Shop.damageBonus(prof) else 1)
+end
+
+function Progress.class(player: Player): string
+	local prof = profiles[player]
+	return if prof and prof.class then prof.class else Skills.DEFAULT_CLASS
 end
 
 function Progress.level(player: Player): number

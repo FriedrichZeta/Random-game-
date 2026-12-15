@@ -1,6 +1,7 @@
 --!strict
 -- CombatService: the players' side of combat (look notes 4.1, 4.2, 5.7, 5.8).
--- The server owns the combo, stamina, dodge, i-frames, hit tests and damage. Clients only ask.
+-- The server owns the combo, stamina, dodge, i-frames, skills, mana, cooldowns, hit tests and damage.
+-- Clients only ask.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
@@ -9,6 +10,7 @@ local CombatLogic = require(Shared.Logic.CombatLogic)
 local RateLimit = require(Shared.Logic.RateLimit)
 local EnemyAi = require(Shared.Logic.EnemyAi)
 local TownLayout = require(Shared.Logic.TownLayout)
+local Skills = require(Shared.Logic.Skills)
 local RigBuilder = require(Shared.RigBuilder)
 local Net = require(script.Parent.Net)
 local Progress = require(script.Parent.Progress)
@@ -19,14 +21,18 @@ local DODGE = CombatLogic.DODGE
 local NEVER = -math.huge
 
 type Swing = { hit: number, start: number, struck: { [any]: boolean } }
+type Cast = { skill: Skills.Skill, start: number, struck: { [any]: boolean }, from: Vector3 }
 type State = {
 	combo: CombatLogic.Combo,
 	stamina: CombatLogic.Stamina,
 	dodgeStart: number,
 	dodgeFrom: Vector3?,
 	swing: Swing?,
+	caster: Skills.Caster,
+	cast: Cast?,
 	attackRL: any,
 	dodgeRL: any,
+	skillRL: any,
 	lastPos: Vector3?,
 	dead: boolean,
 	character: Model?,
@@ -61,6 +67,14 @@ local function publishStamina(st: State)
 	end
 end
 
+local function publishMana(st: State)
+	local char = st.character
+	if char then
+		char:SetAttribute("ManaValue", st.caster.mana.value)
+		char:SetAttribute("ManaSpend", if st.caster.mana.lastSpend == NEVER then 0 else st.caster.mana.lastSpend)
+	end
+end
+
 local function newState(): State
 	return {
 		combo = CombatLogic.newCombo(),
@@ -68,8 +82,11 @@ local function newState(): State
 		dodgeStart = NEVER,
 		dodgeFrom = nil,
 		swing = nil,
+		caster = Skills.newCaster(),
+		cast = nil,
 		attackRL = RateLimit.new(6),
 		dodgeRL = RateLimit.new(3),
+		skillRL = RateLimit.new(4),
 		lastPos = nil,
 		dead = false,
 		character = nil,
@@ -118,6 +135,9 @@ function Fighters.damagePlayer(player: Player, amount: number, from: Vector3, kn
 	Net.HitFx:FireAllClients(pos + Vector3.new(0, 1.5, 0), amount, 0, 0, player.UserId, false)
 	if hum.Health <= 0 then
 		return true
+	end
+	if Skills.busy(st.caster, t) then
+		return true -- light armour: a skill takes the damage but is not interrupted
 	end
 	CombatLogic.hitReact(st.combo, t)
 	st.swing = nil
@@ -172,7 +192,7 @@ local function onAttack(player: Player, clientTime: any)
 		Net.Rejected:FireClient(player, "Attack")
 		return
 	end
-	if t - st.dodgeStart < DODGE.duration then
+	if t - st.dodgeStart < DODGE.duration or Skills.busy(st.caster, t) then
 		Net.Rejected:FireClient(player, "Attack")
 		return
 	end
@@ -204,6 +224,7 @@ local function onDodge(player: Player, clientTime: any, dir: any)
 		and dir >= 0
 		and dir <= 360
 		and CombatLogic.canDodge(st.combo, t)
+		and Skills.canDodge(st.caster, t)
 		and CombatLogic.dodgeReady(st.dodgeStart, t)
 	if not ok or not CombatLogic.trySpend(st.stamina, t) then
 		Net.Rejected:FireClient(player, "Dodge")
@@ -212,9 +233,43 @@ local function onDodge(player: Player, clientTime: any, dir: any)
 	st.dodgeStart = t
 	st.dodgeFrom = (st.root :: BasePart).Position
 	st.swing = nil
+	st.cast = nil
+	st.caster.cast = nil -- a dodge ends a skill whose hits are over
 	CombatLogic.hitReact(st.combo, t - 1) -- ends the combo without a lock (the lock times are in the past)
 	publishStamina(st)
 	setAction(st, "Dodge", dir)
+end
+
+local function onSkill(player: Player, id: any, clientTime: any)
+	local st = states[player]
+	local t = now()
+	if not st or not alive(st) or not RateLimit.allow(st.skillRL, t) then
+		return
+	end
+	local root = st.root :: BasePart
+	local here = root.Position
+	local ok = type(clientTime) == "number"
+		and CombatLogic.acceptTimestamp(clientTime, t)
+		and t - st.dodgeStart >= DODGE.duration
+		and not TownLayout.contains(here.X, here.Z) -- no combat in the town
+		and CombatLogic.canDodge(st.combo, t) -- a sword hit window is not still open
+	if not ok or not Skills.start(st.caster, Progress.class(player), id, t, CombatLogic.SLACK) then
+		Net.Rejected:FireClient(player, "Skill")
+		return
+	end
+	local s = Skills.LIST[id :: string]
+	-- attacks wait for the whole move, a dodge for its hits
+	st.combo.hit = 0
+	st.combo.start = NEVER
+	st.combo.lockUntil = t + s.duration
+	st.combo.dodgeLockUntil = t + s.activeEnd
+	st.swing = nil
+	st.cast = { skill = s, start = t, struck = {}, from = here }
+	publishMana(st)
+	;(st.character :: Model):SetAttribute("SkillReady_" .. s.id, st.caster.ready[s.id])
+	setAction(st, s.clip)
+	local look = root.CFrame.LookVector
+	Net.SkillFx:FireAllClients(player.UserId, s.id, t, here, look.X, look.Z)
 end
 
 ---------------------------------------------------------------------------- heartbeat
@@ -232,9 +287,13 @@ local function stepMovement(st: State, t: number, dt: number)
 		return
 	end
 	local inDodge = t - st.dodgeStart < DODGE.duration + 0.1
+	local cast = st.cast
+	local dash = cast and cast.skill.dash
 	local ok
 	if inDodge and st.dodgeFrom then
 		ok = flat(pos - st.dodgeFrom :: Vector3).Magnitude <= DODGE.distance + 2
+	elseif cast and dash and t - cast.start < dash.duration + 0.1 then
+		ok = flat(pos - cast.from).Magnitude <= dash.distance + 2
 	else
 		ok = flat(pos - last).Magnitude <= 16 * dt + 4
 	end
@@ -244,6 +303,7 @@ local function stepMovement(st: State, t: number, dt: number)
 		local look = root.CFrame.LookVector
 		;(st.character :: Model):PivotTo(CFrame.lookAt(last, last + Vector3.new(look.X, 0, look.Z)))
 		st.swing = nil
+		st.cast = nil
 		setAction(st, "Idle")
 	end
 end
@@ -281,6 +341,38 @@ local function stepSwing(player: Player, st: State, t: number)
 	end
 end
 
+local function stepCast(player: Player, st: State, t: number)
+	local cast = st.cast
+	if not cast then
+		return
+	end
+	local s = cast.skill
+	local e = t - cast.start
+	if e > s.activeEnd + 0.05 then
+		st.cast = nil
+		return
+	end
+	if not Skills.isActive(s, e) then
+		return
+	end
+	local root = st.root :: BasePart
+	local pos = root.Position
+	local look = root.CFrame.LookVector
+	for _, target in enemies.hittable() do
+		if not cast.struck[target.id] then
+			local tp = target.pos
+			if
+				Skills.inShape(s, pos.X, pos.Z, look.X, look.Z, tp.X, tp.Z)
+				and math.abs(tp.Y - pos.Y) < 6
+				and Fighters.clear(pos + Vector3.new(0, 0.5, 0), tp)
+			then
+				cast.struck[target.id] = true
+				enemies.damage(target, Progress.skillDamage(player, s), player, if s.heavy then 3 else 1, pos, s)
+			end
+		end
+	end
+end
+
 local lastBeat = os.clock()
 local function heartbeat()
 	local t = now()
@@ -291,6 +383,7 @@ local function heartbeat()
 		if alive(st) then
 			stepMovement(st, t, dt)
 			stepSwing(player, st, t)
+			stepCast(player, st, t)
 		end
 	end
 end
@@ -314,12 +407,17 @@ local function onCharacter(player: Player, char: Model)
 	char:SetAttribute("ActionTick", now())
 	char:SetAttribute("ActionDir", 0)
 	publishStamina(st)
+	publishMana(st)
+	for _, id in Skills.loadout(Progress.class(player)) do
+		char:SetAttribute("SkillReady_" .. id, 0)
+	end
 	RigBuilder.kit(char)
 	refreshFilter()
 	hum.Died:Connect(function()
 		if states[player] == st then
 			st.dead = true
 			st.swing = nil
+			st.cast = nil
 			setAction(st, "Dead")
 		end
 	end)
@@ -330,6 +428,7 @@ function Fighters.init(enemyService: any)
 	Players.RespawnTime = 5
 	Net.Attack.OnServerEvent:Connect(onAttack)
 	Net.Dodge.OnServerEvent:Connect(onDodge)
+	Net.Skill.OnServerEvent:Connect(onSkill)
 	local function added(player: Player)
 		player.CharacterAdded:Connect(function(char)
 			onCharacter(player, char)
@@ -347,7 +446,7 @@ function Fighters.init(enemyService: any)
 		refreshFilter()
 	end)
 	RunService.Heartbeat:Connect(heartbeat)
-	-- stamina is computed from the spend time; publish it again whenever it refills fully
+	-- stamina and mana are computed from the spend time; publish them again whenever they refill fully
 	task.spawn(function()
 		while true do
 			task.wait(0.5)
@@ -356,6 +455,12 @@ function Fighters.init(enemyService: any)
 				if st.stamina.value < CombatLogic.STAMINA_MAX and CombatLogic.staminaAt(st.stamina, t) >= CombatLogic.STAMINA_MAX then
 					CombatLogic.refill(st.stamina)
 					publishStamina(st)
+				end
+				local mana = st.caster.mana
+				if mana.lastSpend ~= NEVER and Skills.manaAt(mana, t) >= Skills.MANA.max then
+					mana.value = Skills.MANA.max
+					mana.lastSpend = NEVER
+					publishMana(st)
 				end
 			end
 		end
