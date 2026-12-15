@@ -139,3 +139,18 @@ there must be no errors in the output.
       magazine keeps what it had. Swap back: each gun still has its own ammo.
 - [ ] Firing on an empty gun does nothing (no error). With no reserve it says NO AMMO.
 - [ ] Two players: each sees the other's tracers, flashes and rocket explosions.
+
+**Sounds** (uploaded sounds stay silent for a while if Roblox moderation is still
+reviewing them; check `tools/sounds/out/ids.json`, and re-run play once they are approved)
+- [ ] Pistol: shot is a sharp snap with a short city echo; reload has magazine out, magazine in, slide (3 stages).
+- [ ] Revolver: deep boom; reload has cylinder open, casings drop, six rounds in, cylinder close and spin.
+- [ ] SMG: short dry shot that does not smear when held; reload as the pistol (mag out, in, slide).
+- [ ] Shotgun: big low boom then the pump; reload is the latch then six shell clicks, then the pump.
+- [ ] Assault Rifle: punchy shot; reload mag out, mag in, bolt slide.
+- [ ] Sniper: loud crack and long boom then the bolt; reload bolt up/back, mag out, mag in, bolt forward/down.
+- [ ] Plasma Gun: synth zap; reload vent hiss, cell out, cell in, rising whine, ready ding.
+- [ ] Rocket Launcher: whump and whoosh; the rocket hisses in flight; reload latch, slide, breech lock.
+- [ ] Empty click on every gun (lower pitch on the Shotgun, Sniper and Rocket); equip sound on swap
+      (light for Pistol/Revolver/SMG, heavy for the others, electric for the Plasma Gun).
+- [ ] Hit tick on a body hit, higher ring on a headshot; bullet impact on walls; rocket explosion; plasma zap.
+- [ ] Missing or unapproved sound: the game stays silent for it with no error in the output.

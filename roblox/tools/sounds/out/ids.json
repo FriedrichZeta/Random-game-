@@ -1,0 +1,102 @@
+{
+  "pistol_shot": {
+    "assetId": "111995400777167",
+    "moderationState": "Reviewing"
+  },
+  "revolver_shot": {
+    "assetId": "94521173659285",
+    "moderationState": "Reviewing"
+  },
+  "smg_shot": {
+    "assetId": "121080995398789",
+    "moderationState": "Reviewing"
+  },
+  "shotgun_shot": {
+    "assetId": "88319624988582",
+    "moderationState": "Reviewing"
+  },
+  "ar_shot": {
+    "assetId": "83372476275286",
+    "moderationState": "Reviewing"
+  },
+  "sniper_shot": {
+    "assetId": "123145582427430",
+    "moderationState": "Reviewing"
+  },
+  "plasma_shot": {
+    "assetId": "96228301497341",
+    "moderationState": "Reviewing"
+  },
+  "rocket_launch": {
+    "assetId": "110787049161579",
+    "moderationState": "Reviewing"
+  },
+  "rocket_explode": {
+    "assetId": "109561244981053",
+    "moderationState": "Reviewing"
+  },
+  "rocket_loop": {
+    "assetId": "86453760429944",
+    "moderationState": "Reviewing"
+  },
+  "reload_pistol": {
+    "assetId": "137162632688897",
+    "moderationState": "Reviewing"
+  },
+  "reload_revolver": {
+    "assetId": "79407806428142",
+    "moderationState": "Reviewing"
+  },
+  "reload_smg": {
+    "assetId": "139398444005590",
+    "moderationState": "Reviewing"
+  },
+  "reload_shotgun": {
+    "assetId": "86240664782123",
+    "moderationState": "Reviewing"
+  },
+  "reload_ar": {
+    "assetId": "82197505080248",
+    "moderationState": "Reviewing"
+  },
+  "reload_sniper": {
+    "assetId": "93204178117683",
+    "moderationState": "Reviewing"
+  },
+  "reload_plasma": {
+    "assetId": "109967376789621",
+    "moderationState": "Reviewing"
+  },
+  "reload_rocket": {
+    "assetId": "126372102298830",
+    "moderationState": "Reviewing"
+  },
+  "empty_click": {
+    "assetId": "121498266029095",
+    "moderationState": "Reviewing"
+  },
+  "equip_light": {
+    "assetId": "98149664313811",
+    "moderationState": "Reviewing"
+  },
+  "equip_heavy": {
+    "assetId": "96446522978668",
+    "moderationState": "Reviewing"
+  },
+  "equip_plasma": {
+    "assetId": "120241664433464",
+    "moderationState": "Reviewing"
+  },
+  "hit_tick": {
+    "assetId": "104143983753700",
+    "moderationState": "Reviewing"
+  },
+  "hit_head": {
+    "assetId": "71206162336649",
+    "moderationState": "Reviewing"
+  },
+  "impact_concrete": {
+    "assetId": "131726491017648",
+    "moderationState": "Reviewing"
+  }
+}
