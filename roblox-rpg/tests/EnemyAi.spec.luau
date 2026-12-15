@@ -12,6 +12,29 @@ return function(t)
 		return { id = "p", x = x, z = z, alive = true }
 	end
 
+	describe("EnemyAi stuck check", function()
+		it("jumps after 1.5 s without 1 stud of progress and gives up at 4 s", function()
+			local s = EnemyAi.new("Grunt")
+			s.mode, s.target = "chase", target(80, 24)
+			expect(EnemyAi.stuck(s, 0, 56, 24, true)).toBe(nil)
+			expect(EnemyAi.stuck(s, 1.0, 56.3, 24, true)).toBe(nil)
+			expect(EnemyAi.stuck(s, 1.6, 56.5, 24, true)).toBe("jump")
+			expect(EnemyAi.stuck(s, 4.0, 56.6, 24, true)).toBe("giveUp")
+			EnemyAi.giveUp(s)
+			expect(s.mode).toBe("return")
+			expect(s.target).toBe(nil)
+		end)
+		it("resets on progress and when not trying to move", function()
+			local s = EnemyAi.new("Grunt")
+			EnemyAi.stuck(s, 0, 0, 0, true)
+			expect(EnemyAi.stuck(s, 1.4, 1.2, 0, true)).toBe(nil)
+			expect(EnemyAi.stuck(s, 2.8, 1.5, 0, true)).toBe(nil) -- window restarted at 1.4
+			expect(EnemyAi.stuck(s, 3.0, 1.5, 0, false)).toBe(nil)
+			expect(EnemyAi.stuck(s, 4.4, 1.5, 0, true)).toBe(nil) -- restarted at 3.0
+			expect(EnemyAi.stuck(s, 4.6, 1.5, 0, true)).toBe("jump")
+		end)
+	end)
+
 	describe("EnemyAi Grunt", function()
 		it("chases inside aggro, starts the wind-up within 5 and respects the cooldown", function()
 			local s = EnemyAi.new("Grunt")

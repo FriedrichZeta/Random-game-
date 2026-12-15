@@ -257,4 +257,29 @@ function EnemyAi.resolves(s: State, now: number): boolean
 	return s.mode == "attack" and now - s.actionStart >= k.resolve - 1e-9
 end
 
+-- Stuck check: an enemy that is trying to walk but has not moved 1 stud for 1.5 s jumps;
+-- after 4 s it gives up (chase -> return home, and the server snaps a stuck return home).
+EnemyAi.STUCK = { minMove = 1.0, jumpAfter = 1.5, giveUpAfter = 4.0 }
+
+function EnemyAi.stuck(s: any, now: number, x: number, z: number, moving: boolean): string?
+	local k = EnemyAi.STUCK
+	if not moving or s.anchorAt == nil or dist(x, z, s.anchorX, s.anchorZ) >= k.minMove then
+		s.anchorX, s.anchorZ, s.anchorAt = x, z, now
+		return nil
+	end
+	local e = now - s.anchorAt
+	if e >= k.giveUpAfter then
+		s.anchorX, s.anchorZ, s.anchorAt = x, z, now
+		return "giveUp"
+	elseif e >= k.jumpAfter then
+		return "jump"
+	end
+	return nil
+end
+
+function EnemyAi.giveUp(s: any)
+	s.target = nil
+	s.mode = "return"
+end
+
 return EnemyAi

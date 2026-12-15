@@ -82,16 +82,20 @@ local function take(kind: string): Model
 	return RigBuilder.enemy(kind, CFrame.new(0, -200, 0))
 end
 
+local function pitSpawn(pit: any): Vector3
+	local pitModel = workspace:FindFirstChild("Arena") and workspace.Arena:FindFirstChild(pit.name, true)
+	if pitModel and pitModel:GetAttribute("SpawnPoint") then
+		return pitModel:GetAttribute("SpawnPoint") :: Vector3
+	end
+	return Vector3.new(pit.x, 1.06, pit.z)
+end
+
 local function spawnAt(kind: string, pit: any)
 	if #live >= CAP then
 		return
 	end
 	local model = take(kind)
-	local spawn = Vector3.new(pit.x, 1.06, pit.z)
-	local pitModel = workspace:FindFirstChild("Arena") and workspace.Arena:FindFirstChild(pit.name, true)
-	if pitModel and pitModel:GetAttribute("SpawnPoint") then
-		spawn = pitModel:GetAttribute("SpawnPoint") :: Vector3
-	end
+	local spawn = pitSpawn(pit)
 	local k = EnemyAi.KINDS[kind]
 	-- spread the three around the pit centre
 	local count = 0
@@ -293,6 +297,21 @@ local function aiTick()
 				rec.hum.WalkSpeed = cmd.speed
 				if cmd.goal then
 					rec.hum:MoveTo(Vector3.new(cmd.goal[1], p.Y, cmd.goal[2]))
+				end
+				local moving = cmd.goal ~= nil
+					and t >= rec.knockUntil
+					and Vector2.new(cmd.goal[1] - p.X, cmd.goal[2] - p.Z).Magnitude > 2
+				local stuck = EnemyAi.stuck(rec.ai, t, p.X, p.Z, moving)
+				if stuck == "jump" then
+					rec.hum.Jump = true
+				elseif stuck == "giveUp" then
+					if rec.ai.mode == "return" then
+						-- wedged on the way home: put it back in its pit
+						local home = pitSpawn(rec.pit) + Vector3.new(0, 1 + k.hipHeight, 0)
+						rec.model:PivotTo(CFrame.new(home) * rec.root.CFrame.Rotation)
+					else
+						EnemyAi.giveUp(rec.ai)
+					end
 				end
 				local mv = rec.model:GetAttribute("Action")
 				if mv ~= "Idle" and t - ((rec.model:GetAttribute("ActionTick") :: number?) or 0) > k.clip then
