@@ -366,6 +366,15 @@ local function addLoose(kind, model, x, y, z, sx, sy, sz, m, col, mat, o)
 		if max(abs(x), abs(z)) + max(ex, ez) > 126 and y + ey > 3 then
 			return nil
 		end
+		-- the same next to the facades: their storey ledges (11-13) must stay out of a
+		-- jump (7.2) from anything loose, or they lead up to the edge (look notes §7)
+		if y + ey > 3 then
+			for _, f in G.cfg.facades do
+				if x + ex > f.x1 - 10 and x - ex < f.x2 + 10 and z + ez > f.z1 - 10 and z - ez < f.z2 + 10 then
+					return nil
+				end
+			end
+		end
 	end
 	if o.budget and G.counts[o.budget] then
 		local c = G.counts[o.budget]
@@ -449,6 +458,42 @@ local function soot(kind, model, x, y, z, sx, sy, yaw)
 	return add(kind, model, x, y, z, sx, sy, 0.15, M(Ry(yaw), Rz(R.u(-6, 6))), COL.soot, "Slate", { decor = true, drop = 1 })
 end
 
+-- Oriented ground rectangles already placed on a layer (cracks), for overlap checks.
+local function obbOverlap(a, b)
+	for _, f in { a, b } do
+		for _, ax in { { f.ux, f.uz }, { -f.uz, f.ux } } do
+			local function span(r)
+				local c = r.x * ax[1] + r.z * ax[2]
+				local e = abs(r.ux * ax[1] + r.uz * ax[2]) * r.hl + abs(-r.uz * ax[1] + r.ux * ax[2]) * r.hw
+				return c - e, c + e
+			end
+			local a1, a2 = span(a)
+			local b1, b2 = span(b)
+			if min(a2, b2) - max(a1, b1) <= 0.02 then
+				return false
+			end
+		end
+	end
+	return true
+end
+
+local function inAlley(x1, x2, z1, z2, pad)
+	for _, al in G.cfg.alleys do
+		local l1, l2 = if al.axis == "z" then x1 - al.c else z1 - al.c, if al.axis == "z" then x2 - al.c else z2 - al.c
+		local r1, r2 = if al.axis == "z" then z1 * al.dir else x1 * al.dir, if al.axis == "z" then z2 * al.dir else x2 * al.dir
+		if r1 > r2 then
+			r1, r2 = r2, r1
+		end
+		if l2 > -9 - pad and l1 < 9 + pad and r2 > 102 - pad then
+			return true
+		end
+	end
+	return false
+end
+
+-- A chain of crack segments on the crack layer. Segments stop short of each joint so
+-- they never overlap one another; a chain ends where its next segment would cross
+-- another crack or enter an alley (look notes §3: cracks are never placed in alleys).
 local function crackChain(x, z, n, yTop, model)
 	local a = R.u(0, 360)
 	for _ = 1, n do
@@ -458,7 +503,18 @@ local function crackChain(x, z, n, yTop, model)
 		local L = R.u(3, 9)
 		local w = R.u(0.3, 0.7)
 		local dx, dz = cos(rad(a)), -sin(rad(a))
-		add("Ground", model, x + dx * L / 2, yTop - 0.05, z + dz * L / 2, L, 0.1, w, Ry(a), COL.crack, "Basalt", { decor = true, ground = true, cat = "groundA" })
+		local r = { x = x + dx * L / 2, z = z + dz * L / 2, ux = dx, uz = dz, hl = L / 2 - 0.35, hw = w / 2 }
+		local ex, ez = abs(dx) * r.hl + abs(dz) * r.hw, abs(dz) * r.hl + abs(dx) * r.hw
+		if inAlley(r.x - ex, r.x + ex, r.z - ez, r.z + ez, 0.5) then
+			return
+		end
+		for _, o in G.crackRects do
+			if obbOverlap(r, o) then
+				return
+			end
+		end
+		table.insert(G.crackRects, r)
+		add("Ground", model, r.x, yTop - 0.05, r.z, r.hl * 2, 0.1, w, Ry(a), COL.crack, "Basalt", { decor = true, ground = true, cat = "groundA" })
 		x += dx * L
 		z += dz * L
 		a += R.u(15, 35) * R.sign()
@@ -469,13 +525,21 @@ end
 local function puddle(x, z, model, n, cat)
 	n = n or R.int(1, 3)
 	local L = G.cfg.groundLayers.puddle
+	-- puddles of one site step up a layer each; two sites never overlap (z-fighting)
+	local reach = 4.5 + (if n > 1 then 2.9 else 0)
+	for _, q in G.puddleSites do
+		if (q[1] - x) ^ 2 + (q[2] - z) ^ 2 < (q[3] + reach + 0.2) ^ 2 then
+			return
+		end
+	end
+	table.insert(G.puddleSites, { x, z, reach })
 	for i = 1, n do
 		if G.puddleParts >= G.cfg.counts.puddleParts then
 			return
 		end
 		local d = R.u(3, 9) * (if i > 1 then 0.7 else 1)
 		local ox, oz = (if i > 1 then R.u(-2, 2) else 0), (if i > 1 then R.u(-2, 2) else 0)
-		add("Ground", model, x + ox, L[i] - 0.05, z + oz, 0.1, d, d, Rz(90), COL.puddle, "SmoothPlastic", { decor = true, refl = 0.3, exact = true, cat = cat or "groundB" })
+		add("Ground", model, x + ox, L[i] - 0.05, z + oz, 0.1, d, d, Rz(90), COL.puddle, "SmoothPlastic", { shape = "Cylinder", decor = true, refl = 0.3, exact = true, cat = cat or "groundB" })
 		G.puddleParts += 1
 	end
 end
@@ -1549,50 +1613,82 @@ local function buildTypeD(b)
 	coneFromCorner(b, 10)
 end
 
--- Pancake collapse: slabs stacked on crushed stubs, height hTarget.
-local function buildPancake(model, cx, cz, w, d, layers, fx, fz, hTarget)
-	local stubs = {}
-	local sum = 0
-	for i = 1, layers do
-		stubs[i] = R.u(1, 3)
-		sum += stubs[i] + 1.4
-	end
-	local scale = if hTarget then max(1, (hTarget - layers * 1.4) / (sum - layers * 1.4)) else 1
-	local y = 0
+-- Pancake collapse (look notes §4 Type E): 4-5 slabs crushed onto column stubs. The
+-- highest point of the stack is hTarget (18-22): slab heights are fitted to it, and each
+-- stub fills the gap between the slab below and the slab above at its corner.
+-- rect = { x1, x2, z1, z2 } keeps every slab's footprint inside it (look notes §7: the
+-- stack stays 10 studs from the edge face and from alley walls).
+local function slabY(s, x, z, face)
+	local nx, ny, nz = app(s.m, 0, 1, 0)
+	return s.y + (face * 0.7 - nx * (x - s.x) - nz * (z - s.z)) / ny
+end
+
+local function buildPancake(model, cx, cz, w, d, layers, fx, fz, hTarget, rect)
+	local slabs = {}
 	local lastTilt = 0
 	for i = 1, layers do
-		local sh = stubs[i] * scale
-		for _, c in { { -1, -1 }, { 1, 1 } } do
-			local sx = R.sign() * c[1]
-			add("Buildings", model, cx + sx * (w / 2 - 3), y + sh / 2, cz + c[2] * (d / 2 - 3), 2, sh, 2, leanM(0, false), { 120, 116, 110 }, "Concrete", { tag = "wall" })
-		end
-		y += sh
 		local last = i == layers
-		local ox, oz = R.u(1, 3) * R.sign(), R.u(1, 3) * R.sign()
 		local sw, sd = w * R.u(0.85, 1), d * R.u(0.85, 1)
-		local m
+		local m, ox, oz
 		if last then
-			m = M(Ry(yawZ(-fx, -fz)), Rx(18))
+			local yaw = yawZ(-fx, -fz)
+			m = M(Ry(yaw), Rx(18))
 			ox, oz = fx * 2, fz * 2
+			if abs(sin(rad(yaw))) > 0.5 then
+				-- yawed a quarter turn: its width runs along the depth
+				sw, sd = sd, sw
+			end
 		else
 			local tilt = R.u(3, 12) * (if lastTilt > 0 then -1 else 1)
 			lastTilt = tilt
 			m = M(Ry(R.u(-6, 6)), Rx(tilt), Rz(R.u(-3, 3)))
+			ox, oz = R.u(1, 3) * R.sign(), R.u(1, 3) * R.sign()
 		end
-		local _, ey = ext(m, sw, 1.4, sd)
-		local pyc = y + ey - 0.4
-		add("Buildings", model, cx + ox, pyc, cz + oz, sw, 1.4, sd, m, { 108, 104, 100 }, "Concrete", { sootH = 22, tag = "wall" })
-		y = pyc + ey - 0.4
-		if i % 2 == 0 or last then
-			rebarFringe("Buildings", model, cx + ox + fx * sd / 2, pyc, cz + oz + fz * sd / 2, fz, -fx, fx, fz, 4)
+		local ex, ey, ez = ext(m, sw, 1.4, sd)
+		local x, z = cx + ox, cz + oz
+		if rect then
+			x = clamp(x, rect[1] + ex, rect[2] - ex)
+			z = clamp(z, rect[3] + ez, rect[4] - ez)
+		end
+		slabs[i] = { m = m, sw = sw, sd = sd, ex = ex, ey = ey, ez = ez, x = x, z = z }
+	end
+	-- the bottom slab's low edge sits on the ground-floor rubble; the top slab's highest
+	-- point is hTarget; the slabs between are spread evenly
+	local y1 = slabs[1].ey - 0.4 + R.u(0.3, 1.2)
+	local yL = hTarget - slabs[layers].ey
+	for i, sl in slabs do
+		sl.y = y1 + (yL - y1) * (i - 1) / (layers - 1)
+	end
+	for i, sl in slabs do
+		-- two stubs on opposite corners, from the slab below (or the ground) up to this one
+		for _, c in { { -1, -1 }, { 1, 1 } } do
+			local sx = R.sign() * c[1]
+			local under = slabs[i - 1]
+			local hw = min(sl.sw, if under then under.sw else sl.sw) / 2 - 3
+			local hd = min(sl.sd, if under then under.sd else sl.sd) / 2 - 3
+			local px = (sl.x + (if under then under.x else sl.x)) / 2 + sx * hw
+			local pz = (sl.z + (if under then under.z else sl.z)) / 2 + c[2] * hd
+			local base = if under then slabY(under, px, pz, 1) else 0
+			local top = slabY(sl, px, pz, -1)
+			local sh = top - base + 0.2
+			if sh >= 0.6 then
+				add("Buildings", model, px, base + sh / 2 - 0.1, pz, 2, sh, 2, leanM(0, false), { 120, 116, 110 }, "Concrete", { tag = "wall" })
+			end
+		end
+		add("Buildings", model, sl.x, sl.y, sl.z, sl.sw, 1.4, sl.sd, sl.m, { 108, 104, 100 }, "Concrete", { sootH = 22, tag = "wall" })
+		if i % 2 == 0 or i == layers then
+			-- rebar on the street-facing edge, under the slab's top so it never adds height
+			local rx, rz = sl.x + fx * (sl.ex - 1), sl.z + fz * (sl.ez - 1)
+			local ey = slabY(sl, rx, rz, 1)
+			rebarFringe("Buildings", model, rx, min(ey, hTarget - 2) - 0.6, rz, fz, -fx, fx, fz, 4)
 		end
 	end
-	return y
+	return hTarget
 end
 
 local function buildTypeE(b)
 	local w, d = b.x2 - b.x1, b.z2 - b.z1
-	buildPancake(b.model, (b.x1 + b.x2) / 2, (b.z1 + b.z2) / 2, w - 2, d - 2, 5, -1, 0, R.u(18, 22))
+	buildPancake(b.model, (b.x1 + b.x2) / 2, (b.z1 + b.z2) / 2, w - 2, d - 2, 5, -1, 0, R.u(18, 22), { b.x1 + 0.5, b.x2 - 0.5, b.z1 + 0.5, b.z2 - 0.5 })
 	b.corner = cornerPoint(b, b.cornerName or "NW")
 	skirtFaces(b, { "N", "W" })
 	coneFromCorner(b, 14)
@@ -1635,12 +1731,51 @@ local function buildFacade(fc)
 	local cornerZ = if out[2] ~= 0 then (if out[2] < 0 then z2 else z1) else (if R.chance(0.5) then z1 else z2)
 	if fc.type == "E" then
 		local cx, cz = (fc.x1 + fc.x2) / 2, (fc.z1 + fc.z2) / 2
-		local w = if out[1] == 0 then 28 else 22
-		local d = if out[1] == 0 then 22 else 28
-		-- the stack sits against the street face line
-		cx -= out[1] * ((fc.x2 - fc.x1) / 2 - w / 2 - 0.5)
-		cz -= out[2] * ((fc.z2 - fc.z1) / 2 - d / 2 - 0.5)
-		buildPancake(model, cx, cz, w, d, 5, -out[1], -out[2], R.u(18, 22))
+		-- the stack sits against the street face line and stays clear of the edge face
+		-- (|c| 136) and of alley and pocket walls: look notes §7 asks for 10 studs; 12
+		-- also puts the wall tops beyond a running jump (about 10.4) from the stack top
+		local rect = { fc.x1 + 0.5, fc.x2 - 0.5, fc.z1 + 0.5, fc.z2 - 0.5 }
+		local axisLo, axisHi = if out[1] == 0 then 3 else 1, if out[1] == 0 then 4 else 2
+		if out[1] + out[2] < 0 then
+			rect[axisLo] = -124
+		else
+			rect[axisHi] = 124
+		end
+		for _, al in G.cfg.alleys do
+			-- alleys running out through this facade's edge side
+			if (al.axis == "z") == (out[1] == 0) and al.dir == out[1] + out[2] then
+				local lo, hi = if al.axis == "z" then 1 else 3, if al.axis == "z" then 2 else 4
+				if al.c > rect[hi] - 1 and al.c - 11.5 - 12 < rect[hi] then
+					rect[hi] = al.c - 11.5 - 12
+				elseif al.c < rect[lo] + 1 and al.c + 11.5 + 12 > rect[lo] then
+					rect[lo] = al.c + 11.5 + 12
+				end
+			end
+		end
+		-- and 12 clear of the neighbouring facades on the same side (their upper floors)
+		for _, other in G.cfg.facades do
+			if other ~= fc and facadeSide(other) == side then
+				local lo, hi = if out[1] == 0 then 1 else 3, if out[1] == 0 then 2 else 4
+				local oLo, oHi = if out[1] == 0 then other.x1 else other.z1, if out[1] == 0 then other.x2 else other.z2
+				if oHi <= rect[lo] and oHi + 12 > rect[lo] then
+					rect[lo] = oHi + 12
+				elseif oLo >= rect[hi] and oLo - 12 < rect[hi] then
+					rect[hi] = oLo - 12
+				end
+			end
+		end
+		local along = (if out[1] == 0 then rect[2] - rect[1] else rect[4] - rect[3])
+		local w = if out[1] == 0 then min(28, along) else 19
+		local d = if out[1] == 0 then 19 else min(28, along)
+		local mid = if out[1] == 0 then (rect[1] + rect[2]) / 2 else (rect[3] + rect[4]) / 2
+		if out[1] == 0 then
+			cx = mid
+			cz -= out[2] * ((fc.z2 - fc.z1) / 2 - d / 2 - 0.5)
+		else
+			cz = mid
+			cx -= out[1] * ((fc.x2 - fc.x1) / 2 - w / 2 - 0.5)
+		end
+		buildPancake(model, cx, cz, w, d, 5, -out[1], -out[2], R.u(18, 22), rect)
 		b.corner = { cornerX, cornerZ }
 	elseif fc.type == "B" then
 		b.corner = nil -- facades keep their 18-high silhouette: no collapse bite
@@ -1839,14 +1974,15 @@ local function buildAlley(al)
 	-- overhead: 2 sagging I-beams and a tarp
 	for _, s in { R.u(3, 7), R.u(10, 15) } do
 		local x, z = W(s, 0)
-		iBeam("Buildings", model, x, R.u(15, 18), z, 13, M(Ry(yawAlong + 90), Rx(R.u(4, 8) * R.sign())), COL.beam)
+		iBeam("Buildings", model, x, R.u(15, 18), z, 13, M(Ry(yawAlong + 90), Rx(R.u(4, 8) * R.sign())), COL.beam, { decor = true })
 	end
 	local tx, tz = W(R.u(6, 12), 0)
 	add("Buildings", model, tx, 16, tz, 8, 0.2, 12, M(Ry(yawAlong), Rz(10)), { 52, 58, 50 }, "Fabric", { decor = true })
 	-- broken fire escape, flush to the wall without the skip bin
 	local feSide = if al.skip then 1 else -1
 	local ex, ez = W(12, feSide * 5.1)
-	add("Buildings", model, ex, 11, ez, 6, 0.3, 1.8, M(Ry(yawAlong), Rz(15)), { 70, 66, 62 }, "DiamondPlate")
+	-- non-collidable, like the overhead beams: a ledge at 11 would be a step to the wall tops
+	add("Buildings", model, ex, 11, ez, 6, 0.3, 1.8, M(Ry(yawAlong), Rz(15)), { 70, 66, 62 }, "DiamondPlate", { decor = true })
 	for _, d in { -1.5, 1.5 } do
 		local rx, rz = W(12 + d, feSide * 5.6)
 		add("Buildings", model, rx, 6.5, rz, 0.2, 8, 0.2, Rx(R.u(-6, 6)), { 86, 60, 46 }, "CorrodedMetal", { decor = true })
@@ -2105,10 +2241,26 @@ local function buildBase()
 	local model = "Base"
 	local L = G.cfg.groundLayers
 	add("Ground", model, 0, L.plaza - 0.2, 0, 40, 0.4, 40, I3, shade({ 96, 92, 88 }, R.u(0.94, 1.06)), "Concrete", { ground = true, name = "Plaza" })
-	for _ = 1, 6 do
-		local a = rad(R.u(0, 360))
-		local r = R.u(10, 18)
-		add("Ground", model, cos(a) * r, L.plazaCrack - 0.05, sin(a) * r, R.u(3, 6), 0.1, R.u(0.3, 0.6), Ry(R.u(0, 360)), COL.crack, "Basalt", { decor = true, exact = true })
+	-- 6 cracks, one per 60-degree sector, never overlapping each other
+	local plazaCracks = {}
+	for i = 1, 6 do
+		for _ = 1, 10 do
+			local a = rad((i - 1) * 60 + R.u(-20, 20))
+			local r = R.u(10, 18)
+			local len, w, yaw = R.u(3, 6), R.u(0.3, 0.6), R.u(0, 360)
+			local c = { x = cos(a) * r, z = sin(a) * r, ux = cos(rad(yaw)), uz = -sin(rad(yaw)), hl = len / 2, hw = w / 2 }
+			local clear = true
+			for _, o in plazaCracks do
+				if obbOverlap(c, o) then
+					clear = false
+				end
+			end
+			if clear then
+				table.insert(plazaCracks, c)
+				add("Ground", model, c.x, L.plazaCrack - 0.05, c.z, len, 0.1, w, Ry(yaw), COL.crack, "Basalt", { decor = true, exact = true })
+				break
+			end
+		end
 	end
 	-- octagonal sandbag ring: apothem 17, gaps 10 wide on the avenue axes, 76 bags
 	local apo = 17
@@ -2299,6 +2451,8 @@ function RuinsLayout.generate(seed, cfg)
 		kerbGaps = {},
 		counts = {},
 		crackCount = 0,
+		crackRects = {},
+		puddleSites = {},
 		puddleParts = 0,
 		glass = 0,
 		cones = 0,
@@ -2472,6 +2626,12 @@ function RuinsLayout.generate(seed, cfg)
 			local yaw = R.int(0, 3) * 90 + R.u(-4, 4)
 			local h1, h2 = R.u(2, 6), R.u(2, 5)
 			local l1, l2 = R.u(5, 10), R.u(4, 8)
+			-- next to a facade or building the walls stay low and uncapped, so they are no
+			-- step up to its storey ledges (11-13) and from there to the edge (look notes §7)
+			local low = inFootprint(x - 12, x + 12, z - 12, z + 12, 0)
+			if low then
+				h1, h2 = min(h1, 3.5), min(h2, 3.5)
+			end
 			local col = if R.chance(0.6) then R.pick(A_BRICKS) else { 104, 100, 96 }
 			local mat = if col[1] == 104 then "Concrete" else "Brick"
 			local m1 = leanM(yaw, false)
@@ -2485,7 +2645,7 @@ function RuinsLayout.generate(seed, cfg)
 					yardRoom -= 1
 				end
 				local ch = R.u(1.5, 2.5)
-				if addLoose("Buildings", "Yard", x - ux * l1 * 0.25, h1 - 0.3 + ch / 2 - 0.05, z - uz * l1 * 0.25, 1.8, ch, 3, Ry(yaw + 90 * R.sign()), col, mat, { shape = "Wedge" }) then
+				if not low and addLoose("Buildings", "Yard", x - ux * l1 * 0.25, h1 - 0.3 + ch / 2 - 0.05, z - uz * l1 * 0.25, 1.8, ch, 3, Ry(yaw + 90 * R.sign()), col, mat, { shape = "Wedge" }) then
 					yardRoom -= 1
 				end
 				G.cat = "rubble"

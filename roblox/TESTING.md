@@ -16,6 +16,9 @@ dead end, and along the edge ruins.
       the edge. You should never get over the edge wall or fall into the void.
 - [ ] **Stuck anywhere?** Walk from the base to each alley end. Nothing should trap you or
       block the avenues, the ring road or the alleys.
+- [ ] **Climb test.** Try to climb the pancake collapses (the slab stacks at F3 by the
+      north alley, F6/F7 on the east side, F8 south, F10 west, E1 near the bus) and jump
+      from them toward the alley and edge walls. You should never get onto a wall top.
 - [ ] Ground doesn't flicker (no z-fighting on cracks, puddles or patches).
 - [ ] Fires, smoke and the floodlight show up; alley fog is visible but not a wall.
 

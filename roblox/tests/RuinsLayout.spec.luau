@@ -3,6 +3,7 @@
 -- CFrame.new(pos) * CFrame.Angles(rad x, rad y, rad z), i.e. R = Rx * Ry * Rz.
 
 local RuinsLayout = require("../src/shared/Logic/RuinsLayout")
+local Climb = require("./helpers/Climb")
 
 local HALF = 150
 local WALK_CLEAR = 4 -- an 8-stud path: 4 each side of the walk line
@@ -64,6 +65,99 @@ local function obstacles(layout)
 		end
 	end
 	return out
+end
+
+-- Flat top faces below y 1 (the ground layers): boxes with a local axis straight up,
+-- and cylinders standing on end (discs). Each has a top height and a footprint.
+local function groundFaces(layout)
+	local faces = {}
+	for _, p in layout.parts do
+		if (p.transparency or 0) < 1 and p.shape ~= "Wedge" and p.shape ~= "CornerWedge" then
+			local m = matrix(p.rot)
+			local size = { p.size.x, p.size.y, p.size.z }
+			for k = 1, 3 do
+				if math.abs(m[3 + k]) > 0.99999 and (p.shape ~= "Cylinder" or k == 1) then
+					local top = p.pos.y + size[k] / 2
+					if top < 1 then
+						local f = { p = p, top = top, x = p.pos.x, z = p.pos.z }
+						if p.shape == "Cylinder" then
+							f.r = size[2] / 2
+						else
+							f.ax = {}
+							for j = 1, 3 do
+								if j ~= k then
+									table.insert(f.ax, { m[j], m[6 + j], size[j] / 2 })
+								end
+							end
+						end
+						table.insert(faces, f)
+					end
+				end
+			end
+		end
+	end
+	return faces
+end
+
+-- Do two flat faces overlap by more than a sliver (0.01)?
+local function facesOverlap(a, b)
+	if a.r and b.r then
+		return (a.x - b.x) ^ 2 + (a.z - b.z) ^ 2 < (a.r + b.r - 0.01) ^ 2
+	end
+	if a.r then
+		a, b = b, a
+	end
+	if b.r then
+		-- disc against box: closest point of the box to the disc centre
+		local dx, dz = b.x - a.x, b.z - a.z
+		local d2 = 0
+		for _, ax in a.ax do
+			local t = dx * ax[1] + dz * ax[2]
+			local over = math.abs(t) - ax[3]
+			if over > 0 then
+				d2 += over * over
+			end
+		end
+		return d2 < (b.r - 0.01) ^ 2
+	end
+	for _, f in { a, b } do
+		for _, ax in f.ax do
+			local function span(g)
+				local c = g.x * ax[1] + g.z * ax[2]
+				local e = 0
+				for _, h in g.ax do
+					e += math.abs(h[1] * ax[1] + h[2] * ax[2]) * h[3]
+				end
+				return c - e, c + e
+			end
+			local a1, a2 = span(a)
+			local b1, b2 = span(b)
+			if math.min(a2, b2) - math.max(a1, b1) <= 0.01 then
+				return false
+			end
+		end
+	end
+	return true
+end
+
+local function coplanarOverlaps(layout)
+	local faces = groundFaces(layout)
+	table.sort(faces, function(a, b)
+		return a.top < b.top
+	end)
+	local out = {}
+	for i = 1, #faces do
+		local a = faces[i]
+		local j = i + 1
+		while j <= #faces and faces[j].top - a.top < 0.005 do
+			local b = faces[j]
+			if facesOverlap(a, b) then
+				table.insert(out, string.format("%s %s and %s %s at top %.2f near (%.0f, %.0f)", a.p.material, tostring(a.p.model), b.p.material, tostring(b.p.model), a.top, a.x, a.z))
+			end
+			j += 1
+		end
+	end
+	return out, #faces
 end
 
 local function fingerprint(layout)
@@ -391,6 +485,80 @@ return function(t)
 			table.sort(tops)
 			for i = 2, #tops do
 				expect(tops[i] - tops[i - 1] >= 0.0199).toBe(true)
+			end
+		end)
+
+		it("never puts two ground faces on the same height where they overlap", function()
+			for _, seed in { 7, 1, 2, 3, 42, 99, 1234 } do
+				local lay = if seed == 7 then layout else RuinsLayout.generate(seed, RuinsLayout.defaultConfig())
+				local bad, n = coplanarOverlaps(lay)
+				expect(n > 400).toBe(true) -- the check sees the ground layers
+				if #bad > 0 then
+					error(string.format("seed %d: %d coplanar overlaps, e.g. %s", seed, #bad, bad[1]))
+				end
+			end
+		end)
+
+		it("keeps cracks out of the alleys (look notes §3)", function()
+			for _, p in layout.parts do
+				if p.material == "Basalt" and p.kind == "Ground" then
+					local b = bounds(p)
+					for _, al in cfg.alleys do
+						local l1 = if al.axis == "z" then b.x1 - al.c else b.z1 - al.c
+						local l2 = if al.axis == "z" then b.x2 - al.c else b.z2 - al.c
+						local r = if al.axis == "z" then p.pos.z * al.dir else p.pos.x * al.dir
+						if l2 > -9 and l1 < 9 and r > 100 then
+							error(string.format("crack at (%.1f, %.1f) in alley %s", p.pos.x, p.pos.z, al.name))
+						end
+					end
+				end
+			end
+		end)
+
+		it("keeps every pancake collapse 18-22 high (look notes §4 Type E)", function()
+			for _, seed in { 7, 1, 2, 3, 42, 99, 1234 } do
+				local lay = if seed == 7 then layout else RuinsLayout.generate(seed, RuinsLayout.defaultConfig())
+				local names = { "E1" }
+				for _, f in cfg.facades do
+					if f.type == "E" then
+						table.insert(names, f.name)
+					end
+				end
+				for _, name in names do
+					local top = 0
+					for _, p in lay.parts do
+						if p.model == name then
+							top = math.max(top, bounds(p).y2)
+						end
+					end
+					if top < 17.5 or top > 22.3 then
+						error(string.format("seed %d: %s is %.1f high", seed, name, top))
+					end
+				end
+			end
+		end)
+
+		it("keeps the wall tops 15 above anything a player can climb to within 10 studs (§7)", function()
+			for _, seed in { 7, 1, 2, 3, 42, 99, 1234 } do
+				local lay = if seed == 7 then layout else RuinsLayout.generate(seed, RuinsLayout.defaultConfig())
+				local nodes, reached = Climb.solve(lay)
+				local walls, onWall = 0, nil
+				for i, n in nodes do
+					if Climb.isBarrier(n.part, n) then
+						walls += 1
+						if reached[i] and not onWall then
+							onWall = n
+						end
+					end
+				end
+				expect(walls > 300).toBe(true) -- the edge and alley walls are all seen
+				if onWall then
+					error(string.format("seed %d: a player can climb onto the %s wall at (%.0f, %.0f)", seed, tostring(onWall.part.model or onWall.part.kind), (onWall.x1 + onWall.x2) / 2, (onWall.z1 + onWall.z2) / 2))
+				end
+				local bad = Climb.violations(lay)
+				if #bad > 0 then
+					error(string.format("seed %d: %d surfaces too close below a wall top, e.g. %s", seed, #bad, bad[1]))
+				end
 			end
 		end)
 
