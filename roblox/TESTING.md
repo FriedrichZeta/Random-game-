@@ -43,3 +43,19 @@ Notes:
 - [ ] After dying and respawning, walking speed is normal and RUN still works.
 - [ ] **PC:** holding LeftShift runs; letting go walks. The view eases in and out, no jerk.
 - [ ] The camera never jumps or drifts while sprinting.
+
+## Mystery chest
+
+The chest stands in the plaza's south-east corner, just outside the diagonal sandbags
+(walk out of the ring toward the corner between the east and north avenues).
+
+- [ ] It reads as a heavy wood-and-iron chest with a faint orange glow along the lid
+      seam and a small warm light. It doesn't block the avenue paths.
+- [ ] Walk up: an **"Open Chest"** prompt appears within about 8 studs (also from inside
+      the sandbag ring, over the bags). Hold it briefly (0.4 s).
+- [ ] The lid swings open and glows inside; weapon names spin above the chest, slowing
+      down, then one name shows large and gold for about 6 seconds.
+- [ ] The lid closes; the prompt stays hidden for about 4 seconds, then comes back.
+- [ ] While someone else's roll is running you can't start another.
+- [ ] Two rolls in a row never give the same weapon.
+- [ ] You can't use the chest (lid shut or open) to climb onto anything.

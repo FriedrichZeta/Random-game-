@@ -161,6 +161,9 @@ local function addLight(part, l)
 	return light
 end
 
+-- Exposed so other props (the mystery chest) light up the same way as the map lights.
+MapKit.addLight = addLight
+
 -- Builds the whole layout. Returns { parts, lights, fx, map, markers }.
 function MapKit.build(layout, parent)
 	parent = parent or workspace
