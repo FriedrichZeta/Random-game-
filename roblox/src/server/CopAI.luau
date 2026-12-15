@@ -80,6 +80,7 @@ export type Car = {
 	out: { Cop }, -- deployed and alive
 	stuckT: number,
 	revT: number,
+	seatedT: number, -- parked while the target sits in a stopped car
 	since: number, -- when the state began
 	dead: boolean,
 }
@@ -682,6 +683,7 @@ function CopAI.spawnCar(cf: CFrame): Car?
 		out = {},
 		stuckT = 0,
 		revT = 0,
+		seatedT = 0,
 		since = os.clock(),
 		dead = false,
 	}
@@ -869,10 +871,16 @@ local function driveStep(car: Car, dt: number, now: number)
 		local far = target and (flat(target - pos)).Magnitude > S.stopR * RECALL_FAR
 		local tHum = tChar and tChar:FindFirstChildOfClass("Humanoid")
 		local driving = tHum and tHum.SeatPart ~= nil and tRoot and tRoot.AssemblyLinearVelocity.Magnitude > 20
-		if far or driving then
+		-- a target sitting in a stopped car can't be arrested: after a while the
+		-- officer gets back in and the car follows them instead of waiting forever
+		local seated = tHum ~= nil and tHum.SeatPart ~= nil and not Wanted.shoots(stars, Balance)
+		car.seatedT = if seated then car.seatedT + dt else 0
+		local giveUp = car.seatedT > 8
+		if far or driving or giveUp then
 			recall(car)
 		end
-		if #car.out == 0 and aboard(car) > 0 and (far or driving or now - car.since > 6) then
+		if #car.out == 0 and aboard(car) > 0 and (far or driving or giveUp or now - car.since > 6) then
+			car.seatedT = 0
 			car.state = "chase"
 			car.since = now
 			car.routeAt = -math.huge

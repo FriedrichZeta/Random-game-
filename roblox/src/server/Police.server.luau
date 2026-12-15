@@ -4,8 +4,9 @@
 -- * One wanted level for the server (Logic/Wanted), published as the
 --   ReplicatedStorage attribute "Stars" (0..5) for the HUD. Crime "kill" adds
 --   heatKill; "copKill" adds heatCop and takes it to at least copKillMin. The player
---   who did it is "wanted": cars and officers go after the nearest wanted player
---   (anyone, if no wanted player is left in the server).
+--   who did it is "wanted": cars and officers go after the nearest wanted player.
+--   With no wanted player left in the server (they left), nobody is chased: the
+--   police drive off and the level decays on its own.
 -- * Ticked every 0.5 s: `seen` when a cop (a police car or an officer) is within
 --   police.seenR (150) studs of a player with a clear line. Unseen for 10 s, the
 --   level decays. No players: reset.
@@ -13,10 +14,10 @@
 --   police.maxCars, 3) of two officers each, at most footMax (6) on foot. A new car
 --   comes from a road out of the players' sight, 200 to 450 studs away. Extra cars
 --   pick their officers up and drive off when the level falls.
--- * Busted: at 1 to 2 stars, a cop within police.bustR (6) studs of a player on
---   foot (or the police car within 10) for 2 s. Fine Economy.bustedFine, back to
+-- * Busted: at 1 to 2 stars, a cop within police.bustR (6) studs of a wanted
+--   player on foot (or the police car within 10) for 2 s. Fine Economy.bustedFine, back to
 --   the city centre, the level resets, a "BUSTED" card.
--- * Wasted: a player dying while stars > 0 loses Economy.wastedLoss, gets a
+-- * Wasted: a wanted player dying while stars > 0 loses Economy.wastedLoss, gets a
 --   "WASTED" card and respawns at the city centre. If they were the last wanted
 --   player alive, the level resets (no chase waiting at the respawn). Deaths at
 --   0 stars cost nothing.
@@ -108,13 +109,14 @@ local function anyWantedAlive(): boolean
 	return false
 end
 
--- The nearest wanted player to pos (anyone alive when no wanted player is left).
+-- The nearest wanted player to pos. Nil when no wanted player is left in the
+-- server: the police then drive off and the level decays on its own. A friend who
+-- committed no crime is never chased.
 local function target(pos: Vector3): (Player?, Model?, BasePart?)
-	local onlyWanted = anyWantedAlive()
 	local best: Player?, bestChar: Model?, bestRoot: BasePart? = nil, nil, nil
 	local bestD = math.huge
 	for _, p in Players:GetPlayers() do
-		if onlyWanted and not wantedBy[p] then
+		if not wantedBy[p] then
 			continue
 		end
 		local char, _, root = alive(p)
@@ -298,7 +300,7 @@ end
 local function copEyes(): { Vector3 }
 	local eyes = {}
 	for _, cop in CopAI.cops do
-		if not cop.dead then
+		if not cop.dead and cop.state ~= "return" then
 			table.insert(eyes, cop.head.Position)
 		end
 	end
@@ -328,21 +330,14 @@ end
 
 local function bust(player: Player)
 	local char, hum, root = alive(player)
-	if not char or not hum or not root then
+	if not char or not hum or not root or not wantedBy[player] then
 		return
 	end
 	local fine = Economy.bustedFine(Coins.get(player), stars, Balance)
 	if fine > 0 then
 		Coins.add(player, -fine, "busted")
 	end
-	-- out of any seat, then released in the city centre
-	local seat = hum.SeatPart
-	if seat then
-		local w = seat:FindFirstChild("SeatWeld")
-		if w then
-			w:Destroy()
-		end
-	end
+	-- (only players on foot are busted) released in the city centre
 	local spot = centre() + Vector3.new(math.random(-6, 6), 4, math.random(-6, 6))
 	task.defer(function()
 		if char.Parent then
@@ -363,7 +358,8 @@ local function bustCheck()
 	for _, p in Players:GetPlayers() do
 		local char, hum, root = alive(p)
 		local near = false
-		if char and hum and root and hum.SeatPart == nil then
+		-- only a player who committed a crime this chase is arrested
+		if wantedBy[p] and char and hum and root and hum.SeatPart == nil then
 			for _, cop in CopAI.cops do
 				if not cop.dead and cop.state ~= "return" and (cop.root.Position - root.Position).Magnitude <= P.bustR then
 					near = true
@@ -402,7 +398,9 @@ end
 -- Wasted, respawn at the centre
 
 local function onDied(player: Player)
-	if stars <= 0 then
+	-- only a wanted player (one who committed a crime this chase) is Wasted; a friend
+	-- caught by a stray shot respawns as normal, free
+	if stars <= 0 or player.Parent ~= Players or not wantedBy[player] then
 		return
 	end
 	local loss = Economy.wastedLoss(Coins.get(player), Balance)
@@ -418,7 +416,15 @@ local function onDied(player: Player)
 	end
 end
 
+-- characters already hooked (weak keys): CharacterAdded and the startup scan can
+-- both hand over the same character, and Died must be hooked (and charged) once
+local hooked: { [Model]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+
 local function onCharacter(player: Player, char: Model)
+	if hooked[char] then
+		return
+	end
+	hooked[char] = true
 	local hum = char:WaitForChild("Humanoid", 10) :: Humanoid?
 	if not hum then
 		return
