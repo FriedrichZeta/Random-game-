@@ -1,0 +1,53 @@
+# Playtesting
+
+None of the game code has run in Roblox yet: the checks here are unit tests, lint and a
+build. Play the published place (or press Play in Studio with the built `build/place.rbxl`)
+and tick each item. Note anything odd and attach screenshots.
+
+Before you start: in Game Settings > Avatar, the avatar type must be **R15**.
+
+Controls: click or **F** to attack, **Q** to dodge. On a phone, the ATTACK and DODGE
+buttons sit next to the jump button.
+
+## Combat feel
+
+- [ ] Three clicks give three different swings, and the third hits harder (bigger number,
+      stronger shake).
+- [ ] Clicking during a swing queues the next hit instead of being lost.
+- [ ] Dodge slides you about 9 studs in the direction you are moving (forward if you are
+      standing still), and an enemy hit during the slide does nothing.
+- [ ] The stamina bar drops on a dodge and refills; you can't dodge with an empty bar.
+- [ ] Hitting the training dummy shows sparks and damage numbers, and the dummy rocks.
+
+## Enemies
+
+- [ ] Grunts walk up, lift the club with a red glow, then slam. Stepping out of the red
+      disc before the slam avoids the hit.
+- [ ] Archers draw, the arrow tip glows, then they fire along the red line. Moving
+      sideways after the glow starts dodges the arrow.
+- [ ] No hit lands through a wall, from an archer or a grunt.
+- [ ] Walking into the safe zone near spawn makes enemies stop following and go home.
+- [ ] Enemies don't get stuck on props for long; if one does, note where.
+- [ ] A killed enemy falls, fades and comes back in its pit about 10 seconds later.
+
+## Progress
+
+- [ ] Kills give EXP; the bar fills and a level-up shows a banner and a gold burst.
+- [ ] Coins fly to you and the Coins count in the player list goes up.
+- [ ] Two players hitting the same enemy both get EXP.
+
+## Death and respawn
+
+- [ ] Dying mid-combo shows the death screen with a countdown, and you respawn after 5 s
+      with full health and stamina.
+
+## Phone
+
+- [ ] ATTACK and DODGE don't overlap the jump button or the thumbstick, on a notched
+      phone too.
+- [ ] Frame rate stays steady with several enemies fighting you near the torches.
+
+## Several players
+
+- [ ] With a few players in the server, everyone sees the same enemy actions, arrows and
+      hits.

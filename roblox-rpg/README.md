@@ -1,0 +1,63 @@
+# Training Yard (Roblox RPG combat slice)
+
+Melee combat slice for the fantasy RPG: a three-hit combo, a dodge with i-frames, two
+enemy types (Grunt and Archer), EXP, levels and coins, and a phone-friendly HUD, in a
+walled training yard. This folder is a [Rojo](https://rojo.space) project. The zombie
+game in `roblox/` is separate and untouched.
+
+Spec: `docs/superpowers/specs/2026-12-15-rpg-combat-design.md`. Look notes (numbers for
+the arena, models, animation, combat, HUD and FX):
+`docs/superpowers/specs/2026-12-15-rpg-combat-look.md` (both at the repo root).
+
+## Layout
+
+| Path | What it is |
+| --- | --- |
+| `src/shared/Logic/` | Pure modules with no Roblox APIs, tested by Lune: CombatLogic (combo, stamina, dodge), Progression (EXP curve, damage), ArenaLayout, TorchPool, EnemyAi, RigData, RigMath, AnimClip, AnimData, HudLayout, FxBudget, RateLimit, ArrowMath. |
+| `src/shared/RigBuilder.luau` | Builds enemy rigs, the FX arrow and the player kit (sword, shield, armour) from RigData. |
+| `src/server/BuildArena.server.luau` | Builds `workspace.Arena` and sets `ArenaReady`. |
+| `src/server/Main.server.luau` | Starts Progress, Fighters and Enemies once the arena is ready. |
+| `src/server/Fighters.luau` | Player combat: validated attack and dodge, arc hit test, movement check, damage to players. |
+| `src/server/Enemies.luau` | Pooled Grunts and Archers, their AI at 10 Hz, server-simulated arrows, the training dummy. |
+| `src/server/Progress.luau` | EXP, levels and coins (kept in memory only), leaderstats. |
+| `src/server/Net.luau` | The RemoteEvents under `ReplicatedStorage.Remotes`. |
+| `src/client/` | Actions (input and prediction), Animator (procedural animation), Hud, Fx (pooled effects), TorchLights. |
+| `src/character/` | Empty `Animate` and `Health` scripts that replace Roblox's defaults. |
+| `tests/` | Lune specs (`*.spec.luau`), run by `tests/run.luau`. |
+| `tools/` | `install.sh` (Lune, Selene, Rojo into `.tools/`), `check.sh`, `publish.sh`. |
+
+## Workflow
+
+```sh
+tools/install.sh   # once
+tools/check.sh     # tests, lint, build (build/place.rbxl); must pass before a commit
+tools/publish.sh   # runs check.sh, then uploads build/place.rbxl as a new published version
+```
+
+`publish.sh` sends the place to Roblox Open Cloud (place 13069732622, universe
+4566514367) through the session proxy, which adds the API key. No key is stored in this
+repo. `Lighting.Technology` is set in `default.project.json`; `check.sh` fails if the
+built XML is missing it.
+
+## How it fits together
+
+- **The server decides everything that matters:** damage, health, stamina, EXP, cooldowns
+  and hits. Clients send `Attack(time)` and `Dodge(time, angle)`; the server checks the
+  rate, the timestamp, the combo state and stamina, and answers `Rejected` when it says no.
+- **State reaches clients as attributes** on each character or enemy model (`Action`,
+  `ActionTick`, `ActionDir`, `StaminaValue`, `StaminaSpend`, `Health`, `MaxHealth`,
+  `HitTick`, `FlinchTick`) and on the player (`Level`, `Exp`, `ExpInto`, `ExpNeed`,
+  `Coins`). Every client poses every rig itself from those attributes.
+- **Animation is procedural:** Motor6D transforms from the clips in AnimData, with no
+  uploaded animations, meshes, images or sounds.
+- **Nothing is created during play.** Enemies come from a pool in `ServerStorage`, and
+  every effect (sparks, damage numbers, health bars, arrows, telegraphs, coins, level-up)
+  comes from a pool made when the client starts.
+
+## Decisions to know about
+
+- The sword is welded to the right hand, not a Tool, so there is no equip step.
+- Levels and coins are not saved; they reset when a player rejoins.
+- R15 avatars only. The place's avatar setting must be R15, or the kit won't attach.
+- Enemies that make no progress for 1.5 s jump; after 4 s a chasing enemy gives up and
+  walks home, and one stuck on the way home is put back in its pit.
