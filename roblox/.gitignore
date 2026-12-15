@@ -1,6 +1,0 @@
-.tools/
-build/
-# rendered gun sounds (tools/sounds/make_sounds.py); ids.json is kept so a re-run
-# of upload_sounds.py never uploads a file twice
-tools/sounds/out/*
-!tools/sounds/out/ids.json
