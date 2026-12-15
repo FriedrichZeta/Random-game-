@@ -62,7 +62,22 @@ return function(t)
 			end
 		end)
 
-		it("keeps the other three gates shut and leaves spawning to the town", function()
+		it("leaves the north gate open to Thornwood: nothing solid in the 12 x 12 opening", function()
+			for _, p in layout.parts do
+				if p.collide then
+					local hx, hy, hz = p.size.x / 2, p.size.y / 2, p.size.z / 2
+					local blocks = p.pos.x + hx > -6 and p.pos.x - hx < 6
+						and p.pos.z + hz > -80 and p.pos.z - hz < -74
+						and p.pos.y + hy > 0.05 and p.pos.y - hy < 12
+					if blocks then
+						print("blocks the north gate:", p.cat, p.name, p.pos.x, p.pos.y, p.pos.z)
+					end
+					expect(blocks).toBe(false)
+				end
+			end
+		end)
+
+		it("keeps the east and west gates shut and leaves spawning to the town", function()
 			local backings, spawns = 0, 0
 			for _, p in layout.parts do
 				if p.name == "DoorBacking" then
@@ -72,7 +87,7 @@ return function(t)
 					spawns += 1
 				end
 			end
-			expect(backings).toBe(3)
+			expect(backings).toBe(2)
 			expect(spawns).toBe(0)
 		end)
 	end)

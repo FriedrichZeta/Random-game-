@@ -468,8 +468,9 @@ local function buildWalls()
 		local wf = wallFrame(w)
 		local len = if w.name == "North" or w.name == "South" then 160 else 152
 		model(w.name .. "Wall")
-		if w.name == "South" then
-			-- the town gate (town hub note): the core leaves the 12 x 12 opening free
+		if w.name == "South" or w.name == "North" then
+			-- the town gate (town hub note) and the Thornwood gate (world note): the core leaves the 12 x 12
+			-- opening free
 			for _, s in { -1, 1 } do
 				add("Walls", sub(wf, s * 43, 8, -2), 74, 16, 4, C.WALL_D, "Slate", { collide = true, name = "Core" })
 			end
@@ -509,7 +510,7 @@ local function buildWalls()
 		for k = 0, 23 do
 			add("Walls", sub(wf, -69 + 6 * k, 17, -2), 3, 2, 1.4, jitter(C.WALL_A, 6), "Slate", { collide = true, name = "Merlon" })
 		end
-		if w.name == "South" then
+		if w.name == "South" or w.name == "North" then
 			for _, s in { -1, 1 } do
 				add("Walls", sub(wf, s * 39, 1, 0.3), 66, 2, 0.1, C.SOOT, "Slate", { name = "Soot" })
 			end
@@ -556,7 +557,7 @@ local function buildGates()
 	for _, w in WALLS do
 		local g = wallFrame(w)
 		model(w.name .. "Gate")
-		local open = w.name == "South" -- the way to the town
+		local open = w.name == "South" or w.name == "North" -- the ways to the town and to Thornwood
 		if not open then
 			add("Gates", sub(g, 0, 6, 0.3), 12, 12, 0.5, C.DOOR, "Wood", { collide = true, name = "DoorBacking" })
 		end

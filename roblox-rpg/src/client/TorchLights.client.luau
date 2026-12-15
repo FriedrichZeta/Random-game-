@@ -9,10 +9,15 @@ local ArenaLayout = require(Shared.Logic.ArenaLayout)
 local TorchPool = require(Shared.Logic.TorchPool)
 
 local TownLayout = require(Shared.Logic.TownLayout)
+local WorldLayout = require(Shared.Logic.WorldLayout)
 
--- the yard's torches and the town's lamps (lamps glow, with no fire)
+-- the yard's torches, the town's lamps and the road's lanterns (lamps glow, with no fire), and the camp
+-- fires and fort braziers (which carry their own flame position)
 local torches = ArenaLayout.features().torches
 for _, l in TownLayout.lights() do
+	table.insert(torches, l)
+end
+for _, l in WorldLayout.generate(WorldLayout.SEED).lights do
 	table.insert(torches, l)
 end
 local terrain = workspace:WaitForChild("Terrain")
@@ -63,6 +68,9 @@ local function lightPos(torch)
 	return Vector3.new(torch.x, torch.y, torch.z)
 end
 local function flamePos(torch)
+	if torch.flame then
+		return Vector3.new(torch.flame.x, torch.flame.y, torch.flame.z)
+	end
 	local inward
 	if math.abs(torch.x) > math.abs(torch.z) then
 		inward = Vector3.new(-math.sign(torch.x), 0, 0)
