@@ -618,6 +618,21 @@ All weapon sounds are still made in code (no audio files), but each one is rende
 - The F3 overlay has a `detail` line: grass clumps drawn, soft particles, decals (blood / scorch / skid), puddles, and which lens effect runs.
 - Code: `src/game/renderer/detail.js`, the depth hook in `src/game/renderer/post.js`, the switches in `src/game/ui/settings.js`. `tests/detail.mjs` checks all of it.
 
+### Real photo textures (Ruined City, High and High- on computers)
+
+![Ruined City sidewalk before and after the photo textures](docs/photo/pavement.jpg)
+
+- At **High** and **High-** graphics on a computer, **Ruined City** uses real photographed materials: cracked asphalt, concrete sidewalk slabs, dirty concrete (curbs, planters, parapets, balconies), the perimeter wall's concrete slabs, red and dark brick, damaged and cracked plaster, stone blocks and concrete panels on the buildings, worn roofs, weathered wood and dry mud. Each has its own colour photo, a relief map (bricks, cracks and slab joints catch the sun) and a roughness map.
+- **Windows, shop fronts, signs, graffiti and hazard stripes stay as they were:** only the bare wall between them becomes photo brick, plaster or concrete.
+- **No stretching:** the photos are laid by position in the world (each kind of surface has a fixed size per repeat), so a curb and a nine-metre wall have the same detail, and the relief follows the real surface on round and tilted parts (water tanks, rubble).
+- **Same mood:** each photo is tinted so its average colour matches the texture it replaces. In the test views the brightness stays within 5%.
+- **Download:** 13 texture sets, about 6 MB, in `assets/textures/` next to `index.html`. They load in the background the first time you play Ruined City at High; the map is playable straight away with the old textures and switches over once every set is in. After that they are kept for offline play.
+- **Nothing breaks without them:** if a file is missing, the game is offline without a saved copy, or `index.html` is opened as a file, Ruined City keeps its old textures. If the shader cannot compile on a graphics card, they turn themselves off.
+- **Phones, Medium and Low never download them,** and the other maps are unchanged (Rustport Docks and Metro City share Ruined City's materials and keep the old look). Dropping to Medium or leaving Ruined City frees them from the graphics card; going back does not download them again.
+- **Cost:** no extra draw calls; in the software-rendered tests the frame time stays within 10% (the difference is about the size of the measuring noise).
+- **Credits:** all sets are from [Poly Haven](https://polyhaven.com) (CC0). The list is in `assets/textures/CREDITS.md`.
+- Code: `src/game/renderer/photo.js` (loader, materials and shader), the tags and masks in `cityInit` and `facadeHD` (`src/game/maps/city.js`), the hook in `src/game/renderer/pbr.js`. `tests/assets.mjs` checks the files, `tests/photo.mjs` the rest (screenshots in `tests/artifacts/photo-*.jpg`). To add or swap a set: `python3 tools/photo_textures.py <set>=<polyhaven_id>`, then add the set to `PHOTO_SETS`.
+
 ### Character models (all settings, phones included)
 
 - Zombies and Metro City townsfolk are **smooth procedural humanoids** instead of stacks of boxes, cylinders and spheres: capsule-shaped arms and legs, a shaped torso (a belly on bloaters and tanks), a rounded head with a jaw, nose, ears, eye sockets and brow, hands with a thumb (and fingers on zombies on a computer), and shoes. Townsfolk have eyes, brows and lips; zombies keep their glowing eyes. Everything is built in code when the game starts: no model files.

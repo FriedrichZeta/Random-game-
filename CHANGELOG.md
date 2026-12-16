@@ -2,6 +2,13 @@
 
 What changed in Dusk Arena FPS, newest first. Numbers in brackets are pull requests. Details of each feature are in the [README](README.md).
 
+## Real photo textures in Ruined City (2026-12-15)
+
+- At High and High- on a computer, Ruined City's roads, sidewalks, concrete, perimeter wall, building walls, roofs, wood and dirt use real CC0 photo textures from Poly Haven (colour, relief and roughness), laid by world position so nothing stretches.
+- Windows, shop fronts, signs, graffiti and hazard stripes are kept; only bare wall becomes photo brick, plaster or concrete. Each photo is tinted to the old colour, so the mood and brightness stay the same.
+- The 13 sets (about 6 MB) are separate files in `assets/textures/`, loaded in the background only by computers at High in Ruined City. Without them (missing file, offline, opened as a file) the map keeps its old textures. Phones, Medium, Low and the other maps are unchanged. Dropping to Medium or leaving Ruined City frees them from the graphics card.
+- New tests `tests/assets.mjs` and `tests/photo.mjs` and a CI job. New dev tool `tools/photo_textures.py`. Offline cache bumped to `dusk-v32`.
+
 ## Casino props (2026-12-13)
 
 - The Grand Casino's box props are replaced by code-built models: slot machines with spinning reels, a lever and chasing bulbs; a roulette wheel and table; half-moon blackjack tables; lit bars with bottles, taps and stools; the VIP Wheel of Fortune and tufted sofas; and a cashier with a marble counter, glass teller window and brass grille.
