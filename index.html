@@ -1985,7 +1985,7 @@ window.__duskPBR={setGfx:v=>{ST.gfx=v;gfxApply()},state:()=>({on:PBR.on,n:PBR.n,
 /* tile: metres covered by one repeat of the photo */
 const PHOTO_SETS={asphalt:{tile:4},walk:{tile:2.5},conc:{tile:2},cwall:{tile:4},brick:{tile:2},brickDark:{tile:2},plaster:{tile:3},plasterGrey:{tile:3},
  stone:{tile:3},panel:{tile:4},roof:{tile:4},wood:{tile:1.5},dirt:{tile:1.5}};
-const PHOTO={st:'idle',on:false,off:false,tex:{},n:0};
+const PHOTO={st:'idle',on:false,off:false,tex:{},n:0,masks:new Set()};
 const photoWant=()=>pbrWant()&&mapId==='city'&&!TOUCH&&/^https?:$/.test(location.protocol);
 /* the average colour of an image, from a 16 px copy */
 function photoAvg(img){const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');g.drawImage(img,0,0,16,16);const d=g.getImageData(0,0,16,16).data;let r=0,gg=0,b=0;
@@ -1997,10 +1997,25 @@ function photoLoad(){PHOTO.st='loading';const L=new THREE.TextureLoader(),got=[]
   .catch(e=>{for(const t of got)t.dispose();PHOTO.tex={};PHOTO.st='failed';console.warn('Photo textures off:',e&&e.message||e)})}
 /* once a frame from pbrStep(): start loading, and turn the photos on or off (PBR.gen tells the PBR step to convert the meshes again) */
 function photoTick(){const want=photoWant();if(want&&PHOTO.st==='idle')photoLoad();
- const on=want&&PHOTO.st==='ready'&&!PHOTO.off;if(on!==PHOTO.on){PHOTO.on=on;PBR.gen++}}
+ const on=want&&PHOTO.st==='ready'&&!PHOTO.off;if(on!==PHOTO.on){PHOTO.on=on;PBR.gen++}
+ /* away from Ruined City (another map, the void realm) nothing draws the photos: free their GPU copies once */
+ if(want)PHOTO.held=true;else if(PHOTO.held){PHOTO.held=false;photoFree()}}
 /* the photo textures uploaded to the GPU right now */
-const photoGpu=()=>{let n=0;for(const s in PHOTO.tex)for(const k of['a','n','r'])if(renderer.properties.get(PHOTO.tex[s][k]).__webglTexture)n++;return n};
-window.__duskPhoto={state:()=>({st:PHOTO.st,on:PHOTO.on,n:PHOTO.n,sets:Object.keys(PHOTO.tex).length,gpu:photoGpu()}),enable(b){PHOTO.off=!b;return!b},breakShader(){PHOTO.brk=true}};
+const photoGpu=()=>{let n=0;const up=t=>{if(renderer.properties.get(t).__webglTexture)n++};for(const s in PHOTO.tex)for(const k of['a','n','r'])up(PHOTO.tex[s][k]);PHOTO.masks.forEach(up);return n};
+window.__duskPhoto={state:()=>({st:PHOTO.st,on:PHOTO.on,n:PHOTO.n,sets:Object.keys(PHOTO.tex).length,gpu:photoGpu()}),enable(b){PHOTO.off=!b;return!b},breakShader(){PHOTO.brk=true},
+ /* tests: no zombies in the shot (clears the wave and holds the next one), so photos on and off are compared on the same scene */
+ calm(){for(const z of zombies){z.dead=true;scene.remove(z.g);disposeZ(z)}zombies.length=0;toSpawn=[];waveBreak=1e6},
+ /* tests: a white sphere 3.2 m in front of the camera with a flat grey "photo" (flat normal, mid roughness), lit from the right by a
+    point light of its own (an extra directional light would not fit the shadow cascades' arrays): photos on must light it exactly as photos off. Returns its centre and radius on screen in CSS pixels. */
+ ball(on){const B=PHOTO.ball;if(B){scene.remove(B,PHOTO.ballL);B.geometry.dispose();PHOTO.ball=null}
+  if(!on){const F=PHOTO.tex.__flat;if(F){for(const k of['a','n','r'])F[k].dispose();delete PHOTO.tex.__flat}return null}
+  const px=v=>{const t=new THREE.DataTexture(new Uint8Array(v),1,1);t.needsUpdate=true;return t};
+  PHOTO.tex.__flat={a:px([128,128,128,255]),n:px([128,128,255,255]),r:px([128,128,128,255]),avg:new THREE.Color(128/255,128/255,128/255)};
+  if(!PHOTO.ballM){PHOTO.ballM=new THREE.MeshLambertMaterial({color:0xffffff});PHOTO.ballM.userData.photo={set:'__flat',base:'#ffffff'}}
+  const m=new THREE.Mesh(new THREE.SphereGeometry(1.2,64,48),PHOTO.ballM),f=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion),r=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion);
+  m.position.copy(camera.position).addScaledVector(f,3.2);const L=PHOTO.ballL=PHOTO.ballL||new THREE.PointLight(0xffffff,4,12,1);
+  L.position.copy(m.position).addScaledVector(r,3).addScaledVector(f,-1.5);scene.add(m,L);PHOTO.ball=m;const W=innerWidth,H=innerHeight,c=m.position.clone().project(camera),e=m.position.clone().addScaledVector(r,1.2).project(camera);
+  return{x:(c.x+1)/2*W,y:(1-c.y)/2*H,r:Math.abs(e.x-c.x)/2*W}}};
 /* ---------- the photo materials ----------
    For a tagged source material (userData.photo, set in cityInit) the PBR step asks photoConv() first. The photo copy is a second
    PBR copy of the same source, so pbrSync() keeps its colour, emissive and maps in step; its shader samples the photo by world position
@@ -2041,16 +2056,17 @@ function photoPatch(s,u){
  f=f.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n\troughnessFactor=mix(roughnessFactor,clamp(phRb+(texture2D(phR,phUv).g-.5)*.6,.3,1.),phMk);');
  f=f.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 	vec3 phTn=texture2D(phN,phUv).xyz*2.-1.;
-	vec3 phNv=normalize((viewMatrix*vec4(normalize(phT*phTn.x+phB*phTn.y+phNn*phTn.z),0.)).xyz);
+	vec3 phN0=normalize(vPhN),phT0=normalize(phT-phN0*dot(phT,phN0)),phB0=cross(phN0,phT0);
+	vec3 phNv=normalize((viewMatrix*vec4(normalize(phT0*phTn.x+phB0*phTn.y+phN0*phTn.z),0.)).xyz);
 	normal=normalize(mix(normal,phNv,phMk));`);
  if(PHOTO.brk)f=f.replace('void main() {','void main() {\n\tphoto_broken_on_purpose;');
  s.fragmentShader=f}
 function photoConv(src){const P=src.userData.photo;if(!PHOTO.on||mapId!=='city'||!P)return null;const T=PHOTO.tex[P.set];if(!T)return null;
- let d=PHOTO.dst.get(src);if(d)return d;
+ let d=PHOTO.dst.get(src);if(d){if(d.userData.phM)PHOTO.masks.add(d.userData.phM);return d}
  d=pbrMake(src);d.userData.ph=1;
  /* the colour to match: the canvas texture's own average where the photo covers it all, the wall colour under a mask (windows would darken the average) */
  const cv=!P.mask&&src.map&&src.map.image&&src.map.image.getContext?src.map.image:null,base=cv?photoAvg(cv):new THREE.Color(P.base),tint=new THREE.Vector3(...['r','g','b'].map(k=>clamp(base[k]/Math.max(.02,T.avg[k]),.5,2))),mask=P.mask&&src.map?P.mask:null;
- const u={phA:{value:T.a},phN:{value:T.n},phR:{value:T.r},phTint:{value:tint},phTile:{value:PHOTO_SETS[P.set].tile},phRb:{value:d.roughness}};if(mask)u.phM={value:mask};
+ const u={phA:{value:T.a},phN:{value:T.n},phR:{value:T.r},phTint:{value:tint},phTile:{value:(PHOTO_SETS[P.set]||{tile:1}).tile},phRb:{value:d.roughness}};if(mask){u.phM={value:mask};d.userData.phM=mask;PHOTO.masks.add(mask)}
  if(mask)d.defines=Object.assign(d.defines||{},{PH_MASK:''});
  /* the photo brings its own relief and roughness; under a mask the painted details (frames, sills, graffiti) stay flat, so the canvas
     relief and roughness maps would only cost texture reads */
@@ -2065,7 +2081,7 @@ function photoDone(){if(!PHOTO.on){PHOTO.n=0;return}let n=0,bad=false;const gl=r
   if(gl.getProgramParameter(pr.program,gl.LINK_STATUS))d.userData.phOk=1;else bad=true}
  PHOTO.n=n;if(bad){PHOTO.st='failed';PBR.gen++;photoFree();console.warn('Photo textures off: shader failed')}}
 /* GPU copies of the photos go; the images stay in PHOTO.tex, so coming back to High uploads them again without a download */
-function photoFree(){PHOTO.on=false;PHOTO.n=0;for(const s in PHOTO.tex)for(const k of['a','n','r'])PHOTO.tex[s][k].dispose()}
+function photoFree(){PHOTO.on=false;PHOTO.n=0;for(const s in PHOTO.tex)for(const k of['a','n','r'])PHOTO.tex[s][k].dispose();PHOTO.masks.forEach(t=>t.dispose());PHOTO.masks.clear()}
 /* from pbrOff(): the preset dropped below High- */
 function photoOff(){if(PHOTO.on)PBR.gen++;photoFree()}
 /* ---------- Phase 10b: cascaded shadow maps (CSM) for the big maps, on desktop at High and High-.
